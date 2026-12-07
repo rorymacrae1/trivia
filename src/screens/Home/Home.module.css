@@ -1,0 +1,229 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  padding-top: var(--s-3);
+}
+
+.left,
+.right {
+  display: contents;
+}
+
+.hero {
+  order: 1;
+}
+
+.primary {
+  order: 2;
+  width: 100%;
+}
+
+.right > .daily {
+  order: 3;
+}
+
+.streak {
+  order: 4;
+}
+
+.secondary {
+  order: 5;
+  width: 100%;
+}
+
+.links {
+  order: 6;
+  color: var(--text-muted);
+}
+
+.links a {
+  display: inline-block;
+  padding: var(--s-2) 0;
+  text-underline-offset: 4px;
+}
+
+.title {
+  font-size: var(--fs-display);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.title span {
+  display: block;
+}
+
+.accent {
+  background: linear-gradient(95deg, var(--gold-300), var(--gold-500) 60%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sub {
+  margin-top: var(--s-3);
+  color: var(--text-muted);
+  font-size: var(--fs-lg);
+}
+
+.streak {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.streakDot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--gold-500);
+  box-shadow: 0 0 0 4px rgb(255 194 51 / 0.2);
+}
+
+.daily {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.dailyHead {
+  color: var(--purple-300);
+  font: 800 var(--fs-sm) / 1.2 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dailyMain {
+  font: 800 var(--fs-xl) / 1.15 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.dailyNote {
+  color: var(--text-muted);
+}
+
+.dailyLink {
+  justify-self: start;
+  padding: var(--s-2) 0;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.dailyDots {
+  margin-top: var(--s-2);
+}
+
+.ladder {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: var(--s-9);
+    min-height: calc(100dvh - 9rem);
+  }
+
+  .left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-5) var(--s-4);
+  }
+
+  .right {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .hero {
+    flex: 0 0 100%;
+  }
+
+  .title {
+    font-size: clamp(4.5rem, 7.2vw, 7rem);
+  }
+
+  .sub {
+    margin-top: var(--s-5);
+    font-size: 1.75rem;
+  }
+
+  .primary,
+  .secondary {
+    width: auto;
+  }
+
+  .streak {
+    flex: 0 0 100%;
+    order: 6;
+    margin-top: var(--s-2);
+  }
+
+  .links {
+    flex: 0 0 100%;
+    order: 7;
+  }
+
+  .right > .daily {
+    order: 0;
+  }
+
+  .ladder {
+    display: block;
+    padding: var(--s-5) var(--s-6) var(--s-6);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: rgb(18 20 29 / 0.6);
+  }
+
+  .ladderLabel {
+    margin-bottom: var(--s-4);
+    color: var(--text-faint);
+    font: 800 var(--fs-xs) / 1 var(--font-display);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .rungs {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .rung,
+  .rungHot {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .rungNum {
+    width: 1.5rem;
+    color: var(--text-faint);
+    font: 800 var(--fs-sm) / 1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .rungBar {
+    height: 1.125rem;
+    border-radius: 0.4rem;
+    background: var(--charcoal-600);
+  }
+
+  .rungHot .rungNum {
+    color: var(--gold-500);
+  }
+
+  .rungHot .rungBar {
+    background: linear-gradient(90deg, var(--gold-500), var(--gold-300));
+  }
+
+  .rungPts {
+    color: var(--gold-500);
+    font: 800 var(--fs-sm) / 1 var(--font-display);
+  }
+}

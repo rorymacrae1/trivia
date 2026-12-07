@@ -1,0 +1,58 @@
+import { LinkButton } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import styles from './HowToPlay.module.css'
+
+const steps = [
+  ['Read the prompt.', 'Each question asks for an item from a ranked Top 10.'],
+  ['Type one answer.', 'You get one guess per question.'],
+  [
+    'Position is points.',
+    'An answer at #7 scores 7. #1 scores 1. Anything outside the Top 10 scores 0.',
+  ],
+  ['Beat one clock.', "60 seconds covers all six questions. It doesn't pause."],
+] as const
+
+export function HowToPlay() {
+  useDocumentTitle('How to play · Top 10 Trivia')
+  return (
+    <div className={styles.page}>
+      <h1 className={styles.title}>How to play</h1>
+
+      <ol className={styles.steps}>
+        {steps.map(([head, body], i) => (
+          <li key={head} className={styles.step}>
+            <span className={styles.num} aria-hidden="true">
+              {i + 1}
+            </span>
+            <div>
+              <h2 className={styles.stepHead}>{head}</h2>
+              <p className={styles.stepBody}>{body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <aside className={styles.side}>
+        <Card tone="gold" className={styles.callout}>
+          <p className={styles.max}>Max score: 60 per round.</p>
+        </Card>
+        <section>
+          <h2 className={styles.h2}>Typing answers</h2>
+          <p className={styles.body}>
+            Spelling slips, capitals and accents are fine. Short names must be exact.
+          </p>
+        </section>
+        <section>
+          <h2 className={styles.h2}>Daily and Unlimited</h2>
+          <p className={styles.body}>
+            Daily gives everyone the same three rounds, once. Unlimited lets you pick and replay.
+          </p>
+        </section>
+        <LinkButton to="/daily" size="lg">
+          Play today's Daily
+        </LinkButton>
+      </aside>
+    </div>
+  )
+}

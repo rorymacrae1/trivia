@@ -1,0 +1,17 @@
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-4);
+  max-width: 34rem;
+  margin: var(--s-7) auto 0;
+  padding: var(--s-6);
+}
+
+.title {
+  font-size: var(--fs-2xl);
+}
+
+.body {
+  color: var(--text-muted);
+  font-size: var(--fs-lg);
+}

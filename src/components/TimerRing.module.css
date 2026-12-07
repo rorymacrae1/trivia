@@ -1,0 +1,71 @@
+.ring {
+  --tone: var(--timer-normal);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  aspect-ratio: 1;
+  flex: none;
+  color: var(--tone);
+}
+
+.amber {
+  --tone: var(--timer-amber);
+}
+
+.red {
+  --tone: var(--timer-red);
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.track {
+  fill: rgb(5 9 25 / 0.6);
+  stroke: rgb(255 255 255 / 0.1);
+  stroke-width: 7;
+}
+
+.value {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 260ms linear;
+}
+
+.time {
+  position: relative;
+  font: 800 1.1875rem / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.red .time {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ring {
+    width: 12.5rem;
+  }
+
+  .time {
+    font-size: 3rem;
+  }
+
+  .track,
+  .value {
+    stroke-width: 5;
+  }
+}

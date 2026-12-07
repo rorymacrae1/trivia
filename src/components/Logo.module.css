@@ -1,0 +1,25 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.65rem;
+  background: linear-gradient(160deg, var(--gold-300), var(--gold-500));
+  color: var(--navy-950);
+  font: 900 1.05rem / 1 var(--font-display);
+  letter-spacing: -0.06em;
+  box-shadow: 0 6px 18px -6px rgb(255 194 51 / 0.55);
+}
+
+.word {
+  font: 800 1.125rem / 1 var(--font-display);
+  letter-spacing: -0.02em;
+}

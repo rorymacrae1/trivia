@@ -1,0 +1,156 @@
+import { useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
+import { Button } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { ChoiceChip } from '../../components/ChoiceChip'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { categories } from '../../data/categories'
+import styles from './UnlimitedSetup.module.css'
+
+const difficulties = [
+  { id: 'easy', label: 'Easy' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'hard', label: 'Hard' },
+  { id: 'mixed', label: 'Mixed' },
+] as const
+
+type DifficultyId = (typeof difficulties)[number]['id']
+
+export function UnlimitedSetup() {
+  useDocumentTitle('Unlimited · Top 10 Trivia')
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const [selected, setSelected] = useState<Set<string>>(
+    () => new Set(categories.slice(0, params.get('state') === 'few' ? 1 : 4).map((c) => c.id)),
+  )
+  const [difficulty, setDifficulty] = useState<DifficultyId>(
+    params.get('state') === 'few' ? 'easy' : 'mixed',
+  )
+  const [relaxed, setRelaxed] = useState(params.get('relaxed') === '1')
+  const [attempted, setAttempted] = useState(params.get('state') === 'few')
+
+  const all = selected.size === categories.length
+  const pool = categories
+    .filter((c) => selected.has(c.id))
+    .reduce((sum, c) => sum + (difficulty === 'mixed' ? c.perDifficulty * 3 : c.perDifficulty), 0)
+  const error =
+    selected.size === 0
+      ? 'Choose at least one category to start.'
+      : pool < 6
+        ? 'Not enough questions for that mix. Add a category or change difficulty.'
+        : null
+
+  const diffLabel = difficulties.find((d) => d.id === difficulty)?.label ?? ''
+  const summary = `${selected.size} ${selected.size === 1 ? 'category' : 'categories'} · ${diffLabel} · 6 questions`
+
+  const toggle = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const start = () => {
+    setAttempted(true)
+    if (error) return
+    navigate(`/play/unl-${difficulty}/intro${relaxed ? '?relaxed=1' : ''}`)
+  }
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.head}>
+        <h1 className={styles.title}>Unlimited</h1>
+        <p className={styles.intro}>
+          Pick your categories and difficulty. Play as often as you like.
+        </p>
+      </header>
+
+      <div className={styles.form}>
+        <fieldset className={styles.group}>
+          <legend className={styles.legend}>Categories</legend>
+          <div className={styles.groupHead}>
+            <p className={styles.helper} id="cat-helper">
+              Choose at least one.
+            </p>
+            <Button
+              variant="ghost"
+              onClick={() => setSelected(all ? new Set() : new Set(categories.map((c) => c.id)))}
+            >
+              {all ? 'Clear all' : 'Select all'}
+            </Button>
+          </div>
+          <div className={styles.chips}>
+            {categories.map((c) => (
+              <ChoiceChip
+                key={c.id}
+                label={c.label}
+                checked={selected.has(c.id)}
+                onChange={() => toggle(c.id)}
+                aria-describedby="cat-helper"
+              />
+            ))}
+          </div>
+        </fieldset>
+
+        <div className={styles.group} role="radiogroup" aria-labelledby="difficulty-label">
+          <h2 className={styles.legend} id="difficulty-label">
+            Difficulty
+          </h2>
+          <div className={styles.chips}>
+            {difficulties.map((d) => (
+              <ChoiceChip
+                key={d.id}
+                type="radio"
+                name="difficulty"
+                label={d.label}
+                checked={difficulty === d.id}
+                onChange={() => setDifficulty(d.id)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.relaxed}>
+          <input
+            id="relaxed"
+            type="checkbox"
+            className={styles.switch}
+            checked={relaxed}
+            onChange={(e) => setRelaxed(e.target.checked)}
+            aria-describedby="relaxed-help"
+          />
+          <div>
+            <label htmlFor="relaxed" className={styles.relaxedTitle}>
+              Relaxed mode
+            </label>
+            <p className={styles.relaxedBody} id="relaxed-help">
+              No clock. Same questions, same scoring.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <Card as="aside" className={styles.dock} aria-label="Round summary">
+        <p className={styles.summary} role="status">
+          {summary}
+          {relaxed ? ' · No clock' : ''}
+        </p>
+        {attempted && error ? (
+          <p className={styles.error} id="setup-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <Button
+          size="lg"
+          fullWidth
+          onClick={start}
+          aria-describedby={attempted && error ? 'setup-error' : undefined}
+        >
+          Start round
+        </Button>
+      </Card>
+    </div>
+  )
+}

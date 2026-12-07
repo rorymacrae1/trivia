@@ -1,0 +1,18 @@
+.badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 var(--s-1);
+  border-radius: 0.6rem;
+  background: var(--charcoal-600);
+  color: var(--text);
+  font: 800 0.9375rem / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.highlight {
+  background: linear-gradient(160deg, var(--gold-300), var(--gold-500));
+  color: var(--navy-950);
+}

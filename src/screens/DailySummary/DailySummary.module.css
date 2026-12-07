@@ -1,0 +1,170 @@
+.page {
+  display: grid;
+  gap: var(--s-5);
+  padding-top: var(--s-3);
+}
+
+.title {
+  color: var(--purple-300);
+  font: 800 var(--fs-sm) / 1.2 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.total {
+  margin-top: var(--s-3);
+  color: var(--gold-500);
+  font: 900 clamp(4rem, 20vw, 5.5rem) / 0.95 var(--font-display);
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.streak {
+  margin-top: var(--s-3);
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.rounds {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.round {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+  padding: var(--s-4) var(--s-5);
+}
+
+.name {
+  font: 800 var(--fs-xl) / 1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.pts {
+  font: 800 var(--fs-lg) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.pattern {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 5px;
+}
+
+.on,
+.off {
+  width: 0.875rem;
+  height: 1.5rem;
+  border-radius: 4px;
+}
+
+.on {
+  background: var(--gold-500);
+}
+
+.off {
+  border: 2px solid var(--charcoal-500);
+}
+
+.bar {
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  border-radius: var(--r-pill);
+  background: var(--charcoal-600);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--purple-500), var(--blue-500));
+}
+
+.side {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+}
+
+.shareText {
+  margin: 0;
+  font:
+    500 var(--fs-xs) / 1.7 ui-monospace,
+    'SF Mono',
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.status {
+  min-height: 1.5rem;
+  color: var(--gold-300);
+  font-weight: 600;
+}
+
+.reset {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) 26rem;
+    grid-template-areas:
+      'head side'
+      'rounds side';
+    column-gap: var(--s-9);
+    row-gap: var(--s-7);
+    align-items: start;
+    padding-top: var(--s-5);
+  }
+
+  .head {
+    grid-area: head;
+  }
+
+  .rounds {
+    grid-area: rounds;
+    gap: var(--s-4);
+  }
+
+  .side {
+    grid-area: side;
+    padding-top: var(--s-4);
+  }
+
+  .total {
+    font-size: 9rem;
+  }
+
+  .round {
+    grid-template-columns: 8rem 1fr auto auto;
+    padding: var(--s-5) var(--s-6);
+  }
+
+  .bar {
+    grid-column: auto;
+    order: 3;
+    width: 8rem;
+  }
+
+  .pattern {
+    grid-column: auto;
+    order: 4;
+  }
+
+  .pts {
+    order: 2;
+    text-align: left;
+  }
+}

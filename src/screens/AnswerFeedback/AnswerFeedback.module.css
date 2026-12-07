@@ -1,0 +1,31 @@
+.slot {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  animation: pop 260ms var(--ease);
+}
+
+.chip {
+  min-height: 2.5rem;
+  padding: 0 var(--s-4);
+  font-size: var(--fs-base);
+}
+
+.detail {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}

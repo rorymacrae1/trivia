@@ -1,0 +1,22 @@
+.card {
+  position: relative;
+  padding: var(--s-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--charcoal-700), var(--charcoal-800));
+  box-shadow: var(--shadow-card);
+}
+
+.accent {
+  border-color: rgb(124 84 255 / 0.5);
+  background:
+    radial-gradient(24rem 12rem at 100% 0%, rgb(124 84 255 / 0.28), transparent 70%),
+    linear-gradient(180deg, var(--navy-800), var(--charcoal-800));
+}
+
+.gold {
+  border-color: rgb(255 194 51 / 0.45);
+  background:
+    radial-gradient(22rem 10rem at 0% 0%, rgb(255 194 51 / 0.16), transparent 70%),
+    linear-gradient(180deg, var(--charcoal-700), var(--charcoal-800));
+}
