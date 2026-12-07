@@ -3,9 +3,11 @@
 Status: Accepted (prototype) · Date: 2026-12-07
 
 ## Context
+
 Players type answers under time pressure, so typos, accents, articles and abbreviations are common. A false negative ("I typed it right!") is frustrating. A false positive (scoring a wrong answer) breaks trust and is worse, because the player won't report it. Each question has at most ~10 ranked + ~10 extra candidates, so performance doesn't matter. Correctness does.
 
 ## Decision
+
 A pure function `matchAnswer(input, question) → MatchResult` in `src/domain/matching/`, with no dependencies.
 
 ```ts
@@ -22,13 +24,15 @@ Unicode NFKD → strip combining marks → lowercase → `&` → `and` → repla
 **2. Exact tier:** input normalised or compact key equals a canonical or alias key. This is the only tier for entries with `fuzzy: 'off'`, inputs that are all digits, and any input shorter than 4 characters.
 
 **3. Fuzzy tier:** bounded **Optimal String Alignment** distance (Levenshtein + adjacent transposition), with early exit once the bound is exceeded.
+
 | Normalised length of the shorter of input/target | Max edits |
-|---|---|
-| ≤ 4 | 0 |
-| 5–8 | 1 |
-| ≥ 9 | 2 |
+| ------------------------------------------------ | --------- |
+| ≤ 4                                              | 0         |
+| 5–8                                              | 1         |
+| ≥ 9                                              | 2         |
 
 **False-positive guards**
+
 - **Uniqueness:** accept a fuzzy match only if exactly one entry is within its bound **and** the next-closest entry is at least 2 edits further away. Otherwise return `ambiguous` (if ≥ 2 entries are in range) or `none`.
 - **First character must match** for fuzzy matches. This blocks hits like "Dario" → "Mario", where the first letter changes the name.
 - **Bound uses the shorter string's length**, so "Austria" (7 characters, max 1 edit) can never fuzzily reach "Australia", which is 2 edits away.
@@ -41,15 +45,17 @@ Unicode NFKD → strip combining marks → lowercase → `&` → `and` → repla
 Tests are table-driven, and every question in the bank can carry an optional `matchingFixtures: { accept: string[]; reject: string[] }` that runs in CI. Every reported false positive becomes a fixture.
 
 ## Options considered
-| Option | False positives | False negatives | Cost |
-|---|---|---|---|
-| Exact + aliases only | Lowest | High (typos) | Trivial |
-| **Normalise + aliases + bounded OSA + guards (chosen)** | Low, guarded | Low | ~100 LOC, fully tested |
-| Unbounded similarity score (Jaro-Winkler / ratio ≥ 0.8) | Medium; thresholds behave unpredictably on short strings | Low | Small library |
-| Phonetic (Metaphone) | High for names | Low | Language-specific, opaque |
-| Server/LLM judging | Low | Low | Needs a backend and latency; out of scope |
+
+| Option                                                  | False positives                                          | False negatives | Cost                                      |
+| ------------------------------------------------------- | -------------------------------------------------------- | --------------- | ----------------------------------------- |
+| Exact + aliases only                                    | Lowest                                                   | High (typos)    | Trivial                                   |
+| **Normalise + aliases + bounded OSA + guards (chosen)** | Low, guarded                                             | Low             | ~100 LOC, fully tested                    |
+| Unbounded similarity score (Jaro-Winkler / ratio ≥ 0.8) | Medium; thresholds behave unpredictably on short strings | Low             | Small library                             |
+| Phonetic (Metaphone)                                    | High for names                                           | Low             | Language-specific, opaque                 |
+| Server/LLM judging                                      | Low                                                      | Low             | Needs a backend and latency; out of scope |
 
 ## Consequences
+
 - Matching quality depends on how well aliases are authored. This is the main ongoing content cost.
 - English-centric normalisation. Localisation would need per-locale token maps.
 - Identical logic can run server-side later, because it's pure TS that can be shared with a Node API.
