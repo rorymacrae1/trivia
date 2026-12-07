@@ -1,0 +1,386 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "geo-us-states-by-total-area",
+    "prompt": "Name the 10 largest US states by total area (2010 Census)",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Total area (land plus water)",
+      "unit": "sq mi",
+      "order": "desc",
+      "asOf": "2010",
+      "methodology": "50 states only; District of Columbia and territories excluded. Total area (land and inland/coastal water) per the 2010 US Census. No ties in the top 15."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Alaska", "aliases": ["AK"], "value": "≈665,400 sq mi" },
+      { "rank": 2, "canonical": "Texas", "aliases": ["TX"], "value": "≈268,600 sq mi" },
+      { "rank": 3, "canonical": "California", "aliases": ["CA", "Cali"], "value": "≈163,700 sq mi" },
+      { "rank": 4, "canonical": "Montana", "aliases": ["MT"], "value": "≈147,000 sq mi" },
+      { "rank": 5, "canonical": "New Mexico", "aliases": ["NM"], "value": "≈121,600 sq mi" },
+      { "rank": 6, "canonical": "Arizona", "aliases": ["AZ"], "value": "≈114,000 sq mi" },
+      { "rank": 7, "canonical": "Nevada", "aliases": ["NV"], "value": "≈110,600 sq mi" },
+      { "rank": 8, "canonical": "Colorado", "aliases": ["CO"], "value": "≈104,100 sq mi" },
+      { "rank": 9, "canonical": "Oregon", "aliases": ["OR"], "value": "≈98,400 sq mi" },
+      { "rank": 10, "canonical": "Wyoming", "aliases": ["WY"], "value": "≈97,800 sq mi" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Michigan", "aliases": ["MI"], "value": "≈96,700 sq mi" },
+      { "rank": 12, "canonical": "Minnesota", "aliases": ["MN"], "value": "≈86,900 sq mi" },
+      { "rank": 13, "canonical": "Utah", "aliases": ["UT"], "value": "≈84,900 sq mi" },
+      { "rank": 14, "canonical": "Idaho", "aliases": ["ID"], "value": "≈83,600 sq mi" },
+      { "rank": 15, "canonical": "Kansas", "aliases": ["KS"], "value": "≈82,300 sq mi" }
+    ],
+    "sources": [
+      { "title": "List of U.S. states and territories by area (Wikipedia)", "url": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_area", "accessedOn": "2026-12-07" }
+    ],
+    "explanation": "Alaska is more than twice the size of Texas, and bigger than the next three states combined.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["usa", "area"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sci-first-ten-elements-by-atomic-number",
+    "prompt": "Name the first 10 chemical elements by atomic number",
+    "categoryId": "science",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Atomic number",
+      "order": "asc",
+      "asOf": "2024",
+      "methodology": "Elements 1 to 10 of the periodic table, ordered by atomic number (number of protons). Atomic numbers are unique, so there are no ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Hydrogen", "aliases": ["H"], "value": "Z = 1" },
+      { "rank": 2, "canonical": "Helium", "aliases": ["He"], "value": "Z = 2" },
+      { "rank": 3, "canonical": "Lithium", "aliases": ["Li"], "value": "Z = 3" },
+      { "rank": 4, "canonical": "Beryllium", "aliases": ["Be"], "value": "Z = 4" },
+      { "rank": 5, "canonical": "Boron", "aliases": ["B"], "value": "Z = 5", "fuzzy": "off" },
+      { "rank": 6, "canonical": "Carbon", "aliases": ["C"], "value": "Z = 6" },
+      { "rank": 7, "canonical": "Nitrogen", "aliases": ["N"], "value": "Z = 7" },
+      { "rank": 8, "canonical": "Oxygen", "aliases": ["O"], "value": "Z = 8" },
+      { "rank": 9, "canonical": "Fluorine", "aliases": ["F", "Flourine"], "value": "Z = 9" },
+      { "rank": 10, "canonical": "Neon", "aliases": ["Ne"], "value": "Z = 10", "fuzzy": "off" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Sodium", "aliases": ["Na"], "value": "Z = 11" },
+      { "rank": 12, "canonical": "Magnesium", "aliases": ["Mg"], "value": "Z = 12" },
+      { "rank": 13, "canonical": "Aluminium", "aliases": ["Aluminum", "Al"], "value": "Z = 13" },
+      { "rank": 14, "canonical": "Silicon", "aliases": ["Si"], "value": "Z = 14" },
+      { "rank": 15, "canonical": "Phosphorus", "aliases": ["P"], "value": "Z = 15" }
+    ],
+    "sources": [
+      { "title": "Periodic table (IUPAC)", "url": "https://iupac.org/what-we-do/periodic-table-of-elements/", "accessedOn": "2026-12-07" },
+      { "title": "List of chemical elements (Wikipedia)", "url": "https://en.wikipedia.org/wiki/List_of_chemical_elements", "accessedOn": "2026-12-07" }
+    ],
+    "explanation": "Hydrogen and helium make up almost all the ordinary matter in the universe.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["periodic-table", "chemistry"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hist-first-ten-us-presidents",
+    "prompt": "Name the first 10 presidents of the United States, in order of taking office",
+    "categoryId": "history",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Date first inaugurated",
+      "order": "asc",
+      "asOf": "1841",
+      "methodology": "Presidents numbered 1 to 10 by date of first taking office. Ordinal numbering is the official convention; no ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "George Washington", "aliases": ["Washington"], "value": "1789" },
+      { "rank": 2, "canonical": "John Adams", "aliases": [], "value": "1797" },
+      { "rank": 3, "canonical": "Thomas Jefferson", "aliases": ["Jefferson"], "value": "1801" },
+      { "rank": 4, "canonical": "James Madison", "aliases": ["Madison"], "value": "1809" },
+      { "rank": 5, "canonical": "James Monroe", "aliases": ["Monroe"], "value": "1817" },
+      { "rank": 6, "canonical": "John Quincy Adams", "aliases": ["JQ Adams"], "value": "1825" },
+      { "rank": 7, "canonical": "Andrew Jackson", "aliases": ["Jackson"], "value": "1829" },
+      { "rank": 8, "canonical": "Martin Van Buren", "aliases": ["Van Buren"], "value": "1837" },
+      { "rank": 9, "canonical": "William Henry Harrison", "aliases": ["William Harrison", "Harrison"], "value": "1841" },
+      { "rank": 10, "canonical": "John Tyler", "aliases": ["Tyler"], "value": "1841" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "James K. Polk", "aliases": ["James Polk", "Polk"], "value": "1845" },
+      { "rank": 12, "canonical": "Zachary Taylor", "aliases": ["Taylor"], "value": "1849" },
+      { "rank": 13, "canonical": "Millard Fillmore", "aliases": ["Fillmore"], "value": "1850" },
+      { "rank": 14, "canonical": "Franklin Pierce", "aliases": ["Pierce"], "value": "1853" },
+      { "rank": 15, "canonical": "James Buchanan", "aliases": ["Buchanan"], "value": "1857" }
+    ],
+    "sources": [
+      { "title": "List of presidents of the United States (Wikipedia)", "url": "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States", "accessedOn": "2026-12-07" }
+    ],
+    "explanation": "William Henry Harrison served only about a month in 1841, and Tyler became the first vice president to take over the presidency.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["usa", "chronology"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "film-pixar-first-ten-features",
+    "prompt": "Name Pixar's first 10 feature films, in order of release",
+    "categoryId": "film",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "US theatrical release date",
+      "order": "asc",
+      "asOf": "2009",
+      "methodology": "Pixar-produced theatrical feature films by original US release date. Shorts and films from other Disney studios excluded. No two releases share a date."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Toy Story", "aliases": [], "value": "1995", "fuzzy": "off" },
+      { "rank": 2, "canonical": "A Bug's Life", "aliases": ["Bugs Life"], "value": "1998" },
+      { "rank": 3, "canonical": "Toy Story 2", "aliases": ["Toy Story Two"], "value": "1999", "fuzzy": "off" },
+      { "rank": 4, "canonical": "Monsters, Inc.", "aliases": ["Monsters Inc", "Monsters Incorporated"], "value": "2001" },
+      { "rank": 5, "canonical": "Finding Nemo", "aliases": ["Nemo"], "value": "2003" },
+      { "rank": 6, "canonical": "The Incredibles", "aliases": ["Incredibles"], "value": "2004" },
+      { "rank": 7, "canonical": "Cars", "aliases": [], "value": "2006", "fuzzy": "off" },
+      { "rank": 8, "canonical": "Ratatouille", "aliases": [], "value": "2007" },
+      { "rank": 9, "canonical": "WALL-E", "aliases": ["Wall E", "Walle"], "value": "2008" },
+      { "rank": 10, "canonical": "Up", "aliases": [], "value": "2009", "fuzzy": "off" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Toy Story 3", "aliases": ["Toy Story Three"], "value": "2010", "fuzzy": "off" },
+      { "rank": 12, "canonical": "Cars 2", "aliases": ["Cars Two"], "value": "2011", "fuzzy": "off" },
+      { "rank": 13, "canonical": "Brave", "aliases": [], "value": "2012" },
+      { "rank": 14, "canonical": "Monsters University", "aliases": [], "value": "2013" },
+      { "rank": 15, "canonical": "Inside Out", "aliases": [], "value": "2015" }
+    ],
+    "sources": [
+      { "title": "List of Pixar films (Wikipedia)", "url": "https://en.wikipedia.org/wiki/List_of_Pixar_films", "accessedOn": "2026-12-07" }
+    ],
+    "explanation": "Toy Story (1995) was the first entirely computer-animated feature film.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["animation", "chronology"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "geo-highest-mountains-by-elevation",
+    "prompt": "Name the 10 highest mountains above sea level (2020)",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Elevation above sea level",
+      "unit": "m",
+      "order": "desc",
+      "asOf": "2020",
+      "methodology": "Independent main peaks from the standard list of the 14 eight-thousanders; subsidiary summits (e.g. Lhotse Shar, Yalung Kang, Everest South Summit) excluded. Everest uses the 2020 China-Nepal figure. Heights are rounded published values; no ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Mount Everest", "aliases": ["Everest", "Sagarmatha", "Chomolungma", "Qomolangma"], "value": "8,849 m" },
+      { "rank": 2, "canonical": "K2", "aliases": ["Mount Godwin-Austen", "Chogori"], "value": "8,611 m", "fuzzy": "off" },
+      { "rank": 3, "canonical": "Kangchenjunga", "aliases": ["Kanchenjunga", "Kangchenjunga Main"], "value": "8,586 m" },
+      { "rank": 4, "canonical": "Lhotse", "aliases": [], "value": "8,516 m" },
+      { "rank": 5, "canonical": "Makalu", "aliases": [], "value": "8,485 m", "fuzzy": "off" },
+      { "rank": 6, "canonical": "Cho Oyu", "aliases": [], "value": "8,188 m" },
+      { "rank": 7, "canonical": "Dhaulagiri", "aliases": ["Dhaulagiri I"], "value": "8,167 m" },
+      { "rank": 8, "canonical": "Manaslu", "aliases": ["Kutang"], "value": "8,163 m", "fuzzy": "off" },
+      { "rank": 9, "canonical": "Nanga Parbat", "aliases": [], "value": "8,126 m" },
+      { "rank": 10, "canonical": "Annapurna", "aliases": ["Annapurna I"], "value": "8,091 m" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Gasherbrum I", "aliases": ["Hidden Peak", "K5"], "value": "8,080 m", "fuzzy": "off" },
+      { "rank": 12, "canonical": "Broad Peak", "aliases": [], "value": "8,051 m" },
+      { "rank": 13, "canonical": "Gasherbrum II", "aliases": ["K4"], "value": "8,035 m", "fuzzy": "off" },
+      { "rank": 14, "canonical": "Shishapangma", "aliases": ["Shisha Pangma", "Xixabangma"], "value": "8,027 m" }
+    ],
+    "sources": [
+      { "title": "List of highest mountains on Earth (Wikipedia)", "url": "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth", "accessedOn": "2026-12-07" },
+      { "title": "Eight-thousander (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Eight-thousander", "accessedOn": "2026-12-07" }
+    ],
+    "explanation": "All ten stand in the Himalaya or Karakoram, and only Everest has been officially remeasured recently (2020).",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["mountains", "eight-thousanders"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sport-summer-olympic-hosts-1988-2024",
+    "prompt": "Name the 10 host cities of the Summer Olympics from 1988 to 2024, in order",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Year of the Games",
+      "order": "asc",
+      "asOf": "2024",
+      "methodology": "Host city of each Summer Olympic Games from 1988 to 2024, by edition year. Tokyo is listed as 2020 although held in 2021. One edition per year, so no ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Seoul", "aliases": [], "value": "1988" },
+      { "rank": 2, "canonical": "Barcelona", "aliases": [], "value": "1992" },
+      { "rank": 3, "canonical": "Atlanta", "aliases": [], "value": "1996" },
+      { "rank": 4, "canonical": "Sydney", "aliases": [], "value": "2000" },
+      { "rank": 5, "canonical": "Athens", "aliases": [], "value": "2004" },
+      { "rank": 6, "canonical": "Beijing", "aliases": ["Peking"], "value": "2008" },
+      { "rank": 7, "canonical": "London", "aliases": [], "value": "2012" },
+      { "rank": 8, "canonical": "Rio de Janeiro", "aliases": ["Rio"], "value": "2016" },
+      { "rank": 9, "canonical": "Tokyo", "aliases": [], "value": "2020 (held 2021)" },
+      { "rank": 10, "canonical": "Paris", "aliases": [], "value": "2024" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Los Angeles", "aliases": ["LA"], "value": "2028" },
+      { "rank": 12, "canonical": "Brisbane", "aliases": [], "value": "2032" }
+    ],
+    "sources": [
+      { "title": "List of Olympic Games host cities (Wikipedia)", "url": "https://en.wikipedia.org/wiki/List_of_Olympic_Games_host_cities", "accessedOn": "2026-12-07" }
+    ],
+    "explanation": "Tokyo 2020 kept its name after the Games were postponed a year by the pandemic.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["olympics", "chronology"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hist-first-ten-roman-emperors",
+    "prompt": "Name the first 10 Roman emperors, in order of accession (to 81 AD)",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Date of accession",
+      "order": "asc",
+      "asOf": "81 AD",
+      "methodology": "Emperors of the Principate in order of accession, beginning with Augustus (27 BC). Julius Caesar was never emperor and is excluded. The four emperors of 69 AD (Galba, Otho, Vitellius, Vespasian) are ordered by accession date. No ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Augustus", "aliases": ["Octavian", "Octavius", "Caesar Augustus"], "value": "27 BC" },
+      { "rank": 2, "canonical": "Tiberius", "aliases": [], "value": "14 AD" },
+      { "rank": 3, "canonical": "Caligula", "aliases": ["Gaius", "Gaius Caesar"], "value": "37 AD" },
+      { "rank": 4, "canonical": "Claudius", "aliases": [], "value": "41 AD" },
+      { "rank": 5, "canonical": "Nero", "aliases": [], "value": "54 AD" },
+      { "rank": 6, "canonical": "Galba", "aliases": [], "value": "68 AD" },
+      { "rank": 7, "canonical": "Otho", "aliases": ["Marcus Salvius Otho"], "value": "69 AD" },
+      { "rank": 8, "canonical": "Vitellius", "aliases": [], "value": "69 AD" },
+      { "rank": 9, "canonical": "Vespasian", "aliases": [], "value": "69 AD" },
+      { "rank": 10, "canonical": "Titus", "aliases": [], "value": "79 AD", "fuzzy": "off" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Domitian", "aliases": [], "value": "81 AD" },
+      { "rank": 12, "canonical": "Nerva", "aliases": [], "value": "96 AD" },
+      { "rank": 13, "canonical": "Trajan", "aliases": [], "value": "98 AD" },
+      { "rank": 14, "canonical": "Hadrian", "aliases": [], "value": "117 AD" },
+      { "rank": 15, "canonical": "Antoninus Pius", "aliases": ["Antoninus"], "value": "138 AD" }
+    ],
+    "sources": [
+      { "title": "List of Roman emperors (Wikipedia)", "url": "https://en.wikipedia.org/wiki/List_of_Roman_emperors", "accessedOn": "2026-12-07" }
+    ],
+    "explanation": "Galba, Otho, Vitellius and Vespasian all ruled in 69 AD, the Year of the Four Emperors.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["rome", "chronology"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "film-best-picture-winners-2010-2019",
+    "prompt": "Name the Best Picture winners at the Academy Awards ceremonies of 2010 to 2019, in order",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Year of the Academy Awards ceremony",
+      "order": "asc",
+      "asOf": "2019",
+      "methodology": "Winner of Best Picture at each ceremony held 2010 to 2019 (honouring films from 2009 to 2018). Ranked by ceremony year, one winner per year, so no ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "The Hurt Locker", "aliases": ["Hurt Locker"], "value": "2010 ceremony" },
+      { "rank": 2, "canonical": "The King's Speech", "aliases": ["King's Speech"], "value": "2011 ceremony" },
+      { "rank": 3, "canonical": "The Artist", "aliases": ["Artist"], "value": "2012 ceremony" },
+      { "rank": 4, "canonical": "Argo", "aliases": [], "value": "2013 ceremony" },
+      { "rank": 5, "canonical": "12 Years a Slave", "aliases": ["Twelve Years a Slave"], "value": "2014 ceremony", "fuzzy": "off" },
+      { "rank": 6, "canonical": "Birdman", "aliases": ["Birdman or (The Unexpected Virtue of Ignorance)"], "value": "2015 ceremony" },
+      { "rank": 7, "canonical": "Spotlight", "aliases": [], "value": "2016 ceremony" },
+      { "rank": 8, "canonical": "Moonlight", "aliases": [], "value": "2017 ceremony" },
+      { "rank": 9, "canonical": "The Shape of Water", "aliases": ["Shape of Water"], "value": "2018 ceremony" },
+      { "rank": 10, "canonical": "Green Book", "aliases": [], "value": "2019 ceremony" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Parasite", "aliases": [], "value": "2020 ceremony" },
+      { "rank": 12, "canonical": "Nomadland", "aliases": [], "value": "2021 ceremony" },
+      { "rank": 13, "canonical": "CODA", "aliases": [], "value": "2022 ceremony", "fuzzy": "off" },
+      { "rank": 14, "canonical": "Everything Everywhere All at Once", "aliases": ["EEAAO"], "value": "2023 ceremony" },
+      { "rank": 15, "canonical": "Oppenheimer", "aliases": [], "value": "2024 ceremony" }
+    ],
+    "sources": [
+      { "title": "List of Academy Award winners and nominees for Best Picture (Wikipedia)", "url": "https://en.wikipedia.org/wiki/List_of_Academy_Award-winning_films", "accessedOn": "2026-12-07" },
+      { "title": "Academy Awards Database (oscars.org)", "url": "https://awardsdatabase.oscars.org/", "accessedOn": "2026-12-07" }
+    ],
+    "explanation": "Parasite, the next winner after this decade, was the first non-English-language film to win Best Picture.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["oscars", "chronology"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "geo-largest-islands-by-area",
+    "prompt": "Name the 10 largest islands in the world by area (2024)",
+    "categoryId": "geography",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Island area",
+      "unit": "km²",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "Islands as commonly listed; Australia is treated as a continent and excluded. Areas are rounded published figures and vary slightly between sources; the order of the top 10 is stable across common sources. No ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Greenland", "aliases": ["Kalaallit Nunaat"], "value": "≈2,166,000 km²" },
+      { "rank": 2, "canonical": "New Guinea", "aliases": ["Papua"], "value": "≈786,000 km²" },
+      { "rank": 3, "canonical": "Borneo", "aliases": ["Kalimantan"], "value": "≈748,000 km²" },
+      { "rank": 4, "canonical": "Madagascar", "aliases": [], "value": "≈588,000 km²" },
+      { "rank": 5, "canonical": "Baffin Island", "aliases": ["Baffin"], "value": "≈507,000 km²" },
+      { "rank": 6, "canonical": "Sumatra", "aliases": ["Sumatera"], "value": "≈443,000 km²" },
+      { "rank": 7, "canonical": "Honshu", "aliases": ["Honshuu"], "value": "≈226,000 km²" },
+      { "rank": 8, "canonical": "Victoria Island", "aliases": ["Victoria"], "value": "≈217,000 km²" },
+      { "rank": 9, "canonical": "Great Britain", "aliases": ["Britain"], "value": "≈209,000 km²" },
+      { "rank": 10, "canonical": "Ellesmere Island", "aliases": ["Ellesmere"], "value": "≈196,000 km²" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Sulawesi", "aliases": ["Celebes"], "value": "≈174,000 km²" },
+      { "rank": 12, "canonical": "South Island", "aliases": ["Te Waipounamu"], "value": "≈151,000 km²" },
+      { "rank": 13, "canonical": "Java", "aliases": [], "value": "≈139,000 km²" },
+      { "rank": 14, "canonical": "North Island", "aliases": ["Te Ika-a-Maui"], "value": "≈114,000 km²" },
+      { "rank": 15, "canonical": "Luzon", "aliases": [], "value": "≈110,000 km²" }
+    ],
+    "sources": [
+      { "title": "List of islands by area (Wikipedia)", "url": "https://en.wikipedia.org/wiki/List_of_islands_by_area", "accessedOn": "2026-12-07" }
+    ],
+    "explanation": "Greenland is almost three times the size of New Guinea, the next largest island.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["islands", "area"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sci-largest-moons-by-diameter",
+    "prompt": "Name the 10 largest moons in the Solar System by diameter (2024)",
+    "categoryId": "science",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Mean diameter",
+      "unit": "km",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "Natural satellites of planets and dwarf planets, by mean diameter. Rhea and Oberon are close (about 5 km apart); the order follows NASA/JPL mean values. No exact ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Ganymede", "aliases": [], "value": "≈5,268 km" },
+      { "rank": 2, "canonical": "Titan", "aliases": [], "value": "≈5,150 km", "fuzzy": "off" },
+      { "rank": 3, "canonical": "Callisto", "aliases": [], "value": "≈4,821 km" },
+      { "rank": 4, "canonical": "Io", "aliases": [], "value": "≈3,643 km" },
+      { "rank": 5, "canonical": "Moon", "aliases": ["The Moon", "Luna", "Earth's Moon"], "value": "≈3,475 km" },
+      { "rank": 6, "canonical": "Europa", "aliases": [], "value": "≈3,122 km" },
+      { "rank": 7, "canonical": "Triton", "aliases": [], "value": "≈2,707 km" },
+      { "rank": 8, "canonical": "Titania", "aliases": [], "value": "≈1,578 km" },
+      { "rank": 9, "canonical": "Rhea", "aliases": [], "value": "≈1,528 km" },
+      { "rank": 10, "canonical": "Oberon", "aliases": [], "value": "≈1,523 km" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Iapetus", "aliases": [], "value": "≈1,469 km" },
+      { "rank": 12, "canonical": "Charon", "aliases": [], "value": "≈1,212 km" },
+      { "rank": 13, "canonical": "Umbriel", "aliases": [], "value": "≈1,169 km" },
+      { "rank": 14, "canonical": "Ariel", "aliases": [], "value": "≈1,158 km" },
+      { "rank": 15, "canonical": "Dione", "aliases": [], "value": "≈1,123 km" }
+    ],
+    "sources": [
+      { "title": "List of natural satellites (Wikipedia)", "url": "https://en.wikipedia.org/wiki/List_of_natural_satellites", "accessedOn": "2026-12-07" },
+      { "title": "NASA Solar System Exploration: Moons", "url": "https://science.nasa.gov/solar-system/moons/", "accessedOn": "2026-12-07" }
+    ],
+    "explanation": "Ganymede and Titan are both larger than the planet Mercury.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["moons", "solar-system"]
+  }
+]
