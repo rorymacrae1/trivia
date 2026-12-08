@@ -6,7 +6,7 @@ Browser trivia game. Round = 6 questions, one non-pausing timer whose length dep
 Modes: **Daily** (Easy/Medium/Hard rounds, identical for all players on a Europe/London date, any order, no replay, streak, share; [ADR-0007](adr/0007-daily-reset-europe-london-and-any-order.md)) and **Unlimited** (pick categories and difficulty, Mixed 90 s, optional untimed Relaxed mode, replay).
 Product source of truth: [PRD v1.1](../PRD.md).
 **In scope now:** React + TypeScript + Vite SPA, mock question data in the bundle, localStorage persistence.
-**Out of scope (prototype, M1–M4):** backend, accounts, leaderboards, anti-cheat. The design keeps a seam for a later Postgres/API (see [ADR-0004](adr/0004-state-and-persistence.md)). **M5** adds the backend MVP ([ADR-0008](adr/0008-backend-architecture.md) to [ADR-0011](adr/0011-data-model.md)).
+**Out of scope (prototype, M1–M4):** backend, accounts, leaderboards, anti-cheat. The design keeps a seam for a later Postgres/API (see [ADR-0004](adr/0004-state-and-persistence.md)). **M5** adds the backend MVP ([ADR-0008](adr/0008-backend-architecture.md) to [ADR-0011](adr/0011-data-model.md)). **M6** editorial pipeline ([ADR-0014](adr/0014-content-editorial-workflow.md)), **M7** PWA ([ADR-0013](adr/0013-pwa-and-native-path.md)), **M8** launch readiness at 10k DAU ([ADR-0012](adr/0012-scale-and-capacity.md)), **M9/M10** native store apps behind a decision gate. Order across tracks: [Delivery order after M4](#delivery-order-after-m4-risk-ordered).
 
 Related: [ADRs](adr/) · [Brief critique](brief-critique.md) · [AGENTS.md](../AGENTS.md)
 
@@ -132,7 +132,15 @@ Ordered by dependency: M4b pins `contentVersion`, so M4a goes first. M4c–M4f a
 
 Design: [ADR-0008](adr/0008-backend-architecture.md) (architecture), [ADR-0009](adr/0009-guest-identity-and-sessions.md) (identity), [ADR-0010](adr/0010-server-authoritative-rounds.md) (rounds), [ADR-0011](adr/0011-data-model.md) (data model). Each sub-milestone is one builder delegation.
 
-**Order and risk.** Dependencies fix the order `M5a → (M5b ∥ M5c) → M5d → M5e → M5f`. Within it, the riskiest assumptions come first: M5a proves the repo split doesn't break the prototype; M5b proves content immutability end to end; **M5d is the highest-risk milestone** (deadline, grace, idempotency, concurrency) and gets the strictest gate. Hosting must be decided before M5c finishes (the Safari cookie check needs a real deploy).
+**Order and risk.** Dependencies fix the order `M5a → (M5b ∥ M5c) → M5d → M5e → M5f`. Within it, the riskiest assumptions come first: M5a proves the repo split doesn't break the prototype; M5b proves content immutability end to end; **M5d is the highest-risk milestone** (deadline, grace, idempotency, concurrency) and gets the strictest gate. The hosting pattern is decided (ADR-0012); the **vendor** must be chosen before M5c finishes (the Safari cookie check needs a real deploy).
+
+**Amendments (2026-12-08, ADR-0012/0013/0014)** folded into the sub-milestones below:
+
+- M5b: `question.provenance jsonb` (ADR-0014 §6).
+- M5c: `player_session.transport`, `client`, `app_version` columns (bearer path not built). Add the **installed iOS PWA device test**: does a Home Screen web app share the Safari cookie? Result recorded in `docs/evidence/`; decides whether M7c is needed.
+- M5d: `daily_attempt` table; `round_action` weekly partitions from its first migration, `t10_maint` role, lock-first idempotency lookup (ADR-0010 §3 amended). No session state outside transactions (pooler-ready, ADR-0012 §6).
+- M5e: `job` table and runner (library choice needs an ADR), `round_finished` job in finalisation, `round (finished_at)` index.
+- M5f: one `apiClient` with pluggable auth transport and `VITE_API_BASE`; `platform` port in `src/lib/` (share, clipboard, haptics, install, push); share URLs from `PUBLIC_ORIGIN` (ADR-0013 §4).
 
 **Prototype stays deployable throughout.** `apps/web` builds with `VITE_DATA_SOURCE=local` (default) until M5f flips it. Each milestone's gate includes the full existing `npm run verify`.
 
@@ -187,6 +195,54 @@ Design: [ADR-0008](adr/0008-backend-architecture.md) (architecture), [ADR-0009](
 
 Every new or changed test must pass 5 consecutive runs (`--repeat-each=5` for Playwright) before hand-off.
 
+## Delivery order after M4 (risk-ordered)
+
+The launch critical path is **content volume**, not code: production needs ≥ 1,080 human-verified questions and all 18 seed questions are drafts (ADR-0011, ADR-0014 §8). So the editorial track starts now, in parallel with the backend. PWA work waits for the API (M5f) except its riskiest unknown, the iOS installed-app cookie test, which runs inside M5c.
+
+| Order | Milestone | Track | Depends on | Risk retired |
+|---|---|---|---|---|
+| 1 | **M6a–b** Editorial pipeline + local review app | Content | `packages/content` (M5a) or today's `src/data` | Reviewer throughput (highest schedule risk) |
+| 1 | **M5a–f** Backend MVP | Platform | — | Fairness, idempotency, identity |
+| 2 | **M6c** AI drafting at volume to the beta gate (540 verified) | Content | M6a–b | Draft quality, first-pass approval rate |
+| 3 | **M7a–c** PWA | Client | M5f | Install, offline shell, push opt-in, iOS identity continuity |
+| 4 | **M8** Launch readiness (Stage 1) | Platform | M5f, M7a, M6c at 1,080 | Capacity, DR, privacy, analytics |
+| 5 | **M6d** Post-publish content feedback | Content | M5e | Alias gaps, wrong answers |
+| 6 | **M9** Native decision gate (document only) | Product | Post-launch data | Spending on store apps without evidence |
+| 7 | **M10** Capacitor builds | Client | M9 = go | Store review, bearer sessions, native push |
+
+### M6 — Editorial pipeline ([ADR-0014](adr/0014-content-editorial-workflow.md)) · owner: builder (content strategist for prompts and source policy)
+
+- **M6a — `content:verify`.** Node pipeline reusing the domain schema, `normalize`, `matchAnswer`, `quality.ts`: checks V1–V10, `<id>.report.json`, `retired-ids.json`, `provenance` field, append-only `editorial-log.jsonl` with a CI guard. Network checks only in this command, never in CI lint.
+  **Accept:** table-driven tests per check with fixture drafts (pass and fail for each blocking check); a draft with a hallucinated URL is blocked; a model-supplied `verified` status is forced to `draft`; CI fails on an edited log line.
+- **M6b — Local review app.** `npm run content:review` on 127.0.0.1:5320 (add to `AGENTS.md`), refuses production. Queue, Review (checklist items 1, 3, 8, 10, evidence beside each rank, Approve/Request changes/Reject/Edit), Quota screen, review timing.
+  **Accept:** Approve disabled until all four checklist items are ticked; approving appends a schema-valid question to `questions.seed.json` and a log line; editing a published question bumps `contentVersion`; server bound to loopback only (test); axe clean.
+- **M6c — Drafting at volume.** `content:draft` with versioned prompts per category × difficulty, quota-driven batches.
+  **Accept:** ≥ 540 verified, balanced ≥ 30 per category × difficulty cell; first-pass approval and median review time reported weekly (`docs/evidence/`). Public launch needs 1,080 (M8).
+- **M6d — Post-publish feedback.** Weekly report from `round_answer`: top unmatched inputs, skip rate, average points, matched-rank distribution per question.
+  **Accept:** report runs against a replica or export, never the primary; output feeds alias edits as new content versions.
+
+### M7 — PWA ([ADR-0013](adr/0013-pwa-and-native-path.md)) · owner: builder (Product Designer for install, offline and reminder UI)
+
+- **M7a — Manifest, service worker, install, in-app deletion.** `vite-plugin-pwa`; offline shell only; API never cached by the SW; update prompt outside rounds; install guidance (Chromium prompt, iOS sheet); Profile → Delete account and Export.
+  **Accept:** e2e (Chromium): offline navigation shows the offline state; no `/api/` response in Cache Storage after a full round; update prompt never appears on `/play/*`; deletion e2e leaves the player with an empty profile; Lighthouse budgets hold.
+- **M7b — Web Push reminders.** `push_subscription`, VAPID, opt-in from a tap, daily reminder and streak-at-risk jobs with jitter, `404/410` cleanup.
+  **Accept:** integration tests for subscribe, unsubscribe, cleanup, one push per player per day; manual test on an installed iOS app and Android Chrome recorded in `docs/evidence/`.
+- **M7c — Device transfer code** (only if the M5c device test shows separate cookie jars). ADR-0009 §8.
+  **Accept:** code single-use, expires at 10 min, rate-limited; claimed session reads the same streak; manual iOS Safari → installed app test.
+
+### M8 — Launch readiness, Stage 1 ([ADR-0012](adr/0012-scale-and-capacity.md)) · owner: builder + release engineer
+
+- Provision the chosen vendor per the ADR-0012 checklist (EU region, HA Postgres, PITR, CDN path routing, WAF rules). Analytics per ADR-0008 §9 (`track()` port, `/ingest/*` with IP stripped, server jobs). Privacy notice and legal review. Content gate: 1,080 verified, schedule ≥ 30 days ahead.
+- **Accept:** ADR-0012 §10 scenarios pass at 3× Stage 1 peak with the invariant script clean; PITR restore drill and failover drill inside §9 targets; ADR-0008 SLO alerts firing in a test; analytics events visible with no IP or free text; schedule horizon alert works.
+
+### M9 — Native decision gate · owner: architect + product
+
+A short decision record against ADR-0013 §6 (all six criteria). No code. Includes a 1-week Capacitor spike on real devices.
+
+### M10 — Capacitor builds (only after M9 = go)
+
+Bearer transport and CORS allowlist (ADR-0009 §2–§3), secure token storage, deep links, native push, haptics, store-compliance checklist (ADR-0013 §5). Registration (email magic link, Apple, Google) must be live first or shipped with it. Split into sub-milestones at the gate.
+
 ## Verify commands (to be added to `package.json` in M1)
 
 ```jsonc
@@ -203,6 +259,6 @@ Use port **4317** for `vite preview`/e2e and **5317** for `vite dev`, to avoid c
 
 ## Backend seam (M5)
 
-Decided (PRD v1.1 §12.1): Node.js + TypeScript modular monolith with PostgreSQL, reusing `src/domain` (as `packages/domain`) on the server. Hosting is open.
+Decided (PRD v1.1 §12.1): Node.js + TypeScript modular monolith with PostgreSQL, reusing `src/domain` (as `packages/domain`) on the server. Hosting pattern decided in v1.2 (container platform + managed Postgres, one EU region, CDN on one hostname; [ADR-0012](adr/0012-scale-and-capacity.md)); vendor open.
 
 `QuestionRepository` and `ProgressRepository` return Promises; the local implementations wrap bundled data and localStorage. M5f adds API implementations and a `RoundGateway` seam, because the server, not the browser, now runs the reducer. The API serves questions **without answers** until a round is finished and scores submissions server-side, which removes the answer-leakage risk (critique #12). Zod schemas in `packages/contracts` are the API contract, exported to OpenAPI. Details: [ADR-0008](adr/0008-backend-architecture.md), [ADR-0009](adr/0009-guest-identity-and-sessions.md), [ADR-0010](adr/0010-server-authoritative-rounds.md), [ADR-0011](adr/0011-data-model.md).

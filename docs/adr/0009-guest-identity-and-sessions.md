@@ -1,6 +1,8 @@
 # ADR-0009: Guest identity and sessions
 
-Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §4.1, §4.2, §11.3 · Related: [ADR-0008](0008-backend-architecture.md), [ADR-0011](0011-data-model.md), [ADR-0007](0007-daily-reset-europe-london-and-any-order.md) §6
+Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §4.1, §4.2, §11.3 · Related: [ADR-0008](0008-backend-architecture.md), [ADR-0011](0011-data-model.md), [ADR-0007](0007-daily-reset-europe-london-and-any-order.md) §6 · Amended by: [ADR-0013](0013-pwa-and-native-path.md) (bearer transport for native), [ADR-0012](0012-scale-and-capacity.md) (rate-limit store)
+
+> **Amendment 2026-12-08 (PRD v1.2).** Decided: usernames generated and editable (§1); one session table with two transports, cookie for web/PWA and bearer for Capacitor builds (§2, §3, ADR-0013 §3); registration providers email magic link + Apple + Google, post-MVP (§5); EU data residency and cookieless analytics (§7); device transfer code (§8). Rate limits extended (§4).
 
 ## Context
 
@@ -42,7 +44,7 @@ Lazy creation still meets the PRD's intent: identity, profile and session are cr
 - Any state-changing endpoint (start round, profile update, import) runs an `ensurePlayer` hook: with no valid session, it creates in one transaction a `player` (`kind = 'guest'`), a `player_profile` (generated username and unique `player_code`, default avatar), and a `player_session`, then sets the cookie.
 - Read endpoints without a session return empty progress, never an error, and never create a player.
 - `GET /api/v1/me` returns `{ playerId, kind, profile, streak }` or `204` with no session.
-- Generated usernames are the default until PRD §18 "Guest profiles" is decided; the player can change it.
+- ~~Generated usernames are the default until PRD §18 "Guest profiles" is decided; the player can change it.~~ **Decided:** usernames are generated (adjective + noun + 2–4 digits from curated, profanity-checked word lists) and editable via `PATCH /me/profile`. Edits pass a blocklist and reserved-word check (`admin`, `top10`, staff names), the existing length and case-insensitive uniqueness constraints (ADR-0011), and the rate limit in §4. Visibility to other players is decided with social privacy (PRD §18).
 
 ### 2. Session cookie
 
@@ -59,6 +61,7 @@ Lazy creation still meets the PRD's intent: identity, profile and session are cr
 - Lookups by `token_hash` (unique index). Expired or revoked rows are rejected and cleared by a daily job.
 - One player can have many sessions (one per browser). `DELETE /api/v1/session` revokes the current one.
 - **Same origin is required.** The SPA and `/api/v1` are served from one origin (ADR-0008 §3). Safari's tracking prevention can cap cookies set by a server that appears third-party to the page (for example a CNAME to a different IP range) to 7 days. A same-origin reverse proxy avoids that; **verify on the chosen host with a real Safari device in M5c.**
+- **Second transport (ADR-0013 §3).** `player_session.transport` is `cookie` or `bearer`. Bearer sessions use the same token format and hash, are sent as `Authorization: Bearer`, are created explicitly by `POST /api/v1/sessions { transport: 'bearer' }`, and are stored by native apps in OS secure storage. When `Authorization` is present, cookies are ignored. The column ships in M5c; the bearer path is built only after the native gate. Bearer for native is an inference from Capacitor's cross-site origin, not official guidance.
 
 ### 3. CSRF and CORS
 
@@ -67,7 +70,7 @@ Defence in depth, no CSRF token needed:
 1. `SameSite=Lax` cookie.
 2. All unsafe methods require `Content-Type: application/json` (cross-origin JSON forces a CORS preflight, which the API does not grant).
 3. All unsafe methods require `Sec-Fetch-Site: same-origin` when present, otherwise an `Origin` equal to `PUBLIC_ORIGIN`. Requests with neither are rejected.
-4. No CORS headers at all (same origin). If a separate API origin is ever required, it must be same-site, with an explicit allowlist and `credentials: true`, in a new ADR.
+4. No CORS headers at all for web (same origin). ~~If a separate API origin is ever required, it must be same-site, with an explicit allowlist and `credentials: true`, in a new ADR.~~ **Native exception (ADR-0013 §3):** CORS allowlist for `NATIVE_ORIGINS` only, without `Allow-Credentials`, bearer only. A cookie-authenticated request carrying a native `Origin` is rejected. Bearer requests skip checks 1 and 3 (no ambient credential) but keep check 2.
 
 Existing CSP (`default-src 'self'`, `script-src 'self'`) stays the primary XSS control.
 
@@ -82,15 +85,24 @@ Existing CSP (`default-src 'self'`, `script-src 'self'`) stays the primary XSS c
 | `POST /rounds/:id/actions` | 60 / min / player (a round needs ≤ ~15) |
 | `POST /me/import` | 5 / day / player |
 | `PATCH /me/profile` | 20 / hour / player |
+| `POST /sessions` (bearer guest creation, native) | 10 / hour / IP |
+| `POST /me/transfer` (device transfer code) | 5 / hour / player |
+| `POST /session/claim` | 10 / hour / IP; codes single-use, 10 min TTL |
+| `POST /me/push-subscriptions` | 10 / day / player |
+| Magic-link request (post-MVP) | 5 / hour / email address and 20 / hour / IP |
+| OAuth / magic-link callback (post-MVP) | 20 / hour / IP |
 | Everything else | 300 / min / IP |
 
-- MVP store: in memory, per instance. With N instances the effective limit is N×; accepted while N ≤ 2. Move to a Postgres-backed or Redis store when scaling beyond that (two-way door).
+All values are **estimates** to tune with beta data. The late-answer grace (2 s, ADR-0010) is separate from rate limiting.
+
+- MVP store: in memory, per instance. With N instances the effective limit is N×; accepted while N ≤ 2, backed by coarse per-IP WAF rules at the CDN. From ADR-0012 Stage 2: a managed Redis-compatible store, used for rate limits only (two-way door).
 - Daily one-attempt is enforced by a database constraint (ADR-0011), never by rate limits.
 - **Known limitation:** clearing cookies creates a new guest who can replay today's Daily after seeing the answers. Harmless without leaderboards; Daily leaderboards (post-MVP) need a mitigation (for example registered-only eligibility or first-attempt-per-device signals) in their own ADR.
 
 ### 5. Optional registration later (design reserved, not built in MVP)
 
 - An `account` table (`player_id`, `provider`, `provider_subject`, unique on `(provider, provider_subject)`) attaches credentials to the **current** player. The player id never changes.
+- **Providers decided (post-MVP):** email magic link, Sign in with Apple, Google. Apple is offered wherever Google is (App Store 4.8, ADR-0013 §5). Magic links are single-use, short-lived (≤ 15 min, **estimate**), stored hashed, and open the app via Universal/App Links in native builds. The transactional email provider (EU region) and native sign-in mechanics are chosen in the registration ADR (new runtime dependencies). Registered players get a web deletion page `/account/delete` (Google Play requirement).
 - Linking when the credential is new: insert `account`, set `player.kind = 'registered'`, in one transaction.
 - Linking when the credential already belongs to another player (signed up on device A, now a guest on device B): sign in as A, then offer to merge B into A in one serialisable transaction. Merge rules: rounds move to A; for a Daily `(date, difficulty)` held by both, keep the earlier `started_at` and mark the other `superseded`; recompute daily progress and streak from rounds; mark B `merged_into = A`. Details in a future ADR with the provider choice.
 
@@ -119,12 +131,18 @@ Existing CSP (`default-src 'self'`, `script-src 'self'`) stays the primary XSS c
 | Username, avatar | Personal if the player uses their real name | Life of the player |
 | Rounds, answers (free text) | Gameplay data, may contain anything the player typed | Life of the player |
 | IP address, user agent | Personal data | **Not stored in the DB.** Request logs only, 30 days (**estimate**, set with the hosting/logging vendor) |
+| Push subscription endpoint and keys (M7) | Personal data | Until unsubscribed, rejected by the push service (`404`/`410`), or player deletion |
 
-- The session cookie is **strictly necessary**, so it needs no consent banner under UK PECR / EU ePrivacy. Analytics must be cookieless or behind consent (open question).
+- **Residency (decided):** database, backups, logs and analytics are stored in one EU region (ADR-0012). UK→EEA transfer relies on UK adequacy regulations (confirm in the legal review).
+- The session cookie is **strictly necessary**, so it needs no consent banner under UK PECR / EU ePrivacy. ~~Analytics must be cookieless or behind consent (open question).~~ **Decided:** analytics is cookieless and EU-hosted, with gameplay KPIs computed from our own database (ADR-0008 §9). Whether pseudonymous server-side events need consent is in the legal review.
 - `GET /api/v1/me/export`: JSON of profile, rounds, answers, daily progress and streak (data portability / subject access).
-- `DELETE /api/v1/me`: hard delete in one transaction; `ON DELETE CASCADE` from `player` removes sessions, profile, rounds, answers, progress and streak. Clears the cookie. Logs age out. Aggregated, anonymised analytics are kept.
+- `DELETE /api/v1/me`: hard delete in one transaction; `ON DELETE CASCADE` from `player` removes sessions, profile, rounds, answers, progress, streak and push subscriptions, and enqueues deletion of the pseudonymous id at the analytics vendor. Clears the cookie (or revokes the bearer token). Logs age out. Aggregated, anonymised analytics are kept. Available in-app on every platform (App Store 5.1.1(v), Google Play).
 - **Inactive guests:** a guest whose last session use is older than 400 days can no longer hold a valid cookie, so the data is unreachable; a monthly job deletes it.
-- Children's data, lawful basis wording and the privacy notice need a legal review once the GDPR region is confirmed (open question).
+- Children's data, lawful basis wording and the privacy notice need a legal review before public launch (region now decided).
+
+### 8. Device transfer code (added 2026-12-08)
+
+For a guest moving between Safari and an installed iOS web app (which may not share cookies, *unconfirmed*) or, later, to a native app: `POST /api/v1/me/transfer` returns a single-use code (8 Crockford base32 chars, 10-minute TTL, stored hashed); `POST /api/v1/session/claim { code }` on the other device creates a new session (cookie or bearer) for the same player and rotates nothing else. Built in M7 only if the device test confirms the need (ADR-0013 §1).
 
 ## Consequences
 

@@ -1,7 +1,7 @@
 # Top 10 Trivia
 ## Product Requirements Document (PRD)
 
-**Version:** 1.1  
+**Version:** 1.2  
 **Status:** Product baseline with confirmed gameplay decisions  
 **Product:** Top 10 Trivia  
 **Document purpose:** Define the product vision, gameplay, functional requirements, user experience, technical expectations and MVP scope.
@@ -10,6 +10,7 @@
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.2 | 2026-12-08 | Hosting pattern (container platform + managed PostgreSQL, one EU region, CDN, vendor open), scale target (10k DAU at launch, path to 1M), UK GDPR with EU residency, PWA first then Android/iOS via Capacitor, cookieless EU-hosted analytics, generated editable usernames, registration providers (email magic link, Apple, Google; post-MVP), 2 s late-answer grace, AI-drafted content with human approval. See §12.1, §12.2, §12.3, §18 and ADR-0012 to ADR-0014. |
 | 1.1 | 2026-12-08 | Per-difficulty round timers (Easy 120 s, Medium 90 s, Hard 60 s; Mixed Unlimited 90 s) replace the global 60-second timer. Skip-and-return to skipped questions while time remains; answered questions locked. End round action. Relaxed (untimed) mode for Unlimited only. Daily reset confirmed at midnight Europe/London for all players. Daily difficulties playable in any order. Word order and abbreviations matched through curated aliases only. Content types limited to objective and data-dependent. Question quality checklist referenced. Backend direction decided: Node.js + TypeScript modular monolith with PostgreSQL (hosting still open). See §3, §5.1, §8, §12.1, §18. |
 | 1.0 | — | Initial product baseline. |
 
@@ -705,20 +706,20 @@ The initial technical direction is:
 
 | Layer | Proposed technology |
 |---|---|
-| Frontend | React + TypeScript |
+| Frontend | React + TypeScript, delivered as a **PWA first**; Android and iOS store apps later via Capacitor behind a decision gate (decided v1.2, ADR-0013) |
 | Build tooling | Vite |
 | UI | Component-based responsive design system |
 | State management | Lightweight client state management |
 | Backend | Node.js + TypeScript API (decided) |
 | Database | PostgreSQL (decided) |
-| Authentication | Guest sessions initially, optional registered authentication |
-| Hosting | Cloud-hosted application and database |
-| Analytics | Product analytics and event tracking |
+| Authentication | Guest sessions (cookie on web, bearer token in native builds); registration post-MVP with email magic link, Sign in with Apple and Google (decided v1.2, ADR-0009, ADR-0013) |
+| Hosting | Regional container platform + managed PostgreSQL in one EU region, CDN in front on one hostname (pattern decided v1.2, ADR-0012; vendor open) |
+| Analytics | Cookieless, EU-hosted client funnels plus gameplay KPIs computed from our own database (decided v1.2, ADR-0008 §9; vendor open) |
 | Testing | Unit, integration and end-to-end testing |
 
 **Decided (v1.1):** the backend is a Node.js + TypeScript **modular monolith** with PostgreSQL. It reuses the pure TypeScript domain from the prototype (scoring, answer matching, round state machine, daily key and selection) on the server, so client and server rules cannot drift.
 
-The hosting provider remains subject to a separate technical decision.
+**Decided (v1.2):** design for **10,000 daily active players at launch** with a staged path to **1,000,000** (ADR-0012): one Postgres primary with HA, horizontal stateless API instances, components such as a pooler, worker process, read replicas and table partitioning added only when measured triggers fire. Player data stays in one EU region (UK GDPR, EU residency).
 
 ## 12.2 Core backend modules
 
@@ -734,6 +735,10 @@ The hosting provider remains subject to a separate technical decision.
 - Challenge invitations.
 - Leaderboards.
 - Analytics and reporting.
+- Notifications (Web Push for the installed PWA; native push later).
+- Background jobs (expiry sweeper, analytics forwarding, reminders, aggregation).
+
+Content authoring is **offline tooling**, not a backend module: AI drafts, an automated verification pipeline and a local review app produce the question files that the import publishes (ADR-0014).
 
 ## 12.3 Core data entities
 
@@ -755,6 +760,9 @@ The hosting provider remains subject to a separate technical decision.
 | LeaderboardEntry | Period-specific leaderboard result |
 | Achievement | Achievement definitions |
 | PlayerAchievement | Earned achievements |
+| DailyAttempt | One attempt per player, Daily date and difficulty (ADR-0012) |
+| PushSubscription | Opted-in reminder delivery per device (ADR-0013) |
+| Entitlement | Future paid features from App Store, Google Play or web, provider-neutral (ADR-0013) |
 
 ## 12.4 Backend authority
 
@@ -973,15 +981,32 @@ The following items still require decisions before or during implementation.
 |---|---|
 | Branding | Final logo, typography and visual identity |
 | Categories | Which categories launch initially? |
-| Question library | How many verified questions are required for launch? |
+| Question library | ~~How many verified questions are required for launch?~~ Recommended: 540 verified for closed beta, 1,080 for public launch (ADR-0014 §8); confirm |
 | Difficulty | How should Easy, Medium and Hard be objectively differentiated? (Round durations are decided; content criteria are not.) |
-| Guest profiles | Should usernames be mandatory or automatically generated? |
-| Authentication | Which registration providers should be supported? |
 | Social privacy | Are player profiles public by default or private by default? |
 | Leaderboards | Should Unlimited leaderboards rank by total points or average score as well? |
-| Monetisation | Advertising, premium subscription or both? |
-| Content operations | What editorial interface is required to approve and publish questions? |
-| Hosting | Which cloud provider hosts the API and PostgreSQL? |
+| Monetisation | Advertising, premium subscription or both? (In store apps, subscriptions and ad removal must use App Store / Play billing, ADR-0013 §5) |
+| Hosting vendor | Which provider implements the ADR-0012 pattern in an EU region? |
+| Analytics vendor | PostHog Cloud EU (recommended) or Plausible EU, both cookieless (ADR-0008 §9) |
+| Content corrections | If a played Daily is found wrong: correction note without rescoring (recommended) or rescoring? |
+| Unlimited history retention | Keep per-answer detail forever, or compact rounds older than 12 months to a summary (recommended at scale, ADR-0012 §5)? |
+| Push scope | Daily reminder and streak-at-risk only (recommended), or more types? |
+| Legal review | Lawful basis, age and children's data, consent for pseudonymous server-side analytics, UK→EEA transfer, database rights on sourced rankings |
+| Native apps | Go/no-go at the decision gate (ADR-0013 §6) |
+
+### Closed in v1.2
+
+| Area | Decision |
+|---|---|
+| Guest profiles | Usernames generated automatically and editable, with blocklist and uniqueness checks (ADR-0009 §1) |
+| Authentication | Email magic link, Sign in with Apple and Google, post-MVP; Apple offered wherever Google is (ADR-0009 §5) |
+| Content operations | AI drafts, automated verification, owner reviews and approves in a local review app, immutable publish (ADR-0014) |
+| Hosting (pattern) | Regional container platform + managed PostgreSQL in one EU region, CDN on one hostname; vendor open (ADR-0012) |
+| Scale | 10k DAU at launch, staged design to 1M DAU (ADR-0012) |
+| Data protection | UK GDPR; player data resident in the EU (ADR-0009 §7) |
+| Platforms | PWA first; Android and iOS via Capacitor after a decision gate (ADR-0013) |
+| Analytics approach | Cookieless and EU-hosted; gameplay KPIs from our own database (ADR-0008 §9) |
+| Late answers | Submissions received up to 2 s after the deadline are accepted, at most one per round (ADR-0010 §3) |
 
 ### Closed in v1.1
 

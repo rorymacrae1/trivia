@@ -1,6 +1,8 @@
 # ADR-0011: MVP data model (PostgreSQL)
 
-Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §12.3, §12.5 (MVP entities only) · Builds on: [ADR-0001](0001-question-data-schema.md) (question schema v2), [ADR-0007](0007-daily-reset-europe-london-and-any-order.md) §6 · Related: [ADR-0008](0008-backend-architecture.md), [ADR-0009](0009-guest-identity-and-sessions.md), [ADR-0010](0010-server-authoritative-rounds.md)
+Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §12.3, §12.5 (MVP entities only) · Builds on: [ADR-0001](0001-question-data-schema.md) (question schema v2), [ADR-0007](0007-daily-reset-europe-london-and-any-order.md) §6 · Related: [ADR-0008](0008-backend-architecture.md), [ADR-0009](0009-guest-identity-and-sessions.md), [ADR-0010](0010-server-authoritative-rounds.md) · Amended by: [ADR-0012](0012-scale-and-capacity.md), [ADR-0013](0013-pwa-and-native-path.md), [ADR-0014](0014-content-editorial-workflow.md)
+
+> **Amendment 2026-12-08 (PRD v1.2).** See "Amendments for scale, PWA and editorial" at the end of Tables: `player_session.transport`/`client`, new `daily_attempt`, `round_action` partitioned weekly from the first migration, `job`, `push_subscription` (M7), `question.provenance`, a maintenance role, and staged indexes and partitions.
 
 ## Context
 
@@ -207,7 +209,7 @@ Versioned vs mutable follows ADR-0001: a change to prompt, rank hint, ranking, a
 | `round` | `id`, `player_id`, `mode` (`daily`, `unlimited`), `daily_date NULL`, `difficulty` (+`mixed`), `timing` (`timed`, `relaxed`), `categories text[]`, `duration_ms NULL`, `started_at`, `ends_at NULL`, `finished_at NULL`, `last_action_at`, `status` (`playing`, `finished`, `abandoned`), `end_reason NULL` (`completed`, `expired`, `ended`), `current_position`, `score NULL`, `source` (`live`, `import`), `source_round_ref NULL`, `leaderboard_eligible bool`, `start_idempotency_key uuid NULL` | `CHECK ((mode = 'daily') = (daily_date IS NOT NULL))`; `CHECK (mode <> 'daily' OR (timing = 'timed' AND difficulty <> 'mixed'))`; `CHECK ((timing = 'relaxed') = (duration_ms IS NULL) AND (duration_ms IS NULL) = (ends_at IS NULL))`; `CHECK (ends_at IS NULL OR ends_at = started_at + duration_ms * interval '1 ms')`; `CHECK (status = 'playing' OR (finished_at IS NOT NULL AND end_reason IS NOT NULL AND score IS NOT NULL))`; `CHECK (score BETWEEN 0 AND 60)`; **`UNIQUE (player_id, daily_date, difficulty) WHERE mode = 'daily' AND source = 'live'`** (one attempt); `UNIQUE (player_id, start_idempotency_key)`; `UNIQUE (player_id, source_round_ref) WHERE source = 'import'`; index `(player_id, started_at DESC) WHERE status = 'finished'` (history); index `(ends_at) WHERE status = 'playing'` (sweeper); index `(last_action_at) WHERE status = 'playing' AND timing = 'relaxed'` |
 | `round_question` | `round_id`, `position` 0–5, `question_id`, `content_version` | PK `(round_id, position)`; FK → `question_version`; `UNIQUE (round_id, question_id)`; index `(question_id)` for content analytics |
 | `round_answer` | `round_id`, `position`, `status` (`unanswered`, `skipped`, `answered`), `skips`, `last_skip_at_ms`, `input text NULL`, `result_kind NULL` (`ranked`, `extra`, `none`, `ambiguous`, `skipped`, `unanswered`), `matched_rank NULL`, `via NULL` (`exact`, `alias`, `fuzzy`), `points`, `at_ms NULL`, `answered_at NULL` | PK `(round_id, position)` FK → `round_question`; `CHECK points BETWEEN 0 AND 10`; `CHECK length(input) <= 200`; `CHECK ((status = 'answered') = (input IS NOT NULL))`; answered is terminal: updates use `WHERE status <> 'answered'` and a trigger rejects changing an answered row |
-| `round_action` | `id bigserial`, `round_id`, `idempotency_key`, `type`, `position`, `request_hash bytea`, `received_at`, `outcome` (`applied`, `grace`, `rejected_late`, `noop`, `stale`), `response jsonb NULL` | `UNIQUE (round_id, idempotency_key)`; `response` nulled after 30 days by a job (**estimate**) |
+| `round_action` | `id bigserial`, `round_id`, `idempotency_key`, `type`, `position`, `request_hash bytea`, `received_at`, `outcome` (`applied`, `grace`, `rejected_late`, `noop`, `stale`), `response jsonb NULL` | ~~`UNIQUE (round_id, idempotency_key)`; `response` nulled after 30 days by a job (**estimate**)~~ Superseded: weekly partitions, see Amendments below |
 
 **Progress**
 
@@ -216,13 +218,30 @@ Versioned vs mutable follows ADR-0001: a change to prompt, rank hint, ranking, a
 | `daily_progress` | `player_id`, `daily_date`, `easy_round_id`, `easy_score`, `medium_round_id`, `medium_score`, `hard_round_id`, `hard_score` (all `NULL` = not played), `played_count GENERATED`, `total_score GENERATED` (sum of non-null), `first_finished_at`, `updated_at` | PK `(player_id, daily_date)`; `CHECK` each score `BETWEEN 0 AND 60`; FKs to `round`; only `source = 'live'` rounds are written here |
 | `player_streak` | `player_id`, `current_length`, `current_end_date NULL`, `longest_length`, `longest_end_date NULL`, `updated_at` | PK `player_id`; `CHECK longest_length >= current_length` |
 
+**Amendments for scale, PWA and editorial (2026-12-08)**
+
+| Table | Change | Milestone | Why |
+|---|---|---|---|
+| `player_session` | Add `transport text NOT NULL DEFAULT 'cookie' CHECK IN ('cookie','bearer')`, `client text NOT NULL DEFAULT 'web' CHECK IN ('web','ios','android')`, `app_version text NULL` | M5c | One session model for web and native (ADR-0013 §3); added before the table is large |
+| `daily_attempt` (new, progress module) | `player_id`, `daily_date`, `difficulty`, `round_id` FK → `round`, `claimed_at` | M5d | PK `(player_id, daily_date, difficulty)` is the one-attempt guard that survives partitioning of `round` (ADR-0012 §5). `ON DELETE CASCADE` from `player`. Only `source = 'live'` rounds claim |
+| `round_action` | **`PARTITION BY RANGE (received_at)`, weekly**, from its first migration. PK `(id, received_at)`. `UNIQUE (round_id, idempotency_key)` becomes a non-unique index `(round_id, idempotency_key)`; uniqueness is enforced under the round row lock (ADR-0010 §3). Retention: drop partitions older than 5 weeks (replaces nulling `response` after 30 days). Stage 2: stop storing `response` | M5d | Volume (ADR-0012 §2) and bloat-free retention |
+| `job` (new, platform) | `id bigserial`, `kind`, `payload jsonb`, `dedupe_key text UNIQUE NULL`, `run_at`, `attempts`, `locked_until NULL`, `last_error NULL`, `created_at` | M5e | Transactional outbox and background work (ADR-0012 §6). Index `(run_at) WHERE locked_until IS NULL`. Completed jobs deleted; failures kept 14 days |
+| `push_subscription` (new, identity) | `id uuid`, `player_id` FK cascade, `platform` (`webpush`, `apns`, `fcm`), `endpoint text`, `p256dh`, `auth` (webpush), `reminder_hour smallint NULL` (London), `streak_reminder bool`, `created_at`, `last_success_at` | M7 | ADR-0013 §2. `UNIQUE (endpoint)`; index `(reminder_hour) WHERE reminder_hour IS NOT NULL` |
+| `transfer_code` (new, identity, conditional) | `code_hash bytea PK`, `player_id` FK cascade, `expires_at`, `used_at NULL` | M7 | ADR-0009 §8, only if the iOS device test shows separate cookie jars |
+| `question` | Add `provenance jsonb NULL` (editorial, not in `content_hash`) | M5b | ADR-0014 §6 |
+| `round` | Add index `(finished_at) WHERE status <> 'playing'` | M5e | Watermark for nightly analytics export and aggregation jobs |
+| `daily_progress` | Index `(daily_date, total_score DESC)` | With leaderboards | Global top-N (ADR-0012 §7) |
+
+Staged partitioning (ADR-0012 §5, not built now): `round`, `round_question`, `round_answer` by UUIDv7 `round_id` range (monthly) and `daily_attempt`, `daily_progress` by `daily_date`, each when the table passes ~500M rows or autovacuum falls behind. When `round` is partitioned, its partial unique Daily index is dropped; `daily_attempt` keeps the guarantee.
+
 ### Database roles
 
 | Role | Rights |
 |---|---|
 | `t10_owner` | Owns the schema; runs migrations only |
 | `t10_content` | `INSERT` on content and daily tables; `UPDATE` on `question` editorial columns and `current_version`; used by the import step |
-| `t10_app` | `SELECT` on content and daily tables; `SELECT, INSERT, UPDATE, DELETE` on identity, play and progress tables; no DDL, no `TRUNCATE` |
+| `t10_app` | `SELECT` on content and daily tables; `SELECT, INSERT, UPDATE, DELETE` on identity, play, progress and `job` tables; no DDL, no `TRUNCATE` |
+| `t10_maint` | Create and drop `round_action` partitions only; used by the deploy step (creates 8 weeks ahead) and a weekly maintenance job. Whether the managed host offers `pg_partman` is *unconfirmed*; the plain-SQL job works without it |
 
 Insert-only triggers (`BEFORE UPDATE OR DELETE ... RAISE EXCEPTION`) back up the grants, so even the owner can't silently rewrite published content.
 
@@ -248,11 +267,11 @@ Insert-only triggers (`BEFORE UPDATE OR DELETE ... RAISE EXCEPTION`) back up the
 
 - CI runs the import with `--dry-run` against a freshly migrated database on every PR (ADR-0008 §7). The deploy pipeline runs it for real after migrations.
 - Rounds pin `(question_id, content_version)`, so new versions never change past results or a published Daily.
-- The JSON files remain the editorial source until an editorial tool exists (PRD §18); that tool must call the same import service, not write tables directly.
+- The JSON files remain the editorial source; the local review tool (ADR-0014) writes those files, never the tables, and publishing still goes through this import.
 
 ### Volume (estimate)
 
-At 10,000 daily players × 4 rounds (**assumption**): ~40k `round`, ~240k `round_answer`, ~240k `round_question` and ~400k `round_action` rows per day. A single Postgres instance handles this for the MVP horizon; revisit partitioning `round_action` by month past ~100M rows.
+At 10,000 daily players × 4 rounds (**assumption**): ~40k `round`, ~240k `round_answer`, ~240k `round_question` and ~400k `round_action` rows per day. A single Postgres instance handles this for the MVP horizon. Growth to 1M DAU, partition triggers and retention are in [ADR-0012](0012-scale-and-capacity.md) §2 and §5.
 
 ## Consequences
 

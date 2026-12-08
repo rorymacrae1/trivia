@@ -1,6 +1,8 @@
 # ADR-0010: Server-authoritative rounds
 
-Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §3.4, §3.5, §5, §11.2, §12.4, §12.5 · Builds on: [ADR-0006](0006-difficulty-timers-and-skip-return.md) (reducer), [ADR-0007](0007-daily-reset-europe-london-and-any-order.md) (daily key), [ADR-0002](0002-answer-matching.md) (matching), [ADR-0005](0005-answer-feedback.md) (feedback chip) · Related: [ADR-0011](0011-data-model.md)
+Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §3.4, §3.5, §5, §11.2, §12.4, §12.5 · Builds on: [ADR-0006](0006-difficulty-timers-and-skip-return.md) (reducer), [ADR-0007](0007-daily-reset-europe-london-and-any-order.md) (daily key), [ADR-0002](0002-answer-matching.md) (matching), [ADR-0005](0005-answer-feedback.md) (feedback chip) · Related: [ADR-0011](0011-data-model.md) · Amended by: [ADR-0012](0012-scale-and-capacity.md)
+
+> **Amendment 2026-12-08 (PRD v1.2).** Grace of 2 s confirmed by the user (still config, §3). For scale (ADR-0012): the Daily attempt is claimed in `daily_attempt` (§2); the round row lock is taken **before** the idempotency lookup because `round_action` is time-partitioned (§3); finalisation enqueues jobs (§5); content and reveal payloads can be served by capability URL from Stage 2 (§8).
 
 ## Context
 
@@ -57,7 +59,7 @@ All mutating calls require an `Idempotency-Key` header (UUID).
 In one transaction:
 
 1. `now = clock.now()` (server). For Daily, `dateKey = dailyKeyFromInstant(now)`; the client never sends a date. The challenge for `(dateKey, difficulty)` must be published, else `409 daily_not_published`.
-2. Daily: insert the `round` row; the partial unique index on `(player_id, daily_date, difficulty)` (ADR-0011) makes a second attempt impossible. On conflict, return the existing round: `200` with its `RoundView` if still playing (resume), or `409 daily_already_played` with its results link if finished.
+2. Daily: insert the `round` row and claim `daily_attempt (player_id, daily_date, difficulty, round_id)` in the same transaction; its primary key (and, until play tables are partitioned, the partial unique index on `round`, ADR-0011) makes a second attempt impossible. On conflict, return the existing round: `200` with its `RoundView` if still playing (resume), or `409 daily_already_played` with its results link if finished.
 3. Unlimited: pick 6 questions with `selectUnlimited` (domain), excluding questions served to this player in their last 50 rounds (**estimate**), topping up when the pool is small (as `pickUnlimited` does today).
 4. `durationMs = relaxed ? null : durationFor(difficulty)`, `endsAt = now + durationMs`. Both stored; never recomputed from the table later.
 5. Insert 6 `round_question` rows pinning `(question_id, content_version)` (Daily copies them from `daily_challenge_question`), and 6 `round_answer` rows with `status = 'unanswered'`.
@@ -102,8 +104,8 @@ Body: `{ type: 'SUBMIT', position, text } | { type: 'SKIP', position } | { type:
 
 Server algorithm, in one transaction:
 
-1. Look up `(round_id, idempotency_key)` in `round_action`. Found with the same request hash → return the stored response. Found with a different hash → `422 idempotency_key_reused`.
-2. `SELECT ... FOR UPDATE` the round (serialises actions per round; contention is one player).
+1. `SELECT ... FOR UPDATE` the round (serialises actions per round; contention is one player). Ownership check: not the session's player → `404`.
+2. Look up `(round_id, idempotency_key)` in `round_action` (partitions with `received_at ≥ round.started_at`). Found with the same request hash → return the stored response. Found with a different hash → `422 idempotency_key_reused`. The lock in step 1 makes this check-then-insert safe without a cross-partition unique index (ADR-0012 §5).
 3. Rebuild `RoundState` from `round` + `round_answer` + pinned question versions (immutable, cached in process).
 4. If `position !== state.current` → `409 stale_position` with the fresh `RoundView` (two tabs, or a lost response). The client adopts it.
 5. Let `t = clock.now()` (receive time) and `deadline = endsAt`:
@@ -115,7 +117,7 @@ Server algorithm, in one transaction:
 6. Persist the changed slots, `current`, `status`, `end_reason`, `finished_at`, `score`, `last_action_at`, and the `round_action` row with its response.
 7. If the round finished: run **finalisation** (§5) in the same transaction.
 
-**`SUBMIT_GRACE_MS = 2000`. This is an estimate**: it should cover p99 client→server latency on mobile networks plus retry. Validate with beta telemetry (count of grace-accepted submits and their lateness) and tune; it is config, a two-way door.
+**`SUBMIT_GRACE_MS = 2000`, confirmed by the user (2026-12-08); the value remains an estimate**: it should cover p99 client→server latency on mobile networks plus retry. Validate with beta telemetry (count of grace-accepted submits and their lateness) and tune; it is config, a two-way door.
 
 - Matching (`matchAnswer`) runs only on the server, against the pinned `content_version`. Input is trimmed and limited to 200 characters (`422` above that).
 - `atMs` for a record is `min(t, deadline) − startedAt`, as the reducer already clamps.
@@ -139,6 +141,7 @@ Server algorithm, in one transaction:
 2. Daily only (`status = 'finished'`, any `end_reason`): upsert `daily_progress(player_id, daily_date)` setting that difficulty's score and round id. Columns stay `NULL` for unplayed difficulties ("Not played", never 0).
 3. Daily only: recompute the streak (§6).
 4. Idempotent by construction: finalisation runs only on the `playing → finished` transition, which the row lock serialises.
+5. Insert `job` rows (ADR-0012 §6) for `round_finished` analytics (ADR-0008 §9) and, when those features exist, leaderboard aggregation and achievements. Jobs carry a `dedupe_key` of `round_id:kind`, so a retried finalisation can't enqueue twice.
 
 ### 6. Streaks by London date
 
@@ -161,6 +164,7 @@ Server algorithm, in one transaction:
 
 - Pre-finish responses contain only prompt, rank hint, category and the player's own feedback. Response schemas in `packages/contracts` have no answer fields, and Fastify serialises against them, so extra fields are stripped.
 - `GET /rounds/:id/results` returns the ADR-0005 reveal (ranked list with values, extras, methodology, effective date, sources, explanation) only when `status = 'finished'`.
+- From ADR-0012 Stage 2, `RoundView` adds an optional `contentUrl` and results add `revealUrl`: unguessable capability URLs to immutable, CDN-cached payloads that are only ever returned after start (prompts) or after finish (reveal). Additive within `/api/v1`; inline fields remain.
 - The web bundle in API mode does not include `questions.seed.json` (lint boundary + a build check that greps the output for a sample of canonical answers).
 - Fitness test: an integration test plays rounds through every action path and asserts no pre-finish response contains any canonical or alias string other than the player's own matched entry.
 - The feedback chip reveals the rank of the player's own answer only (ADR-0005). Probing across many guests to learn a Daily's answers remains possible; it matters only for leaderboards (ADR-0009 §4).
@@ -173,7 +177,7 @@ sequenceDiagram
   participant A as API
   participant D as Postgres
   C->>A: POST /rounds/:id/actions SUBMIT(pos=4,"Brazil") Idempotency-Key k1
-  A->>D: BEGIN, check round_action(k1), SELECT round FOR UPDATE
+  A->>D: BEGIN, SELECT round FOR UPDATE, check round_action(k1)
   Note over A: t = deadline + 800 ms (within 2 s grace)
   A->>A: reducer EXPIRE(now=deadline, draft="Brazil") with matchAnswer
   A->>D: UPDATE round_answer and round (finished, expired), upsert daily_progress, recompute player_streak, INSERT round_action(k1)
@@ -197,7 +201,7 @@ sequenceDiagram
 2. Start after finishing → `409 daily_already_played`; after expiry by the sweeper → same.
 3. `SUBMIT` at `deadline − 1 ms`, `+1 ms`, `+grace`, `+grace + 1 ms` → scored, scored and finalised, scored and finalised, rejected with `round_expired`.
 4. Two late `SUBMIT`s within grace → only the first scores.
-5. Same `Idempotency-Key` replayed → identical response, one `round_action` row; same key with a different body → `422`.
+5. Same `Idempotency-Key` replayed → identical response, one `round_action` row; same key with a different body → `422`. Includes a replay that lands in the next weekly `round_action` partition.
 6. `stale_position` returns the fresh view; two tabs converge.
 7. Sweeper: Daily → finished/expired with progress and streak updated; Unlimited → abandoned, absent from history; two sweeper instances never double-finalise.
 8. Streak: rounds finishing out of date order, DST transition dates, gap of one day, imported rounds ignored.

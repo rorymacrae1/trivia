@@ -1,6 +1,8 @@
 # ADR-0008: Backend architecture (Node.js + TypeScript modular monolith, PostgreSQL)
 
-Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §11, §12, §15 · Related: [ADR-0009](0009-guest-identity-and-sessions.md), [ADR-0010](0010-server-authoritative-rounds.md), [ADR-0011](0011-data-model.md)
+Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §11, §12, §15 · Related: [ADR-0009](0009-guest-identity-and-sessions.md), [ADR-0010](0010-server-authoritative-rounds.md), [ADR-0011](0011-data-model.md) · Amended by: [ADR-0012](0012-scale-and-capacity.md) (hosting pattern, scale), [ADR-0013](0013-pwa-and-native-path.md) (native clients), [ADR-0014](0014-content-editorial-workflow.md) (editorial tooling)
+
+> **Amendment 2026-12-08 (PRD v1.2).** Hosting pattern decided: regional container platform + managed Postgres in one EU region, CDN in front on one hostname (ADR-0012); vendor still open. That closes the Fastify-vs-Hono question below in favour of Fastify. Changes in this ADR: §3 (native CORS exception), §4 (new config keys), new §9 (product analytics), consequences.
 
 ## Context
 
@@ -16,7 +18,7 @@ The domain is already server-ready: no React, DOM, `Date.now()` or storage; its 
 | Answer acknowledgement (PRD §11.1) | p95 `POST /rounds/:id/actions` < 500 ms end to end; server budget p95 < 150 ms (**estimate**, validate in beta) |
 | No rule drift | One copy of matching, scoring, round reducer, daily key, used by web and API |
 | Team size | 1–2 developers plus agents: few moving parts, one deployable, one database |
-| Hosting is open | Nothing in the code may assume a specific cloud; must run as a plain Node process in a container |
+| Hosting: container platform + managed Postgres, EU region, vendor open (ADR-0012) | Nothing in the code may assume a specific cloud; must run as a plain Node process in a container |
 | Testability | Real Postgres in integration tests; injectable clock everywhere |
 
 ## Options considered
@@ -34,7 +36,7 @@ The domain is already server-ready: no React, DOM, `Date.now()` or storage; its 
 | Edge/serverless portability | Weak | **Strong** (Workers, Deno, Bun, Lambda) | Weak |
 | Ecosystem (cookie, rate limit, helmet) | Official plugins | Middleware, smaller | Largest, uneven quality |
 
-Fastify fits a long-running Node process talking to Postgres, which is what server-authoritative rounds need (transactions and row locks on every action). Hono's main advantage is edge portability; edge runtimes add a network hop to a regional Postgres on every action, which works against the latency budget. **If hosting lands on an edge/Workers platform (open question 1), revisit in favour of Hono.** Handlers stay thin (parse → call module service → map result), so the switch costs the routing layer only (two-way door with a modest cost).
+Fastify fits a long-running Node process talking to Postgres, which is what server-authoritative rounds need (transactions and row locks on every action). Hono's main advantage is edge portability; edge runtimes add a network hop to a regional Postgres on every action, which works against the latency budget. ~~If hosting lands on an edge/Workers platform (open question 1), revisit in favour of Hono.~~ **Closed (ADR-0012): container platform, Fastify stays.** Handlers stay thin (parse → call module service → map result), so the switch costs the routing layer only (two-way door with a modest cost).
 
 ### Database access
 
@@ -123,7 +125,8 @@ flowchart LR
 
 ### 3. API contract
 
-- Base path **`/api/v1`**, served **same origin** as the SPA (host rewrite or reverse proxy), so the session cookie is first-party and the CSP `connect-src 'self'` holds (ADR-0009).
+- Base path **`/api/v1`**, served **same origin** as the SPA (CDN path routing, ADR-0012 §1), so the session cookie is first-party and the CSP `connect-src 'self'` holds (ADR-0009).
+- **Exception for native builds (ADR-0013 §3, built only after the native gate):** a CORS allowlist for `NATIVE_ORIGINS`, bearer tokens only, no credentials mode. Web clients keep the cookie and get no CORS headers.
 - Every route declares Zod `body`, `params`, `querystring` and **response** schemas from `packages/contracts`. Responses are validated and serialised against the schema, so a field not in the schema (for example `answers`) is stripped, not leaked.
 - `@fastify/swagger` emits `packages/contracts/openapi.json`; CI fails if the committed file differs from the generated one. A breaking-change diff tool on that file is a two-way-door addition once a non-web client exists.
 - Errors: RFC 9457 `application/problem+json` with a stable `type` slug (`round_expired`, `daily_already_played`, `stale_position`, `rate_limited`, ...).
@@ -133,6 +136,7 @@ flowchart LR
 
 - Environment variables only, parsed once at boot by a Zod schema in `platform/config.ts`; the process exits on any invalid value. `.env.example` committed; `.env` git-ignored; production secrets from the host's secret store.
 - Keys: `DATABASE_URL`, `DATABASE_POOL_MAX`, `PORT`, `LOG_LEVEL`, `TRUST_PROXY`, `PUBLIC_ORIGIN`, `SESSION_TOKEN_PEPPER`, `SUBMIT_GRACE_MS` (ADR-0010), `OTEL_EXPORTER_OTLP_ENDPOINT`, `ENABLE_TEST_CLOCK` (refused when `NODE_ENV=production`).
+- Added by ADR-0012/0013 (introduced with the feature that needs them): `CONTENT_URL_SECRET` (capability URLs, Stage 2), `RATE_LIMIT_STORE_URL` (Stage 2), `NATIVE_ORIGINS` (native gate), `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (push, M7), `ANALYTICS_INGEST_URL` / `ANALYTICS_PROJECT_KEY` / `ANALYTICS_ID_PEPPER` (§9), `PROCESS_ROLE` (`api` | `worker`, Stage 2).
 - Feature flags: env booleans for MVP. A flag service only with a concrete need.
 
 ### 5. Observability
@@ -172,11 +176,25 @@ Concurrency cases are mandatory: two parallel `START` for the same Daily difficu
 - `audit` and `lighthouse` jobs unchanged; Lighthouse builds `apps/web`.
 - Deploy pipeline (when hosting is chosen): build image → run migrations → run content import → roll out app → smoke `/readyz`.
 
+### 9. Product analytics (added 2026-12-08)
+
+User decision: **cookieless, EU-hosted**, designed for scale. Two tiers, so the authoritative numbers never depend on a browser script:
+
+| Tier | Source | Answers | Identity |
+|---|---|---|---|
+| **Gameplay KPIs (system of record)** | Postgres tables already written by the game (`round`, `round_answer`, `daily_progress`, `player`), queried on a nightly export or replica (ADR-0012 §6), never on the primary | DAU/WAU, rounds per player, Daily completion, skip and abandonment rates, D1/D7/D30 retention, streak continuation, content quality (PRD §13.2, §13.3, §13.5) | Player id, inside our database |
+| **Client funnels** | Our own `track()` port (no vendor SDK, no cookie), sent to `/ingest/*` on our hostname and forwarded to an EU-hosted vendor with client IP stripped (ADR-0012 §1) | Page views, install guidance shown/accepted, push prompt shown/granted, share clicked, import offered/accepted, errors seen | None persistent: no cookie, no localStorage id. Optional per-event `display_mode` (`browser`, `standalone`, `native`) |
+
+- Server events that need a vendor (for funnels joined to gameplay) are emitted as `job` rows inside the finalisation transaction (ADR-0012 §6) with `distinct_id = HMAC(ANALYTICS_ID_PEPPER, player_id)`, not the raw id. `DELETE /me` enqueues a vendor deletion for that id. Whether pseudonymous server events need consent under PECR is part of the legal review (PRD §18).
+- Event catalogue (initial): server `player_created`, `round_started {mode, difficulty, timing}`, `round_finished {mode, difficulty, timing, end_reason, score, answered, skipped, time_used_ms, grace_used}`, `daily_completed {played_count}`; client `app_opened {display_mode}`, `install_guidance_shown/accepted`, `push_prompt_shown/granted/denied`, `share_clicked {kind}`, `import_offered/accepted`, `error_shown {type}`. No free-text answers, usernames or IPs in any event.
+- Vendor: recommended **PostHog Cloud EU** in cookieless mode (funnels and retention; plan limits and Capacitor guidance *unconfirmed*); alternative Plausible EU (cookieless, funnels; retention and Capacitor *unconfirmed*). Umami and Matomo *unverified*. The `track()` port makes this a two-way door; vendor choice is open in PRD §18.
+- CSP is unchanged: the browser only talks to `'self'`.
+
 ## Consequences
 
 - One deployable, one database, one language. Scale-out is horizontal app instances behind a load balancer; Postgres is the only stateful component.
 - The prototype keeps working throughout: `apps/web` builds with a `VITE_DATA_SOURCE=local|api` switch until cutover (plan M5f). The host's root directory changes to `apps/web` in M5a.
 - New runtime dependencies (Fastify and plugins, Drizzle, `pg`, OpenTelemetry, pino) are covered by this ADR; any others need their own.
-- **One-way doors:** Postgres, the `/api/v1` contract once a client ships, same-origin API hosting (cookie model depends on it).
+- **One-way doors:** Postgres, the `/api/v1` contract once a client ships, same-origin API hosting for web (cookie model depends on it), single EU region for player data (ADR-0012).
 - **Two-way doors:** Fastify vs Hono, Drizzle vs Kysely, the observability vendor.
 - **Risk:** moving the SPA into `apps/web` touches every import path and config file. Mitigated by doing it first (M5a) with no behaviour change and the full existing `verify` as the gate.
