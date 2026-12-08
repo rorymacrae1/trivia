@@ -8,11 +8,12 @@ import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { TimerRing } from '../../components/TimerRing'
 import {
   QUESTIONS_PER_ROUND,
-  ROUND_DURATION_MS,
-  currentQuestion,
+  roundDurationMs,
   roundReducer,
   roundScore,
+  toFinalRecords,
   toSnapshot,
+  type AnswerRecord,
   type RoundAction,
   type RoundState,
 } from '../../domain'
@@ -109,8 +110,9 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
     if (remaining === 0) expireIfDue()
   }, [remaining, expireIfDue])
 
-  const records = state.records
-  const index = records.length
+  const index = state.current
+  const duration = roundDurationMs(state.config)
+  const finalRecords = toFinalRecords(state)
   const expired = state.phase === 'finished' && state.endReason === 'expired'
   const score = roundScore(state)
 
@@ -139,21 +141,23 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
     inputRef.current?.focus()
   }
 
-  const last = records.at(-1)
+  const last = finalRecords
+    .filter((_, i) => state.slots[i]?.status !== 'unanswered')
+    .reduce<AnswerRecord | undefined>((a, r) => (!a || r.atMs >= a.atMs ? r : a), undefined)
   const feedback = notice ?? (playing && last ? feedbackFor(last) : null)
 
   const statuses: DotStatus[] = Array.from({ length: TOTAL }, (_, i) => {
-    const rec = records[i]
+    const rec = state.slots[i]?.record
     if (rec) return rec.points > 0 ? 'hit' : 'miss'
     return i === index && playing ? 'current' : 'todo'
   })
-  const unanswered = records.filter((r) => r.result.kind === 'unanswered').length
-  const draftSubmitted = records.some((r) => r.atMs >= ROUND_DURATION_MS && r.input !== '')
-  const expiredAt = Math.max(
-    0,
-    records.findIndex((r) => r.atMs >= ROUND_DURATION_MS),
+  const unanswered = finalRecords.filter(
+    (r) => r.result.kind === 'unanswered' || r.result.kind === 'skipped',
+  ).length
+  const draftSubmitted = finalRecords.some(
+    (r) => duration !== null && r.atMs >= duration && r.input !== '',
   )
-  const shown = currentQuestion(state) ?? state.config.questions[expiredAt]
+  const shown = state.config.questions[index]
   const shownNumber = Math.min(index + 1, TOTAL)
 
   return (
@@ -183,23 +187,18 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
               No clock
             </Chip>
           ) : (
-            <TimerRing remainingMs={playing ? (remaining ?? 0) : 0} totalMs={ROUND_DURATION_MS} />
+            <TimerRing remainingMs={playing ? (remaining ?? 0) : 0} totalMs={duration ?? 0} />
           )}
         </div>
         <ol className={styles.qlist} aria-hidden="true">
           {statuses.map((s, i) => {
-            const rec = records[i]
+            const rec = state.slots[i]?.record
+            const skipped = state.slots[i]?.status === 'skipped'
             return (
               <li key={i} className={s === 'current' ? styles.qNow : undefined}>
                 <span>Q{i + 1}</span>
                 <span className={rec && rec.points > 0 ? styles.qHit : styles.qDim}>
-                  {rec
-                    ? rec.points > 0
-                      ? `+${rec.points}`
-                      : rec.result.kind === 'skipped'
-                        ? 'Skipped'
-                        : '0'
-                    : ''}
+                  {rec ? (rec.points > 0 ? `+${rec.points}` : '0') : skipped ? 'Skipped' : ''}
                 </span>
               </li>
             )

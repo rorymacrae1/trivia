@@ -8,8 +8,8 @@ Product decision (2026-12-08):
 
 1. **Round duration depends on difficulty**: Easy 120 s, Medium 90 s, Hard 60 s, for Daily and Unlimited. Relaxed mode stays untimed. Daily total = 270 s.
 2. **Skipped questions can be revisited**:
-   - (a) *automatically*: once no unanswered question remains, the game cycles to the next skipped question while time remains. The round ends when no skipped or unanswered questions remain;
-   - (b) *manually*: the player can jump back to a **skipped** question (for example through the progress dots).
+   - (a) _automatically_: once no unanswered question remains, the game cycles to the next skipped question while time remains. The round ends when no skipped or unanswered questions remain;
+   - (b) _manually_: the player can jump back to a **skipped** question (for example through the progress dots).
 3. **Answered questions are locked**: one answer each, with no edits.
 4. Timer expiry still auto-submits the draft of the **current** question.
 
@@ -17,21 +17,21 @@ The current reducer (`src/domain/round/reducer.ts`) assumes linear progress: the
 
 ## Decision drivers
 
-| Driver | Implication |
-|---|---|
-| Fairness (Daily identical for all) | Duration is a pure function of difficulty and is stored with the round, so a later rule change never rewrites past rounds |
-| Reload resilience (ADR-0004) | The snapshot must capture everything needed to resume: statuses, current pointer and draft |
-| Testability | Next-question selection is a pure, table-testable function |
-| Back-compat | v1 data (history, daily, an in-flight active round) must load without loss. A Daily round in flight must never be dropped |
-| Minimal blast radius | Keep `RoundResult.records` as **one record per question in question order**, so share tiles, results reveal and stats keep working |
+| Driver                             | Implication                                                                                                                        |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Fairness (Daily identical for all) | Duration is a pure function of difficulty and is stored with the round, so a later rule change never rewrites past rounds          |
+| Reload resilience (ADR-0004)       | The snapshot must capture everything needed to resume: statuses, current pointer and draft                                         |
+| Testability                        | Next-question selection is a pure, table-testable function                                                                         |
+| Back-compat                        | v1 data (history, daily, an in-flight active round) must load without loss. A Daily round in flight must never be dropped          |
+| Minimal blast radius               | Keep `RoundResult.records` as **one record per question in question order**, so share tiles, results reveal and stats keep working |
 
 ## Options considered
 
-| Option | Pros | Cons |
-|---|---|---|
-| A. Append-only event log (`ANSWER`/`SKIP`/`VISIT` events) with derived statuses | Full audit trail; fits ADR-0004's "immutable records" | Every reader must fold the log; harder invariants; larger snapshots; results shape changes for all consumers |
-| **B. Per-question slot array + `current` pointer (chosen)** | Direct invariants, O(1) status lookups, small snapshot; finalised `records` keep today's shape | Loses fine-grained visit history (only a `skips` count per question is kept) |
-| C. Keep `records` linear and add a separate "skipped queue" | Smallest diff | Two sources of truth; `records[i] ↔ question i` breaks as soon as you revisit |
+| Option                                                                          | Pros                                                                                           | Cons                                                                                                         |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| A. Append-only event log (`ANSWER`/`SKIP`/`VISIT` events) with derived statuses | Full audit trail; fits ADR-0004's "immutable records"                                          | Every reader must fold the log; harder invariants; larger snapshots; results shape changes for all consumers |
+| **B. Per-question slot array + `current` pointer (chosen)**                     | Direct invariants, O(1) status lookups, small snapshot; finalised `records` keep today's shape | Loses fine-grained visit history (only a `skips` count per question is kept)                                 |
+| C. Keep `records` linear and add a separate "skipped queue"                     | Smallest diff                                                                                  | Two sources of truth; `records[i] ↔ question i` breaks as soon as you revisit                                |
 
 Duration rule: **(chosen)** a constant table in `domain/round` keyed by difficulty, resolved at `START` and persisted as `durationMs`. The alternative, a per-question time budget summed per round, has no driver now; it would only matter for Mixed.
 
@@ -41,7 +41,12 @@ Duration rule: **(chosen)** a constant table in `domain/round` keyed by difficul
 
 ```ts
 // src/domain/round/types.ts
-export const ROUND_DURATION_MS = { easy: 120_000, medium: 90_000, hard: 60_000, mixed: 90_000 } as const
+export const ROUND_DURATION_MS = {
+  easy: 120_000,
+  medium: 90_000,
+  hard: 60_000,
+  mixed: 90_000,
+} as const
 export const DAILY_TOTAL_MS = 270_000 // = easy + medium + hard; asserted in a test
 export const durationFor = (d: Difficulty | 'mixed') => ROUND_DURATION_MS[d]
 ```
@@ -55,20 +60,20 @@ export const durationFor = (d: Difficulty | 'mixed') => ROUND_DURATION_MS[d]
 type QuestionStatus = 'unanswered' | 'skipped' | 'answered'
 interface QuestionSlot {
   status: QuestionStatus
-  skips: number                 // times the player left this question unanswered
+  skips: number // times the player left this question unanswered
   lastSkipAtMs: number | null
-  record: AnswerRecord | null   // non-null ⇔ status === 'answered'
+  record: AnswerRecord | null // non-null ⇔ status === 'answered'
 }
 interface RoundState {
   phase: 'intro' | 'playing' | 'finished'
-  config: RoundConfig           // durationMs resolved
+  config: RoundConfig // durationMs resolved
   startedAt: number | null
   endsAt: number | null
   finishedAt: number | null
   endReason: 'completed' | 'expired' | 'ended' | null
-  slots: readonly QuestionSlot[]   // index = question position
-  current: number                  // index into slots
-  draft: string                    // belongs to `current` only
+  slots: readonly QuestionSlot[] // index = question position
+  current: number // index into slots
+  draft: string // belongs to `current` only
 }
 ```
 
@@ -77,20 +82,20 @@ Invariants (asserted by tests, and validated on resume):
 1. `slots.length === config.questions.length`.
 2. `answered` is terminal. `record` is set exactly when the status is answered.
 3. While `playing`, `slots[current].status !== 'answered'`.
-4. `unanswered` slots form a **contiguous suffix**. The first one is the *frontier*. This holds because leaving a question without answering always marks it `skipped`.
+4. `unanswered` slots form a **contiguous suffix**. The first one is the _frontier_. This holds because leaving a question without answering always marks it `skipped`.
 5. Score = sum of `record.points` over answered slots (still derived, never stored separately).
 
 ### Actions
 
-| Action | Guard | Effect |
-|---|---|---|
-| `START(now)` | `intro` | `endsAt = now + durationMs` (or null if relaxed), `current = 0` |
-| `SET_DRAFT(text)` | `playing` | Sets the draft |
-| `SUBMIT(text, now)` | `playing`, text non-empty | Past deadline → `EXPIRE` with text. Otherwise match against `current`, mark it `answered`, clear the draft, then `next()` |
-| `SKIP(now)` | `playing`, **another pending question exists** | Past deadline → expire with draft. Otherwise mark `current` skipped (`skips++`), clear the draft, then `next()`. If `current` is the only pending question it is a **no-op**; the UI disables Skip |
-| `GOTO(index, now)` | `playing`, `slots[index].status === 'skipped'`, `index !== current` | Past deadline → expire with draft. Otherwise mark `current` skipped (implicit skip, draft discarded) and set `current = index` |
-| `EXPIRE(now, draft?)` | `playing`, `now ≥ endsAt` | Submit a non-empty draft for `current` (also on a revisit). Then finalise: `finishedAt = endsAt`, `endReason = 'expired'` |
-| `FINISH(now)` **(confirm)** | `playing`, no `unanswered` slot left | Finalise with `endReason = 'ended'`. Needed so **relaxed** rounds can end with skips outstanding; also offered in timed rounds ("End round", behind a confirm dialog) |
+| Action                      | Guard                                                               | Effect                                                                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `START(now)`                | `intro`                                                             | `endsAt = now + durationMs` (or null if relaxed), `current = 0`                                                                                                                                    |
+| `SET_DRAFT(text)`           | `playing`                                                           | Sets the draft                                                                                                                                                                                     |
+| `SUBMIT(text, now)`         | `playing`, text non-empty                                           | Past deadline → `EXPIRE` with text. Otherwise match against `current`, mark it `answered`, clear the draft, then `next()`                                                                          |
+| `SKIP(now)`                 | `playing`, **another pending question exists**                      | Past deadline → expire with draft. Otherwise mark `current` skipped (`skips++`), clear the draft, then `next()`. If `current` is the only pending question it is a **no-op**; the UI disables Skip |
+| `GOTO(index, now)`          | `playing`, `slots[index].status === 'skipped'`, `index !== current` | Past deadline → expire with draft. Otherwise mark `current` skipped (implicit skip, draft discarded) and set `current = index`                                                                     |
+| `EXPIRE(now, draft?)`       | `playing`, `now ≥ endsAt`                                           | Submit a non-empty draft for `current` (also on a revisit). Then finalise: `finishedAt = endsAt`, `endReason = 'expired'`                                                                          |
+| `FINISH(now)` **(confirm)** | `playing`, no `unanswered` slot left                                | Finalise with `endReason = 'ended'`. Needed so **relaxed** rounds can end with skips outstanding; also offered in timed rounds ("End round", behind a confirm dialog)                              |
 
 Answered slots are never targets of `SUBMIT` or `GOTO`. Calling either on an answered slot returns the same state (reference-equal).
 
@@ -102,25 +107,25 @@ Answered slots are never targets of `SUBMIT` or `GOTO`. Calling either on an ans
 
 Examples (S = skipped, A = answered, U = unanswered, * = current):
 
-| Before | Action | After |
-|---|---|---|
-| A S *U U U U | SUBMIT | A S A *U U U |
-| A S A A A *U | SKIP | A *S A A A S |
-| A *S A A A S | SKIP | A S A A A *S |
-| A S A *U U U | GOTO(1) | A *S A S U U (the left question becomes skipped) |
-| A *S A S U U | SUBMIT | A A A S *U U (frontier first, not the skipped Q4) |
-| A A A A A *S | SKIP | no-op (only pending question) |
-| A A A A A *S | SUBMIT | completed |
+| Before       | Action  | After                                             |
+| ------------ | ------- | ------------------------------------------------- |
+| A S *U U U U | SUBMIT  | A S A *U U U                                      |
+| A S A A A *U | SKIP    | A *S A A A S                                      |
+| A *S A A A S | SKIP    | A S A A A *S                                      |
+| A S A *U U U | GOTO(1) | A *S A S U U (the left question becomes skipped)  |
+| A *S A S U U | SUBMIT  | A A A S *U U (frontier first, not the skipped Q4) |
+| A A A A A *S | SKIP    | no-op (only pending question)                     |
+| A A A A A *S | SUBMIT  | completed                                         |
 
 ### Finalised records
 
 When the round finishes, `records = slots.map(toFinalRecord)` in **question order**:
 
-| Slot at finish | Final record |
-|---|---|
-| answered | the stored record |
-| skipped | `{ kind: 'skipped' }`, 0 pts, `atMs = lastSkipAtMs` |
-| unanswered | `{ kind: 'unanswered' }`, 0 pts, `atMs = durationMs` (or the finish time if relaxed) |
+| Slot at finish | Final record                                                                         |
+| -------------- | ------------------------------------------------------------------------------------ |
+| answered       | the stored record                                                                    |
+| skipped        | `{ kind: 'skipped' }`, 0 pts, `atMs = lastSkipAtMs`                                  |
+| unanswered     | `{ kind: 'unanswered' }`, 0 pts, `atMs = durationMs` (or the finish time if relaxed) |
 
 Each record gains `skips: number`, so results and stats can show "answered on the second visit".
 
@@ -128,12 +133,12 @@ Each record gains `skips: number`, so results and stats can show "answered on th
 
 Keep the `t10:v1:` namespace and bump the **per-key envelope version** (`{ v, data }`) only for the keys whose shape changes. Renaming the namespace would force a copy-forward of every key for no gain.
 
-| Key | v | Change | v1 → v2 migration |
-|---|---|---|---|
-| `active-round` | 2 | `records` → `slots`, plus `current` and `durationMs`; `endReason` enum adds `ended` | `durationMs = endsAt === null ? null : endsAt − startedAt` (legacy rounds keep their 60 s). For `i < records.length`: a skipped record → `{status:'skipped', skips:1}`, else `{status:'answered', record}`. The rest → unanswered. `current` = frontier, else the first skipped. If nothing is pending, `resumeRound` finalises it as completed |
-| `history` | 2 | Each result adds `durationMs: number \| null`; each record adds `skips` | `durationMs = timing==='timed' ? 60_000 : null`; `skips = kind==='skipped' ? 1 : 0` |
-| `daily` | 2 | Same `RoundResult` change | Same as history |
-| `settings`, `seen` | 1 | — | — |
+| Key                | v   | Change                                                                              | v1 → v2 migration                                                                                                                                                                                                                                                                                                                               |
+| ------------------ | --- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `active-round`     | 2   | `records` → `slots`, plus `current` and `durationMs`; `endReason` enum adds `ended` | `durationMs = endsAt === null ? null : endsAt − startedAt` (legacy rounds keep their 60 s). For `i < records.length`: a skipped record → `{status:'skipped', skips:1}`, else `{status:'answered', record}`. The rest → unanswered. `current` = frontier, else the first skipped. If nothing is pending, `resumeRound` finalises it as completed |
+| `history`          | 2   | Each result adds `durationMs: number \| null`; each record adds `skips`             | `durationMs = timing==='timed' ? 60_000 : null`; `skips = kind==='skipped' ? 1 : 0`                                                                                                                                                                                                                                                             |
+| `daily`            | 2   | Same `RoundResult` change                                                           | Same as history                                                                                                                                                                                                                                                                                                                                 |
+| `settings`, `seen` | 1   | —                                                                                   | —                                                                                                                                                                                                                                                                                                                                               |
 
 - `storage/index.ts` changes from a single `CURRENT_VERSION` to a per-key version (`readKey(name, schema, fallback, { version, migrations })` and `writeKey(name, data, version)`). Unknown or newer versions keep today's behaviour: back up and reset that key only.
 - Migrations are pure functions in `src/storage/migrations.ts`, unit-tested with frozen v1 fixtures.
@@ -160,14 +165,14 @@ Keep the `t10:v1:` namespace and bump the **per-key envelope version** (`{ v, da
 
 ### Copy (constraints for the designer)
 
-| Where | Now | Becomes (intent; the designer owns the wording) |
-|---|---|---|
-| Home headline + document title | "Six questions. Sixty seconds." | Must not state a single duration, e.g. "Six questions. One clock." |
-| HowToPlay rule + max | "60 seconds covers all six questions" / "Max score: 60 per round" | "Easy 2:00 · Medium 1:30 · Hard 1:00. The clock doesn't pause." Add "Skip and come back while time remains. Answers are final." Max stays 60 per round, Daily 180 in 4:30 |
-| RoundIntro figure | `60` / "One 60-second clock" | `durationMs` for this round (e.g. `1:30`) |
-| Gameplay helper | "One guess per question…" | Unchanged, plus a Skip hint: "Skipped questions come back" |
-| Gameplay expired banner | "N questions unanswered" | Count skipped and unanswered: "N questions left" |
-| DailySummary | `/ 60`, `/ 180` | Unchanged. Optionally show "4:30 total" |
+| Where                          | Now                                                               | Becomes (intent; the designer owns the wording)                                                                                                                           |
+| ------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home headline + document title | "Six questions. Sixty seconds."                                   | Must not state a single duration, e.g. "Six questions. One clock."                                                                                                        |
+| HowToPlay rule + max           | "60 seconds covers all six questions" / "Max score: 60 per round" | "Easy 2:00 · Medium 1:30 · Hard 1:00. The clock doesn't pause." Add "Skip and come back while time remains. Answers are final." Max stays 60 per round, Daily 180 in 4:30 |
+| RoundIntro figure              | `60` / "One 60-second clock"                                      | `durationMs` for this round (e.g. `1:30`)                                                                                                                                 |
+| Gameplay helper                | "One guess per question…"                                         | Unchanged, plus a Skip hint: "Skipped questions come back"                                                                                                                |
+| Gameplay expired banner        | "N questions unanswered"                                          | Count skipped and unanswered: "N questions left"                                                                                                                          |
+| DailySummary                   | `/ 60`, `/ 180`                                                   | Unchanged. Optionally show "4:30 total"                                                                                                                                   |
 
 ## Consequences
 
@@ -179,22 +184,22 @@ Keep the `t10:v1:` namespace and bump the **per-key envelope version** (`{ v, da
 
 ## Code areas to change
 
-| File | Function / symbol | Change |
-|---|---|---|
-| `src/domain/round/types.ts` | `ROUND_DURATION_MS`, `RoundState`, `RoundAction`, `RoundSnapshot`, `RoundResult`, `AnswerRecord` | Duration table + `durationFor`, `DAILY_TOTAL_MS`, `QuestionSlot`/`QuestionStatus`, `current`, `GOTO`/`FINISH`, `durationMs`, `skips`, `endReason: 'ended'` |
-| `src/domain/round/reducer.ts` | `createRound`, `durationOf`, `currentQuestion`, `expire`, `advance`→`next`, `roundReducer`, `toSnapshot`, `toRoundResult`, `resumeRound`, `roundScore` | Slot model; new `nextPending`, `pendingCount`, `canSkip`, `canGoto`, `toFinalRecords` exports |
-| `src/domain/index.ts` | exports | Export the new helpers and types |
-| `src/domain/stats/stats.ts` | `computeStats`, `DifficultyStats` | Time used/left; skipped-at-finish counted |
-| `src/storage/index.ts` | `CURRENT_VERSION`, `readKey`, `writeKey` | Per-key version |
-| `src/storage/schemas.ts` | `record`, `base`, `snapshotSchema`, `resultSchema` | v2 shapes (`slots`, `current`, `durationMs`, `skips`, `ended`) |
-| `src/storage/migrations.ts` (new) | `activeRoundV1toV2`, `resultV1toV2` | Pure migrations |
-| `src/data/repositories/local.ts` | `loadActive`, `saveActive`, `recordResult`, `getDaily`, `getAllDaily`, `getHistory` | Pass the versions and migrations |
-| `src/hooks/game.ts` | `restore`, `startRound` | Draft-on-expiry via `current`; resolve `durationMs` |
-| `src/screens/Gameplay/Gameplay.tsx` | `Round`, `statuses`, `skip`, `lockIn`, `draftSubmitted`, `expiredAt`, `shownNumber`, the `TimerRing` `totalMs`, the focus effect | Drive from `current`/`slots`; `GOTO` handler; Skip disabled when it's the last pending question; End-round button + `Dialog`; focus on `current` changes |
-| `src/components/ProgressDots.tsx` (+ css, test) | `DotStatus`, `ProgressDots` | Add the `skipped` status, `onSelect(index)`, nav/list semantics |
-| `src/lib/feedback.ts`, `src/screens/AnswerFeedback/AnswerFeedback.tsx` | `feedbackFor`, `FeedbackVM` | Question number prefix, `revisit` and `lastPending` kinds (ADR-0005) |
-| `src/screens/RoundIntro/RoundIntro.tsx`, `HowToPlay/HowToPlay.tsx`, `Home/Home.tsx`, `Stats/Stats.tsx`, `RoundResults/RoundResults.tsx` | Copy, time display | See the copy table; Results shows "answered on revisit" when `skips > 0` |
-| `src/mocks/index.ts`, `src/screens/AnswerFeedback/FeedbackPreview.tsx` | Mock VMs | New shapes and chip kinds |
+| File                                                                                                                                    | Function / symbol                                                                                                                                      | Change                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/domain/round/types.ts`                                                                                                             | `ROUND_DURATION_MS`, `RoundState`, `RoundAction`, `RoundSnapshot`, `RoundResult`, `AnswerRecord`                                                       | Duration table + `durationFor`, `DAILY_TOTAL_MS`, `QuestionSlot`/`QuestionStatus`, `current`, `GOTO`/`FINISH`, `durationMs`, `skips`, `endReason: 'ended'` |
+| `src/domain/round/reducer.ts`                                                                                                           | `createRound`, `durationOf`, `currentQuestion`, `expire`, `advance`→`next`, `roundReducer`, `toSnapshot`, `toRoundResult`, `resumeRound`, `roundScore` | Slot model; new `nextPending`, `pendingCount`, `canSkip`, `canGoto`, `toFinalRecords` exports                                                              |
+| `src/domain/index.ts`                                                                                                                   | exports                                                                                                                                                | Export the new helpers and types                                                                                                                           |
+| `src/domain/stats/stats.ts`                                                                                                             | `computeStats`, `DifficultyStats`                                                                                                                      | Time used/left; skipped-at-finish counted                                                                                                                  |
+| `src/storage/index.ts`                                                                                                                  | `CURRENT_VERSION`, `readKey`, `writeKey`                                                                                                               | Per-key version                                                                                                                                            |
+| `src/storage/schemas.ts`                                                                                                                | `record`, `base`, `snapshotSchema`, `resultSchema`                                                                                                     | v2 shapes (`slots`, `current`, `durationMs`, `skips`, `ended`)                                                                                             |
+| `src/storage/migrations.ts` (new)                                                                                                       | `activeRoundV1toV2`, `resultV1toV2`                                                                                                                    | Pure migrations                                                                                                                                            |
+| `src/data/repositories/local.ts`                                                                                                        | `loadActive`, `saveActive`, `recordResult`, `getDaily`, `getAllDaily`, `getHistory`                                                                    | Pass the versions and migrations                                                                                                                           |
+| `src/hooks/game.ts`                                                                                                                     | `restore`, `startRound`                                                                                                                                | Draft-on-expiry via `current`; resolve `durationMs`                                                                                                        |
+| `src/screens/Gameplay/Gameplay.tsx`                                                                                                     | `Round`, `statuses`, `skip`, `lockIn`, `draftSubmitted`, `expiredAt`, `shownNumber`, the `TimerRing` `totalMs`, the focus effect                       | Drive from `current`/`slots`; `GOTO` handler; Skip disabled when it's the last pending question; End-round button + `Dialog`; focus on `current` changes   |
+| `src/components/ProgressDots.tsx` (+ css, test)                                                                                         | `DotStatus`, `ProgressDots`                                                                                                                            | Add the `skipped` status, `onSelect(index)`, nav/list semantics                                                                                            |
+| `src/lib/feedback.ts`, `src/screens/AnswerFeedback/AnswerFeedback.tsx`                                                                  | `feedbackFor`, `FeedbackVM`                                                                                                                            | Question number prefix, `revisit` and `lastPending` kinds (ADR-0005)                                                                                       |
+| `src/screens/RoundIntro/RoundIntro.tsx`, `HowToPlay/HowToPlay.tsx`, `Home/Home.tsx`, `Stats/Stats.tsx`, `RoundResults/RoundResults.tsx` | Copy, time display                                                                                                                                     | See the copy table; Results shows "answered on revisit" when `skips > 0`                                                                                   |
+| `src/mocks/index.ts`, `src/screens/AnswerFeedback/FeedbackPreview.tsx`                                                                  | Mock VMs                                                                                                                                               | New shapes and chip kinds                                                                                                                                  |
 
 ## Test cases required
 

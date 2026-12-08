@@ -1,8 +1,18 @@
 import type { MatchResult } from '../matching/matchAnswer'
 import type { Difficulty, Question } from '../question'
 
-export const ROUND_DURATION_MS = 60_000
 export const QUESTIONS_PER_ROUND = 6
+
+export const ROUND_DURATION_MS = {
+  easy: 120_000,
+  medium: 90_000,
+  hard: 60_000,
+  mixed: 90_000,
+} as const
+/** Easy + Medium + Hard. */
+export const DAILY_TOTAL_MS = 270_000
+export const durationFor = (difficulty: Difficulty | 'mixed'): number =>
+  ROUND_DURATION_MS[difficulty]
 
 export type RoundMode = 'daily' | 'unlimited'
 /** 'relaxed' has no deadline (accessibility variant) and is excluded from score stats. */
@@ -17,6 +27,8 @@ export interface AnswerRecord {
   points: number
   /** Milliseconds since the round started, clamped to the deadline. */
   atMs: number
+  /** Times the player left this question without answering it. */
+  skips: number
 }
 
 export interface RoundConfig {
@@ -26,9 +38,22 @@ export interface RoundConfig {
   dateKey?: string
   difficulty: Difficulty | 'mixed'
   timing: RoundTiming
-  durationMs?: number
+  /** Defaults to `durationFor(difficulty)`; ignored for relaxed rounds. */
+  durationMs?: number | null
   questions: readonly Question[]
 }
+
+export type QuestionStatus = 'unanswered' | 'skipped' | 'answered'
+
+export interface QuestionSlot {
+  status: QuestionStatus
+  skips: number
+  lastSkipAtMs: number | null
+  /** Non-null exactly when status is 'answered'. */
+  record: AnswerRecord | null
+}
+
+export type EndReason = 'completed' | 'expired' | 'ended'
 
 export interface RoundState {
   phase: 'intro' | 'playing' | 'finished'
@@ -37,9 +62,11 @@ export interface RoundState {
   /** Null for relaxed rounds and before START. */
   endsAt: number | null
   finishedAt: number | null
-  endReason: 'completed' | 'expired' | null
-  /** Current question index equals records.length while playing. */
-  records: readonly AnswerRecord[]
+  endReason: EndReason | null
+  /** Index = question position. */
+  slots: readonly QuestionSlot[]
+  current: number
+  /** Belongs to `current` only. */
   draft: string
 }
 
@@ -47,6 +74,8 @@ export type RoundAction =
   | { type: 'START'; now: number }
   | { type: 'SUBMIT'; text: string; now: number }
   | { type: 'SKIP'; now: number }
+  | { type: 'GOTO'; index: number; now: number }
+  | { type: 'FINISH'; now: number }
   | { type: 'EXPIRE'; now: number; draft?: string }
   | { type: 'SET_DRAFT'; text: string }
 
@@ -56,10 +85,12 @@ export interface RoundSnapshot {
   dateKey?: string
   difficulty: Difficulty | 'mixed'
   timing: RoundTiming
+  durationMs: number | null
   questionIds: string[]
   startedAt: number
   endsAt: number | null
-  records: AnswerRecord[]
+  slots: QuestionSlot[]
+  current: number
   draft: string
 }
 
@@ -69,11 +100,13 @@ export interface RoundResult {
   dateKey?: string
   difficulty: Difficulty | 'mixed'
   timing: RoundTiming
+  durationMs: number | null
   startedAt: number
   finishedAt: number
-  endReason: 'completed' | 'expired'
+  endReason: EndReason
   score: number
   maxScore: number
   questionIds: string[]
+  /** One record per question, in question order. */
   records: AnswerRecord[]
 }

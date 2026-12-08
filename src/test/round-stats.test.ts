@@ -9,6 +9,7 @@ import {
   pointsForResult,
   roundReducer,
   roundScore,
+  toFinalRecords,
   toRoundResult,
   type Question,
   type RoundConfig,
@@ -39,7 +40,7 @@ const start = (c = config()) => roundReducer(createRound(c), { type: 'START', no
 const submit = (s: RoundState, text: string, now: number) =>
   roundReducer(s, { type: 'SUBMIT', text, now })
 
-describe('round: 6 questions in 60 s', () => {
+describe('round: 6 questions on a difficulty clock', () => {
   it('scores each answer by its position and completes after six', () => {
     let s = start()
     // Positions: Alaska 1, Helium 2, Jefferson 3, Cars 7, Lhotse 4, Seoul 1
@@ -48,7 +49,7 @@ describe('round: 6 questions in 60 s', () => {
     }
     expect(s.phase).toBe('finished')
     expect(s.endReason).toBe('completed')
-    expect(s.records.map((r) => r.points)).toEqual([1, 2, 3, 7, 4, 1])
+    expect(toFinalRecords(s).map((r) => r.points)).toEqual([1, 2, 3, 7, 4, 1])
     expect(roundScore(s)).toBe(18)
     expect(toRoundResult(s)?.maxScore).toBe(60)
   })
@@ -56,36 +57,36 @@ describe('round: 6 questions in 60 s', () => {
   it('answers lock: a submitted question cannot be answered again', () => {
     let s = start()
     s = submit(s, 'Alaska', 1000)
-    const before = s.records[0]
+    const before = s.slots[0]
     s = submit(s, 'Texas', 2000)
-    expect(s.records[0]).toEqual(before)
-    expect(s.records).toHaveLength(2)
+    expect(s.slots[0]).toEqual(before)
+    expect(s.slots.filter((x) => x.status === 'answered')).toHaveLength(2)
   })
 
   it('advances automatically to the next question after each submit', () => {
     let s = start()
-    expect(s.records.length).toBe(0)
+    expect(s.current).toBe(0)
     s = submit(s, 'nonsense', 1000)
-    expect(s.records.length).toBe(1)
+    expect(s.current).toBe(1)
     expect(s.phase).toBe('playing')
     expect(s.draft).toBe('')
   })
 
   it('ignores submit after the round finished', () => {
     let s = start()
-    for (let i = 0; i < 6; i++) s = roundReducer(s, { type: 'SKIP', now: 1000 + i })
+    for (let i = 0; i < 6; i++) s = submit(s, 'nonsense', 1000 + i)
     expect(s.phase).toBe('finished')
     expect(submit(s, 'Alaska', 9000)).toBe(s)
     expect(roundReducer(s, { type: 'SKIP', now: 9000 })).toBe(s)
   })
 
-  it('does not pause: wall-clock time passing between actions still ends the round at 60 s', () => {
+  it('does not pause: wall-clock time passing between actions still ends the round at the deadline', () => {
     let s = start()
     s = submit(s, 'Alaska', 10_000)
     s = roundReducer(s, { type: 'SET_DRAFT', text: 'helium' })
-    s = roundReducer(s, { type: 'EXPIRE', now: 60_000 })
+    s = roundReducer(s, { type: 'EXPIRE', now: 120_000 })
     expect(s.endReason).toBe('expired')
-    expect(s.records.map((r) => r.result.kind)).toEqual([
+    expect(toFinalRecords(s).map((r) => r.result.kind)).toEqual([
       'ranked',
       'ranked',
       'unanswered',
@@ -94,20 +95,21 @@ describe('round: 6 questions in 60 s', () => {
       'unanswered',
     ])
     expect(roundScore(s)).toBe(3)
-    expect(s.finishedAt).toBe(60_000)
+    expect(s.finishedAt).toBe(120_000)
   })
 
   it('expires exactly at the deadline, not before', () => {
     const s = start()
-    expect(roundReducer(s, { type: 'EXPIRE', now: 59_999 })).toBe(s)
-    expect(roundReducer(s, { type: 'EXPIRE', now: 60_000 }).phase).toBe('finished')
+    expect(roundReducer(s, { type: 'EXPIRE', now: 119_999 })).toBe(s)
+    expect(roundReducer(s, { type: 'EXPIRE', now: 120_000 }).phase).toBe('finished')
   })
 
-  it('a skipped question scores nothing and still advances', () => {
+  it('a skipped question scores nothing and the round moves on', () => {
     const s = roundReducer(start(), { type: 'SKIP', now: 500 })
-    expect(s.records[0]?.result.kind).toBe('skipped')
-    expect(s.records[0]?.points).toBe(0)
-    expect(s.records).toHaveLength(1)
+    expect(s.slots[0]?.status).toBe('skipped')
+    expect(s.slots[0]?.skips).toBe(1)
+    expect(s.current).toBe(1)
+    expect(toFinalRecords(s)[0]).toMatchObject({ points: 0, result: { kind: 'skipped' } })
   })
 
   it('START is idempotent and SET_DRAFT is ignored outside play', () => {
@@ -143,6 +145,7 @@ describe('stats and streaks', () => {
     dateKey: '2026-12-01',
     difficulty: 'easy',
     timing: 'timed',
+    durationMs: 60_000,
     startedAt: 0,
     finishedAt: 1,
     endReason: 'completed',

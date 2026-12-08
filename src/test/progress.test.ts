@@ -36,7 +36,8 @@ const play = (roundId: string, difficulty: Difficulty, dateKey: string, answers:
   answers.forEach((text, i) => {
     s = roundReducer(s, { type: 'SUBMIT', text, now: T0 + 1000 * (i + 1) })
   })
-  while (s.phase === 'playing') s = roundReducer(s, { type: 'SKIP', now: T0 + 30_000 })
+  while (s.phase === 'playing')
+    s = roundReducer(s, { type: 'SUBMIT', text: 'nonsense', now: T0 + 30_000 })
   return toRoundResult(s) as RoundResult
 }
 

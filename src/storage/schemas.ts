@@ -28,6 +28,13 @@ const record = z.object({
   result: z.custom<AnswerResult>(isAnswerResult),
   points: z.number(),
   atMs: z.number(),
+  skips: z.number(),
+})
+const slot = z.object({
+  status: z.enum(['unanswered', 'skipped', 'answered']),
+  skips: z.number(),
+  lastSkipAtMs: z.number().nullable(),
+  record: record.nullable(),
 })
 const base = {
   roundId: z.string(),
@@ -35,21 +42,24 @@ const base = {
   dateKey: z.string().optional(),
   difficulty,
   timing: z.enum(['timed', 'relaxed']),
+  durationMs: z.number().nullable(),
   questionIds: z.array(z.string()),
   startedAt: z.number(),
-  records: z.array(record),
 }
 
 export const snapshotSchema: z.ZodType<RoundSnapshot> = z.object({
   ...base,
   endsAt: z.number().nullable(),
+  slots: z.array(slot),
+  current: z.number(),
   draft: z.string(),
 })
 
 export const resultSchema: z.ZodType<RoundResult> = z.object({
   ...base,
+  records: z.array(record),
   finishedAt: z.number(),
-  endReason: z.enum(['completed', 'expired']),
+  endReason: z.enum(['completed', 'expired', 'ended']),
   score: z.number(),
   maxScore: z.number(),
 })

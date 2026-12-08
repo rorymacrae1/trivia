@@ -29,24 +29,7 @@ const DAILY_ORDER: readonly Difficulty[] = ['easy', 'medium', 'hard']
 
 async function restore(s: AppServices, snapshot: RoundSnapshot): Promise<ResumeOutcome> {
   const questions = await s.questions.getQuestions(snapshot.questionIds)
-  const now = s.clock.now()
-  const { endsAt } = snapshot
-  // A Daily round that ran out while away still scores the unsent draft (critique #6).
-  if (
-    snapshot.mode === 'daily' &&
-    endsAt !== null &&
-    now >= endsAt &&
-    snapshot.records.length < questions.length
-  ) {
-    const early = resumeRound(snapshot, questions, endsAt - 1)
-    if (early.kind === 'resumed') {
-      return {
-        kind: 'finalised',
-        state: roundReducer(early.state, { type: 'EXPIRE', now: endsAt }),
-      }
-    }
-  }
-  return resumeRound(snapshot, questions, now)
+  return resumeRound(snapshot, questions, s.clock.now())
 }
 
 export async function saveFinished(s: AppServices, state: RoundState): Promise<void> {

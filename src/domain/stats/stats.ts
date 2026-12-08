@@ -6,6 +6,9 @@ export interface DifficultyStats {
   rounds: number
   averageScore: number
   bestScore: number
+  /** Timed rounds only. */
+  averageTimeUsedMs: number
+  averageTimeLeftMs: number
 }
 
 export interface CategoryStats {
@@ -37,6 +40,24 @@ export interface Stats {
 }
 
 const ratio = (a: number, b: number) => (b === 0 ? 0 : a / b)
+
+/** Null for relaxed rounds. */
+export function timeUsedMs(r: RoundResult): number | null {
+  if (r.timing !== 'timed' || r.durationMs === null) return null
+  return Math.max(0, Math.min(r.finishedAt, r.startedAt + r.durationMs) - r.startedAt)
+}
+
+function timeLeftMs(r: RoundResult): number {
+  const used = timeUsedMs(r)
+  return used === null || r.durationMs === null ? 0 : Math.max(0, r.durationMs - used)
+}
+
+const totalSkips = (r: RoundResult) => r.records.reduce((s, rec) => s + rec.skips, 0)
+
+/** Negative when `a` is the better round: higher score, then more time left, then fewer skips. */
+export function compareResults(a: RoundResult, b: RoundResult): number {
+  return b.score - a.score || timeLeftMs(b) - timeLeftMs(a) || totalSkips(a) - totalSkips(b)
+}
 
 export function playedDaysFromHistory(history: readonly RoundResult[]): string[] {
   return history.flatMap((r) => (r.mode === 'daily' && r.dateKey ? [r.dateKey] : []))
@@ -97,6 +118,14 @@ export function computeStats(
         rs.length,
       ),
       bestScore: Math.max(0, ...rs.map((r) => r.score)),
+      averageTimeUsedMs: ratio(
+        rs.reduce((s, r) => s + (timeUsedMs(r) ?? 0), 0),
+        rs.length,
+      ),
+      averageTimeLeftMs: ratio(
+        rs.reduce((s, r) => s + timeLeftMs(r), 0),
+        rs.length,
+      ),
     }
   }
 

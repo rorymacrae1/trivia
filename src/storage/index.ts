@@ -1,7 +1,8 @@
 import type { z } from 'zod'
+import { KEY_MIGRATIONS, KEY_VERSIONS } from './migrations'
 
 const NS = 't10:v1:'
-const CURRENT_VERSION = 1
+const versionOf = (name: string) => KEY_VERSIONS[name] ?? 1
 
 /** One migration per stored version: `migrations[v]` turns v-data into (v+1)-data. */
 export type Migrations = Record<number, (data: unknown) => unknown>
@@ -75,9 +76,10 @@ export function readKey<S extends z.ZodType>(
   name: string,
   schema: S,
   fallback: z.output<S>,
-  migrations: Migrations = {},
+  migrations: Migrations = KEY_MIGRATIONS[name] ?? {},
 ): z.output<S> {
   const key = NS + name
+  const current = versionOf(name)
   const raw = rawGet(key)
   if (raw === null) return fallback
   try {
@@ -93,11 +95,11 @@ export function readKey<S extends z.ZodType>(
     }
     let version = parsed.v
     let data: unknown = parsed.data
-    if (version > CURRENT_VERSION) {
+    if (version > current) {
       console.warn(`Ignoring ${key}: saved by a newer version`)
       return fallback
     }
-    while (version < CURRENT_VERSION) {
+    while (version < current) {
       const migrate = migrations[version]
       if (!migrate) throw new Error(`no migration from v${version}`)
       data = migrate(data)
@@ -113,7 +115,7 @@ export function readKey<S extends z.ZodType>(
 }
 
 export function writeKey(name: string, data: unknown): void {
-  rawSet(NS + name, JSON.stringify({ v: CURRENT_VERSION, data }))
+  rawSet(NS + name, JSON.stringify({ v: versionOf(name), data }))
 }
 
 export function removeKey(name: string): void {
