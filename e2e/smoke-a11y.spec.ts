@@ -113,6 +113,27 @@ test.describe('axe', () => {
     }
   })
 
+  test('gameplay with a skipped, focusable dot and the End round dialog', async ({ page }) => {
+    await openAt(page, DAY1, '/')
+    await startUnlimited(page)
+    await page.getByRole('button', { name: 'Skip', exact: true }).click()
+    await expect(page.getByText('Question 2 of 6', { exact: true })).toBeVisible()
+    const dot = page.getByRole('button', { name: 'Question 1, skipped, go back' })
+    await expect(dot).toBeVisible()
+    const box = await dot.boundingBox()
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(24)
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(24)
+    await scan(page, 'gameplay with a skipped dot')
+
+    await dot.click()
+    await expect(page.getByText('Question 1 of 6', { exact: true })).toBeVisible()
+    await scan(page, 'gameplay on a revisit')
+
+    await page.getByRole('button', { name: 'End round' }).click()
+    await expect(page.getByRole('dialog', { name: 'End the round?' })).toBeVisible()
+    await scan(page, 'end round dialog')
+  })
+
   test('gameplay, feedback, expiry and results', async ({ page }) => {
     await openAt(page, DAY1, '/')
     await startUnlimited(page)
