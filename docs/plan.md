@@ -3,7 +3,8 @@
 ## Scope
 
 Browser trivia game. Round = 6 questions, one non-pausing timer whose length depends on difficulty (**Easy 120 s · Medium 90 s · Hard 60 s**; Daily total 270 s), one locked free-text answer per question. Skipped questions can be revisited while time remains ([ADR-0006](adr/0006-difficulty-timers-and-skip-return.md)). Answer at position N of the question's top 10 scores N points; anything else scores 0. Max 60 per round, 180 per Daily.
-Modes: **Daily** (Easy/Medium/Hard rounds, identical for all players on a date, no replay, streak, share) and **Unlimited** (pick categories and difficulty, replay).
+Modes: **Daily** (Easy/Medium/Hard rounds, identical for all players on a Europe/London date, any order, no replay, streak, share; [ADR-0007](adr/0007-daily-reset-europe-london-and-any-order.md)) and **Unlimited** (pick categories and difficulty, Mixed 90 s, optional untimed Relaxed mode, replay).
+Product source of truth: [PRD v1.1](../PRD.md).
 **In scope now:** React + TypeScript + Vite SPA, mock question data in the bundle, localStorage persistence.
 **Out of scope:** backend, accounts, leaderboards, anti-cheat. The design keeps a seam for a later Postgres/API (see [ADR-0004](adr/0004-state-and-persistence.md)).
 
@@ -16,7 +17,7 @@ Related: [ADRs](adr/) · [Brief critique](brief-critique.md) · [AGENTS.md](../A
 | Timer fairness    | Timer derived from `endsAt` timestamp; drift < 250 ms vs wall clock, survives tab throttling and reload                |
 | Input latency     | Submit → feedback chip visible < 100 ms (local matching, ≤ ~40 candidates)                                             |
 | Matching accuracy | 0 known false positives in the content-lint suite; documented typo tolerance ([ADR-0002](adr/0002-answer-matching.md)) |
-| Daily determinism | Same date key → same 18 question IDs for every build that contains that date in the schedule                           |
+| Daily determinism | Same Europe/London date key → same 18 pinned `{ id, contentVersion }` refs for every build that contains that date in the schedule |
 | Resilience        | Corrupt/old localStorage never crashes the app; bad keys reset individually                                            |
 | Responsive        | Usable at 320 px width; dedicated desktop layout ≥ 1024 px (not a stretched phone)                                     |
 | Accessibility     | WCAG 2.2 AA for everything except the essential round timing (see critique #13)                                        |
@@ -55,13 +56,13 @@ src/
   data/
     questions/    # <categoryId>.ts mock content (Zod-validated in tests)
     categories.ts # category registry (id, label, icon, order) — add a category = add entry + file
-    daily-schedule.json  # generated, append-only (ADR-0003)
+    daily-schedule.json  # generated, append-only, pins { id, contentVersion } (ADR-0003, ADR-0007; M4b)
     repositories/ # interfaces + local implementations (QuestionRepository, ProgressRepository)
   storage/        # versioned localStorage adapter + migrations
   hooks/          # useCountdown(endsAt), useRound, useDaily, ...
   test/           # vitest setup, fixtures, builders
 e2e/              # Playwright specs + fixtures
-scripts/          # generate-daily-schedule.ts, content-lint.ts
+scripts/          # generate-daily-schedule.mjs (M4b), question-report.mjs, screenshots.mjs
 docs/             # plan, ADRs, architecture
 ```
 
@@ -108,7 +109,28 @@ The riskiest part is the stored-data migration (one-way door), so it goes first.
   **Accept:** ADR-0006 e2e cases 19–23 pass on mobile and desktop.
 - **M3c — Interactive dots + copy.** `ProgressDots` nav/list with skipped-only buttons (≥ 24 px target), copy on Home/HowToPlay/RoundIntro/Stats/Results.
   **Accept:** ADR-0006 cases 17, 18, 24, 25. axe has no serious violations. No horizontal overflow at 320 px.
-- **Open (confirm before M3b):** Mixed = 90 s; `FINISH`/"End round" in timed rounds (it is required for relaxed).
+- **Confirmed (PRD v1.1):** Mixed = 90 s; `FINISH`/"End round" in timed and relaxed rounds; Relaxed is Unlimited only.
+
+### M4 — Prototype gaps against PRD v1.1 · owner: builder (M4e: Product Designer for the card visuals)
+
+Ordered by dependency: M4b pins `contentVersion`, so M4a goes first. M4c–M4f are independent after that.
+
+- **M4a — Question metadata aligned to PRD §8.2.** Zod schema `schemaVersion: 2`: add `contentVersion` (integer ≥ 1, bump on any change to answers, aliases, ranking or prompt); rename `sources[].accessedOn` → `sourceRetrievedOn`, `ranking.asOf` → `rankingEffectiveDate`, `verification.status` → `approvalStatus` (same values). Rewrite `questions.seed.json` in place; no runtime migration, because stored data references question ids only. Update `quality.ts`, content-lint, `question-report.mjs`. Record as an ADR-0001 addendum (one-way door).
+  **Accept:** content-lint green; every question has `contentVersion: 1`; no reference to the old field names in `src/` or `scripts/`; stored v2 rounds still load.
+- **M4b — Europe/London daily key, any order, committed schedule** ([ADR-0007](adr/0007-daily-reset-europe-london-and-any-order.md)). `dailyKeyFromInstant`, `nextDailyResetAt`, `useToday` re-check at reset, `scripts/generate-daily-schedule.mjs --allow-draft`, `src/data/daily-schedule.json` (30 days), `getDaily` reads it, streak over Daily keys, no difficulty gating.
+  **Accept:** ADR-0007 test list; e2e with `timezoneId: 'America/New_York'` and `page.clock` at 23:30 UTC in BST shows the next London date; the generator refuses to change an existing entry.
+- **M4c — Results breakdown.** Round results show correct / incorrect / skipped counts and time taken. Correct = points > 0; incorrect = submitted with 0 points (extra, none, ambiguous); skipped = skipped or unanswered at finish. Time taken uses ADR-0006 `timeUsed`; Relaxed shows elapsed time, labelled untimed.
+  **Accept:** component test per count type; e2e asserts counts and time for a scripted Unlimited round.
+- **M4d — Round history in Stats (FR-016).** Newest-first list of finished rounds from `history` + `daily`: date, mode, difficulty, Relaxed label, score / 60, time taken; links to the round's results when stored. Empty state when none.
+  **Accept:** Testing Library by role (list, link); e2e: play 2 rounds, both listed in order; axe clean; no overflow at 320 px.
+- **M4e — Share card for any round.** One spoiler-free share builder for a Daily round, the Daily summary and an Unlimited round: mode, difficulty (or Mixed), score, Europe/London date, completion indicator, brand name + URL; Relaxed labelled. No answer text or ranks of answers (critique #12). Web Share API → clipboard fallback (existing).
+  **Accept:** pure unit tests on the builder for all three kinds; e2e share from Results and Daily summary with the clipboard stubbed.
+- **M4f — "Not played" states.** Home and Daily summary show unplayed difficulties as "Not played", never `0`; the combined total shows played rounds only ("x / 180 · n of 3 played").
+  **Accept:** component tests for 0, 1, 3 played; a played round that scored 0 shows `0`, not "Not played".
+
+### M5 — Backend MVP (Node + TS, Postgres)
+
+Placeholder. Hosting is open (PRD §18). Design to follow.
 
 Every new or changed test must pass 5 consecutive runs (`--repeat-each=5` for Playwright) before hand-off.
 
@@ -126,6 +148,8 @@ Every new or changed test must pass 5 consecutive runs (`--repeat-each=5` for Pl
 
 Use port **4317** for `vite preview`/e2e and **5317** for `vite dev`, to avoid clashing with other agents. Lighthouse is deliberately left out of `verify` for now. Add it as `verify:perf` once M2 is stable.
 
-## Later (not now): backend seam
+## Later: backend seam (M5)
+
+Decided (PRD v1.1 §12.1): Node.js + TypeScript modular monolith with PostgreSQL, reusing `src/domain` on the server. Hosting is open.
 
 `QuestionRepository` and `ProgressRepository` return Promises. The local implementations wrap bundled data and localStorage. An `ApiQuestionRepository` can be added later. The API should then serve questions **without answers** and score submissions server-side, which removes the answer-leakage risk (critique #12). Zod schemas become the API contract (exported to OpenAPI).

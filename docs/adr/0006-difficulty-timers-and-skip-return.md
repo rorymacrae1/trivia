@@ -1,6 +1,8 @@
 # ADR-0006: Difficulty-based timers and returning to skipped questions
 
-Status: Accepted (prototype) · Date: 2026-12-08 · Supersedes in part: [ADR-0004](0004-state-and-persistence.md) (round state machine, `active-round`/`history`/`daily` shapes), [ADR-0005](0005-answer-feedback.md) (chip rules), [critique](../brief-critique.md) #2, #6, #7, #13, #16, #19
+Status: Accepted (prototype) · Date: 2026-12-08 · Supersedes in part: [ADR-0004](0004-state-and-persistence.md) (round state machine, `active-round`/`history`/`daily` shapes), [ADR-0005](0005-answer-feedback.md) (chip rules), [critique](../brief-critique.md) #2, #6, #7, #13, #16, #19 · Amended by: [ADR-0007](0007-daily-reset-europe-london-and-any-order.md) (streak date key)
+
+> **2026-12-08 (PRD v1.1):** The open items are confirmed. Mixed = 90 s. `FINISH` / **End round** ships in timed and relaxed rounds. Relaxed mode is Unlimited only and excluded from leaderboards and achievements; it never affects streaks. Streak and Daily keys use the Europe/London date (ADR-0007), not the local date.
 
 ## Context
 
@@ -52,7 +54,7 @@ export const durationFor = (d: Difficulty | 'mixed') => ROUND_DURATION_MS[d]
 ```
 
 - `RoundConfig.durationMs` is resolved by `startRound` (`config.durationMs ?? durationFor(difficulty)`) and **persisted** in the snapshot and result. Relaxed rounds store `durationMs: null`.
-- **Assumption:** Mixed (Unlimited only) uses 90 s. **(confirm)**
+- **Assumption:** Mixed (Unlimited only) uses 90 s. **Confirmed (PRD v1.1).**
 
 ### State model
 
@@ -95,7 +97,7 @@ Invariants (asserted by tests, and validated on resume):
 | `SKIP(now)`                 | `playing`, **another pending question exists**                      | Past deadline → expire with draft. Otherwise mark `current` skipped (`skips++`), clear the draft, then `next()`. If `current` is the only pending question it is a **no-op**; the UI disables Skip |
 | `GOTO(index, now)`          | `playing`, `slots[index].status === 'skipped'`, `index !== current` | Past deadline → expire with draft. Otherwise mark `current` skipped (implicit skip, draft discarded) and set `current = index`                                                                     |
 | `EXPIRE(now, draft?)`       | `playing`, `now ≥ endsAt`                                           | Submit a non-empty draft for `current` (also on a revisit). Then finalise: `finishedAt = endsAt`, `endReason = 'expired'`                                                                          |
-| `FINISH(now)` **(confirm)** | `playing`, no `unanswered` slot left                                | Finalise with `endReason = 'ended'`. Needed so **relaxed** rounds can end with skips outstanding; also offered in timed rounds ("End round", behind a confirm dialog)                              |
+| `FINISH(now)` **(confirmed)** | `playing`, no `unanswered` slot left                                | Finalise with `endReason = 'ended'`. Needed so **relaxed** rounds can end with skips outstanding; also offered in timed rounds ("End round", behind a confirm dialog)                              |
 
 Answered slots are never targets of `SUBMIT` or `GOTO`. Calling either on an answered slot returns the same state (reference-equal).
 
@@ -153,7 +155,7 @@ Keep the `t10:v1:` namespace and bump the **per-key envelope version** (`{ v, da
 ### Daily, streak, share
 
 - **Daily:** each player gets the same questions and the same durations. Total 270 s, max 180 pts. "Consumed at START" and play-order gating are unchanged.
-- **Streak:** unchanged. One completed Daily round on a local date counts; `ended` counts as completed for the streak.
+- **Streak:** unchanged rule. One completed Daily round on a Daily key (Europe/London date, ADR-0007) counts; `ended` counts as completed for the streak.
 - **Share:** tiles stay in **question order** (hit/miss per question). Revisit order and skip counts are not shared. The per-round max stays `/ 60`, the total stays `/ 180`. No answer text (critique #12).
 
 ### Stats
@@ -178,7 +180,7 @@ Keep the `t10:v1:` namespace and bump the **per-key envelope version** (`{ v, da
 
 - **Accessibility:** progress dots become interactive only for skipped questions. They can't stay inside `role="progressbar"`, so they move to a `<nav aria-label="Questions">` list. Skipped items are `<button>`s with labels such as "Question 2, skipped, go back"; the others are static items with status text. Target size ≥ 24×24 CSS px (WCAG 2.5.8). Visible focus is required. The rail `qlist` must not be `aria-hidden` if it becomes interactive. Revisits are announced through the existing polite live region ("Back to question 2, skipped earlier").
 - **The longer Easy clock** (120 s) is announced at 30, 10 and 5 s, as today. No 60 s milestone is added.
-- **Relaxed mode** becomes loopable. `FINISH` is the only way out with skips outstanding, so it must ship with this change. **(confirm)**
+- **Relaxed mode** becomes loopable. `FINISH` is the only way out with skips outstanding, so it must ship with this change. **(confirmed)**
 - **Two-way doors:** the duration table, Mixed = 90 s, discarding the draft on skip or GOTO (per-question drafts could be added later without a schema change, because drafts are only ever current).
 - **One-way doors:** the v2 storage shapes and `endReason: 'ended'`.
 
