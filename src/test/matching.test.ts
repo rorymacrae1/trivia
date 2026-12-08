@@ -86,6 +86,30 @@ describe('matching: accepts', () => {
   })
 })
 
+describe('matching: Roman numeral suffixes', () => {
+  const base = q(STATES)
+  const withPeaks = (names: string[]): Question => ({
+    ...base,
+    answers: base.answers.map((a, i) => ({
+      ...a,
+      canonical: names[i] ?? a.canonical,
+      aliases: names[i] ? [] : a.aliases,
+    })),
+  })
+
+  it('does not fuzzy-match a different numeral', () => {
+    const only = withPeaks(['Annapurna I'])
+    expect(outcome(matchAnswer('Annapurna II', only))).toBe('none')
+    expect(outcome(matchAnswer('Annapurna I', only))).toBe('ranked:1')
+  })
+
+  it('still tolerates typos and keeps numerals distinct', () => {
+    const both = withPeaks(['Annapurna I', 'Annapurna II'])
+    expect(outcome(matchAnswer('Annapurna II', both))).toBe('ranked:2')
+    expect(outcome(matchAnswer('Anapurna II', both))).toBe('ranked:2')
+  })
+})
+
 describe('matching: false-positive table', () => {
   const rejects: [string, string, string][] = [
     // blank / nothing
@@ -156,7 +180,14 @@ describe('matching: false-positive table', () => {
   })
 
   it('never throws on hostile input', () => {
-    const nasty = ['\u0000', '𝒜𝓁𝒶𝓈𝓀𝒶', '<script>alert(1)</script>', 'a'.repeat(5000), '\n\t', '%s%s%s']
+    const nasty = [
+      '\u0000',
+      '𝒜𝓁𝒶𝓈𝓀𝒶',
+      '<script>alert(1)</script>',
+      'a'.repeat(5000),
+      '\n\t',
+      '%s%s%s',
+    ]
     for (const input of nasty) {
       expect(() => matchAnswer(input, q(STATES))).not.toThrow()
     }

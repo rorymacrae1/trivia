@@ -3,6 +3,7 @@ import { categories } from '../data/categories'
 import raw from '../data/questions.seed.json'
 import { seedErrors, seedQuestions } from '../data/seedQuestions'
 import { compactKey, matchAnswer, normalize, type Question } from '../domain'
+import { numericSignature } from '../domain/matching/matchAnswer'
 import { osaDistance } from '../domain/matching/osa'
 
 interface Entry {
@@ -21,7 +22,7 @@ const entriesOf = (q: Question): Entry[] =>
   }))
 
 const maxEdits = (n: number) => (n <= 4 ? 0 : n <= 8 ? 1 : 2)
-const digits = (s: string) => (s.match(/\d+/g) ?? []).join(',')
+const digits = numericSignature
 
 describe('content lint: seed bank', () => {
   it('parses with no schema errors', () => {
@@ -61,6 +62,10 @@ describe('content lint: seed bank', () => {
       expect(question.prompt.trim().length).toBeGreaterThan(5)
       expect(question.ranking.methodology.trim()).not.toBe('')
       expect(question.ranking.metric.trim()).not.toBe('')
+    })
+
+    it('only cites http(s) sources', () => {
+      for (const s of question.sources) expect(new URL(s.url).protocol, s.url).toMatch(/^https?:$/)
     })
 
     it('verified questions carry a source and a verification date', () => {
@@ -128,7 +133,9 @@ describe('content lint: seed bank', () => {
       const nums = question.answers
         .toSorted((a, b) => a.rank - b.rank)
         .map((a) =>
-          a.value && !/\b(BC|AD)\b|\(/.test(a.value) ? Number(a.value.replace(/[^\d.-]/g, '')) : null,
+          a.value && !/\b(BC|AD)\b|\(/.test(a.value)
+            ? Number(a.value.replace(/[^\d.-]/g, ''))
+            : null,
         )
       if (nums.some((n) => n === null || Number.isNaN(n))) return
       const values = nums as number[]

@@ -46,7 +46,11 @@ export function Stats() {
     const category = new Map(questions.map((q) => [q.id, q.categoryId]))
     const daily = await app.progress.getAllDaily()
     const completedDays = Object.values(daily).filter((d) => DIFFICULTIES.every((k) => d[k])).length
-    return { stats: computeStats(history, today, (id) => category.get(id)), completedDays }
+    const playedDays = Object.keys(daily).filter((k) => DIFFICULTIES.some((d) => daily[k]?.[d]))
+    return {
+      stats: computeStats(history, today, (id) => category.get(id), playedDays),
+      completedDays,
+    }
   }, `${today}|${tick}`)
 
   if (!loaded.data) return null

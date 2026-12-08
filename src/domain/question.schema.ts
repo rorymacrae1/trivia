@@ -1,0 +1,119 @@
+import { z } from 'zod'
+import { DIFFICULTIES, VERIFICATION_STATUSES, type Question } from './question'
+
+// Kept out of `question.ts` so zod stays out of the initial bundle.
+
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'must be a kebab-case slug')
+const text = z.string().trim().min(1)
+
+const answerFields = {
+  canonical: text,
+  aliases: z.array(text).default([]),
+  value: z.string().optional(),
+  fuzzy: z.enum(['default', 'off']).optional(),
+}
+
+export const rankedAnswerSchema = z.object({
+  rank: z.number().int().min(1).max(10),
+  ...answerFields,
+})
+
+export const extraAnswerSchema = z.object({
+  rank: z.number().int().min(11),
+  ...answerFields,
+})
+
+export const questionSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    id: slug,
+    prompt: text,
+    categoryId: slug,
+    difficulty: z.enum(DIFFICULTIES),
+    ranking: z.object({
+      metric: text,
+      unit: z.string().optional(),
+      order: z.enum(['desc', 'asc']),
+      asOf: text,
+      methodology: text,
+    }),
+    answers: z.array(rankedAnswerSchema).length(10),
+    extraAnswers: z.array(extraAnswerSchema).default([]),
+    sources: z
+      .array(z.object({ title: text, url: z.url({ protocol: /^https?$/ }), accessedOn: text }))
+      .default([]),
+    explanation: z.string().optional(),
+    verification: z.object({
+      status: z.enum(VERIFICATION_STATUSES),
+      lastVerifiedOn: z.string().nullable(),
+      verifiedBy: z.string().optional(),
+      notes: z.string().optional(),
+    }),
+    tags: z.array(z.string()).optional(),
+    matchingFixtures: z
+      .object({ accept: z.array(z.string()), reject: z.array(z.string()) })
+      .optional(),
+  })
+  .superRefine((q, ctx) => {
+    const ranks = new Set(q.answers.map((a) => a.rank))
+    if (ranks.size !== 10) {
+      ctx.addIssue({ code: 'custom', path: ['answers'], message: 'ranks 1..10 must be unique' })
+    }
+    const extra = new Set(q.extraAnswers.map((a) => a.rank))
+    if (extra.size !== q.extraAnswers.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['extraAnswers'],
+        message: 'extra ranks must be unique',
+      })
+    }
+    if (q.verification.status === 'verified') {
+      if (q.sources.length < 1 || !q.verification.lastVerifiedOn) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['verification'],
+          message: 'verified requires a source and lastVerifiedOn',
+        })
+      }
+    }
+  })
+
+export interface QuestionLoadError {
+  index: number
+  id?: string
+  message: string
+}
+
+export interface QuestionLoadResult {
+  questions: Question[]
+  errors: QuestionLoadError[]
+}
+
+/** Validates each item on its own so one bad question doesn't discard the bank. Duplicate ids are rejected. */
+export function parseQuestions(raw: unknown): QuestionLoadResult {
+  const questions: Question[] = []
+  const errors: QuestionLoadError[] = []
+  if (!Array.isArray(raw)) {
+    return { questions, errors: [{ index: -1, message: 'question bank must be an array' }] }
+  }
+  const seen = new Set<string>()
+  raw.forEach((item: unknown, index) => {
+    const parsed = questionSchema.safeParse(item)
+    if (!parsed.success) {
+      const id =
+        typeof (item as { id?: unknown } | null)?.id === 'string'
+          ? (item as { id: string }).id
+          : undefined
+      const message = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')
+      errors.push({ index, id, message })
+      return
+    }
+    if (seen.has(parsed.data.id)) {
+      errors.push({ index, id: parsed.data.id, message: 'duplicate id' })
+      return
+    }
+    seen.add(parsed.data.id)
+    questions.push(parsed.data)
+  })
+  return { questions, errors }
+}

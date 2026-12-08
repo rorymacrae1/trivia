@@ -21,8 +21,9 @@ export function DailySummary() {
   const data = useAsync(async () => {
     if (!isDateKey(date)) return null
     const done = await app.progress.getDaily(date)
-    const history = await app.progress.getHistory()
-    return { done, daily: computeDailyStats(history, date) }
+    const all = await app.progress.getAllDaily()
+    const played = Object.keys(all).filter((k) => DIFFICULTIES.some((d) => all[k]?.[d]))
+    return { done, daily: computeDailyStats(played, date) }
   }, date).data
 
   if (data === undefined) return null

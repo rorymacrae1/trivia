@@ -36,8 +36,9 @@ export function Home() {
   const tick = useStorageTick()
   const data = useAsync(async () => {
     const done = await app.progress.getDaily(dailyDate)
-    const history = await app.progress.getHistory()
-    return { done, streak: computeDailyStats(history, dailyDate).currentStreak }
+    const all = await app.progress.getAllDaily()
+    const played = Object.keys(all).filter((k) => DIFFICULTIES.some((d) => all[k]?.[d]))
+    return { done, streak: computeDailyStats(played, dailyDate).currentStreak }
   }, `${dailyDate}|${tick}`).data
   const streak = data?.streak ?? 0
   const done = DIFFICULTIES.filter((d) => data?.done[d]).length

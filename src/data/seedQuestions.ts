@@ -1,4 +1,4 @@
-import { parseQuestions } from '../domain'
+import { parseQuestions } from '../domain/question.schema'
 import raw from './questions.seed.json'
 
 const loaded = parseQuestions(raw)

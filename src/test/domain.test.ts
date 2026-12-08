@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { seedErrors, seedQuestions, SEED_DAILY_STATUSES } from '../data/seedQuestions'
+import { parseQuestions } from '../domain/question.schema'
 import {
   addDays,
   computeStats,
@@ -7,7 +8,6 @@ import {
   dateKeyFromInstant,
   getDaily,
   matchAnswer,
-  parseQuestions,
   pointsForRank,
   remainingMs,
   resumeRound,

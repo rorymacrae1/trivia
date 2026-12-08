@@ -186,6 +186,13 @@ describe('stats and streaks', () => {
     expect(computeDailyStats(h, '2026-12-05')).toMatchObject({ currentStreak: 0, daysPlayed: 0 })
   })
 
+  it('computes streaks from played day keys, not capped history', () => {
+    const keys = ['2026-12-05', '2026-12-06', '2026-12-07']
+    expect(computeDailyStats(keys, '2026-12-07')).toMatchObject({ currentStreak: 3, daysPlayed: 3 })
+    const s = computeStats([], '2026-12-07', undefined, keys)
+    expect(s.daily).toMatchObject({ currentStreak: 3, longestStreak: 3, playedToday: true })
+  })
+
   it('is independent of history order and duplicates', () => {
     const h = days('2026-12-03', '2026-12-01', '2026-12-02', '2026-12-02')
     expect(computeDailyStats(h, '2026-12-03').currentStreak).toBe(3)

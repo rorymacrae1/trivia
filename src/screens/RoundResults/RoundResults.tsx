@@ -6,6 +6,7 @@ import type { AnswerRecord, Question } from '../../domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useToday } from '../../hooks/useToday'
 import { difficultyLabel, parseRoundId } from '../../lib/roundId'
 import { useEffect, useRef } from 'react'
 import { useParams } from 'react-router'
@@ -45,6 +46,7 @@ function answerLabel(rec: AnswerRecord): string {
 export function RoundResults() {
   const { roundId = '' } = useParams()
   const app = useApp()
+  const today = useToday()
   const meta = parseRoundId(roundId)
   useDocumentTitle('Round results · Top 10 Trivia')
   const heading = useRef<HTMLHeadingElement>(null)
@@ -83,7 +85,11 @@ export function RoundResults() {
         </h1>
         <p className={styles.sub}>{headline(result.score)}</p>
         <div className={styles.actions}>
-          {meta.mode === 'daily' ? (
+          {meta.mode === 'daily' && result.dateKey !== today ? (
+            <LinkButton to="/daily" size="lg">
+              Back to Daily
+            </LinkButton>
+          ) : meta.mode === 'daily' ? (
             meta.nextDifficulty ? (
               <LinkButton
                 to={`/play/daily-${meta.nextDifficulty}/intro`}

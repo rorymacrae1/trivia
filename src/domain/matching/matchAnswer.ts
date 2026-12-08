@@ -31,8 +31,14 @@ function maxEdits(shorterLength: number): number {
   return shorterLength <= 8 ? 1 : 2
 }
 
-function digitRuns(s: string): string {
-  return (s.match(/\d+/g) ?? []).join(',')
+const ROMAN = /^(?=[ivxlcdm])m{0,3}(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$/
+
+/** Digit runs plus a trailing Roman numeral token, so "Annapurna II" never fuzzy-matches "Annapurna I". */
+export function numericSignature(s: string): string {
+  const runs = (s.match(/\d+/g) ?? []).join(',')
+  const tokens = s.split(/\s+/)
+  const last = tokens.length > 1 ? tokens[tokens.length - 1] : undefined
+  return last && ROMAN.test(last) ? `${runs}|${last}` : runs
 }
 
 function buildCandidates(question: Question): Candidate[] {
@@ -77,13 +83,13 @@ export function matchAnswer(input: string, question: Question): MatchResult {
 
   // Fuzzy tier.
   if (norm.length < MIN_FUZZY_INPUT || /^[\d\s]+$/.test(norm)) return { kind: 'none' }
-  const inputDigits = digitRuns(norm)
+  const inputDigits = numericSignature(norm)
 
   const scored = candidates.map((c) => {
     let bestAny = Infinity
     let bestInBound = Infinity
     for (const k of c.keys) {
-      if (k.norm[0] !== norm[0] || digitRuns(k.norm) !== inputDigits) continue
+      if (k.norm[0] !== norm[0] || numericSignature(k.norm) !== inputDigits) continue
       const d = osaDistance(norm, k.norm, DISTANCE_CAP)
       if (d < bestAny) bestAny = d
       if (d <= maxEdits(Math.min(norm.length, k.norm.length)) && d < bestInBound) bestInBound = d

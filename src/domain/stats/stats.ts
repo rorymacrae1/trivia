@@ -38,14 +38,19 @@ export interface Stats {
 
 const ratio = (a: number, b: number) => (b === 0 ? 0 : a / b)
 
-export function computeDailyStats(history: readonly RoundResult[], today: string): DailyStats {
-  const days = [
-    ...new Set(
-      history.flatMap((r) =>
-        r.mode === 'daily' && r.dateKey && isDateKey(r.dateKey) ? [r.dateKey] : [],
-      ),
-    ),
-  ].sort()
+export function playedDaysFromHistory(history: readonly RoundResult[]): string[] {
+  return history.flatMap((r) => (r.mode === 'daily' && r.dateKey ? [r.dateKey] : []))
+}
+
+/** `source` is either round history or the date keys of the daily progress map. */
+export function computeDailyStats(
+  source: readonly RoundResult[] | Iterable<string>,
+  today: string,
+): DailyStats {
+  const keys = [...source].flatMap((s) =>
+    typeof s === 'string' ? [s] : playedDaysFromHistory([s]),
+  )
+  const days = [...new Set(keys.filter(isDateKey))].sort()
   const played = new Set(days)
 
   let longest = 0
@@ -77,6 +82,7 @@ export function computeStats(
   history: readonly RoundResult[],
   today: string,
   categoryOf: (questionId: string) => string | undefined = () => undefined,
+  playedDays?: Iterable<string>,
 ): Stats {
   const timed = history.filter((r) => r.timing === 'timed')
   const total = timed.reduce((s, r) => s + r.score, 0)
@@ -115,6 +121,6 @@ export function computeStats(
     bestScore: Math.max(0, ...timed.map((r) => r.score)),
     byDifficulty,
     byCategory,
-    daily: computeDailyStats(history, today),
+    daily: computeDailyStats(playedDays ?? history, today),
   }
 }
