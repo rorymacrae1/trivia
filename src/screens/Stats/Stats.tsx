@@ -1,32 +1,32 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
+import { categories, DIFFICULTIES } from '../../data/categories'
+import { computeStats } from '../../domain'
+import { useApp } from '../../hooks/useApp'
+import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { mockStats } from '../../mocks'
+import { useStorageTick, useToday } from '../../hooks/useToday'
+import { difficultyLabel } from '../../lib/roundId'
 import styles from './Stats.module.css'
 
-const tiles = [
-  { label: 'Rounds played', value: String(mockStats.roundsPlayed) },
-  { label: 'Average score', value: mockStats.averageScore },
-  { label: 'Best round', value: mockStats.bestRound },
-  { label: 'Current streak', value: String(mockStats.currentStreak) },
-  { label: 'Longest streak', value: String(mockStats.longestStreak) },
-  { label: 'Dailies completed', value: String(mockStats.dailiesCompleted) },
-]
+interface BarRow {
+  label: string
+  value: number
+}
 
-function Bars({ rows }: { rows: Array<{ label: string; average: number }> }) {
+function Bars({ rows, max }: { rows: BarRow[]; max: number }) {
   return (
     <ul className={styles.bars}>
       {rows.map((r) => (
         <li key={r.label} className={styles.barRow}>
           <span className={styles.barLabel}>{r.label}</span>
           <span className={styles.track} aria-hidden="true">
-            <span className={styles.fill} style={{ width: `${(r.average / 60) * 100}%` }} />
+            <span className={styles.fill} style={{ width: `${(r.value / max) * 100}%` }} />
           </span>
-          <span className={styles.barValue}>{r.average.toFixed(1)}</span>
+          <span className={styles.barValue}>{r.value.toFixed(1)}</span>
         </li>
       ))}
     </ul>
@@ -35,17 +35,62 @@ function Bars({ rows }: { rows: Array<{ label: string; average: number }> }) {
 
 export function Stats() {
   useDocumentTitle('Stats · Top 10 Trivia')
-  const [params] = useSearchParams()
-  const empty = params.get('state') === 'empty'
+  const app = useApp()
+  const today = useToday()
+  const tick = useStorageTick()
   const [confirming, setConfirming] = useState(false)
+  const loaded = useAsync(async () => {
+    const history = await app.progress.getHistory()
+    const ids = [...new Set(history.flatMap((r) => r.questionIds))]
+    const questions = await app.questions.getQuestions(ids)
+    const category = new Map(questions.map((q) => [q.id, q.categoryId]))
+    const daily = await app.progress.getAllDaily()
+    const completedDays = Object.values(daily).filter((d) => DIFFICULTIES.every((k) => d[k])).length
+    return { stats: computeStats(history, today, (id) => category.get(id)), completedDays }
+  }, `${today}|${tick}`)
 
-  if (empty) {
+  if (!loaded.data) return null
+  const { stats, completedDays } = loaded.data
+
+  if (stats.rounds === 0) {
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>Stats</h1>
-        <EmptyHeading />
+        <EmptyState
+          level="h2"
+          title="No rounds yet."
+          body="Play a round and your numbers appear here."
+          action={<LinkButton to="/daily">Play today's Daily</LinkButton>}
+        />
       </div>
     )
+  }
+
+  const timedRounds = DIFFICULTIES.reduce((n, d) => n + stats.byDifficulty[d].rounds, 0)
+  const tiles = [
+    { label: 'Rounds played', value: String(stats.rounds) },
+    { label: 'Average score', value: timedRounds > 0 ? stats.averageScore.toFixed(1) : '–' },
+    { label: 'Best round', value: `${stats.bestScore} / 60` },
+    { label: 'Current streak', value: String(stats.daily.currentStreak) },
+    { label: 'Longest streak', value: String(stats.daily.longestStreak) },
+    { label: 'Dailies completed', value: String(completedDays) },
+  ]
+  const byDifficulty = DIFFICULTIES.filter((d) => stats.byDifficulty[d].rounds > 0).map((d) => ({
+    label: difficultyLabel(d),
+    value: stats.byDifficulty[d].averageScore,
+  }))
+  const bestCategories = categories
+    .flatMap((c) => {
+      const s = stats.byCategory[c.id]
+      return s ? [{ label: c.label, value: s.averagePoints }] : []
+    })
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 3)
+
+  const reset = async () => {
+    await app.progress.resetProgress()
+    setConfirming(false)
+    loaded.reload()
   }
 
   return (
@@ -61,24 +106,29 @@ export function Stats() {
         ))}
       </dl>
 
-      <section className={styles.section} aria-labelledby="by-diff">
-        <h2 id="by-diff" className={styles.h2}>
-          Score by difficulty
-        </h2>
-        <Card>
-          <Bars rows={mockStats.byDifficulty} />
-          <p className={styles.axis}>Average, out of 60</p>
-        </Card>
-      </section>
+      {byDifficulty.length > 0 ? (
+        <section className={styles.section} aria-labelledby="by-diff">
+          <h2 id="by-diff" className={styles.h2}>
+            Score by difficulty
+          </h2>
+          <Card>
+            <Bars rows={byDifficulty} max={60} />
+            <p className={styles.axis}>Average, out of 60</p>
+          </Card>
+        </section>
+      ) : null}
 
-      <section className={styles.section} aria-labelledby="best-cats">
-        <h2 id="best-cats" className={styles.h2}>
-          Best categories
-        </h2>
-        <Card>
-          <Bars rows={mockStats.bestCategories} />
-        </Card>
-      </section>
+      {bestCategories.length > 0 ? (
+        <section className={styles.section} aria-labelledby="best-cats">
+          <h2 id="best-cats" className={styles.h2}>
+            Best categories
+          </h2>
+          <Card>
+            <Bars rows={bestCategories} max={10} />
+            <p className={styles.axis}>Average per question, out of 10</p>
+          </Card>
+        </section>
+      ) : null}
 
       <footer className={styles.foot}>
         <p className={styles.note}>Stats live on this device only.</p>
@@ -98,22 +148,11 @@ export function Stats() {
           <Button variant="secondary" onClick={() => setConfirming(false)}>
             Cancel
           </Button>
-          <Button variant="danger" onClick={() => setConfirming(false)}>
+          <Button variant="danger" onClick={reset}>
             Reset everything
           </Button>
         </div>
       </Dialog>
     </div>
-  )
-}
-
-function EmptyHeading() {
-  return (
-    <EmptyState
-      level="h2"
-      title="No rounds yet."
-      body="Play a round and your numbers appear here."
-      action={<LinkButton to="/daily">Play today's Daily</LinkButton>}
-    />
   )
 }

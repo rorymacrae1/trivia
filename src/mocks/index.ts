@@ -1,5 +1,9 @@
 import seed from '../data/questions.seed.json'
 import type { Difficulty } from '../data/categories'
+import type { FeedbackVM } from '../lib/feedback'
+
+export { parseRoundId, difficultyLabel } from '../lib/roundId'
+export type { FeedbackVM }
 
 export interface MockAnswer {
   rank: number
@@ -16,14 +20,6 @@ export interface MockQuestion {
   answers: MockAnswer[]
 }
 
-export type FeedbackVM =
-  | { kind: 'hit'; rank: number; canonical: string }
-  | { kind: 'outside'; rank: number; canonical: string }
-  | { kind: 'miss' }
-  | { kind: 'ambiguous'; input: string }
-  | { kind: 'empty' }
-  | { kind: 'skipped' }
-
 export interface RoundQuestionVM {
   number: number
   prompt: string
@@ -34,19 +30,7 @@ export interface RoundQuestionVM {
   explanation: string
 }
 
-export interface RoundMeta {
-  valid: boolean
-  mode: 'daily' | 'unlimited'
-  /** Display label of the difficulty, e.g. "Medium" or "Mixed". */
-  difficultyLabel: string
-  eyebrow: string
-  nextDifficulty: Difficulty | null
-}
-
 const seedQuestions = seed as MockQuestion[]
-
-const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-export const difficultyLabel = (d: Difficulty) => label(d)
 
 // Scripted outcomes. No matching happens in M1.
 const script: Array<{ pick?: number; miss?: string; skip?: true }> = [
@@ -78,32 +62,6 @@ export const mockRound: RoundQuestionVM[] = seedQuestions.slice(0, 6).map((q, i)
 })
 
 export const mockRoundScore = mockRound.reduce((sum, q) => sum + q.points, 0)
-
-export function parseRoundId(id: string): RoundMeta {
-  const daily = /^daily-(easy|medium|hard)$/.exec(id)
-  if (daily?.[1]) {
-    const d = daily[1] as Difficulty
-    const next: Difficulty | null = d === 'easy' ? 'medium' : d === 'medium' ? 'hard' : null
-    return {
-      valid: true,
-      mode: 'daily',
-      difficultyLabel: label(d),
-      eyebrow: `Daily · ${label(d)}`,
-      nextDifficulty: next,
-    }
-  }
-  const unl = /^unl-(easy|medium|hard|mixed)$/.exec(id)
-  if (unl?.[1]) {
-    return {
-      valid: true,
-      mode: 'unlimited',
-      difficultyLabel: label(unl[1]),
-      eyebrow: `Unlimited · ${label(unl[1])}`,
-      nextDifficulty: null,
-    }
-  }
-  return { valid: false, mode: 'unlimited', difficultyLabel: '', eyebrow: '', nextDifficulty: null }
-}
 
 export function sampleFeedback(kind: string | null): FeedbackVM | null {
   switch (kind) {

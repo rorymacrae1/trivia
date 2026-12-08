@@ -1,72 +1,50 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { AnswerInput } from '../../components/AnswerInput'
 import { Button, LinkButton } from '../../components/Button'
 import { Chip } from '../../components/Chip'
 import { EmptyState } from '../../components/EmptyState'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { TimerRing } from '../../components/TimerRing'
+import {
+  QUESTIONS_PER_ROUND,
+  ROUND_DURATION_MS,
+  currentQuestion,
+  roundReducer,
+  roundScore,
+  toSnapshot,
+  type RoundAction,
+  type RoundState,
+} from '../../domain'
+import { loadRound, saveFinished } from '../../hooks/game'
+import { useApp } from '../../hooks/useApp'
+import { useAsync } from '../../hooks/useAsync'
 import { useCountdown } from '../../hooks/useCountdown'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { intParam } from '../../lib/format'
-import { mockRound, parseRoundId, sampleFeedback, type FeedbackVM } from '../../mocks'
+import { feedbackFor, type FeedbackVM } from '../../lib/feedback'
+import { parseRoundId } from '../../lib/roundId'
 import { AnswerFeedback } from '../AnswerFeedback/AnswerFeedback'
 import styles from './Gameplay.module.css'
 
-const ROUND_MS = 60_000
-const TOTAL = 6
+const TOTAL = QUESTIONS_PER_ROUND
 
 function milestone(remainingMs: number): string {
   const secs = Math.ceil(remainingMs / 1000)
   if (secs <= 0) return "Time's up."
+  if (secs <= 5) return '5 seconds left.'
   if (secs <= 10) return '10 seconds left.'
   if (secs <= 30) return '30 seconds left.'
   return ''
 }
 
-const points = (f: FeedbackVM) => (f.kind === 'hit' ? f.rank : 0)
-
 export function Gameplay() {
   const { roundId = '' } = useParams()
-  const [params] = useSearchParams()
-  const navigate = useNavigate()
+  const app = useApp()
   const meta = parseRoundId(roundId)
   useDocumentTitle(`${meta.eyebrow || 'Round'} · Top 10 Trivia`)
+  const loaded = useAsync(() => loadRound(app, roundId), roundId)
 
-  const relaxed = params.get('relaxed') === '1'
-  const startQuestion = intParam(params.get('q'), 1, 1, TOTAL)
-  const frozen = params.get('t')
-  const forcedExpiry = params.get('state') === 'expired'
-
-  const [history, setHistory] = useState<FeedbackVM[]>(() =>
-    mockRound.slice(0, startQuestion - 1).map((q) => q.outcome),
-  )
-  const [feedback, setFeedback] = useState<FeedbackVM | null>(() =>
-    sampleFeedback(params.get('feedback')),
-  )
-  const [value, setValue] = useState(params.get('typed') === '1' ? 'Colora' : '')
-  const [endsAt] = useState(() => Date.now() + ROUND_MS)
-  const frozenMs = forcedExpiry
-    ? 0
-    : frozen !== null
-      ? intParam(frozen, 60, 0, 60) * 1000
-      : undefined
-  const remaining = useCountdown(endsAt, relaxed ? ROUND_MS : frozenMs)
-
-  const inputRef = useRef<HTMLInputElement>(null)
-  const bannerRef = useRef<HTMLDivElement>(null)
-
-  const index = history.length
-  const question = mockRound[Math.min(index, TOTAL - 1)]
-  const expired = !relaxed && remaining <= 0
-  const score = history.reduce((sum, f) => sum + points(f), 0)
-
-  useEffect(() => {
-    if (expired) bannerRef.current?.focus()
-    else inputRef.current?.focus()
-  }, [index, expired])
-
-  if (!meta.valid || !question) {
+  if (!meta.valid) {
     return (
       <EmptyState
         title="Round not found"
@@ -75,41 +53,122 @@ export function Gameplay() {
       />
     )
   }
+  const data = loaded.data
+  if (!data) return null
+  if (data.kind === 'finished') return <Navigate to={`/play/${roundId}/results`} replace />
+  if (data.kind === 'none') return <Navigate to={`/play/${roundId}/intro`} replace />
+  return <Round key={roundId} roundId={roundId} initial={data.state} />
+}
 
-  const advance = (fb: FeedbackVM) => {
-    setFeedback(fb)
-    setValue('')
-    if (index === TOTAL - 1) navigate(`/play/${roundId}/results`)
-    else setHistory((h) => [...h, fb])
-  }
+function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
+  const app = useApp()
+  const navigate = useNavigate()
+  const [state, setState] = useState(initial)
+  const latest = useRef(initial)
+  const [notice, setNotice] = useState<FeedbackVM | null>(null)
+  const [noticeSeq, setNoticeSeq] = useState(0)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const bannerRef = useRef<HTMLDivElement>(null)
+
+  const playing = state.phase === 'playing'
+  const relaxed = state.config.timing === 'relaxed'
+  const remaining = useCountdown(playing ? state.endsAt : null)
+
+  const act = useCallback(
+    (action: RoundAction) => {
+      const prev = latest.current
+      const next = roundReducer(prev, action)
+      if (next === prev) return
+      latest.current = next
+      setState(next)
+      if (next.phase === 'playing') {
+        const snapshot = toSnapshot(next)
+        if (snapshot) void app.progress.saveActive(snapshot)
+      } else if (next.phase === 'finished') {
+        void saveFinished(app, next).then(() => {
+          if (next.endReason === 'completed')
+            navigate(`/play/${roundId}/results`, { replace: true })
+        })
+      }
+    },
+    [app, navigate, roundId],
+  )
+
+  const expireIfDue = useCallback(
+    () => act({ type: 'EXPIRE', now: app.clock.now() }),
+    [act, app.clock],
+  )
+
+  useEffect(() => {
+    if (!playing || state.endsAt === null) return
+    const id = window.setTimeout(expireIfDue, Math.max(0, state.endsAt - app.clock.now()))
+    return () => window.clearTimeout(id)
+  }, [playing, state.endsAt, expireIfDue, app.clock])
+
+  useEffect(() => {
+    if (remaining === 0) expireIfDue()
+  }, [remaining, expireIfDue])
+
+  const records = state.records
+  const index = records.length
+  const expired = state.phase === 'finished' && state.endReason === 'expired'
+  const score = roundScore(state)
+
+  useEffect(() => {
+    if (expired) bannerRef.current?.focus()
+    else inputRef.current?.focus()
+  }, [index, expired])
+
+  const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault()
 
   const lockIn = (e: FormEvent) => {
     e.preventDefault()
-    if (!value.trim()) {
-      setFeedback({ kind: 'empty' })
+    if (!state.draft.trim()) {
+      setNotice({ kind: 'empty' })
+      setNoticeSeq((n) => n + 1)
       return
     }
-    advance(question.outcome)
+    setNotice(null)
+    act({ type: 'SUBMIT', text: state.draft, now: app.clock.now() })
+    inputRef.current?.focus()
   }
 
-  const statuses: DotStatus[] = Array.from({ length: TOTAL }, (_, i) =>
-    i < index ? (history[i]?.kind === 'hit' ? 'hit' : 'miss') : i === index ? 'current' : 'todo',
+  const skip = () => {
+    setNotice(null)
+    act({ type: 'SKIP', now: app.clock.now() })
+    inputRef.current?.focus()
+  }
+
+  const last = records.at(-1)
+  const feedback = notice ?? (playing && last ? feedbackFor(last) : null)
+
+  const statuses: DotStatus[] = Array.from({ length: TOTAL }, (_, i) => {
+    const rec = records[i]
+    if (rec) return rec.points > 0 ? 'hit' : 'miss'
+    return i === index && playing ? 'current' : 'todo'
+  })
+  const unanswered = records.filter((r) => r.result.kind === 'unanswered').length
+  const draftSubmitted = records.some((r) => r.atMs >= ROUND_DURATION_MS && r.input !== '')
+  const expiredAt = Math.max(
+    0,
+    records.findIndex((r) => r.atMs >= ROUND_DURATION_MS),
   )
-  const unanswered = TOTAL - index
+  const shown = currentQuestion(state) ?? state.config.questions[expiredAt]
+  const shownNumber = Math.min(index + 1, TOTAL)
 
   return (
     <div className={styles.layout}>
       <p className="sr-only" role="status" aria-live="polite">
-        {relaxed ? '' : milestone(remaining)}
+        {relaxed ? '' : expired ? "Time's up." : remaining === null ? '' : milestone(remaining)}
       </p>
 
       <aside className={styles.rail}>
         <div className={styles.railTop}>
           <div className={styles.status}>
             <p className={styles.qn}>
-              Question {index + 1} of {TOTAL}
+              Question {shownNumber} of {TOTAL}
             </p>
-            <ProgressDots statuses={statuses} label={`Question ${index + 1} of ${TOTAL}`} />
+            <ProgressDots statuses={statuses} label={`Question ${shownNumber} of ${TOTAL}`} />
             <p className={styles.score}>
               <span className={styles.scoreNum}>{score}</span> points
             </p>
@@ -119,20 +178,20 @@ export function Gameplay() {
               No clock
             </Chip>
           ) : (
-            <TimerRing remainingMs={remaining} totalMs={ROUND_MS} />
+            <TimerRing remainingMs={playing ? (remaining ?? 0) : 0} totalMs={ROUND_DURATION_MS} />
           )}
         </div>
         <ol className={styles.qlist} aria-hidden="true">
           {statuses.map((s, i) => {
-            const f = history[i]
+            const rec = records[i]
             return (
               <li key={i} className={s === 'current' ? styles.qNow : undefined}>
                 <span>Q{i + 1}</span>
-                <span className={f?.kind === 'hit' ? styles.qHit : styles.qDim}>
-                  {f
-                    ? f.kind === 'hit'
-                      ? `+${f.rank}`
-                      : f.kind === 'skipped'
+                <span className={rec && rec.points > 0 ? styles.qHit : styles.qDim}>
+                  {rec
+                    ? rec.points > 0
+                      ? `+${rec.points}`
+                      : rec.result.kind === 'skipped'
                         ? 'Skipped'
                         : '0'
                     : ''}
@@ -144,26 +203,30 @@ export function Gameplay() {
       </aside>
 
       <section className={styles.stage} aria-label="Current question">
-        <h1 className={styles.prompt}>{question.prompt}</h1>
+        <h1 className={styles.prompt}>{shown?.prompt}</h1>
 
         {expired ? (
           <div className={styles.expired} ref={bannerRef} tabIndex={-1}>
             <h2 className={styles.expiredTitle}>Time's up.</h2>
             <p className={styles.expiredBody}>
-              {value.trim()
-                ? "Your last answer wasn't submitted."
-                : `${unanswered} ${unanswered === 1 ? 'question' : 'questions'} unanswered.`}
+              {draftSubmitted ? 'Your last answer was submitted. ' : ''}
+              {unanswered > 0
+                ? `${unanswered} ${unanswered === 1 ? 'question' : 'questions'} unanswered.`
+                : ''}
             </p>
-            <LinkButton to={`/play/${roundId}/results`} variant="gold" size="lg">
+            <LinkButton to={`/play/${roundId}/results`} replace variant="gold" size="lg">
               See results
             </LinkButton>
           </div>
         ) : (
           <form className={styles.form} onSubmit={lockIn} noValidate>
-            <AnswerFeedback feedback={feedback} />
+            <AnswerFeedback feedback={feedback} token={noticeSeq + index} />
             <AnswerInput
-              value={value}
-              onChange={setValue}
+              value={state.draft}
+              onChange={(text) => {
+                setNotice(null)
+                act({ type: 'SET_DRAFT', text })
+              }}
               describedBy="answer-help"
               inputRef={inputRef}
             />
@@ -175,11 +238,18 @@ export function Gameplay() {
                 type="button"
                 variant="secondary"
                 size="lg"
-                onClick={() => advance({ kind: 'skipped' })}
+                onMouseDown={keepFocus}
+                onClick={skip}
               >
                 Skip
               </Button>
-              <Button type="submit" variant="gold" size="lg" aria-keyshortcuts="Enter">
+              <Button
+                type="submit"
+                variant="gold"
+                size="lg"
+                aria-keyshortcuts="Enter"
+                onMouseDown={keepFocus}
+              >
                 Lock in
               </Button>
             </div>

@@ -1,5 +1,5 @@
 import { Chip } from '../../components/Chip'
-import type { FeedbackVM } from '../../mocks'
+import type { FeedbackVM } from '../../lib/feedback'
 import styles from './AnswerFeedback.module.css'
 
 interface Text {
@@ -34,12 +34,19 @@ export function feedbackText(f: FeedbackVM): Text {
 }
 
 /** Always rendered so the live region exists before the first announcement. Reserves its height to avoid layout shift. */
-export function AnswerFeedback({ feedback }: { feedback: FeedbackVM | null }) {
+export function AnswerFeedback({
+  feedback,
+  token = 0,
+}: {
+  feedback: FeedbackVM | null
+  /** Changes on every answer so repeated identical feedback is announced again. */
+  token?: number
+}) {
   const text = feedback ? feedbackText(feedback) : null
   return (
     <div className={styles.slot} role="status" aria-live="polite">
       {text ? (
-        <div className={styles.item} key={`${feedback?.kind}-${text.chip}`}>
+        <div className={styles.item} key={`${token}-${feedback?.kind}-${text.chip}`}>
           <Chip tone={text.tone} className={styles.chip}>
             {text.chip}
           </Chip>

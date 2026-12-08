@@ -2,31 +2,55 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { EmptyState } from '../../components/EmptyState'
 import { NextDaily } from '../../components/NextDaily'
-import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { DIFFICULTIES } from '../../data/categories'
+import { computeDailyStats, isDateKey } from '../../domain'
+import { useApp } from '../../hooks/useApp'
+import { useAsync } from '../../hooks/useAsync'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { formatDate } from '../../lib/format'
-import { dailyPatterns, dailyScores, difficultyLabel } from '../../mocks'
+import { difficultyLabel } from '../../lib/roundId'
 import styles from './DailySummary.module.css'
-
-const STREAK = 5
-const BEST = 9
 
 export function DailySummary() {
   const { date = '' } = useParams()
+  const app = useApp()
   useDocumentTitle('Daily summary · Top 10 Trivia')
   const [status, setStatus] = useState('')
+  const data = useAsync(async () => {
+    if (!isDateKey(date)) return null
+    const done = await app.progress.getDaily(date)
+    const history = await app.progress.getHistory()
+    return { done, daily: computeDailyStats(history, date) }
+  }, date).data
 
-  const total = DIFFICULTIES.reduce((sum, d) => sum + dailyScores[d], 0)
+  if (data === undefined) return null
+  const rounds = data ? DIFFICULTIES.map((d) => data.done[d]) : []
+  if (!data || rounds.some((r) => !r)) {
+    return (
+      <EmptyState
+        title="No summary yet"
+        body="Finish all three Daily rounds to see the summary."
+        action={<LinkButton to="/daily">Back to Daily</LinkButton>}
+      />
+    )
+  }
+
+  const results = DIFFICULTIES.map((d) => ({
+    d,
+    score: data.done[d]?.score ?? 0,
+    pattern: (data.done[d]?.records ?? []).map((r) => r.points > 0),
+  }))
+  const total = results.reduce((sum, r) => sum + r.score, 0)
+  const { currentStreak: streak, longestStreak: best } = data.daily
   const shareText = [
     `Top 10 Trivia · Daily · ${formatDate(date)}`,
-    `Total ${total} / 180 · ${STREAK}-day streak`,
+    `Total ${total} / 180 · ${streak}-day streak`,
     '',
-    ...DIFFICULTIES.map(
-      (d) =>
-        `${difficultyLabel(d).padEnd(8)}${String(dailyScores[d]).padStart(2)} / 60   ${dailyPatterns[
-          d
-        ]
+    ...results.map(
+      (r) =>
+        `${difficultyLabel(r.d).padEnd(8)}${String(r.score).padStart(2)} / 60   ${r.pattern
           .map((hit) => (hit ? '▮' : '▯'))
           .join('')}`,
     ),
@@ -35,6 +59,15 @@ export function DailySummary() {
   ].join('\n')
 
   const share = async () => {
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ text: shareText })
+        setStatus('Shared.')
+        return
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+      }
+    }
     try {
       await navigator.clipboard.writeText(shareText)
       setStatus('Copied to clipboard.')
@@ -49,27 +82,28 @@ export function DailySummary() {
         <h1 className={styles.title}>Daily · {formatDate(date)}</h1>
         <p className={styles.total}>{total} / 180</p>
         <p className={styles.streak}>
-          {STREAK}-day streak <span aria-hidden="true">·</span> Best: {BEST} days
+          {streak}-day streak <span aria-hidden="true">·</span> Best: {best}{' '}
+          {best === 1 ? 'day' : 'days'}
         </p>
       </header>
 
       <ol className={styles.rounds}>
-        {DIFFICULTIES.map((d) => (
-          <li key={d}>
+        {results.map((r) => (
+          <li key={r.d}>
             <Card className={styles.round}>
-              <span className={styles.name}>{difficultyLabel(d)}</span>
-              <span className={styles.pts}>{dailyScores[d]} / 60</span>
+              <span className={styles.name}>{difficultyLabel(r.d)}</span>
+              <span className={styles.pts}>{r.score} / 60</span>
               <span
                 className={styles.pattern}
                 role="img"
-                aria-label={`${dailyPatterns[d].filter(Boolean).length} of 6 questions scored`}
+                aria-label={`${r.pattern.filter(Boolean).length} of 6 questions scored`}
               >
-                {dailyPatterns[d].map((hit, i) => (
+                {r.pattern.map((hit, i) => (
                   <span key={i} className={hit ? styles.on : styles.off} />
                 ))}
               </span>
               <span className={styles.bar} aria-hidden="true">
-                <span style={{ width: `${(dailyScores[d] / 60) * 100}%` }} />
+                <span style={{ width: `${(r.score / 60) * 100}%` }} />
               </span>
             </Card>
           </li>

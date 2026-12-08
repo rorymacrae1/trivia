@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useNavigate } from 'react-router'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { ChoiceChip } from '../../components/ChoiceChip'
+import { useApp } from '../../hooks/useApp'
+import { useAsync } from '../../hooks/useAsync'
+import { discardUnlimited } from '../../hooks/game'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { categories } from '../../data/categories'
+import { QUESTIONS_PER_ROUND } from '../../domain'
 import styles from './UnlimitedSetup.module.css'
 
 const difficulties = [
@@ -19,24 +23,24 @@ type DifficultyId = (typeof difficulties)[number]['id']
 export function UnlimitedSetup() {
   useDocumentTitle('Unlimited · Top 10 Trivia')
   const navigate = useNavigate()
-  const [params] = useSearchParams()
+  const app = useApp()
   const [selected, setSelected] = useState<Set<string>>(
-    () => new Set(categories.slice(0, params.get('state') === 'few' ? 1 : 4).map((c) => c.id)),
+    () => new Set(categories.slice(0, 4).map((c) => c.id)),
   )
-  const [difficulty, setDifficulty] = useState<DifficultyId>(
-    params.get('state') === 'few' ? 'easy' : 'mixed',
-  )
-  const [relaxed, setRelaxed] = useState(params.get('relaxed') === '1')
-  const [attempted, setAttempted] = useState(params.get('state') === 'few')
+  const [difficulty, setDifficulty] = useState<DifficultyId>('mixed')
+  const [relaxed, setRelaxed] = useState(false)
+  const [attempted, setAttempted] = useState(false)
 
   const all = selected.size === categories.length
-  const pool = categories
-    .filter((c) => selected.has(c.id))
-    .reduce((sum, c) => sum + (difficulty === 'mixed' ? c.perDifficulty * 3 : c.perDifficulty), 0)
+  const chosen = categories.filter((c) => selected.has(c.id)).map((c) => c.id)
+  const pool = useAsync(
+    () => app.questions.countUnlimited({ categories: chosen, difficulty }),
+    `${chosen.join(',')}|${difficulty}`,
+  ).data
   const error =
     selected.size === 0
       ? 'Choose at least one category to start.'
-      : pool < 6
+      : pool !== undefined && pool < QUESTIONS_PER_ROUND
         ? 'Not enough questions for that mix. Add a category or change difficulty.'
         : null
 
@@ -52,10 +56,18 @@ export function UnlimitedSetup() {
     })
   }
 
-  const start = () => {
+  const start = async () => {
     setAttempted(true)
-    if (error) return
-    navigate(`/play/unl-${difficulty}/intro${relaxed ? '?relaxed=1' : ''}`)
+    if (error || pool === undefined) return
+    await discardUnlimited(app)
+    const saved = await app.progress.loadSettings()
+    await app.progress.saveSettings({
+      ...saved,
+      lastUnlimited: { categories: chosen, difficulty, relaxed },
+    })
+    const query = new URLSearchParams({ cats: chosen.join(',') })
+    if (relaxed) query.set('relaxed', '1')
+    navigate(`/play/unl-${difficulty}/intro?${query}`)
   }
 
   return (

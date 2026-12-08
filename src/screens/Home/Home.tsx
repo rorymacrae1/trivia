@@ -3,12 +3,14 @@ import { Card } from '../../components/Card'
 import { LinkButton } from '../../components/Button'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { useSearchParams } from 'react-router'
-import { dailyDate, dailyStateFrom, dailyScores } from '../../mocks'
-import { formatDate, intParam } from '../../lib/format'
+import { DIFFICULTIES } from '../../data/categories'
+import { computeDailyStats } from '../../domain'
+import { useApp } from '../../hooks/useApp'
+import { useAsync } from '../../hooks/useAsync'
+import { useStorageTick, useToday } from '../../hooks/useToday'
+import { difficultyLabel } from '../../lib/roundId'
+import { formatDate } from '../../lib/format'
 import styles from './Home.module.css'
-
-const total = Object.values(dailyScores).reduce((a, b) => a + b, 0)
 
 function Ladder() {
   return (
@@ -29,11 +31,19 @@ function Ladder() {
 
 export function Home() {
   useDocumentTitle('Top 10 Trivia: six questions, sixty seconds')
-  const [params] = useSearchParams()
-  const state = dailyStateFrom(params.get('state'))
-  const streak = intParam(params.get('streak'), 5, 0, 999)
-  const done = state === 'done' ? 3 : state === 'progress' ? 1 : 0
-  const nextUp = ['Easy', 'Medium', 'Hard'][done]
+  const app = useApp()
+  const dailyDate = useToday()
+  const tick = useStorageTick()
+  const data = useAsync(async () => {
+    const done = await app.progress.getDaily(dailyDate)
+    const history = await app.progress.getHistory()
+    return { done, streak: computeDailyStats(history, dailyDate).currentStreak }
+  }, `${dailyDate}|${tick}`).data
+  const streak = data?.streak ?? 0
+  const done = DIFFICULTIES.filter((d) => data?.done[d]).length
+  const total = DIFFICULTIES.reduce((sum, d) => sum + (data?.done[d]?.score ?? 0), 0)
+  const state = done === 0 ? 'fresh' : done === 3 ? 'done' : 'progress'
+  const nextUp = difficultyLabel(DIFFICULTIES[done] ?? 'hard')
   const dots: DotStatus[] = [0, 1, 2].map((i) =>
     i < done ? 'hit' : i === done ? 'current' : 'todo',
   )

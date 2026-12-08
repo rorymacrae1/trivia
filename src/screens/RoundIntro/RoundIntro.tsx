@@ -1,8 +1,14 @@
-import { useSearchParams, useParams, Link } from 'react-router'
-import { LinkButton } from '../../components/Button'
+import { useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Button, LinkButton } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
+import { categories } from '../../data/categories'
+import { inspectRound, startRound } from '../../hooks/game'
+import { useApp } from '../../hooks/useApp'
+import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { parseRoundId } from '../../mocks'
+import { formatClock } from '../../lib/format'
+import { parseRoundId } from '../../lib/roundId'
 import styles from './RoundIntro.module.css'
 
 const rules = [
@@ -14,14 +20,17 @@ const rules = [
 export function RoundIntro() {
   const { roundId = '' } = useParams()
   const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const app = useApp()
   const meta = parseRoundId(roundId)
-  const relaxed = params.get('relaxed') === '1'
-  const resumed = params.get('state') === 'resume'
+  const [starting, setStarting] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const inspection = useAsync(() => inspectRound(app, roundId), roundId).data
   useDocumentTitle(
     meta.valid ? `${meta.eyebrow} · Top 10 Trivia` : 'Round not found · Top 10 Trivia',
   )
 
-  if (!meta.valid) {
+  if (!meta.valid || inspection?.kind === 'invalid') {
     return (
       <EmptyState
         title="Round not found"
@@ -30,34 +39,86 @@ export function RoundIntro() {
       />
     )
   }
+  if (!inspection) return null
 
-  if (params.get('state') === 'played') {
+  if (inspection.kind === 'played') {
+    const { result } = inspection
+    const last = meta.nextDifficulty === null
     return (
       <EmptyState
         title="Done for today"
-        body="You've played this round. Your score was 41 / 60."
-        action={<LinkButton to="/daily/2026-12-07/summary">View summary</LinkButton>}
+        body={`You've played this round. Your score was ${result.score} / ${result.maxScore}.`}
+        action={
+          <LinkButton to={last ? `/daily/${result.dateKey}/summary` : '/daily'}>
+            {last ? 'View summary' : 'Back to Daily'}
+          </LinkButton>
+        }
+      />
+    )
+  }
+  if (inspection.kind === 'locked') {
+    const previous = parseRoundId(`daily-${inspection.previous}`).difficultyLabel
+    return (
+      <EmptyState
+        title="Not yet"
+        body={`Finish ${previous} first.`}
+        action={<LinkButton to="/daily">Back to Daily</LinkButton>}
+      />
+    )
+  }
+  if (inspection.kind === 'blocked') {
+    return (
+      <EmptyState
+        title="Round in progress"
+        body="Finish your Daily round first. The clock is still running."
+        action={<LinkButton to={`/play/${inspection.resumeId}/intro`}>Go to it</LinkButton>}
       />
     )
   }
 
-  const startTo = `/play/${roundId}${relaxed ? '?relaxed=1' : ''}`
+  const resumed = inspection.kind === 'resume'
+  const relaxed = resumed ? inspection.remainingMs === null : params.get('relaxed') === '1'
+
+  const start = async () => {
+    setStarting(true)
+    setFailed(false)
+    const fromUrl = params.get('cats')?.split(',').filter(Boolean)
+    const saved = (await app.progress.loadSettings()).lastUnlimited
+    const ok = await startRound(app, roundId, {
+      categories: fromUrl ?? saved?.categories ?? categories.map((c) => c.id),
+      relaxed,
+    })
+    if (ok) navigate(`/play/${roundId}`)
+    else {
+      setFailed(true)
+      setStarting(false)
+    }
+  }
 
   return (
     <div className={styles.page}>
       <div className={styles.lead}>
         <p className={styles.eyebrow}>{meta.eyebrow}</p>
         <h1 className={styles.title}>Ready?</h1>
-        {resumed ? <p className={styles.resume}>You left mid-round. 00:37 remain.</p> : null}
+        {resumed && inspection.remainingMs !== null ? (
+          <p className={styles.resume}>
+            You left mid-round. {formatClock(inspection.remainingMs)} remain.
+          </p>
+        ) : null}
         <p className={styles.note}>
           {relaxed
             ? 'Relaxed round: there is no clock.'
             : "The clock starts when you press Start. It doesn't pause."}
         </p>
+        {failed ? (
+          <p className={styles.note} role="alert">
+            Not enough questions for that mix. Go back and change your choices.
+          </p>
+        ) : null}
         <div className={styles.actions}>
-          <LinkButton to={startTo} size="lg" variant="gold">
+          <Button size="lg" variant="gold" onClick={start} disabled={starting}>
             {resumed ? 'Resume round' : 'Start round'}
-          </LinkButton>
+          </Button>
           <Link to="/how-to-play" className={styles.help}>
             How to play
           </Link>

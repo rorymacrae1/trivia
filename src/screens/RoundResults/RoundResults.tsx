@@ -1,10 +1,13 @@
-import { useParams } from 'react-router'
 import { LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { RankBadge } from '../../components/RankBadge'
+import type { AnswerRecord, Question } from '../../domain'
+import { useApp } from '../../hooks/useApp'
+import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { difficultyLabel, mockRound, mockRoundScore, parseRoundId } from '../../mocks'
+import { difficultyLabel, parseRoundId } from '../../lib/roundId'
+import { useParams } from 'react-router'
 import styles from './RoundResults.module.css'
 
 function headline(score: number): string {
@@ -15,27 +18,63 @@ function headline(score: number): string {
   return 'Near perfect.'
 }
 
+function outcome(rec: AnswerRecord): { short: string; long: string } {
+  const r = rec.result
+  switch (r.kind) {
+    case 'ranked':
+      return { short: `+${rec.points}`, long: `#${r.rank}, +${rec.points}` }
+    case 'extra':
+      return { short: 'Missed', long: `#${r.rank}, just outside the Top 10 (${r.entry.canonical})` }
+    case 'ambiguous':
+      return { short: 'Missed', long: 'Too vague to score' }
+    case 'none':
+      return { short: 'Missed', long: 'Not in the Top 10' }
+    case 'skipped':
+      return { short: 'Skipped', long: 'Skipped' }
+    case 'unanswered':
+      return { short: 'Missed', long: 'Ran out of time' }
+  }
+}
+
+function answerLabel(rec: AnswerRecord): string {
+  if (rec.input) return rec.input
+  return rec.result.kind === 'skipped' ? 'Skipped' : 'No answer'
+}
+
 export function RoundResults() {
   const { roundId = '' } = useParams()
+  const app = useApp()
   const meta = parseRoundId(roundId)
   useDocumentTitle('Round results · Top 10 Trivia')
+  const loaded = useAsync(async () => {
+    const result = await app.progress.getLatestResult(roundId)
+    if (!result) return null
+    const questions = await app.questions.getQuestions(result.questionIds)
+    return { result, questions }
+  }, roundId)
 
-  if (!meta.valid) {
+  if (!meta.valid || loaded.data === null) {
     return (
       <EmptyState
-        title="Round not found"
-        body="This round has expired or doesn't exist."
+        title="No results here"
+        body="This round hasn't been played, or its results are gone."
         action={<LinkButton to="/">Go home</LinkButton>}
       />
     )
   }
+  if (!loaded.data) return null
+  const { result, questions } = loaded.data
+  const byId = new Map<string, Question>(questions.map((q) => [q.id, q]))
+  const relaxedParam = result.timing === 'relaxed' ? '?relaxed=1' : ''
 
   return (
     <div className={styles.page}>
       <header className={styles.summary}>
         <p className={styles.eyebrow}>{meta.eyebrow}</p>
-        <h1 className={styles.score}>{mockRoundScore} / 60</h1>
-        <p className={styles.sub}>{headline(mockRoundScore)}</p>
+        <h1 className={styles.score}>
+          {result.score} / {result.maxScore}
+        </h1>
+        <p className={styles.sub}>{headline(result.score)}</p>
         <div className={styles.actions}>
           {meta.mode === 'daily' ? (
             meta.nextDifficulty ? (
@@ -47,13 +86,13 @@ export function RoundResults() {
                 Next round: {difficultyLabel(meta.nextDifficulty)}
               </LinkButton>
             ) : (
-              <LinkButton to="/daily/2026-12-07/summary" size="lg">
+              <LinkButton to={`/daily/${result.dateKey}/summary`} size="lg">
                 See Daily summary
               </LinkButton>
             )
           ) : (
             <>
-              <LinkButton to={`/play/${roundId}/intro`} size="lg">
+              <LinkButton to={`/play/${roundId}/intro${relaxedParam}`} size="lg">
                 Play again
               </LinkButton>
               <LinkButton to="/unlimited" size="lg" variant="secondary">
@@ -65,42 +104,68 @@ export function RoundResults() {
       </header>
 
       <ol className={styles.rows}>
-        {mockRound.map((q) => {
-          const hit = q.outcome.kind === 'hit'
+        {result.records.map((rec, i) => {
+          const q = byId.get(rec.questionId)
+          if (!q) return null
+          const out = outcome(rec)
+          const mineRank = rec.result.kind === 'ranked' ? rec.result.rank : null
+          const unit = q.ranking.unit
           return (
-            <li key={q.number}>
-              <Card as="details" className={styles.row} open={q.number === 1 || undefined}>
+            <li key={rec.questionId}>
+              <Card as="details" className={styles.row} open={i === 0 || undefined}>
                 <summary className={styles.rowHead}>
                   <span className={styles.rowTitle}>
-                    Q{q.number} · {q.prompt}
+                    Q{i + 1} · {q.prompt}
                   </span>
-                  <span className={hit ? styles.hit : styles.miss}>
-                    {q.outcome.kind === 'hit' ? `+${q.points}` : 'Missed'}
-                  </span>
+                  <span className={rec.points > 0 ? styles.hit : styles.miss}>{out.short}</span>
                 </summary>
                 <div className={styles.rowBody}>
                   <p>
-                    <span className={styles.label}>Your answer:</span> {q.input ?? 'No answer'}
+                    <span className={styles.label}>Your answer:</span> {answerLabel(rec)}
                   </p>
                   <p>
-                    <span className={styles.label}>Result:</span>{' '}
-                    {q.outcome.kind === 'hit' ? `#${q.outcome.rank}, +${q.points}` : 'Missed'}
+                    <span className={styles.label}>Result:</span> {out.long}
                   </p>
                   <h2 className={styles.reveal}>The Top 10</h2>
                   <ol className={styles.top10}>
-                    {q.top10.map((a) => {
-                      const mine = q.outcome.kind === 'hit' && q.outcome.rank === a.rank
-                      return (
-                        <li key={a.rank} className={mine ? styles.mine : undefined}>
-                          <RankBadge rank={a.rank} highlight={mine} />
-                          <span className={styles.name}>{a.canonical}</span>
-                          <span className={styles.value}>{a.value}</span>
-                        </li>
-                      )
-                    })}
+                    {q.answers
+                      .toSorted((a, b) => a.rank - b.rank)
+                      .map((a) => {
+                        const mine = mineRank === a.rank
+                        return (
+                          <li key={a.rank} className={mine ? styles.mine : undefined}>
+                            <RankBadge rank={a.rank} highlight={mine} />
+                            <span className={styles.name}>{a.canonical}</span>
+                            <span className={styles.value}>
+                              {a.value ?? ''}
+                              {a.value && unit && !a.value.includes(unit) ? ` ${unit}` : ''}
+                            </span>
+                          </li>
+                        )
+                      })}
                   </ol>
-                  <h3 className={styles.reveal}>Worth knowing</h3>
-                  <p className={styles.explain}>{q.explanation}</p>
+                  {q.explanation ? (
+                    <>
+                      <h3 className={styles.reveal}>Worth knowing</h3>
+                      <p className={styles.explain}>{q.explanation}</p>
+                    </>
+                  ) : null}
+                  <p className={styles.meta}>
+                    {q.ranking.metric}, as of {q.ranking.asOf}. {q.ranking.methodology}
+                  </p>
+                  {q.sources.length > 0 ? (
+                    <p className={styles.meta}>
+                      Sources:{' '}
+                      {q.sources.map((s, n) => (
+                        <span key={s.url}>
+                          {n > 0 ? ', ' : ''}
+                          <a href={s.url} target="_blank" rel="noreferrer">
+                            {s.title}
+                          </a>
+                        </span>
+                      ))}
+                    </p>
+                  ) : null}
                 </div>
               </Card>
             </li>

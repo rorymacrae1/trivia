@@ -1,19 +1,31 @@
-import { useSearchParams } from 'react-router'
 import { Card } from '../../components/Card'
 import { Chip } from '../../components/Chip'
 import { Icon } from '../../components/Icon'
 import { LinkButton } from '../../components/Button'
 import { NextDaily } from '../../components/NextDaily'
+import { settleActive } from '../../hooks/game'
+import { useApp } from '../../hooks/useApp'
+import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useStorageTick, useToday } from '../../hooks/useToday'
 import { DIFFICULTIES } from '../../data/categories'
-import { dailyScores, dailyStateFrom, difficultyLabel } from '../../mocks'
+import { difficultyLabel } from '../../lib/roundId'
 import styles from './Daily.module.css'
 
 export function Daily() {
   useDocumentTitle('Daily · Top 10 Trivia')
-  const [params] = useSearchParams()
-  const state = dailyStateFrom(params.get('state'))
-  const doneCount = state === 'done' ? 3 : state === 'progress' ? 1 : 0
+  const app = useApp()
+  const today = useToday()
+  const tick = useStorageTick()
+  const data = useAsync(async () => {
+    const active = await settleActive(app)
+    return { active, done: await app.progress.getDaily(today) }
+  }, `${today}|${tick}`).data
+
+  const done = data?.done ?? {}
+  const doneCount = DIFFICULTIES.filter((d) => done[d]).length
+  const allDone = doneCount === DIFFICULTIES.length
+  const readyIndex = DIFFICULTIES.findIndex((d) => !done[d])
 
   return (
     <div className={styles.page}>
@@ -24,17 +36,21 @@ export function Daily() {
         </p>
       </header>
 
-      {state === 'done' ? (
-        <p className={styles.banner} role="status">
-          All three rounds complete. Come back tomorrow.
-        </p>
+      {allDone ? (
+        <>
+          <p className={styles.banner} role="status">
+            All three rounds complete. Come back tomorrow.
+          </p>
+          <LinkButton to={`/daily/${today}/summary`}>View summary</LinkButton>
+        </>
       ) : null}
 
       <ol className={styles.rounds}>
         {DIFFICULTIES.map((d, i) => {
           const label = difficultyLabel(d)
-          const isDone = i < doneCount
-          const ready = i === doneCount
+          const result = done[d]
+          const ready = data !== undefined && i === readyIndex
+          const inProgress = data?.active?.roundId === `daily-${d}`
           const previous = difficultyLabel(DIFFICULTIES[i - 1] ?? 'easy')
           const body = (
             <>
@@ -43,10 +59,12 @@ export function Daily() {
               </span>
               <span className={styles.roundName}>{label}</span>
               <span className={styles.roundState}>
-                {isDone ? (
-                  <Chip tone="gold">{dailyScores[d]} / 60</Chip>
+                {result ? (
+                  <Chip tone="gold">
+                    {result.score} / {result.maxScore}
+                  </Chip>
                 ) : ready ? (
-                  <Chip tone="blue">Ready</Chip>
+                  <Chip tone="blue">{inProgress ? 'In progress' : 'Ready'}</Chip>
                 ) : (
                   <Chip>
                     <Icon name="lock" size={14} />
@@ -54,7 +72,7 @@ export function Daily() {
                   </Chip>
                 )}
               </span>
-              {!isDone && !ready ? (
+              {!result && !ready ? (
                 <span className={styles.helper}>Finish {previous} first.</span>
               ) : null}
             </>
@@ -67,13 +85,13 @@ export function Daily() {
                     to={`/play/daily-${d}/intro`}
                     variant="ghost"
                     className={styles.roundLink}
-                    aria-label={`${label}, ready. Start round`}
+                    aria-label={`${label}, ${inProgress ? 'in progress. Resume round' : 'ready. Start round'}`}
                   >
                     {body}
                   </LinkButton>
                 </Card>
               ) : (
-                <Card className={styles.round} data-locked={!isDone || undefined}>
+                <Card className={styles.round} data-locked={!result || undefined}>
                   <div className={styles.roundLink}>{body}</div>
                 </Card>
               )}

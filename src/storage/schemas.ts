@@ -1,0 +1,76 @@
+import { z } from 'zod'
+import type { AnswerResult, RoundResult, RoundSnapshot } from '../domain'
+
+const kinds = new Set(['ranked', 'extra', 'ambiguous', 'none', 'skipped', 'unanswered'])
+
+const isAnswerResult = (v: unknown): v is AnswerResult => {
+  if (typeof v !== 'object' || v === null || !('kind' in v)) return false
+  if (typeof v.kind !== 'string' || !kinds.has(v.kind)) return false
+  if (v.kind === 'ranked' || v.kind === 'extra') {
+    const e = 'entry' in v ? v.entry : null
+    return (
+      'rank' in v &&
+      typeof v.rank === 'number' &&
+      typeof e === 'object' &&
+      e !== null &&
+      'canonical' in e &&
+      typeof e.canonical === 'string'
+    )
+  }
+  if (v.kind === 'ambiguous') return 'candidates' in v && Array.isArray(v.candidates)
+  return true
+}
+
+const difficulty = z.enum(['easy', 'medium', 'hard', 'mixed'])
+const record = z.object({
+  questionId: z.string(),
+  input: z.string(),
+  result: z.custom<AnswerResult>(isAnswerResult),
+  points: z.number(),
+  atMs: z.number(),
+})
+const base = {
+  roundId: z.string(),
+  mode: z.enum(['daily', 'unlimited']),
+  dateKey: z.string().optional(),
+  difficulty,
+  timing: z.enum(['timed', 'relaxed']),
+  questionIds: z.array(z.string()),
+  startedAt: z.number(),
+  records: z.array(record),
+}
+
+export const snapshotSchema: z.ZodType<RoundSnapshot> = z.object({
+  ...base,
+  endsAt: z.number().nullable(),
+  draft: z.string(),
+})
+
+export const resultSchema: z.ZodType<RoundResult> = z.object({
+  ...base,
+  finishedAt: z.number(),
+  endReason: z.enum(['completed', 'expired']),
+  score: z.number(),
+  maxScore: z.number(),
+})
+
+export const activeSchema = snapshotSchema.nullable()
+export const historySchema = z.array(resultSchema)
+export const seenSchema = z.array(z.string())
+
+export const dailySchema = z.record(
+  z.string(),
+  z.object({
+    easy: resultSchema.optional(),
+    medium: resultSchema.optional(),
+    hard: resultSchema.optional(),
+  }),
+)
+
+export const settingsSchema = z.object({
+  hasSeenHowTo: z.boolean().default(false),
+  lastUnlimited: z
+    .object({ categories: z.array(z.string()), difficulty, relaxed: z.boolean() })
+    .nullable()
+    .default(null),
+})

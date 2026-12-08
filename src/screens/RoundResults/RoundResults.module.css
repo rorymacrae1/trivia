@@ -130,6 +130,15 @@
   color: var(--text-muted);
 }
 
+.meta {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.meta a {
+  color: inherit;
+}
+
 @media (min-width: 1024px) {
   .page {
     grid-template-columns: 24rem minmax(0, 1fr);
