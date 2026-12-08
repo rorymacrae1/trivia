@@ -47,7 +47,7 @@ describe('RoundHistoryList', () => {
     expect(items[1]).toHaveTextContent('7 Dec 2026')
   })
 
-  it('links to stored results and leaves superseded rounds as plain rows', () => {
+  it('links every stored round by round id and start time', () => {
     render(
       <MemoryRouter>
         <RoundHistoryList entries={buildRoundHistory([stale, older, newer], {})} />
@@ -55,9 +55,20 @@ describe('RoundHistoryList', () => {
     )
     const links = screen.getAllByRole('link')
     expect(links.map((l) => l.getAttribute('href'))).toEqual([
-      '/play/unl-mixed/results',
-      '/play/daily-easy/results',
+      `/play/unl-mixed/results/${newer.startedAt}`,
+      `/play/daily-easy/results/${older.startedAt}`,
+      `/play/unl-mixed/results/${stale.startedAt}`,
     ])
-    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+    expect(new Set(links.map((l) => l.getAttribute('href'))).size).toBe(3)
+  })
+
+  it('leaves Daily rounds that are not in history as plain rows', () => {
+    render(
+      <MemoryRouter>
+        <RoundHistoryList entries={buildRoundHistory([], { '2026-12-07': { easy: older } })} />
+      </MemoryRouter>,
+    )
+    expect(screen.queryAllByRole('link')).toHaveLength(0)
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
   })
 })

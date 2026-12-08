@@ -7,7 +7,8 @@
   width: 0.875rem;
   height: 0.875rem;
   border-radius: 50%;
-  border: 2px solid var(--charcoal-500);
+  position: relative;
+  border: 2px solid var(--marker);
   background: transparent;
   transition:
     background-color var(--dur) var(--ease),
@@ -19,18 +20,27 @@
   background: var(--gold-500);
 }
 
-.miss {
-  border-color: var(--charcoal-500);
-  background: var(--charcoal-500);
+/* Miss: hollow ring with a cross, so it differs from hit by shape as well as colour. */
+.miss::before,
+.miss::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.4375rem;
+  height: 2px;
+  margin: -1px 0 0 -0.21875rem;
+  background: var(--marker);
+  transform: rotate(45deg);
+}
+
+.miss::after {
+  transform: rotate(-45deg);
 }
 
 .current {
   border-color: var(--blue-500);
   box-shadow: 0 0 0 3px rgb(76 155 255 / 0.28);
-}
-
-.todo {
-  opacity: 0.8;
 }
 
 .skipped {

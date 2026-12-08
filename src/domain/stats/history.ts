@@ -5,7 +5,7 @@ export interface HistoryEntry {
   result: RoundResult
   /** Europe/London date the round was played (ADR-0007). */
   dateKey: string
-  /** True when the results route would show this exact round (it shows the latest per round id). */
+  /** True when the round is in stored history, so the results route can show it by roundId + startedAt. */
   hasResultsPage: boolean
 }
 
@@ -24,7 +24,7 @@ export function buildRoundHistory(
     .map((result) => ({
       result,
       dateKey: result.dateKey ?? dailyKeyFromInstant(result.finishedAt),
-      hasResultsPage: history.findLast((h) => h.roundId === result.roundId) === result,
+      hasResultsPage: history.includes(result),
     }))
     .sort((a, b) => b.result.finishedAt - a.result.finishedAt)
 }

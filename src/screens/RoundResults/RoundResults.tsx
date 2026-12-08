@@ -48,20 +48,28 @@ function answerLabel(rec: AnswerRecord): string {
 }
 
 export function RoundResults() {
-  const { roundId = '' } = useParams()
+  const { roundId = '', startedAt } = useParams()
   const app = useApp()
   const today = useToday()
   const meta = parseRoundId(roundId)
   useDocumentTitle('Round results · Top 10 Trivia')
   const heading = useRef<HTMLHeadingElement>(null)
-  const loaded = useAsync(async () => {
-    const result = await app.progress.getLatestResult(roundId)
-    if (!result) return null
-    const questions = await app.questions.getQuestions(result.questionIds)
-    const done = result.dateKey ? await app.progress.getDaily(result.dateKey) : {}
-    const nextDaily = DIFFICULTIES.find((d) => !done[d]) ?? null
-    return { result, questions, nextDaily }
-  }, roundId)
+  const loaded = useAsync(
+    async () => {
+      const started = Number(startedAt)
+      const result = startedAt
+        ? Number.isFinite(started)
+          ? await app.progress.getResult(roundId, started)
+          : null
+        : await app.progress.getLatestResult(roundId)
+      if (!result) return null
+      const questions = await app.questions.getQuestions(result.questionIds)
+      const done = result.dateKey ? await app.progress.getDaily(result.dateKey) : {}
+      const nextDaily = DIFFICULTIES.find((d) => !done[d]) ?? null
+      return { result, questions, nextDaily }
+    },
+    `${roundId}/${startedAt ?? ''}`,
+  )
 
   const ready = Boolean(loaded.data)
   useEffect(() => {

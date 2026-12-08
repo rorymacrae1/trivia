@@ -34,7 +34,7 @@
 }
 
 .incorrect .label {
-  color: #ff9aa6;
+  color: var(--danger-text);
 }
 
 .time {

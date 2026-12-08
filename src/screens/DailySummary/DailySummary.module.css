@@ -91,7 +91,8 @@
 }
 
 .off {
-  border: 2px solid var(--charcoal-500);
+  border: 2px solid var(--marker);
+  background: repeating-linear-gradient(135deg, transparent 0 3px, var(--marker) 3px 4px);
 }
 
 .bar {

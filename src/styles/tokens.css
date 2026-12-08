@@ -41,6 +41,8 @@
   --points: var(--gold-500);
   --focus: var(--blue-300);
   --danger: var(--red-500);
+  --danger-text: #ff9aa6;
+  --marker: var(--ink-500);
 
   /* Timer states */
   --timer-normal: var(--blue-500);

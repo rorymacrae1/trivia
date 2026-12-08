@@ -161,12 +161,12 @@ test.describe('M4d round history in Stats', () => {
     await axeClean(page, 'stats with history')
 
     await rows.nth(0).getByRole('link').click()
-    await expect(page).toHaveURL(/\/play\/daily-easy\/results$/)
+    await expect(page).toHaveURL(/\/play\/daily-easy\/results\/\d+$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 / 60')
 
     await page.goto('/stats')
     await rows.nth(1).getByRole('link').click()
-    await expect(page).toHaveURL(/\/play\/unl-mixed\/results$/)
+    await expect(page).toHaveURL(/\/play\/unl-mixed\/results\/\d+$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('21 / 60')
 
     await page.setViewportSize({ width: 320, height: 640 })
@@ -283,9 +283,7 @@ test.describe('M4f Not played', () => {
     await expect(card.getByRole('listitem').filter({ hasText: 'Medium' })).toContainText(
       'Not played',
     )
-    await expect(card.getByRole('listitem').filter({ hasText: 'Hard' })).toContainText(
-      'Not played',
-    )
+    await expect(card.getByRole('listitem').filter({ hasText: 'Hard' })).toContainText('Not played')
     await expect(card.getByText('0 / 180 · 1 of 3 played')).toBeVisible()
     await expect(card).not.toContainText('0 / 60 · 0 / 60')
 

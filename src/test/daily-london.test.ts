@@ -1,4 +1,11 @@
+/// <reference types="node" />
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { roundBreakdown } from '../domain/round/breakdown'
+import type { AnswerRecord, AnswerResult, RoundResult } from '../domain/round/types'
 import dailyScheduleJson from '../data/daily-schedule.json'
 import { seedQuestions } from '../data/seedQuestions'
 import {
@@ -71,6 +78,73 @@ describe('nextDailyResetAt', () => {
   })
 })
 
+describe('nextDailyResetAt UTC offsets', () => {
+  it('BST: midnight London is 23:00 UTC the same day', () => {
+    expect(new Date(nextDailyResetAt(utc('2026-06-15T12:00:00Z'))).toISOString()).toBe(
+      '2026-06-15T23:00:00.000Z',
+    )
+  })
+
+  it('GMT: midnight London is 00:00 UTC the next day', () => {
+    expect(new Date(nextDailyResetAt(utc('2026-12-15T12:00:00Z'))).toISOString()).toBe(
+      '2026-12-16T00:00:00.000Z',
+    )
+  })
+})
+
+describe('roundBreakdown', () => {
+  const rec = (result: AnswerResult, points = 0): AnswerRecord => ({
+    questionId: 'q',
+    input: '',
+    result,
+    points,
+    atMs: 0,
+    skips: 0,
+  })
+  const round = (records: AnswerRecord[]) =>
+    ({ timing: 'relaxed', startedAt: 0, finishedAt: 5000, records }) as unknown as RoundResult
+
+  it('counts extra and ambiguous as incorrect; skipped and unanswered as skipped', () => {
+    const b = roundBreakdown(
+      round([
+        rec({ kind: 'extra' } as AnswerResult),
+        rec({ kind: 'ambiguous', candidates: ['a', 'b'] }),
+        rec({ kind: 'none' }),
+        rec({ kind: 'skipped' }),
+        rec({ kind: 'unanswered' }),
+        rec({ kind: 'ranked' } as AnswerResult, 7),
+      ]),
+    )
+    expect(b).toMatchObject({ correct: 1, incorrect: 3, skipped: 2, untimed: true })
+  })
+})
+
+describe('generate-daily-schedule script', () => {
+  it('appends from the day after the last entry and leaves existing entries untouched', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sched-'))
+    try {
+      const target = join(dir, 'daily-schedule.json')
+      const original = dailyScheduleJson as unknown as DailyScheduleFile
+      writeFileSync(target, `${JSON.stringify(original, null, 2)}\n`)
+      execFileSync(
+        process.execPath,
+        ['scripts/generate-daily-schedule.mjs', '--file', target, '--days', '2', '--allow-draft'],
+        { cwd: process.cwd(), stdio: 'pipe' },
+      )
+      const after = JSON.parse(readFileSync(target, 'utf8')) as DailyScheduleFile
+      const oldKeys = Object.keys(original.entries).sort()
+      const last = oldKeys.at(-1) as string
+      const newKeys = Object.keys(after.entries).sort()
+      expect(newKeys).toHaveLength(oldKeys.length + 2)
+      expect(newKeys.slice(-2)).toEqual([addDays(last, 1), addDays(last, 2)])
+      for (const k of oldKeys) expect(after.entries[k]).toEqual(original.entries[k])
+      expect(isContiguous(after)).toBe(true)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }, 30_000)
+})
+
 describe('streak over Daily keys', () => {
   it('stays unbroken across both DST transitions', () => {
     const keys = [
@@ -98,21 +172,29 @@ describe('committed schedule', () => {
   const file = dailyScheduleJson as unknown as DailyScheduleFile
   const keys = Object.keys(file.entries).sort()
 
-  it('has 30 contiguous London dates starting 2026-12-08', () => {
-    expect(keys).toHaveLength(30)
+  it('has at least 30 contiguous London dates starting 2026-12-08', () => {
+    expect(keys.length).toBeGreaterThanOrEqual(30)
     expect(keys[0]).toBe('2026-12-08')
     expect(isContiguous(file)).toBe(true)
     expect(file.timeZone).toBe('Europe/London')
   })
 
-  it('pins 6 known ids with the bank contentVersion per round', () => {
+  it('pins 6 known ids per round; contentVersion drift is a warning (ADR-0007 §4)', () => {
     const byId = new Map(seedQuestions.map((q) => [q.id, q]))
+    const drift: string[] = []
     for (const key of keys) {
       for (const d of ['easy', 'medium', 'hard'] as const) {
         const refs = file.entries[key]?.[d] ?? []
         expect(refs, `${key} ${d}`).toHaveLength(6)
-        for (const ref of refs) expect(byId.get(ref.id)?.contentVersion).toBe(ref.contentVersion)
+        for (const ref of refs) {
+          const q = byId.get(ref.id)
+          expect(q, `${key} ${d}: unknown id ${ref.id}`).toBeDefined()
+          if (q && q.contentVersion !== ref.contentVersion) drift.push(key)
+        }
       }
+    }
+    if (drift.length > 0) {
+      console.warn(`Schedule contentVersion drift on: ${[...new Set(drift)].join(', ')}`)
     }
   })
 

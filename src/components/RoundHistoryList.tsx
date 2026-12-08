@@ -28,7 +28,7 @@ function Row({ entry }: { entry: HistoryEntry }) {
   return (
     <li>
       {entry.hasResultsPage ? (
-        <Link to={`/play/${result.roundId}/results`} className={styles.row}>
+        <Link to={`/play/${result.roundId}/results/${result.startedAt}`} className={styles.row}>
           {body}
         </Link>
       ) : (

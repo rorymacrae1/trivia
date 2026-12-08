@@ -35,6 +35,8 @@ export interface ProgressRepository {
   getHistory(): Promise<RoundResult[]>
   /** Most recent result for a route round id (daily-easy, unl-mixed, ...). */
   getLatestResult(roundId: string): Promise<RoundResult | null>
+  /** One specific finished round, addressed by route round id and start time. */
+  getResult(roundId: string, startedAt: number): Promise<RoundResult | null>
   loadSeen(): Promise<string[]>
   addSeen(ids: readonly string[]): Promise<void>
   loadSettings(): Promise<Settings>

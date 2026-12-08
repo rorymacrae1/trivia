@@ -51,10 +51,10 @@ describe('buildRoundHistory', () => {
   const b = makeResult(undefined, { startedAt: T0 + 5000, finishedAt: T0 + 9000 })
   const c = makeResult(undefined, { startedAt: T0 + 20_000, finishedAt: T0 + 30_000 })
 
-  it('is newest first and only links the latest result per round id', () => {
+  it('is newest first and flags every stored round as addressable', () => {
     const entries = buildRoundHistory([a, b, c], {})
     expect(entries.map((e) => e.result)).toEqual([c, b, a])
-    expect(entries.map((e) => e.hasResultsPage)).toEqual([true, false, true])
+    expect(entries.map((e) => e.hasResultsPage)).toEqual([true, true, true])
   })
 
   it('adds Daily rounds missing from history without a results link', () => {

@@ -140,6 +140,12 @@ export class LocalProgressRepository implements ProgressRepository {
     return history.findLast((r) => r.roundId === roundId) ?? null
   }
 
+  async getResult(roundId: string, startedAt: number) {
+    const { historySchema } = await loadSchemas()
+    const history = readKey('history', historySchema, [])
+    return history.find((r) => r.roundId === roundId && r.startedAt === startedAt) ?? null
+  }
+
   async loadSeen() {
     const { seenSchema } = await loadSchemas()
     return readKey('seen', seenSchema, [])

@@ -48,6 +48,7 @@ export const router = createBrowserRouter([
           { path: 'daily', element: <Daily /> },
           { path: 'unlimited', lazy: UnlimitedSetup },
           { path: 'play/:roundId/results', lazy: RoundResults },
+          { path: 'play/:roundId/results/:startedAt', lazy: RoundResults },
           { path: 'daily/:date/summary', lazy: DailySummary },
           { path: 'stats', lazy: Stats },
           { path: 'how-to-play', lazy: HowToPlay },

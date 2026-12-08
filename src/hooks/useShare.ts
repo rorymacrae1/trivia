@@ -1,4 +1,10 @@
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
+
+const announce = (set: (s: string) => void, message: string) => {
+  flushSync(() => set(''))
+  set(message)
+}
 
 /** Web Share API first, then the clipboard. `failed` means neither worked and the text should be shown. */
 export function useShare(text: string, title: string) {
@@ -9,7 +15,7 @@ export function useShare(text: string, title: string) {
       try {
         await navigator.share({ title, text })
         setFailed(false)
-        setStatus('Shared.')
+        announce(setStatus, 'Shared.')
         return
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return
@@ -18,10 +24,10 @@ export function useShare(text: string, title: string) {
     try {
       await navigator.clipboard.writeText(text)
       setFailed(false)
-      setStatus('Copied to clipboard.')
+      announce(setStatus, 'Copied to clipboard.')
     } catch {
       setFailed(true)
-      setStatus("Couldn't share. Select the text below and copy it.")
+      announce(setStatus, "Couldn't share. Select the text below and copy it.")
     }
   }
   return { share, status, failed }
