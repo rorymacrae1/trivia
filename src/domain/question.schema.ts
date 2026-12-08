@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { DIFFICULTIES, VERIFICATION_STATUSES, type Question } from './question'
+import { CONTENT_TYPES, DIFFICULTIES, VERIFICATION_STATUSES, type Question } from './question'
 
 // Kept out of `question.ts` so zod stays out of the initial bundle.
 
@@ -31,6 +31,7 @@ export const questionSchema = z
     rankHint: text.max(90),
     categoryId: slug,
     difficulty: z.enum(DIFFICULTIES),
+    contentType: z.enum(CONTENT_TYPES),
     ranking: z.object({
       metric: text,
       unit: z.string().optional(),
@@ -50,6 +51,16 @@ export const questionSchema = z
       verifiedBy: z.string().optional(),
       notes: z.string().optional(),
     }),
+    // Human-judged checklist items 1, 3, 8, 10 (docs/adr/0001 addendum).
+    checklist: z
+      .object({
+        clearAndUnambiguous: z.boolean().default(false),
+        answersVerified: z.boolean().default(false),
+        difficultyAppropriate: z.boolean().default(false),
+        interestingReveal: z.boolean().default(false),
+        reviewerNote: z.string().default(''),
+      })
+      .prefault({}),
     tags: z.array(z.string()).optional(),
     matchingFixtures: z
       .object({ accept: z.array(z.string()), reject: z.array(z.string()) })
@@ -74,6 +85,13 @@ export const questionSchema = z
           code: 'custom',
           path: ['verification'],
           message: 'verified requires a source and lastVerifiedOn',
+        })
+      }
+      if (!q.checklist.answersVerified) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['checklist', 'answersVerified'],
+          message: 'verified requires checklist.answersVerified',
         })
       }
     }

@@ -43,6 +43,33 @@ The pinned Daily snapshot in `src/test/progress.test.ts` was regenerated because
 | `sport-mlb-career-home-run-leaders` | Ranks 10 to 12 (Frank Robinson, McGwire, Killebrew) from memory. |
 | `sci-largest-moons-by-diameter` | Rhea vs Oberon differ by about 5 km; confirm against NASA/JPL. |
 
+## Quality scores
+
+From `npm run report:questions -- --md`. Human items (1, 3, 8, 10) are unreviewed, so the ceiling is 6/10 until `checklist` is filled. Item 6 (aliases) is open where listed.
+
+| Question | Type | Status | Auto /6 | Human /4 | Score | Open items |
+|---|---|---|---|---|---|---|
+| `geo-us-states-by-total-area` | objective | draft | 6 | 0 | 6/10 | 1,3,8,10 |
+| `geo-largest-countries-by-area` | objective | draft | 6 | 0 | 6/10 | 1,3,8,10 |
+| `sci-largest-solar-system-bodies-by-diameter` | objective | draft | 6 | 0 | 6/10 | 1,3,8,10 |
+| `hist-longest-lived-us-presidents` | objective | draft | 5 | 0 | 5/10 | 1,3,6,8,10 |
+| `film-highest-grossing-films-worldwide` | data-dependent | draft | 5 | 0 | 5/10 | 1,3,6,8,10 |
+| `sport-paris-2024-total-medals-by-country` | objective | draft | 6 | 0 | 6/10 | 1,3,8,10 |
+| `geo-highest-mountains-by-elevation` | objective | draft | 5 | 0 | 5/10 | 1,3,6,8,10 |
+| `geo-most-populous-countries` | data-dependent | draft | 6 | 0 | 6/10 | 1,3,8,10 |
+| `sci-most-abundant-elements-in-earths-crust` | objective | draft | 6 | 0 | 6/10 | 1,3,8,10 |
+| `hist-largest-us-cities-by-population-1900` | objective | draft | 6 | 0 | 6/10 | 1,3,8,10 |
+| `film-pixar-highest-grossing-films-worldwide` | data-dependent | draft | 5 | 0 | 5/10 | 1,3,6,8,10 |
+| `sport-nba-career-points-leaders` | data-dependent | draft | 5 | 0 | 5/10 | 1,3,6,8,10 |
+| `geo-largest-islands-by-area` | objective | draft | 6 | 0 | 6/10 | 1,3,8,10 |
+| `sci-largest-moons-by-diameter` | objective | draft | 6 | 0 | 6/10 | 1,3,8,10 |
+| `geo-longest-coastlines-by-country` | data-dependent | draft | 6 | 0 | 6/10 | 1,3,8,10 |
+| `nature-largest-lakes-by-surface-area` | objective | draft | 6 | 0 | 6/10 | 1,3,8,10 |
+| `nature-longest-rivers-by-length` | data-dependent | draft | 6 | 0 | 6/10 | 1,3,8,10 |
+| `sport-mlb-career-home-run-leaders` | data-dependent | draft | 5 | 0 | 5/10 | 1,3,6,8,10 |
+
+Average 5.7/10 across 18 questions
+
 ## Other
 - `categoryId` values must match `src/data/categories.ts` (`nature` is used for lakes and rivers).
 - Bare "Adams" is deliberately not an alias for presidents (ambiguous between John and John Quincy). `John Adams` has `fuzzy: "off"` because `John Q. Adams` is two edits away.

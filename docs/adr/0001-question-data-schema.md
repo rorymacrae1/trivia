@@ -86,6 +86,33 @@ Not allowed:
 
 Ranking films by a measure such as worldwide box office is fine. The first seed bank broke this rule in six questions. They were replaced and their ids are retired (see `docs/data-notes.md`), never reused.
 
+## Addendum (2026-12-08): editorial quality standard
+
+Every question is scored out of 10. Automatic items are computed by `src/domain/quality.ts` and enforced or reported by `src/test/content-lint.test.ts`. Human items live in the required-by-default `checklist` field (all `false` and an empty `reviewerNote` until reviewed). `npm run report:questions` prints the score per question.
+
+| # | Item | Checked by |
+|---|---|---|
+| 1 | Question is clear and unambiguous | Human: `checklist.clearAndUnambiguous` |
+| 2 | Ranking has a defined methodology (names the metric, dated) | Lint |
+| 3 | All ten answers independently verified | Human: `checklist.answersVerified` |
+| 4 | Primary sources recorded (at least one, with `accessedOn`) | Lint |
+| 5 | Ranking date or effective period documented (`ranking.asOf`) | Lint |
+| 6 | Aliases and spelling variants covered | Warning report (multi-word, numbered or punctuated answers with no alias) |
+| 7 | No unresolved ties (equal values across ranks 1 to 11) | Lint |
+| 8 | Appropriate for its difficulty | Human: `checklist.difficultyAppropriate` |
+| 9 | Fits gameplay time: prompt at most 110 chars, answerable in about 10 to 20 s (timers: Easy 120 s, Medium 90 s, Hard 60 s, six questions per round) | Lint |
+| 10 | Interesting reveal or learning opportunity | Human: `checklist.interestingReveal` |
+
+`status: "verified"` is only valid with `checklist.answersVerified` (item 3), at least one source (item 4) and `lastVerifiedOn`. `draft` is always allowed.
+
+Required `contentType`:
+
+| Value | Examples | Rule |
+|---|---|---|
+| `objective` | largest countries, longest rivers, highest mountains | Excellent. Preferred. |
+| `data-dependent` | most spoken languages, best-selling films, career records | Good. Lint requires a dated `asOf`, a dated methodology and a dated source. |
+| subjective (not representable) | best footballers, greatest films, most influential people | Avoid initially. The schema rejects it. |
+
 ## Options considered
 
 | Option                                          | Pros                                                                      | Cons                                                  |

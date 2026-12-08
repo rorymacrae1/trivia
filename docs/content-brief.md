@@ -286,6 +286,10 @@ Templates:
 | End the prompt with a full stop, in one sentence.                 | Use a year range ("2010 to 2019") or "first N" in the prompt.       |
 | Put the data year in the prompt and in `ranking.asOf` and methodology. | Leave the metric or year out of the methodology.               |
 
+### Quality bar
+
+Each question scores /10 (see the ADR-0001 addendum): clear prompt, defined methodology, ten verified answers, primary sources, a ranking date, aliases, no ties, right difficulty, prompt of at most 110 characters (answerable in 10 to 20 s), and an interesting reveal. Every question has a `contentType`: `objective` (preferred) or `data-dependent` (needs a dated methodology and source). Subjective rankings (best, greatest, most influential) are not used. Run `npm run report:questions` for the current scores.
+
 ## Seed questions
 
 18 draft questions in `src/data/questions.seed.json`, written to the ADR-0001 schema: 6 per difficulty so Unlimited and each Daily round can be filled. The first 10-question seed broke the Top 10 rule in six places. Those ids are retired, never reused: `sci-first-ten-elements-by-atomic-number`, `hist-first-ten-us-presidents`, `film-pixar-first-ten-features`, `sport-summer-olympic-hosts-1988-2024`, `hist-first-ten-roman-emperors`, `film-best-picture-winners-2010-2019`.

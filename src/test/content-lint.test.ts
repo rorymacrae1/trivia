@@ -5,6 +5,12 @@ import { seedErrors, seedQuestions } from '../data/seedQuestions'
 import { compactKey, matchAnswer, normalize, type Question } from '../domain'
 import { numericSignature } from '../domain/matching/matchAnswer'
 import { osaDistance } from '../domain/matching/osa'
+import {
+  MAX_PROMPT_LENGTH,
+  answersMissingAliases,
+  findTies,
+  scoreQuestion,
+} from '../domain/quality'
 
 interface Entry {
   rank: number
@@ -31,6 +37,16 @@ const DATE_RANGE_PROMPT = /\b(1[5-9]|20)\d{2}\s*(to|-|–|—)\s*(1[5-9]|20)\d{2
 const YEAR = /\b(1[5-9]|20)\d{2}\b/
 const RANK_HINT = /^Ranked by [^,]+, [a-z][a-z -]* first\. #10 scores 10\.$/
 const metricBase = (metric: string) => (metric.split('(')[0] ?? metric).trim().toLowerCase()
+
+describe('content lint: alias coverage report (warnings only)', () => {
+  it('lists top-10 answers likely to have variants but no alias', () => {
+    const lines = seedQuestions.flatMap((q) =>
+      answersMissingAliases(q).map((a) => `${q.id}: ${a}`),
+    )
+    if (lines.length > 0) console.warn(`[alias warnings]\n${lines.join('\n')}`)
+    expect(lines).toBeInstanceOf(Array)
+  })
+})
 
 describe('content lint: seed bank', () => {
   it('parses with no schema errors', () => {
@@ -168,6 +184,33 @@ describe('content lint: seed bank', () => {
       for (const text of question.matchingFixtures?.reject ?? []) {
         expect(matchAnswer(text, question).kind, text).not.toBe('ranked')
       }
+    })
+
+    it('has a methodology, dated ranking and sources (checklist 2, 4, 5)', () => {
+      const items = scoreQuestion(question)
+      for (const n of [2, 4, 5]) expect(items.find((i) => i.n === n)?.pass, `item ${n}`).toBe(true)
+    })
+
+    it('requires a dated methodology and a dated source for data-dependent content', () => {
+      if (question.contentType !== 'data-dependent') return
+      expect(question.ranking.asOf).toMatch(YEAR)
+      expect(question.ranking.methodology).toMatch(YEAR)
+      expect(question.sources.length).toBeGreaterThanOrEqual(1)
+      for (const s of question.sources) expect(s.accessedOn.trim(), s.url).not.toBe('')
+    })
+
+    it('has no tied values across ranks 1 to 11 (checklist 7)', () => {
+      expect(findTies(question)).toEqual([])
+    })
+
+    it(`has a prompt of at most ${MAX_PROMPT_LENGTH} characters (checklist 9)`, () => {
+      expect(question.prompt.length).toBeLessThanOrEqual(MAX_PROMPT_LENGTH)
+    })
+
+    it('only reaches verified with answers verified and a source (checklist 3, 4)', () => {
+      if (question.verification.status !== 'verified') return
+      expect(question.checklist.answersVerified).toBe(true)
+      expect(question.sources.length).toBeGreaterThanOrEqual(1)
     })
 
     it('ranks values consistently with the stated order', () => {

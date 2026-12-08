@@ -2,6 +2,7 @@
   {
     "schemaVersion": 1,
     "id": "geo-us-states-by-total-area",
+    "contentType": "objective",
     "prompt": "Name one of the 10 largest US states by total area (2010 Census).",
     "rankHint": "Ranked by total area, largest first. #10 scores 10.",
     "categoryId": "geography",
@@ -51,6 +52,7 @@
   {
     "schemaVersion": 1,
     "id": "geo-largest-countries-by-area",
+    "contentType": "objective",
     "prompt": "Name one of the 10 largest countries in the world by total area (2024).",
     "rankHint": "Ranked by total area, largest first. #10 scores 10.",
     "categoryId": "geography",
@@ -120,6 +122,7 @@
   {
     "schemaVersion": 1,
     "id": "sci-largest-solar-system-bodies-by-diameter",
+    "contentType": "objective",
     "prompt": "Name one of the 10 largest objects in the Solar System by diameter (2024).",
     "rankHint": "Ranked by mean diameter, largest first. #10 scores 10.",
     "categoryId": "science",
@@ -174,6 +177,7 @@
   {
     "schemaVersion": 1,
     "id": "hist-longest-lived-us-presidents",
+    "contentType": "objective",
     "prompt": "Name one of the 10 longest-lived US presidents (2024).",
     "rankHint": "Ranked by age at death, oldest first. #10 scores 10.",
     "categoryId": "history",
@@ -264,6 +268,7 @@
   {
     "schemaVersion": 1,
     "id": "film-highest-grossing-films-worldwide",
+    "contentType": "data-dependent",
     "prompt": "Name one of the 10 highest-grossing films of all time worldwide (2024).",
     "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
     "categoryId": "film",
@@ -366,6 +371,7 @@
   {
     "schemaVersion": 1,
     "id": "sport-paris-2024-total-medals-by-country",
+    "contentType": "objective",
     "prompt": "Name one of the 10 countries that won the most medals at the Paris 2024 Olympics.",
     "rankHint": "Ranked by total medals won, most first. #10 scores 10.",
     "categoryId": "sport",
@@ -430,6 +436,7 @@
   {
     "schemaVersion": 1,
     "id": "geo-highest-mountains-by-elevation",
+    "contentType": "objective",
     "prompt": "Name one of the 10 highest mountains above sea level (2020).",
     "rankHint": "Ranked by elevation, highest first. #10 scores 10.",
     "categoryId": "geography",
@@ -517,6 +524,7 @@
   {
     "schemaVersion": 1,
     "id": "geo-most-populous-countries",
+    "contentType": "data-dependent",
     "prompt": "Name one of the 10 most populous countries in the world (2023).",
     "rankHint": "Ranked by population, largest first. #10 scores 10.",
     "categoryId": "geography",
@@ -586,6 +594,7 @@
   {
     "schemaVersion": 1,
     "id": "sci-most-abundant-elements-in-earths-crust",
+    "contentType": "objective",
     "prompt": "Name one of the 10 most abundant elements in Earth's crust by mass (2024).",
     "rankHint": "Ranked by crustal abundance, most abundant first. #10 scores 10.",
     "categoryId": "science",
@@ -635,6 +644,7 @@
   {
     "schemaVersion": 1,
     "id": "hist-largest-us-cities-by-population-1900",
+    "contentType": "objective",
     "prompt": "Name one of the 10 largest US cities by population (1900 census).",
     "rankHint": "Ranked by 1900 population, largest first. #10 scores 10.",
     "categoryId": "history",
@@ -694,6 +704,7 @@
   {
     "schemaVersion": 1,
     "id": "film-pixar-highest-grossing-films-worldwide",
+    "contentType": "data-dependent",
     "prompt": "Name one of the 10 highest-grossing Pixar films worldwide (2024).",
     "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
     "categoryId": "film",
@@ -703,7 +714,7 @@
       "unit": "USD",
       "order": "desc",
       "asOf": "2024",
-      "methodology": "Worldwide box office gross in nominal US dollars at the end of 2024, including re-releases. Pixar theatrical features only; Disney Animation films such as Frozen and Zootopia are excluded. Rounded to $0.01B, so adjacent ranks can show the same value."
+      "methodology": "Worldwide box office gross in nominal US dollars at the end of 2024, including re-releases. Pixar theatrical features only; Disney Animation films such as Frozen and Zootopia are excluded. Rounded to $0.01B except where needed to separate adjacent ranks."
     },
     "answers": [
       {
@@ -724,14 +735,14 @@
         "rank": 3,
         "canonical": "Toy Story 4",
         "aliases": ["Toy Story Four"],
-        "value": "≈$1.07B",
+        "value": "≈$1.073B",
         "fuzzy": "off"
       },
       {
         "rank": 4,
         "canonical": "Toy Story 3",
         "aliases": ["Toy Story Three"],
-        "value": "≈$1.07B",
+        "value": "≈$1.067B",
         "fuzzy": "off"
       },
       { "rank": 5, "canonical": "Finding Dory", "aliases": ["Dory"], "value": "≈$1.03B" },
@@ -744,8 +755,8 @@
         "fuzzy": "off"
       },
       { "rank": 8, "canonical": "Coco", "aliases": [], "value": "≈$0.81B" },
-      { "rank": 9, "canonical": "Monsters University", "aliases": [], "value": "≈$0.74B" },
-      { "rank": 10, "canonical": "Up", "aliases": [], "value": "≈$0.74B", "fuzzy": "off" }
+      { "rank": 9, "canonical": "Monsters University", "aliases": [], "value": "≈$0.743B" },
+      { "rank": 10, "canonical": "Up", "aliases": [], "value": "≈$0.735B", "fuzzy": "off" }
     ],
     "extraAnswers": [
       {
@@ -790,6 +801,7 @@
   {
     "schemaVersion": 1,
     "id": "sport-nba-career-points-leaders",
+    "contentType": "data-dependent",
     "prompt": "Name one of the 10 players with the most career points in NBA history (2024).",
     "rankHint": "Ranked by career points, most first. #10 scores 10.",
     "categoryId": "sport",
@@ -889,6 +901,7 @@
   {
     "schemaVersion": 1,
     "id": "geo-largest-islands-by-area",
+    "contentType": "objective",
     "prompt": "Name one of the 10 largest islands in the world by area (2024).",
     "rankHint": "Ranked by island area, largest first. #10 scores 10.",
     "categoryId": "geography",
@@ -958,6 +971,7 @@
   {
     "schemaVersion": 1,
     "id": "sci-largest-moons-by-diameter",
+    "contentType": "objective",
     "prompt": "Name one of the 10 largest moons in the Solar System (2024).",
     "rankHint": "Ranked by mean diameter, largest first. #10 scores 10.",
     "categoryId": "science",
@@ -1012,6 +1026,7 @@
   {
     "schemaVersion": 1,
     "id": "geo-longest-coastlines-by-country",
+    "contentType": "data-dependent",
     "prompt": "Name one of the 10 countries with the longest coastlines (2024).",
     "rankHint": "Ranked by coastline length, longest first. #10 scores 10.",
     "categoryId": "geography",
@@ -1081,6 +1096,7 @@
   {
     "schemaVersion": 1,
     "id": "nature-largest-lakes-by-surface-area",
+    "contentType": "objective",
     "prompt": "Name one of the 10 largest lakes in the world by surface area (2024).",
     "rankHint": "Ranked by surface area, largest first. #10 scores 10.",
     "categoryId": "nature",
@@ -1180,6 +1196,7 @@
   {
     "schemaVersion": 1,
     "id": "nature-longest-rivers-by-length",
+    "contentType": "data-dependent",
     "prompt": "Name one of the 10 longest rivers in the world (2024).",
     "rankHint": "Ranked by length, longest first. #10 scores 10.",
     "categoryId": "nature",
@@ -1279,6 +1296,7 @@
   {
     "schemaVersion": 1,
     "id": "sport-mlb-career-home-run-leaders",
+    "contentType": "data-dependent",
     "prompt": "Name one of the 10 players with the most career home runs in MLB history (2024).",
     "rankHint": "Ranked by career home runs, most first. #10 scores 10.",
     "categoryId": "sport",
