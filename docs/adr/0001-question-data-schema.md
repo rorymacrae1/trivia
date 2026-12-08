@@ -18,6 +18,7 @@ interface Question {
   schemaVersion: 1
   id: string // immutable kebab slug, e.g. "geo-largest-countries-by-area"; never reused
   prompt: string // includes the as-of qualifier, e.g. "...by area (2024)"
+  rankHint: string // required, ≤ 90 chars, shown under the prompt (see addendum)
   categoryId: CategoryId // key into categories.ts registry
   difficulty: Difficulty
   ranking: {
@@ -62,6 +63,15 @@ interface ExtraAnswer extends Omit<RankedAnswer, 'rank'> {
 - `id`s are unique across the bank. Retired questions are kept, never deleted, so history and stats can still resolve them.
 
 Ties in source data: the methodology must state the tie-break (e.g. alphabetical, or a secondary metric). If no defensible tie-break exists, don't use the question. Points stay a strict 1–10 ladder.
+
+## Addendum (2026-12-08): single-answer prompts and `rankHint`
+
+The game takes one guess and rank N scores N points, so prompts must ask for a single answer ("Name one of Pixar's first 10 feature films.") and never imply an ordered list or reveal which answer is #10. A required `rankHint` (≤ 90 chars) states how ranking maps to points, with one wording pattern:
+
+- Chronology: "Ranked by release date. The later it came out, the more it scores."
+- Measured ranking: "Ranked by <metric>, <direction>. #10 scores 10."
+
+Content-lint rejects "in order" phrasing in prompts and a missing or over-long `rankHint`.
 
 ## Options considered
 

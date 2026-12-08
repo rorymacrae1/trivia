@@ -2,7 +2,8 @@
   {
     "schemaVersion": 1,
     "id": "geo-us-states-by-total-area",
-    "prompt": "Name the 10 largest US states by total area (2010 Census)",
+    "prompt": "Name one of the 10 largest US states by total area (2010 Census).",
+    "rankHint": "Ranked by total area, largest first. #10 scores 10.",
     "categoryId": "geography",
     "difficulty": "easy",
     "ranking": {
@@ -50,7 +51,8 @@
   {
     "schemaVersion": 1,
     "id": "sci-first-ten-elements-by-atomic-number",
-    "prompt": "Name the first 10 chemical elements by atomic number",
+    "prompt": "Name one of the first 10 chemical elements.",
+    "rankHint": "Ranked by atomic number, lowest first. #10 scores 10.",
     "categoryId": "science",
     "difficulty": "easy",
     "ranking": {
@@ -97,7 +99,8 @@
   {
     "schemaVersion": 1,
     "id": "hist-first-ten-us-presidents",
-    "prompt": "Name the first 10 presidents of the United States, in order of taking office",
+    "prompt": "Name one of the first 10 presidents of the United States.",
+    "rankHint": "Ranked by date of taking office. The later, the more it scores.",
     "categoryId": "history",
     "difficulty": "easy",
     "ranking": {
@@ -149,7 +152,8 @@
   {
     "schemaVersion": 1,
     "id": "film-pixar-first-ten-features",
-    "prompt": "Name Pixar's first 10 feature films, in order of release",
+    "prompt": "Name one of Pixar's first 10 feature films.",
+    "rankHint": "Ranked by release date. The later it came out, the more it scores.",
     "categoryId": "film",
     "difficulty": "easy",
     "ranking": {
@@ -214,7 +218,8 @@
   {
     "schemaVersion": 1,
     "id": "geo-highest-mountains-by-elevation",
-    "prompt": "Name the 10 highest mountains above sea level (2020)",
+    "prompt": "Name one of the 10 highest mountains above sea level (2020).",
+    "rankHint": "Ranked by elevation, highest first. #10 scores 10.",
     "categoryId": "geography",
     "difficulty": "medium",
     "ranking": {
@@ -300,7 +305,8 @@
   {
     "schemaVersion": 1,
     "id": "sport-summer-olympic-hosts-1988-2024",
-    "prompt": "Name the 10 host cities of the Summer Olympics from 1988 to 2024, in order",
+    "prompt": "Name one of the Summer Olympics host cities from 1988 to 2024.",
+    "rankHint": "Ranked by year of the Games. The later it was held, the more it scores.",
     "categoryId": "sport",
     "difficulty": "medium",
     "ranking": {
@@ -339,7 +345,8 @@
   {
     "schemaVersion": 1,
     "id": "hist-first-ten-roman-emperors",
-    "prompt": "Name the first 10 Roman emperors, in order of accession (to 81 AD)",
+    "prompt": "Name one of the first 10 Roman emperors (to 81 AD).",
+    "rankHint": "Ranked by date of accession. The later they took power, the more it scores.",
     "categoryId": "history",
     "difficulty": "medium",
     "ranking": {
@@ -391,7 +398,8 @@
   {
     "schemaVersion": 1,
     "id": "film-best-picture-winners-2010-2019",
-    "prompt": "Name the Best Picture winners at the Academy Awards ceremonies of 2010 to 2019, in order",
+    "prompt": "Name one of the Best Picture winners at the 2010 to 2019 Academy Awards.",
+    "rankHint": "Ranked by ceremony year. The later it won, the more it scores.",
     "categoryId": "film",
     "difficulty": "medium",
     "ranking": {
@@ -469,7 +477,8 @@
   {
     "schemaVersion": 1,
     "id": "geo-largest-islands-by-area",
-    "prompt": "Name the 10 largest islands in the world by area (2024)",
+    "prompt": "Name one of the 10 largest islands in the world by area (2024).",
+    "rankHint": "Ranked by island area, largest first. #10 scores 10.",
     "categoryId": "geography",
     "difficulty": "hard",
     "ranking": {
@@ -537,7 +546,8 @@
   {
     "schemaVersion": 1,
     "id": "sci-largest-moons-by-diameter",
-    "prompt": "Name the 10 largest moons in the Solar System by diameter (2024)",
+    "prompt": "Name one of the 10 largest moons in the Solar System (2024).",
+    "rankHint": "Ranked by mean diameter, largest first. #10 scores 10.",
     "categoryId": "science",
     "difficulty": "hard",
     "ranking": {

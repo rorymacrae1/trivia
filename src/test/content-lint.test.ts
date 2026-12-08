@@ -64,6 +64,15 @@ describe('content lint: seed bank', () => {
       expect(question.ranking.metric.trim()).not.toBe('')
     })
 
+    it('asks for a single answer, not an ordered list', () => {
+      expect(question.prompt).not.toMatch(/\bin order\b|first 10\b.*\border\b/i)
+    })
+
+    it('has a short rankHint', () => {
+      expect(question.rankHint.trim().length).toBeGreaterThan(0)
+      expect(question.rankHint.length).toBeLessThanOrEqual(90)
+    })
+
     it('only cites http(s) sources', () => {
       for (const s of question.sources) expect(new URL(s.url).protocol, s.url).toMatch(/^https?:$/)
     })

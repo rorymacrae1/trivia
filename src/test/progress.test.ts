@@ -46,8 +46,7 @@ describe('corrupt storage recovery', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
   })
   const ns = (k: string) => `t10:v1:${k}`
-  const backups = () =>
-    Object.keys(window.localStorage).filter((k) => k.startsWith('t10:corrupt:'))
+  const backups = () => Object.keys(window.localStorage).filter((k) => k.startsWith('t10:corrupt:'))
 
   it.each([
     ['not json', '{{{'],
@@ -82,10 +81,7 @@ describe('corrupt storage recovery', () => {
   })
 
   it('discards a stored value that fails per-field validation', () => {
-    window.localStorage.setItem(
-      ns('seen'),
-      JSON.stringify({ v: 1, data: ['ok', 42] }),
-    )
+    window.localStorage.setItem(ns('seen'), JSON.stringify({ v: 1, data: ['ok', 42] }))
     expect(readKey('seen', z.array(z.string()), [])).toEqual([])
   })
 
@@ -186,7 +182,9 @@ describe('daily determinism', () => {
   })
 
   it('varies across dates', () => {
-    const sig = new Set(dates.map((d) => selectDailyIds(d, seedQuestions, { statuses }).easy.join()))
+    const sig = new Set(
+      dates.map((d) => selectDailyIds(d, seedQuestions, { statuses }).easy.join()),
+    )
     expect(sig.size).toBeGreaterThan(5)
   })
 

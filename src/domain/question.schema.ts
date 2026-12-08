@@ -28,6 +28,7 @@ export const questionSchema = z
     schemaVersion: z.literal(1),
     id: slug,
     prompt: text,
+    rankHint: text.max(90),
     categoryId: slug,
     difficulty: z.enum(DIFFICULTIES),
     ranking: z.object({
