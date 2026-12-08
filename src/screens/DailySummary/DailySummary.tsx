@@ -5,11 +5,11 @@ import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { NextDaily } from '../../components/NextDaily'
 import { DIFFICULTIES } from '../../data/categories'
-import { computeDailyStats, isDateKey } from '../../domain'
+import { computeDailyStats, DAILY_TOTAL_MS, durationFor, isDateKey } from '../../domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { formatDate } from '../../lib/format'
+import { formatDate, formatDuration } from '../../lib/format'
 import { difficultyLabel } from '../../lib/roundId'
 import styles from './DailySummary.module.css'
 
@@ -47,7 +47,7 @@ export function DailySummary() {
   const { currentStreak: streak, longestStreak: best } = data.daily
   const shareText = [
     `Top 10 Trivia · Daily · ${formatDate(date)}`,
-    `Total ${total} / 180 · ${streak}-day streak`,
+    `Total ${total} / 180 · ${formatDuration(DAILY_TOTAL_MS)} · ${streak}-day streak`,
     '',
     ...results.map(
       (r) =>
@@ -83,8 +83,8 @@ export function DailySummary() {
         <h1 className={styles.title}>Daily · {formatDate(date)}</h1>
         <p className={styles.total}>{total} / 180</p>
         <p className={styles.streak}>
-          {streak}-day streak <span aria-hidden="true">·</span> Best: {best}{' '}
-          {best === 1 ? 'day' : 'days'}
+          {formatDuration(DAILY_TOTAL_MS)} on the clock <span aria-hidden="true">·</span> {streak}
+          -day streak <span aria-hidden="true">·</span> Best: {best} {best === 1 ? 'day' : 'days'}
         </p>
       </header>
 
@@ -92,7 +92,10 @@ export function DailySummary() {
         {results.map((r) => (
           <li key={r.d}>
             <Card className={styles.round}>
-              <span className={styles.name}>{difficultyLabel(r.d)}</span>
+              <span className={styles.name}>
+                {difficultyLabel(r.d)}{' '}
+                <span className={styles.time}>{formatDuration(durationFor(r.d))}</span>
+              </span>
               <span className={styles.pts}>{r.score} / 60</span>
               <span
                 className={styles.pattern}

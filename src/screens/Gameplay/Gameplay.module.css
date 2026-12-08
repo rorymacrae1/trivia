@@ -81,6 +81,27 @@
   gap: var(--s-3);
 }
 
+.endRound {
+  justify-self: start;
+  color: var(--text-faint);
+}
+
+.endTitle {
+  font-size: var(--fs-xl);
+}
+
+.endBody {
+  margin-top: var(--s-3);
+  color: var(--text-muted);
+}
+
+.endActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+
 .expired {
   display: grid;
   gap: var(--s-3);

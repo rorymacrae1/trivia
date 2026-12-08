@@ -5,6 +5,7 @@ import { chromium } from '@playwright/test'
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:4317'
 const OUT = 'docs/screens'
+const only = process.env.ONLY ? new RegExp(process.env.ONLY) : null
 
 const screens = [
   ['01-home', '/'],
@@ -18,18 +19,13 @@ const screens = [
   ['04-round-intro', '/play/daily-medium/intro'],
   ['04b-round-intro-resume', '/play/daily-medium/intro?state=resume'],
   ['04c-round-intro-relaxed', '/play/unl-mixed/intro?relaxed=1'],
-  ['05-gameplay', '/play/daily-medium?t=42&q=3', false],
-  ['05b-gameplay-feedback-amber', '/play/daily-medium?t=25&q=3&feedback=hit', false],
-  ['05c-gameplay-red', '/play/daily-medium?t=8&q=5&feedback=miss', false],
-  ['05d-gameplay-expired', '/play/daily-medium?state=expired&q=4', false],
-  ['05e-gameplay-relaxed', '/play/unl-mixed?relaxed=1&q=2&feedback=outside', false],
   ['06-round-results', '/play/daily-medium/results'],
   ['07-daily-summary', '/daily/2026-12-07/summary'],
   ['08-stats', '/stats'],
   ['08b-stats-empty', '/stats?state=empty'],
   ['09-how-to-play', '/how-to-play'],
   ['10-not-found', '/nope'],
-]
+].filter(([name]) => !only || only.test(name))
 
 const viewports = {
   mobile: {
@@ -45,6 +41,30 @@ await mkdir(OUT, { recursive: true })
 const browser = await chromium.launch()
 const problems = []
 
+// Gameplay is driven through the real UI; the clock is faked so timer bands are reproducible.
+const gameplay = [
+  ['05-gameplay', '/play/daily-easy/intro', { skips: [1], at: 20_000 }],
+  ['05b-gameplay-feedback-amber', '/play/daily-easy/intro', { skips: [1], at: 70_000 }],
+  ['05c-gameplay-red', '/play/daily-easy/intro', { skips: [1], at: 112_000 }],
+  ['05d-gameplay-expired', '/play/daily-easy/intro', { skips: [1], at: 121_000 }],
+  ['05e-gameplay-relaxed', '/play/unl-mixed/intro?relaxed=1', { skips: [1], at: 0 }],
+].filter(([name]) => !only || only.test(name))
+
+async function captureGameplay(page, path, { skips, at }) {
+  await page.clock.install({ time: Date.parse('2026-12-08T09:00:00Z') })
+  await page.goto(BASE + path, { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: /^(Start|Resume) round$/ }).click()
+  const answer = page.getByRole('textbox', { name: 'Your answer' })
+  for (let i = 0; i < 3; i++) {
+    if (skips.includes(i)) await page.getByRole('button', { name: 'Skip', exact: true }).click()
+    else {
+      await answer.fill('zzzz')
+      await page.getByRole('button', { name: 'Lock in' }).click()
+    }
+  }
+  if (at > 0) await page.clock.fastForward(at)
+}
+
 for (const [vp, opts] of Object.entries(viewports)) {
   const context = await browser.newContext({ ...opts, reducedMotion: 'reduce' })
   for (const [name, path, fullPage = true] of screens) {
@@ -57,6 +77,17 @@ for (const [vp, opts] of Object.entries(viewports)) {
     if (errors.length) problems.push(`${vp} ${path}: console ${errors.join(' | ')}`)
 
     await page.close()
+  }
+  for (const [name, path, flow] of gameplay) {
+    const fresh = await browser.newContext({ ...opts, reducedMotion: 'reduce' })
+    const page = await fresh.newPage()
+    const errors = []
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+    page.on('pageerror', (e) => errors.push(e.message))
+    await captureGameplay(page, path, flow)
+    await page.screenshot({ path: `${OUT}/${name}.${vp}.png` })
+    if (errors.length) problems.push(`${vp} ${path}: console ${errors.join(' | ')}`)
+    await fresh.close()
   }
   await context.close()
 }
@@ -81,6 +112,6 @@ if (problems.length) {
   process.exitCode = 1
 } else {
   console.log(
-    `Captured ${screens.length * 2} screenshots in ${OUT}; no overflow or console errors.`,
+    `Captured ${(screens.length + gameplay.length) * 2} screenshots in ${OUT}; no overflow or console errors.`,
   )
 }

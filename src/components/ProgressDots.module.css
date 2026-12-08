@@ -32,3 +32,38 @@
 .todo {
   opacity: 0.8;
 }
+
+.skipped {
+  border-color: var(--amber-500);
+  border-style: dashed;
+}
+
+.nav {
+  display: flex;
+  gap: var(--s-1);
+  margin-left: calc(var(--s-2) * -1);
+}
+
+.target {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+}
+
+.button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.button:hover .dot {
+  background: rgb(255 168 31 / 0.35);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}

@@ -77,7 +77,7 @@ export type Step = number | 'skip' | { wrong: string } | { rank: number; as: (s:
 /** Answers the question on screen. Returns the points it should earn. */
 export async function answerStep(page: Page, step: Step, viaEnter = false): Promise<number> {
   if (step === 'skip') {
-    await page.getByRole('button', { name: 'Skip' }).click()
+    await page.getByRole('button', { name: 'Skip', exact: true }).click()
     return 0
   }
   if (typeof step === 'object' && 'wrong' in step) {
@@ -101,6 +101,12 @@ export async function answerStep(page: Page, step: Step, viaEnter = false): Prom
 export async function playRound(page: Page, steps: Step[], viaEnter = false): Promise<number> {
   let total = 0
   for (const [i, step] of steps.entries()) {
+    if (step === 'skip' && i === steps.length - 1) {
+      // A skip would cycle back to the earlier skips, so a trailing skip ends the round instead.
+      await page.getByRole('button', { name: 'End round' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'End round' }).click()
+      break
+    }
     total += await answerStep(page, step, viaEnter)
     if (i < steps.length - 1) {
       await expect(page.getByText(`Question ${i + 2} of 6`, { exact: true })).toBeVisible()

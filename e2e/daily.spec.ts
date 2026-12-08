@@ -84,7 +84,7 @@ test.describe('Daily', () => {
     await openAt(page, DAY1, '/')
     await startDaily(page, 'Easy')
     await answerStep(page, 3)
-    await page.clock.runFor(20_000)
+    await page.clock.runFor(80_000)
     await input(page).fill('half typed')
     await expect(page.getByRole('timer')).toHaveText('00:40')
 
@@ -117,7 +117,7 @@ test.describe('Daily', () => {
     await input(page).fill(q.answers.find((a) => a.rank === 3)?.canonical ?? '')
 
     await page.goto('/daily')
-    await page.clock.fastForward(90_000)
+    await page.clock.fastForward(130_000)
     await page.reload()
     await expect(page.getByRole('link', { name: /^Easy, (ready|in progress)/ })).toHaveCount(0)
     await expect(page.getByRole('link', { name: /^Medium, ready/ })).toBeVisible()
@@ -184,7 +184,7 @@ test.describe('Daily share', () => {
     await finishAll(page)
     const text = (await page.getByLabel('Share text preview').textContent()) ?? ''
     expect(text).toContain('Top 10 Trivia · Daily · 8 Dec 2026')
-    expect(text).toContain('Total 24 / 180 · 1-day streak')
+    expect(text).toContain('Total 24 / 180 · 4:30 · 1-day streak')
     expect(text).toMatch(/Easy\s+21 \/ 60\s+▮▮▮▮▮▮/)
     expect(text).toMatch(/Hard\s+0 \/ 60\s+▯▯▯▯▯▯/)
 

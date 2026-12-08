@@ -4,11 +4,12 @@ import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { categories, DIFFICULTIES } from '../../data/categories'
-import { computeStats } from '../../domain'
+import { computeStats, durationFor } from '../../domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useStorageTick, useToday } from '../../hooks/useToday'
+import { formatDuration } from '../../lib/format'
 import { difficultyLabel } from '../../lib/roundId'
 import styles from './Stats.module.css'
 
@@ -118,6 +119,15 @@ export function Stats() {
           <Card>
             <Bars rows={byDifficulty} max={60} />
             <p className={styles.axis}>Average, out of 60</p>
+            <ul className={styles.times} aria-label="Average time by difficulty">
+              {DIFFICULTIES.filter((d) => stats.byDifficulty[d].rounds > 0).map((d) => (
+                <li key={d}>
+                  <strong>{difficultyLabel(d)}</strong> {formatDuration(durationFor(d))} clock:{' '}
+                  {formatDuration(stats.byDifficulty[d].averageTimeUsedMs)} used,{' '}
+                  {formatDuration(stats.byDifficulty[d].averageTimeLeftMs)} left
+                </li>
+              ))}
+            </ul>
           </Card>
         </section>
       ) : null}

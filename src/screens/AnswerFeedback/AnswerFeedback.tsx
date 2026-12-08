@@ -9,6 +9,11 @@ interface Text {
 }
 
 export function feedbackText(f: FeedbackVM): Text {
+  const t = baseText(f)
+  return f.q === undefined || f.kind === 'skipped' ? t : { ...t, chip: `Q${f.q} · ${t.chip}` }
+}
+
+function baseText(f: FeedbackVM): Text {
   switch (f.kind) {
     case 'hit':
       return { chip: `#${f.rank} · +${f.rank}`, detail: `Matched: ${f.canonical}`, tone: 'gold' }
@@ -29,13 +34,17 @@ export function feedbackText(f: FeedbackVM): Text {
     case 'empty':
       return { chip: 'Nothing entered', detail: 'Type an answer or skip.', tone: 'neutral' }
     case 'skipped':
-      return { chip: 'Skipped · 0', tone: 'neutral' }
+      return {
+        chip: f.q === undefined ? 'Skipped · 0' : `Q${f.q} skipped`,
+        detail: f.q === undefined ? undefined : 'Come back to it.',
+        tone: 'neutral',
+      }
   }
 }
 
 function spoken(f: FeedbackVM | null): string {
   if (f?.kind === 'hit')
-    return `Correct, number ${f.rank}, ${f.rank} ${f.rank === 1 ? 'point' : 'points'}.`
+    return `${f.q === undefined ? '' : `Question ${f.q}. `}Correct, number ${f.rank}, ${f.rank} ${f.rank === 1 ? 'point' : 'points'}.`
   return ''
 }
 

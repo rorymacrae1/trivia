@@ -4,12 +4,12 @@ import { LinkButton } from '../../components/Button'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { DIFFICULTIES } from '../../data/categories'
-import { computeDailyStats } from '../../domain'
+import { computeDailyStats, durationFor } from '../../domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useStorageTick, useToday } from '../../hooks/useToday'
 import { difficultyLabel } from '../../lib/roundId'
-import { formatDate } from '../../lib/format'
+import { formatDate, formatDuration } from '../../lib/format'
 import styles from './Home.module.css'
 
 function Ladder() {
@@ -30,7 +30,7 @@ function Ladder() {
 }
 
 export function Home() {
-  useDocumentTitle('Top 10 Trivia: six questions, sixty seconds')
+  useDocumentTitle('Top 10 Trivia: six questions, one clock')
   const app = useApp()
   const dailyDate = useToday()
   const tick = useStorageTick()
@@ -54,7 +54,7 @@ export function Home() {
       <div className={styles.left}>
         <div className={styles.hero}>
           <h1 className={styles.title}>
-            <span>Six questions.</span> <span className={styles.accent}>Sixty seconds.</span>
+            <span>Six questions.</span> <span className={styles.accent}>One clock.</span>
           </h1>
           <p className={styles.sub}>One shot at each Top 10.</p>
         </div>
@@ -89,7 +89,12 @@ export function Home() {
           {state === 'fresh' ? (
             <>
               <p className={styles.dailyMain}>3 rounds: Easy, Medium, Hard</p>
-              <p className={styles.dailyNote}>New questions at midnight.</p>
+              <p className={styles.dailyNote}>
+                {DIFFICULTIES.map(
+                  (d) => `${difficultyLabel(d)} ${formatDuration(durationFor(d))}`,
+                ).join(' · ')}
+                . New questions at midnight.
+              </p>
             </>
           ) : state === 'progress' ? (
             <>

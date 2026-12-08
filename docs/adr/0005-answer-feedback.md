@@ -31,13 +31,13 @@ The full top 10 is **not** revealed mid-round. Round results show, for each ques
 
 Questions are no longer answered strictly in order, so "the previous question" is ambiguous. The chip always describes **the last action** and names its question:
 
-| Trigger | Chip | Live region |
-|---|---|---|
-| Submit on any question (first visit or revisit) | `Q2 · #7 · Brazil · +7` (same kinds as above, prefixed with the question number) | Same text |
-| Skip / leave via a dot (implicit skip) | `Q4 skipped · come back to it` | Same text |
-| Auto-cycle lands on a skipped question (frontier exhausted) | Previous result chip, unchanged | "Back to question 2, skipped earlier" (question announcement) |
-| Manual return via a dot | No new chip; the previous one stays | "Question 2 of 6, skipped earlier" |
-| Only one pending question left | `Last one: answer it or end the round` (Skip is disabled) | Same text, once |
+| Trigger                                                     | Chip                                                                             | Live region                                                   |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Submit on any question (first visit or revisit)             | `Q2 · #7 · Brazil · +7` (same kinds as above, prefixed with the question number) | Same text                                                     |
+| Skip / leave via a dot (implicit skip)                      | `Q4 skipped · come back to it`                                                   | Same text                                                     |
+| Auto-cycle lands on a skipped question (frontier exhausted) | Previous result chip, unchanged                                                  | "Back to question 2, skipped earlier" (question announcement) |
+| Manual return via a dot                                     | No new chip; the previous one stays                                              | "Question 2 of 6, skipped earlier"                            |
+| Only one pending question left                              | `Last one: answer it or end the round` (Skip is disabled)                        | Same text, once                                               |
 
 - The minimum display time (1.5 s) and the "replace on next submit" rule are unchanged.
 - The chip never shows a result for an answered question again, because answers are locked.

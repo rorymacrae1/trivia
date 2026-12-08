@@ -3,17 +3,18 @@ import { Navigate, useNavigate, useParams } from 'react-router'
 import { AnswerInput } from '../../components/AnswerInput'
 import { Button, LinkButton } from '../../components/Button'
 import { Chip } from '../../components/Chip'
+import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { TimerRing } from '../../components/TimerRing'
 import {
   QUESTIONS_PER_ROUND,
+  canSkip,
+  pendingCount,
   roundDurationMs,
   roundReducer,
   roundScore,
-  toFinalRecords,
   toSnapshot,
-  type AnswerRecord,
   type RoundAction,
   type RoundState,
 } from '../../domain'
@@ -29,12 +30,13 @@ import styles from './Gameplay.module.css'
 
 const TOTAL = QUESTIONS_PER_ROUND
 
-function milestone(remainingMs: number): string {
+/** Spoken once per band: half-time, the last 10 s and the last 5 s, so long rounds stay quiet. */
+function milestone(remainingMs: number, totalMs: number): string {
   const secs = Math.ceil(remainingMs / 1000)
   if (secs <= 0) return ''
   if (secs <= 5) return '5 seconds left.'
   if (secs <= 10) return '10 seconds left.'
-  if (secs <= 30) return '30 seconds left.'
+  if (remainingMs <= totalMs / 2) return `${Math.round(totalMs / 2000)} seconds left.`
   return ''
 }
 
@@ -68,6 +70,7 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
   const latest = useRef(initial)
   const [notice, setNotice] = useState<FeedbackVM | null>(null)
   const [noticeSeq, setNoticeSeq] = useState(0)
+  const [confirming, setConfirming] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const bannerRef = useRef<HTMLDivElement>(null)
 
@@ -87,7 +90,7 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
         if (snapshot) void app.progress.saveActive(snapshot)
       } else if (next.phase === 'finished') {
         void saveFinished(app, next).then(() => {
-          if (next.endReason === 'completed')
+          if (next.endReason === 'completed' || next.endReason === 'ended')
             navigate(`/play/${roundId}/results`, { replace: true })
         })
       }
@@ -112,7 +115,6 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
 
   const index = state.current
   const duration = roundDurationMs(state.config)
-  const finalRecords = toFinalRecords(state)
   const expired = state.phase === 'finished' && state.endReason === 'expired'
   const score = roundScore(state)
 
@@ -141,33 +143,57 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
     inputRef.current?.focus()
   }
 
-  const last = finalRecords
-    .filter((_, i) => state.slots[i]?.status !== 'unanswered')
-    .reduce<AnswerRecord | undefined>((a, r) => (!a || r.atMs >= a.atMs ? r : a), undefined)
-  const feedback = notice ?? (playing && last ? feedbackFor(last) : null)
+  const goBack = (target: number) => {
+    setNotice(null)
+    act({ type: 'GOTO', index: target, now: app.clock.now() })
+    inputRef.current?.focus()
+  }
+
+  const pending = pendingCount(state.slots)
+  const endRound = () => {
+    setConfirming(false)
+    setNotice(null)
+    act({ type: 'FINISH', now: app.clock.now() })
+  }
+
+  // The most recent action, whether an answer or a skip, names its question.
+  let lastAt = -1
+  let lastFeedback: FeedbackVM | null = null
+  state.slots.forEach((slot, i) => {
+    const rec = slot.record
+    const at = rec ? rec.atMs : slot.status === 'skipped' ? (slot.lastSkipAtMs ?? -1) : -1
+    if (at < lastAt || at < 0) return
+    lastAt = at
+    lastFeedback = rec ? feedbackFor(rec, i + 1) : { kind: 'skipped', q: i + 1 }
+  })
+  const feedback = notice ?? (playing ? lastFeedback : null)
 
   const statuses: DotStatus[] = Array.from({ length: TOTAL }, (_, i) => {
-    const rec = state.slots[i]?.record
-    if (rec) return rec.points > 0 ? 'hit' : 'miss'
-    return i === index && playing ? 'current' : 'todo'
+    const slot = state.slots[i]
+    if (i === index && playing) return 'current'
+    if (slot?.record) return slot.record.points > 0 ? 'hit' : 'miss'
+    return slot?.status === 'skipped' ? 'skipped' : 'todo'
   })
-  const unanswered = finalRecords.filter(
-    (r) => r.result.kind === 'unanswered' || r.result.kind === 'skipped',
-  ).length
-  const draftSubmitted = finalRecords.some(
-    (r) => duration !== null && r.atMs >= duration && r.input !== '',
+  const left = state.slots.filter((s) => s.status !== 'answered').length
+  const draftSubmitted = state.slots.some(
+    (s) => s.record && duration !== null && s.record.atMs >= duration && s.record.input !== '',
   )
   const shown = state.config.questions[index]
   const shownNumber = Math.min(index + 1, TOTAL)
+  const revisit = playing && (state.slots[index]?.skips ?? 0) > 0
+  const mayUseSkip = canSkip(state)
+  const lastOne = 'Last one: answer it or end the round.'
 
   return (
     <div className={styles.layout}>
       <p className="sr-only" role="status" aria-live="polite">
-        {relaxed || expired || remaining === null ? '' : milestone(remaining)}
+        {relaxed || expired || remaining === null || duration === null
+          ? ''
+          : milestone(remaining, duration)}
       </p>
       <p className="sr-only" role="status" aria-live="polite">
         {playing && shown
-          ? `Question ${shownNumber} of ${TOTAL}: ${shown.prompt} ${shown.rankHint}`
+          ? `${revisit ? `Back to question ${shownNumber} of ${TOTAL}, skipped earlier` : `Question ${shownNumber} of ${TOTAL}`}: ${shown.prompt} ${shown.rankHint} ${mayUseSkip ? '' : lastOne}`
           : ''}
       </p>
 
@@ -177,7 +203,11 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
             <p className={styles.qn}>
               Question {shownNumber} of {TOTAL}
             </p>
-            <ProgressDots statuses={statuses} label={`Question ${shownNumber} of ${TOTAL}`} />
+            <ProgressDots
+              statuses={statuses}
+              label={`Question ${shownNumber} of ${TOTAL}`}
+              onSelect={playing ? goBack : undefined}
+            />
             <p className={styles.score}>
               <span className={styles.scoreNum}>{score}</span> points
             </p>
@@ -215,9 +245,7 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
             <h2 className={styles.expiredTitle}>Time's up.</h2>
             <p className={styles.expiredBody}>
               {draftSubmitted ? 'Your last answer was submitted. ' : ''}
-              {unanswered > 0
-                ? `${unanswered} ${unanswered === 1 ? 'question' : 'questions'} unanswered.`
-                : ''}
+              {left > 0 ? `${left} ${left === 1 ? 'question' : 'questions'} left.` : ''}
             </p>
             <LinkButton to={`/play/${roundId}/results`} replace variant="gold" size="lg">
               See results
@@ -236,7 +264,8 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
               inputRef={inputRef}
             />
             <p className={styles.helper} id="answer-help">
-              One guess per question. Position N scores N points.
+              One guess per question. Position N scores N points.{' '}
+              {mayUseSkip ? 'Skipped questions come back.' : lastOne}
             </p>
             <div className={styles.actions}>
               <Button
@@ -245,6 +274,7 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
                 size="lg"
                 onMouseDown={keepFocus}
                 onClick={skip}
+                disabled={!mayUseSkip}
               >
                 Skip
               </Button>
@@ -258,9 +288,37 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
                 Lock in
               </Button>
             </div>
+            <Button
+              type="button"
+              variant="ghost"
+              className={styles.endRound}
+              onClick={() => (pending > 0 ? setConfirming(true) : endRound())}
+            >
+              End round
+            </Button>
           </form>
         )}
       </section>
+
+      {playing ? (
+        <Dialog open={confirming} onClose={() => setConfirming(false)} titleId="end-title">
+          <h2 id="end-title" className={styles.endTitle}>
+            End the round?
+          </h2>
+          <p className={styles.endBody}>
+            {left} {left === 1 ? 'question is' : 'questions are'} unanswered or skipped and will
+            score 0.{relaxed ? '' : ' The clock keeps running.'}
+          </p>
+          <div className={styles.endActions}>
+            <Button variant="secondary" onClick={() => setConfirming(false)}>
+              Keep playing
+            </Button>
+            <Button variant="danger" onClick={endRound}>
+              End round
+            </Button>
+          </div>
+        </Dialog>
+      ) : null}
     </div>
   )
 }

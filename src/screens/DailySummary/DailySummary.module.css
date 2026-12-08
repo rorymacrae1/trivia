@@ -43,6 +43,14 @@
   letter-spacing: -0.02em;
 }
 
+.time {
+  margin-left: var(--s-2);
+  color: var(--text-muted);
+  font: 700 var(--fs-sm) / 1 var(--font-body);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 .pts {
   font: 800 var(--fs-lg) / 1 var(--font-display);
   font-variant-numeric: tabular-nums;

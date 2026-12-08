@@ -8,7 +8,8 @@ import { useAsync } from '../../hooks/useAsync'
 import { discardUnlimited } from '../../hooks/game'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { categories } from '../../data/categories'
-import { QUESTIONS_PER_ROUND } from '../../domain'
+import { QUESTIONS_PER_ROUND, durationFor } from '../../domain'
+import { formatDuration } from '../../lib/format'
 import styles from './UnlimitedSetup.module.css'
 
 const difficulties = [
@@ -46,6 +47,7 @@ export function UnlimitedSetup() {
 
   const diffLabel = difficulties.find((d) => d.id === difficulty)?.label ?? ''
   const summary = `${selected.size} ${selected.size === 1 ? 'category' : 'categories'} · ${diffLabel} · 6 questions`
+  const clock = formatDuration(durationFor(difficulty))
 
   const toggle = (id: string) => {
     setSelected((prev) => {
@@ -119,9 +121,13 @@ export function UnlimitedSetup() {
                 label={d.label}
                 checked={difficulty === d.id}
                 onChange={() => setDifficulty(d.id)}
+                aria-describedby="difficulty-helper"
               />
             ))}
           </div>
+          <p className={styles.helper} id="difficulty-helper">
+            Easy 2:00, Medium 1:30, Hard 1:00. Mixed uses 1:30.
+          </p>
         </div>
 
         <div className={styles.relaxed}>
@@ -147,7 +153,7 @@ export function UnlimitedSetup() {
       <Card as="aside" className={styles.dock} aria-label="Round summary">
         <p className={styles.summary} role="status">
           {summary}
-          {relaxed ? ' · No clock' : ''}
+          {relaxed ? ' · No clock' : ` · ${clock}`}
         </p>
         {attempted && error ? (
           <p className={styles.error} id="setup-error" role="alert">

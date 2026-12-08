@@ -7,9 +7,11 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
 export type TimerState = 'normal' | 'amber' | 'red'
 
-export function timerState(remainingMs: number): TimerState {
+/** Amber from half the round, red for the last 10 seconds. */
+export function timerState(remainingMs: number, totalMs: number): TimerState {
   const secs = Math.ceil(remainingMs / 1000)
-  return secs <= 10 ? 'red' : secs <= 30 ? 'amber' : 'normal'
+  if (secs <= 10) return 'red'
+  return remainingMs <= totalMs / 2 ? 'amber' : 'normal'
 }
 
 interface Props {
@@ -19,8 +21,8 @@ interface Props {
 }
 
 export function TimerRing({ remainingMs, totalMs, className }: Props) {
-  const state = timerState(remainingMs)
-  const fraction = Math.min(1, Math.max(0, remainingMs / totalMs))
+  const state = timerState(remainingMs, totalMs)
+  const fraction = totalMs > 0 ? Math.min(1, Math.max(0, remainingMs / totalMs)) : 0
   return (
     <div className={cx(styles.ring, styles[state], className)} data-state={state}>
       <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">

@@ -10,6 +10,8 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useStorageTick, useToday } from '../../hooks/useToday'
 import { DIFFICULTIES } from '../../data/categories'
 import { difficultyLabel } from '../../lib/roundId'
+import { DAILY_TOTAL_MS, durationFor } from '../../domain'
+import { formatDuration } from '../../lib/format'
 import styles from './Daily.module.css'
 
 export function Daily() {
@@ -32,7 +34,8 @@ export function Daily() {
       <header className={styles.head}>
         <h1 className={styles.title}>Daily</h1>
         <p className={styles.intro}>
-          Same questions for everyone today. Three rounds, one attempt each.
+          Same questions for everyone today. Three rounds, one attempt each,{' '}
+          {formatDuration(DAILY_TOTAL_MS)} on the clock in all.
         </p>
       </header>
 
@@ -57,7 +60,10 @@ export function Daily() {
               <span className={styles.num} aria-hidden="true">
                 {i + 1}
               </span>
-              <span className={styles.roundName}>{label}</span>
+              <span className={styles.roundName}>
+                {label}
+                <span className={styles.roundTime}>{formatDuration(durationFor(d))}</span>
+              </span>
               <span className={styles.roundState}>
                 {result ? (
                   <Chip tone="gold">
@@ -85,7 +91,7 @@ export function Daily() {
                     to={`/play/daily-${d}/intro`}
                     variant="ghost"
                     className={styles.roundLink}
-                    aria-label={`${label}, ${inProgress ? 'in progress. Resume round' : 'ready. Start round'}`}
+                    aria-label={`${label}, ${inProgress ? 'in progress. Resume round' : 'ready. Start round'}, ${formatDuration(durationFor(d))}`}
                   >
                     {body}
                   </LinkButton>

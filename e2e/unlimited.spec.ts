@@ -70,7 +70,7 @@ test.describe('Unlimited round', () => {
   }) => {
     await openAt(page, DAY1, '/')
     await startUnlimited(page)
-    await expect(page.getByRole('timer')).toHaveText('01:00')
+    await expect(page.getByRole('timer')).toHaveText('01:30')
     await expect(page.getByText('Question 1 of 6', { exact: true })).toBeVisible()
     await expect(input(page)).toBeFocused()
     await expect(
@@ -116,7 +116,7 @@ test.describe('Unlimited round', () => {
     // Q5 skip
     await record()
     await answerStep(page, 'skip')
-    await expect(page.getByText('Skipped · 0')).toBeVisible()
+    await expect(page.getByText('Q5 skipped')).toBeVisible()
     await expect(page.getByText('Question 6 of 6', { exact: true })).toBeVisible()
     expect(await scoreOf(page)).toBe(expected)
 
@@ -124,6 +124,10 @@ test.describe('Unlimited round', () => {
     await record()
     expected += await answerStep(page, 10)
 
+    // The skipped Q5 comes back; end the round instead of answering it
+    await expect(page.getByText('Question 5 of 6', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'End round' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'End round' }).click()
     await expect(page).toHaveURL(/\/play\/unl-mixed\/results$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${expected} / 60`)
 
@@ -154,13 +158,13 @@ test.describe('Unlimited round', () => {
     await page.getByRole('link', { name: 'Play again' }).click()
     await page.getByRole('button', { name: 'Start round' }).click()
     await expect(page.getByText('Question 1 of 6', { exact: true })).toBeVisible()
-    await expect(page.getByRole('timer')).toHaveText('01:00')
+    await expect(page.getByRole('timer')).toHaveText('01:30')
   })
 
   test('the clock is derived from wall time and does not pause', async ({ page }) => {
     await openAt(page, DAY1, '/')
     await startUnlimited(page)
-    await page.clock.fastForward(45_000)
+    await page.clock.fastForward(75_000)
     await expect(page.getByRole('timer')).toHaveText('00:15')
     await answerStep(page, 1)
     await page.clock.fastForward(10_000)
@@ -175,14 +179,14 @@ test.describe('Unlimited round', () => {
     const draft = q.answers.find((a) => a.rank === 3)?.canonical ?? ''
     await input(page).fill(draft)
 
-    await page.clock.runFor(59_000)
+    await page.clock.runFor(89_000)
     await expect(page.getByRole('timer')).toHaveText('00:01')
     await expect(input(page)).toHaveValue(draft)
 
     await page.clock.runFor(1_000)
     await expect(page.getByRole('heading', { name: "Time's up." })).toBeVisible()
     await expect(page.getByText('Your last answer was submitted.')).toBeVisible()
-    await expect(page.getByText('4 questions unanswered.')).toBeVisible()
+    await expect(page.getByText('4 questions left.')).toBeVisible()
     await expect(input(page)).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Lock in' })).toHaveCount(0)
     expect(await scoreOf(page)).toBe(first + 3)
@@ -202,9 +206,9 @@ test.describe('Unlimited round', () => {
   test('expiry with an empty box leaves the remaining questions unanswered', async ({ page }) => {
     await openAt(page, DAY1, '/')
     await startUnlimited(page)
-    await page.clock.runFor(60_000)
+    await page.clock.runFor(90_000)
     await expect(page.getByRole('heading', { name: "Time's up." })).toBeVisible()
-    await expect(page.getByText('6 questions unanswered.')).toBeVisible()
+    await expect(page.getByText('6 questions left.')).toBeVisible()
     expect(await scoreOf(page)).toBe(0)
   })
 

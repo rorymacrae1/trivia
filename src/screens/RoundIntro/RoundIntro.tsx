@@ -3,19 +3,17 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { categories } from '../../data/categories'
+import { durationFor } from '../../domain'
 import { inspectRound, startRound } from '../../hooks/game'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { formatClock } from '../../lib/format'
+import { formatClock, formatDuration } from '../../lib/format'
 import { parseRoundId } from '../../lib/roundId'
 import styles from './RoundIntro.module.css'
 
-const rules = [
-  { figure: '6', text: '6 questions.' },
-  { figure: '60', text: 'One 60-second clock for the whole round.' },
-  { figure: '#7', text: 'Position in the Top 10 is your points.' },
-]
+const questionsRule = { figure: '6', text: '6 questions.' }
+const pointsRule = { figure: '#7', text: 'Position in the Top 10 is your points.' }
 
 export function RoundIntro() {
   const { roundId = '' } = useParams()
@@ -78,6 +76,17 @@ export function RoundIntro() {
 
   const resumed = inspection.kind === 'resume'
   const relaxed = resumed ? inspection.remainingMs === null : params.get('relaxed') === '1'
+  const clock = meta.difficulty ? formatDuration(durationFor(meta.difficulty)) : ''
+  const rules = [
+    questionsRule,
+    relaxed
+      ? { figure: '∞', text: 'No clock. Skip and come back as you like.' }
+      : {
+          figure: clock,
+          text: `One ${clock} clock for the whole round. Skipped questions come back.`,
+        },
+    pointsRule,
+  ]
 
   const start = async () => {
     setStarting(true)

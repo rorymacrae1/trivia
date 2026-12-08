@@ -240,8 +240,7 @@ export function roundReducer(state: RoundState, action: RoundAction): RoundState
       return { ...state, slots, current: action.index, draft: '' }
     }
     case 'FINISH': {
-      if (state.phase !== 'playing' || state.slots.some((s) => s.status === 'unanswered'))
-        return state
+      if (state.phase !== 'playing') return state
       if (isPastDeadline(state, action.now))
         return expire(state, state.draft, state.endsAt as number)
       return finish(state, state.slots, action.now, 'ended')

@@ -63,6 +63,15 @@
   letter-spacing: -0.02em;
 }
 
+.roundTime {
+  display: block;
+  margin-top: var(--s-2);
+  color: var(--text-muted);
+  font: 700 var(--fs-base) / 1 var(--font-body);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 .helper {
   grid-column: 2 / -1;
   color: var(--text-faint);

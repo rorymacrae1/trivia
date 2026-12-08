@@ -160,9 +160,10 @@ describe('skip and return', () => {
 })
 
 describe('FINISH', () => {
-  it('is rejected while an unanswered question remains', () => {
-    const s = start()
-    expect(roundReducer(s, { type: 'FINISH', now: 1000 })).toBe(s)
+  it('ends the round with unanswered questions left as unanswered', () => {
+    const s = roundReducer(start(), { type: 'FINISH', now: 1000 })
+    expect(s.endReason).toBe('ended')
+    expect(toFinalRecords(s)[0]?.result.kind).toBe('unanswered')
   })
 
   it('ends a relaxed round with skips outstanding', () => {
