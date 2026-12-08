@@ -133,6 +133,7 @@ export function RoundResults() {
                   <span className={rec.points > 0 ? styles.hit : styles.miss}>{out.short}</span>
                 </summary>
                 <div className={styles.rowBody}>
+                  <p className={styles.meta}>{q.rankHint}</p>
                   <p>
                     <span className={styles.label}>Your answer:</span> {answerLabel(rec)}
                   </p>

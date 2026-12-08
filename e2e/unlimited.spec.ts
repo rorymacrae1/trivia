@@ -17,7 +17,8 @@ import {
 
 test.use({ timezoneId: 'Europe/London', locale: 'en-GB' })
 
-const dropMiddleChar = (s: string) => s.slice(0, Math.floor(s.length / 2)) + s.slice(Math.floor(s.length / 2) + 1)
+const dropMiddleChar = (s: string) =>
+  s.slice(0, Math.floor(s.length / 2)) + s.slice(Math.floor(s.length / 2) + 1)
 
 test.describe('Unlimited setup', () => {
   test('requires a category and enough questions', async ({ page }) => {
@@ -72,6 +73,9 @@ test.describe('Unlimited round', () => {
     await expect(page.getByRole('timer')).toHaveText('01:00')
     await expect(page.getByText('Question 1 of 6', { exact: true })).toBeVisible()
     await expect(input(page)).toBeFocused()
+    await expect(
+      page.getByRole('region', { name: 'Current question' }).getByText(/^Ranked by /),
+    ).toBeVisible()
 
     const prompts: string[] = []
     const record = async () => prompts.push((await currentQuestion(page)).prompt)
@@ -187,7 +191,8 @@ test.describe('Unlimited round', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${first + 3} / 60`)
     const rows = page.getByRole('listitem').filter({ has: page.locator('summary') })
     await expect(rows.nth(1).locator('summary')).toContainText('+3')
-    for (const i of [2, 3, 4, 5]) await expect(rows.nth(i).locator('summary')).toContainText('Missed')
+    for (const i of [2, 3, 4, 5])
+      await expect(rows.nth(i).locator('summary')).toContainText('Missed')
 
     const history = (await storedKey(page, 'history')) as { endReason: string; score: number }[]
     expect(history).toHaveLength(1)

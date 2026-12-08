@@ -99,7 +99,14 @@ async function scan(page: Page, label: string) {
 test.describe('axe', () => {
   test('static screens', async ({ page }) => {
     await openAt(page, DAY1, '/')
-    for (const path of ['/', '/daily', '/unlimited', '/stats', '/how-to-play', '/play/unl-mixed/intro']) {
+    for (const path of [
+      '/',
+      '/daily',
+      '/unlimited',
+      '/stats',
+      '/how-to-play',
+      '/play/unl-mixed/intro',
+    ]) {
       await page.goto(path)
       await expect(page.locator('h1').first()).toBeVisible()
       await scan(page, path)

@@ -162,7 +162,9 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
         {relaxed || expired || remaining === null ? '' : milestone(remaining)}
       </p>
       <p className="sr-only" role="status" aria-live="polite">
-        {playing && shown ? `Question ${shownNumber} of ${TOTAL}: ${shown.prompt}` : ''}
+        {playing && shown
+          ? `Question ${shownNumber} of ${TOTAL}: ${shown.prompt} ${shown.rankHint}`
+          : ''}
       </p>
 
       <aside className={styles.rail}>
@@ -207,6 +209,7 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
 
       <section className={styles.stage} aria-label="Current question">
         <h1 className={styles.prompt}>{shown?.prompt}</h1>
+        {shown ? <p className={styles.hint}>{shown.rankHint}</p> : null}
 
         {expired ? (
           <div className={styles.expired} ref={bannerRef} tabIndex={-1}>

@@ -26,8 +26,12 @@ test.describe('Daily', () => {
   test('three rounds unlock in order and complete into a summary', async ({ page }) => {
     await openAt(page, DAY1, '/daily')
     await expect(page.getByRole('link', { name: /^Easy, ready/ })).toBeVisible()
-    await expect(page.getByRole('listitem').filter({ hasText: 'Finish Easy first.' })).toHaveCount(1)
-    await expect(page.getByRole('listitem').filter({ hasText: 'Finish Medium first.' })).toHaveCount(1)
+    await expect(page.getByRole('listitem').filter({ hasText: 'Finish Easy first.' })).toHaveCount(
+      1,
+    )
+    await expect(
+      page.getByRole('listitem').filter({ hasText: 'Finish Medium first.' }),
+    ).toHaveCount(1)
 
     // Locked rounds cannot be opened by URL.
     await page.goto('/play/daily-hard/intro')
@@ -144,9 +148,15 @@ test.describe('Daily', () => {
       await startDaily(page, 'Easy')
       const seen: string[] = []
       for (let i = 0; i < 6; i++) {
-        seen.push((await page.getByRole('region', { name: 'Current question' }).getByRole('heading', { level: 1 }).textContent()) ?? '')
+        seen.push(
+          (await page
+            .getByRole('region', { name: 'Current question' })
+            .getByRole('heading', { level: 1 })
+            .textContent()) ?? '',
+        )
         await answerStep(page, 'skip')
-        if (i < 5) await expect(page.getByText(`Question ${i + 2} of 6`, { exact: true })).toBeVisible()
+        if (i < 5)
+          await expect(page.getByText(`Question ${i + 2} of 6`, { exact: true })).toBeVisible()
       }
       prompts.push(seen)
       await context.close()
@@ -204,7 +214,9 @@ test.describe('Daily share', () => {
     await finishAll(page)
     await page.getByRole('button', { name: 'Share result' }).click()
     await expect(page.getByText('Shared.')).toBeVisible()
-    const shared = await page.evaluate(() => (window as unknown as { __shared: { text: string } }).__shared)
+    const shared = await page.evaluate(
+      () => (window as unknown as { __shared: { text: string } }).__shared,
+    )
     expect(shared.text).toBe(await page.getByLabel('Share text preview').textContent())
   })
 
@@ -267,8 +279,12 @@ test.describe('Daily streak and midnight rollover', () => {
     await page.reload()
     await expect(page.getByText('Finish a Daily to start a streak.')).toBeVisible()
     await page.goto('/stats')
-    await expect(page.getByText('Current streak').locator('xpath=following-sibling::dd')).toHaveText('0')
-    await expect(page.getByText('Longest streak').locator('xpath=following-sibling::dd')).toHaveText('2')
+    await expect(
+      page.getByText('Current streak').locator('xpath=following-sibling::dd'),
+    ).toHaveText('0')
+    await expect(
+      page.getByText('Longest streak').locator('xpath=following-sibling::dd'),
+    ).toHaveText('2')
   })
 
   test('Unlimited rounds do not extend the streak', async ({ page }) => {

@@ -54,7 +54,9 @@ export async function openAt(page: Page, time: number, path = '/') {
 export const input = (page: Page) => page.getByRole('textbox', { name: 'Your answer' })
 
 export async function promptOf(page: Page): Promise<string> {
-  const h1 = page.getByRole('region', { name: 'Current question' }).getByRole('heading', { level: 1 })
+  const h1 = page
+    .getByRole('region', { name: 'Current question' })
+    .getByRole('heading', { level: 1 })
   return (await h1.textContent()) ?? ''
 }
 

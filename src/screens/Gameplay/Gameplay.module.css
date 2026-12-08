@@ -58,6 +58,13 @@
   text-wrap: pretty;
 }
 
+.hint {
+  margin-top: calc(var(--s-2) * -1);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+
 .form {
   display: grid;
   gap: var(--s-3);
