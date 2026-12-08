@@ -1,0 +1,2467 @@
+{
+  "schemaVersion": 1,
+  "timeZone": "Europe/London",
+  "salt": "t10-daily-v1",
+  "entries": {
+    "2026-12-08": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-09": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-10": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-11": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-12": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-13": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-14": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-15": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-16": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-17": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-18": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-19": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-20": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-21": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-22": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-23": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-24": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-25": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-26": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-27": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-28": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-29": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-30": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2026-12-31": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-01": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-02": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-03": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-04": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-05": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-06": {
+      "generatedAt": "2026-12-08T14:26:48.701Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        }
+      ]
+    }
+  }
+}

@@ -5,7 +5,7 @@ import {
   computeDailyStats,
   computeStats,
   createRound,
-  dateKeyFromInstant,
+  dailyKeyFromInstant,
   pointsForResult,
   roundReducer,
   roundScore,
@@ -208,10 +208,10 @@ describe('stats and streaks', () => {
     expect(computeDailyStats(h, '2026-12-03').currentStreak).toBe(3)
   })
 
-  it('local midnight rollover moves the date key', () => {
-    const before = new Date(2026, 11, 8, 23, 59, 59, 999).getTime()
-    expect(dateKeyFromInstant(before)).toBe('2026-12-08')
-    expect(dateKeyFromInstant(before + 1)).toBe('2026-12-09')
+  it('London midnight rollover moves the Daily key', () => {
+    const before = Date.UTC(2026, 11, 8, 23, 59, 59, 999)
+    expect(dailyKeyFromInstant(before)).toBe('2026-12-08')
+    expect(dailyKeyFromInstant(before + 1)).toBe('2026-12-09')
     expect(addDays('2026-12-08', 1)).toBe('2026-12-09')
   })
 

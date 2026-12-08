@@ -2,6 +2,8 @@
 
 Status: Accepted (prototype) · Date: 2026-12-07 · **Superseded in part** by [ADR-0006](0006-difficulty-timers-and-skip-return.md): round state machine (slots + `current`, `GOTO`/`FINISH`), per-difficulty `endsAt`, v2 shapes of `active-round`/`history`/`daily`.
 
+> **2026-12-08 (ADR-0007):** every `dateKey` in this ADR (`active-round`, `daily`, `getDaily`, streaks) is the **Europe/London** calendar date from `dailyKeyFromInstant(clock.now())`, never the device date. Keys stored before this change keep their old device-date values; no storage version bump.
+
 ## Context
 
 State has three lifetimes:
@@ -30,14 +32,14 @@ actions: START(now) | SUBMIT(text, now) | SKIP(now) | EXPIRE(now, draftText?) | 
 
 ### Persistence (`src/storage/`)
 
-| Key                   | Content                                                                                      | Notes                                      |
-| --------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `t10:v1:settings`     | sound, reduced motion, hasSeenHowTo                                                          |                                            |
-| `t10:v1:active-round` | `RoundSnapshot` (mode, dateKey?, difficulty, questionIds, startedAt, endsAt, records, draft) | Written on every action; cleared on finish |
-| `t10:v1:daily`        | `{ [dateKey]: { easy?: RoundResult; medium?: …; hard?: … } }`                                | Prune entries older than 400 days          |
-| `t10:v1:history`      | `RoundResult[]`                                                                              | Capped at last 500 rounds                  |
-| `t10:v1:stats`        | Derived aggregates cache (rebuildable from history)                                          | Streak, best, per-category averages        |
-| `t10:v1:seen`         | Unlimited question IDs already served                                                        | Avoids repeats until the pool is exhausted |
+| Key                   | Content                                                                                        | Notes                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `t10:v1:settings`     | sound, reduced motion, hasSeenHowTo                                                            |                                            |
+| `t10:v1:active-round` | `RoundSnapshot` (mode, dateKey?, difficulty, questionIds, startedAt, endsAt, records, draft)   | Written on every action; cleared on finish |
+| `t10:v1:daily`        | `{ [dateKey]: { easy?: RoundResult; medium?: …; hard?: … } }` (`dateKey` = Europe/London date) | Prune entries older than 400 days          |
+| `t10:v1:history`      | `RoundResult[]`                                                                                | Capped at last 500 rounds                  |
+| `t10:v1:stats`        | Derived aggregates cache (rebuildable from history)                                            | Streak, best, per-category averages        |
+| `t10:v1:seen`         | Unlimited question IDs already served                                                          | Avoids repeats until the pool is exhausted |
 
 - Every value is wrapped as `{ v: number, data }`. On read: parse → migrate (`migrations[v]`) → Zod validate. On failure, back up the raw value to `t10:corrupt:<key>:<ts>`, reset **that key only**, and log a warning. The app never crashes on storage.
 - Writes are wrapped in try/catch for `QuotaExceededError` and private mode. On failure the app falls back to in-memory storage and shows a non-blocking "progress won't be saved" banner.

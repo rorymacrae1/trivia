@@ -16,6 +16,7 @@
     "e2e": "playwright test",
     "screens": "node scripts/screenshots.mjs",
     "report:questions": "node scripts/question-report.mjs",
+    "schedule:daily": "node scripts/generate-daily-schedule.mjs --allow-draft",
     "verify:fast": "npm run typecheck && npm run lint && npm run test:unit",
     "verify": "npm run verify:fast && npm run build && npm run e2e",
     "lhci": "npx --yes @lhci/cli@0.15.x autorun"

@@ -1,18 +1,27 @@
 import { useEffect, useState } from 'react'
-import { dateKeyFromInstant } from '../domain'
+import { dailyKeyFromInstant, nextDailyResetAt } from '../domain'
 import { useApp } from './useApp'
 
-/** Current local date key. Updates at midnight and when the tab becomes visible again. */
+/** Current Daily key (Europe/London date). Updates at the London reset and when the tab becomes visible again. */
 export function useToday(): string {
   const { clock } = useApp()
-  const [today, setToday] = useState(() => dateKeyFromInstant(clock.now()))
+  const [today, setToday] = useState(() => dailyKeyFromInstant(clock.now()))
   useEffect(() => {
-    const check = () => setToday(dateKeyFromInstant(clock.now()))
-    const id = window.setInterval(check, 1000)
-    document.addEventListener('visibilitychange', check)
+    let timer = 0
+    const check = () => {
+      const now = clock.now()
+      setToday(dailyKeyFromInstant(now))
+      window.clearTimeout(timer)
+      timer = window.setTimeout(check, Math.max(0, nextDailyResetAt(now) - now))
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') check()
+    }
+    check()
+    document.addEventListener('visibilitychange', onVisible)
     return () => {
-      window.clearInterval(id)
-      document.removeEventListener('visibilitychange', check)
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [clock])
   return today

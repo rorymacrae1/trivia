@@ -2,6 +2,7 @@ import { LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { RankBadge } from '../../components/RankBadge'
+import { DIFFICULTIES } from '../../data/categories'
 import type { AnswerRecord, Question } from '../../domain'
 import { timeUsedMs } from '../../domain'
 import { formatDuration } from '../../lib/format'
@@ -56,7 +57,9 @@ export function RoundResults() {
     const result = await app.progress.getLatestResult(roundId)
     if (!result) return null
     const questions = await app.questions.getQuestions(result.questionIds)
-    return { result, questions }
+    const done = result.dateKey ? await app.progress.getDaily(result.dateKey) : {}
+    const nextDaily = DIFFICULTIES.find((d) => !done[d]) ?? null
+    return { result, questions, nextDaily }
   }, roundId)
 
   const ready = Boolean(loaded.data)
@@ -74,7 +77,7 @@ export function RoundResults() {
     )
   }
   if (!loaded.data) return null
-  const { result, questions } = loaded.data
+  const { result, questions, nextDaily } = loaded.data
   const byId = new Map<string, Question>(questions.map((q) => [q.id, q]))
   const relaxedParam = result.timing === 'relaxed' ? '?relaxed=1' : ''
   const used = timeUsedMs(result)
@@ -99,13 +102,9 @@ export function RoundResults() {
               Back to Daily
             </LinkButton>
           ) : meta.mode === 'daily' ? (
-            meta.nextDifficulty ? (
-              <LinkButton
-                to={`/play/daily-${meta.nextDifficulty}/intro`}
-                size="lg"
-                variant="primary"
-              >
-                Next round: {difficultyLabel(meta.nextDifficulty)}
+            nextDaily ? (
+              <LinkButton to={`/play/daily-${nextDaily}/intro`} size="lg" variant="primary">
+                Next round: {difficultyLabel(nextDaily)}
               </LinkButton>
             ) : (
               <LinkButton to={`/daily/${result.dateKey}/summary`} size="lg">
@@ -174,7 +173,8 @@ export function RoundResults() {
                     </>
                   ) : null}
                   <p className={styles.meta}>
-                    {q.ranking.metric}, as of {q.ranking.rankingEffectiveDate}. {q.ranking.methodology}
+                    {q.ranking.metric}, as of {q.ranking.rankingEffectiveDate}.{' '}
+                    {q.ranking.methodology}
                   </p>
                   {q.sources.length > 0 ? (
                     <p className={styles.meta}>

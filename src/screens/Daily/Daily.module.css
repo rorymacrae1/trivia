@@ -35,10 +35,6 @@
   overflow: hidden;
 }
 
-.round[data-locked] {
-  opacity: 0.72;
-}
-
 .roundLink {
   display: grid;
   grid-template-columns: auto 1fr auto;

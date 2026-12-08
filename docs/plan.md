@@ -12,16 +12,16 @@ Related: [ADRs](adr/) · [Brief critique](brief-critique.md) · [AGENTS.md](../A
 
 ## Quality drivers (measurable)
 
-| Driver            | Target                                                                                                                 |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Timer fairness    | Timer derived from `endsAt` timestamp; drift < 250 ms vs wall clock, survives tab throttling and reload                |
-| Input latency     | Submit → feedback chip visible < 100 ms (local matching, ≤ ~40 candidates)                                             |
-| Matching accuracy | 0 known false positives in the content-lint suite; documented typo tolerance ([ADR-0002](adr/0002-answer-matching.md)) |
+| Driver            | Target                                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Timer fairness    | Timer derived from `endsAt` timestamp; drift < 250 ms vs wall clock, survives tab throttling and reload                            |
+| Input latency     | Submit → feedback chip visible < 100 ms (local matching, ≤ ~40 candidates)                                                         |
+| Matching accuracy | 0 known false positives in the content-lint suite; documented typo tolerance ([ADR-0002](adr/0002-answer-matching.md))             |
 | Daily determinism | Same Europe/London date key → same 18 pinned `{ id, contentVersion }` refs for every build that contains that date in the schedule |
-| Resilience        | Corrupt/old localStorage never crashes the app; bad keys reset individually                                            |
-| Responsive        | Usable at 320 px width; dedicated desktop layout ≥ 1024 px (not a stretched phone)                                     |
-| Accessibility     | WCAG 2.2 AA for everything except the essential round timing (see critique #13)                                        |
-| Bundle            | Initial JS < 150 kB gzip (estimate/budget, measure in M1)                                                              |
+| Resilience        | Corrupt/old localStorage never crashes the app; bad keys reset individually                                                        |
+| Responsive        | Usable at 320 px width; dedicated desktop layout ≥ 1024 px (not a stretched phone)                                                 |
+| Accessibility     | WCAG 2.2 AA for everything except the essential round timing (see critique #13)                                                    |
+| Bundle            | Initial JS < 150 kB gzip (estimate/budget, measure in M1)                                                                          |
 
 ## Stack
 

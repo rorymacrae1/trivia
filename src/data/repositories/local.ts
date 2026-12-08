@@ -41,7 +41,8 @@ export class LocalQuestionRepository implements QuestionRepository {
 
   async getDaily(dateKey: string) {
     const { bank, statuses } = await this.bankPromise
-    return getDaily(dateKey, bank, {}, { statuses })
+    const { dailySchedule } = await import('../dailySchedule')
+    return getDaily(dateKey, bank, dailySchedule, { statuses })
   }
 
   async getQuestions(ids: readonly string[]) {

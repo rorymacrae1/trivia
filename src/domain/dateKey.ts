@@ -23,11 +23,31 @@ export function isDateKey(value: string): boolean {
   }
 }
 
-/** Local calendar date (ADR-0003). The caller supplies the instant; the runtime supplies the time zone. */
-export function dateKeyFromInstant(ms: number): string {
-  const d = new Date(ms)
-  const p = (n: number, w = 2) => String(n).padStart(w, '0')
-  return `${p(d.getFullYear(), 4)}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+export const DAILY_TIME_ZONE = 'Europe/London'
+
+const londonParts = new Intl.DateTimeFormat('en-GB', {
+  timeZone: DAILY_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+/** Europe/London calendar date of an instant (ADR-0007). The device time zone is ignored. */
+export function dailyKeyFromInstant(ms: number): string {
+  const parts = Object.fromEntries(
+    londonParts.formatToParts(new Date(ms)).map((p) => [p.type, p.value]),
+  )
+  return `${parts.year}-${parts.month}-${parts.day}`
+}
+
+/** Epoch ms of the next London midnight strictly after `ms`. */
+export function nextDailyResetAt(ms: number): number {
+  const nextDay = utcDay(addDays(dailyKeyFromInstant(ms), 1))
+  const nextKey = toKey(new Date(nextDay * 86_400_000))
+  const midnightUtc = nextDay * 86_400_000
+  // London midnight is 00:00 UTC (GMT) or 23:00 UTC the day before (BST).
+  const bst = midnightUtc - 3_600_000
+  return dailyKeyFromInstant(bst) === nextKey ? bst : midnightUtc
 }
 
 /** Whole calendar days from a to b, independent of DST. */

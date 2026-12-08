@@ -5,7 +5,7 @@ import {
   addDays,
   computeStats,
   createRound,
-  dateKeyFromInstant,
+  dailyKeyFromInstant,
   getDaily,
   matchAnswer,
   pointsForRank,
@@ -290,7 +290,10 @@ describe('daily selection', () => {
 
   it('prefers the schedule and falls back otherwise', () => {
     const ids = selectDailyIds('2026-12-08', seedQuestions, opts)
-    const schedule = { '2026-12-08': ids }
+    const refs = (list: string[]) => list.map((id) => ({ id, contentVersion: 1 }))
+    const schedule = {
+      '2026-12-08': { easy: refs(ids.easy), medium: refs(ids.medium), hard: refs(ids.hard) },
+    }
     expect(getDaily('2026-12-08', seedQuestions, schedule, opts).source).toBe('schedule')
     const fb = getDaily('2026-12-09', seedQuestions, schedule, opts)
     expect(fb.source).toBe('fallback')
@@ -303,7 +306,7 @@ describe('dates and stats', () => {
   it('handles month and DST boundaries', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
     expect(addDays('2024-03-01', -1)).toBe('2024-02-29')
-    expect(dateKeyFromInstant(new Date(2026, 11, 7, 23, 59).getTime())).toBe('2026-12-07')
+    expect(dailyKeyFromInstant(Date.UTC(2026, 11, 7, 23, 59))).toBe('2026-12-07')
   })
 
   const result = (over: Partial<RoundResult>): RoundResult => ({
@@ -323,7 +326,7 @@ describe('dates and stats', () => {
     ...over,
   })
 
-  it('counts a streak as at least one Daily round per local day', () => {
+  it('counts a streak as at least one Daily round per Daily key', () => {
     const h = [
       result({ dateKey: '2026-12-05' }),
       result({ dateKey: '2026-12-05', difficulty: 'hard' }),

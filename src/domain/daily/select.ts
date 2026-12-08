@@ -6,8 +6,8 @@ export const DAILY_SALT = 't10-daily-v1'
 export const DAILY_ROUND_SIZE = 6
 
 export type DailyRounds<T> = Record<Difficulty, T[]>
-/** Committed, append-only map of date key to question ids (ADR-0003). */
-export type DailySchedule = Readonly<Record<string, DailyRounds<string>>>
+/** Committed, append-only map of date key to question refs (ADR-0007 §4). */
+export type DailySchedule = Readonly<Record<string, DailyRounds<{ id: string }>>>
 
 export interface DailySet {
   dateKey: string
@@ -129,7 +129,7 @@ export function getDaily(
   const byId = new Map(questions.map((q) => [q.id, q]))
   const entry = schedule[dateKey]
   if (entry) {
-    const resolve = (ids: readonly string[]) => ids.map((id) => byId.get(id))
+    const resolve = (refs: readonly { id: string }[]) => refs.map((r) => byId.get(r.id))
     const rounds = {
       easy: resolve(entry.easy),
       medium: resolve(entry.medium),

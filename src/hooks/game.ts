@@ -1,6 +1,6 @@
 import {
   createRound,
-  dateKeyFromInstant,
+  dailyKeyFromInstant,
   resumeRound,
   roundReducer,
   toRoundResult,
@@ -19,13 +19,10 @@ import type { AppServices } from './useApp'
 export type RoundInspection =
   | { kind: 'invalid' }
   | { kind: 'played'; result: RoundResult }
-  | { kind: 'locked'; previous: Difficulty }
   /** Another Daily round is still running and must be finished first. */
   | { kind: 'blocked'; resumeId: string }
   | { kind: 'resume'; remainingMs: number | null }
   | { kind: 'ready' }
-
-const DAILY_ORDER: readonly Difficulty[] = ['easy', 'medium', 'hard']
 
 async function restore(s: AppServices, snapshot: RoundSnapshot): Promise<ResumeOutcome> {
   const questions = await s.questions.getQuestions(snapshot.questionIds)
@@ -68,13 +65,11 @@ export async function inspectRound(s: AppServices, roundId: string): Promise<Rou
   }
 
   const difficulty = meta.difficulty as Difficulty
-  const done = await s.progress.getDaily(dateKeyFromInstant(now))
+  const done = await s.progress.getDaily(dailyKeyFromInstant(now))
   const result = done[difficulty]
   if (result) return { kind: 'played', result }
   if (active?.roundId === roundId) return resume(active)
   if (active?.mode === 'daily') return { kind: 'blocked', resumeId: active.roundId }
-  const previous = DAILY_ORDER[DAILY_ORDER.indexOf(difficulty) - 1]
-  if (previous && !done[previous]) return { kind: 'locked', previous }
   return { kind: 'ready' }
 }
 
@@ -99,7 +94,7 @@ export async function startRound(
 
   let config
   if (meta.mode === 'daily') {
-    const dateKey = dateKeyFromInstant(now)
+    const dateKey = dailyKeyFromInstant(now)
     const set = await s.questions.getDaily(dateKey)
     const questions = set.rounds[meta.difficulty as Difficulty]
     config = {

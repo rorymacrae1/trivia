@@ -23,27 +23,23 @@ const LADDER: Step[] = [1, 2, 3, 4, 5, 6]
 const LADDER_SCORE = 21
 
 test.describe('Daily', () => {
-  test('three rounds unlock in order and complete into a summary', async ({ page }) => {
+  test('three rounds can be played in any order and complete into a summary', async ({ page }) => {
     await openAt(page, DAY1, '/daily')
-    await expect(page.getByRole('link', { name: /^Easy, ready/ })).toBeVisible()
-    await expect(page.getByRole('listitem').filter({ hasText: 'Finish Easy first.' })).toHaveCount(
-      1,
-    )
-    await expect(
-      page.getByRole('listitem').filter({ hasText: 'Finish Medium first.' }),
-    ).toHaveCount(1)
+    for (const d of ['Easy', 'Medium', 'Hard']) {
+      await expect(page.getByRole('link', { name: new RegExp(`^${d}, ready`) })).toBeVisible()
+    }
+    await expect(page.getByText(/Locked|Finish \w+ first/)).toHaveCount(0)
 
-    // Locked rounds cannot be opened by URL.
+    // Hard can be opened directly.
     await page.goto('/play/daily-hard/intro')
-    await expect(page.getByText('Finish Medium first.')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Start round' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Start round' })).toBeVisible()
 
-    await startDaily(page, 'Easy')
+    await startDaily(page, 'Hard')
     expect(await playRound(page, LADDER)).toBe(LADDER_SCORE)
-    await page.getByRole('link', { name: 'Next round: Medium' }).click()
+    await page.getByRole('link', { name: 'Next round: Easy' }).click()
     await page.getByRole('button', { name: 'Start round' }).click()
     await playRound(page, LADDER)
-    await page.getByRole('link', { name: 'Next round: Hard' }).click()
+    await page.getByRole('link', { name: 'Next round: Medium' }).click()
     await page.getByRole('button', { name: 'Start round' }).click()
     await playRound(page, LADDER)
     await page.getByRole('link', { name: 'See Daily summary' }).click()
@@ -243,7 +239,7 @@ test.describe('Daily share', () => {
 })
 
 test.describe('Daily streak and midnight rollover', () => {
-  test('rolls over at local midnight while the page is open', async ({ page }) => {
+  test('rolls over at London midnight while the page is open', async ({ page }) => {
     await openAt(page, Date.parse('2026-12-08T23:59:40Z') - 10_000, '/daily')
     await startDaily(page, 'Easy')
     await playRound(page, SKIPS)
@@ -253,7 +249,7 @@ test.describe('Daily streak and midnight rollover', () => {
 
     await page.clock.runFor(30_000)
     await expect(page.getByRole('link', { name: /^Easy, ready/ })).toBeVisible()
-    await expect(page.getByRole('link', { name: /^Medium/ })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /^Medium, ready/ })).toBeVisible()
   })
 
   test('streak counts one Daily round a day and resets after a missed day', async ({ page }) => {
@@ -313,6 +309,38 @@ test.describe('Daily streak and midnight rollover', () => {
     await expect(page.getByText('2-day streak')).toBeVisible()
     await page.clock.fastForward(HOUR)
     await context.close()
+  })
+})
+
+test.describe('Daily key ignores the device time zone (ADR-0007)', () => {
+  test.use({ timezoneId: 'America/New_York' })
+
+  // 23:30 UTC in BST: 00:30 on 2 Jul in London, 19:30 on 1 Jul in New York.
+  const SUMMER_NIGHT = Date.parse('2026-07-01T23:30:00Z')
+
+  test('shows the next London date and counts down to the London reset', async ({ page }) => {
+    await openAt(page, SUMMER_NIGHT, '/')
+    await expect(page.getByText('Daily · 2 Jul 2026')).toBeVisible()
+    await page.goto('/daily')
+    await expect(page.getByText(/Next Daily in 23:29:\d\d/)).toBeVisible()
+    await expect(page.getByText('New questions at midnight UK time.')).toBeVisible()
+
+    await startDaily(page, 'Hard')
+    await playRound(page, SKIPS)
+    const daily = (await storedKey(page, 'daily')) as Record<string, unknown>
+    expect(Object.keys(daily)).toEqual(['2026-07-02'])
+  })
+
+  test('rolls over at the London reset, not at New York midnight', async ({ page }) => {
+    // The clock is paused at 22:59:30 UTC: 23:59:30 in London, 18:59:30 in New York.
+    await openAt(page, Date.parse('2026-07-02T22:59:30Z') - 10_000, '/daily')
+    await startDaily(page, 'Easy')
+    await playRound(page, SKIPS)
+    await page.goto('/')
+    await expect(page.getByText('Daily · 2 Jul 2026')).toBeVisible()
+
+    await page.clock.runFor(30_000)
+    await expect(page.getByText('Daily · 3 Jul 2026')).toBeVisible()
   })
 })
 

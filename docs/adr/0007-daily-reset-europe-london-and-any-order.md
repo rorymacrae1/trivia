@@ -15,22 +15,22 @@ The daily key is a **one-way door**: it keys stored Daily results, streaks, shar
 
 ## Decision drivers
 
-| Driver | Implication |
-|---|---|
-| One shared Daily for all players (PRD §3.1, §5.1) | Same key at the same instant everywhere → a fixed zone |
-| Future leaderboards and challenge links (PRD §6) | Client and server must agree on the key without negotiation |
-| DST correctness | No hand-rolled offsets; use IANA zone data |
+| Driver                                                  | Implication                                                    |
+| ------------------------------------------------------- | -------------------------------------------------------------- |
+| One shared Daily for all players (PRD §3.1, §5.1)       | Same key at the same instant everywhere → a fixed zone         |
+| Future leaderboards and challenge links (PRD §6)        | Client and server must agree on the key without negotiation    |
+| DST correctness                                         | No hand-rolled offsets; use IANA zone data                     |
 | Content immutability after publication (PRD §5.1, §8.4) | A date's questions and their content are pinned when scheduled |
-| Domain purity (AGENTS.md) | Key derivation is a pure function of an injected instant |
+| Domain purity (AGENTS.md)                               | Key derivation is a pure function of an injected instant       |
 
 ## Options considered
 
-| Option | Same Daily for everyone at the same instant | DST | Fits server authority | Notes |
-|---|---|---|---|---|
-| Device-local date (ADR-0003) | No, ~24 h spread | Device handles it | Poor: the server must trust the client's zone | Breaks shared leaderboards |
-| UTC date | Yes | None | Good | Rolls at 00:00/01:00 UK time; rejected by product |
-| **Europe/London date via `Intl` (chosen)** | Yes | Correct via IANA data | Good: the server runs the same function | Rolls mid-day for players far from the UK (accepted by product) |
-| Fixed offset (UTC+0 always) | Yes | Wrong for half the year | Good | Off by one hour during BST |
+| Option                                     | Same Daily for everyone at the same instant | DST                     | Fits server authority                         | Notes                                                           |
+| ------------------------------------------ | ------------------------------------------- | ----------------------- | --------------------------------------------- | --------------------------------------------------------------- |
+| Device-local date (ADR-0003)               | No, ~24 h spread                            | Device handles it       | Poor: the server must trust the client's zone | Breaks shared leaderboards                                      |
+| UTC date                                   | Yes                                         | None                    | Good                                          | Rolls at 00:00/01:00 UK time; rejected by product               |
+| **Europe/London date via `Intl` (chosen)** | Yes                                         | Correct via IANA data   | Good: the server runs the same function       | Rolls mid-day for players far from the UK (accepted by product) |
+| Fixed offset (UTC+0 always)                | Yes                                         | Wrong for half the year | Good                                          | Off by one hour during BST                                      |
 
 ## Decision
 
@@ -40,7 +40,7 @@ The daily key is a **one-way door**: it keys stored Daily results, streaks, shar
 // src/domain/dateKey.ts (pure: the caller passes the instant from Clock)
 export const DAILY_TIME_ZONE = 'Europe/London'
 export function dailyKeyFromInstant(ms: number): string // 'YYYY-MM-DD'
-export function nextDailyResetAt(ms: number): number    // epoch ms of the next London midnight
+export function nextDailyResetAt(ms: number): number // epoch ms of the next London midnight
 ```
 
 - `dailyKeyFromInstant` uses `Intl.DateTimeFormat('en-GB', { timeZone: DAILY_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts()` and assembles the parts. Don't rely on a locale's joined format string. Cache the formatter at module level.
@@ -71,12 +71,12 @@ export function nextDailyResetAt(ms: number): number    // epoch ms of the next 
   "entries": {
     "2026-12-09": {
       "generatedAt": "2026-12-08T10:00:00Z",
-      "prototype": true,               // contains non-approved questions (see §5)
-      "easy":   [{ "id": "geo-largest-countries-by-area", "contentVersion": 1 }, /* 6 total */],
+      "prototype": true, // contains non-approved questions (see §5)
+      "easy": [{ "id": "geo-largest-countries-by-area", "contentVersion": 1 } /* 6 total */],
       "medium": [/* 6 */],
-      "hard":   [/* 6 */]
-    }
-  }
+      "hard": [/* 6 */],
+    },
+  },
 }
 ```
 
@@ -93,14 +93,14 @@ export function nextDailyResetAt(ms: number): number    // epoch ms of the next 
 
 ### 6. Mapping to server authority (M5)
 
-| Prototype | Server |
-|---|---|
-| `dailyKeyFromInstant(clock.now())` on the client | The same function, on the server clock. The client key is display-only; the server rejects a start for any key other than today's |
-| `daily-schedule.json` entries | `daily_challenge(date_key, difficulty, published_at)` + `daily_challenge_question(date_key, difficulty, position, question_id, content_version)`, insert-only (no UPDATE/DELETE grants on published rows) |
-| Pinned `contentVersion` | `question_version(question_id, content_version, payload)`; rounds score against the pinned version, so later edits never change a published Daily |
-| Consumed-at-START in localStorage | Unique `(player_id, date_key, difficulty)` on `round`, created at start |
-| `nextDailyResetAt` | Returned by `GET /daily/today` with the questions (no answers) |
-| Local streak over keys | Server streak over `date_key`, same rule |
+| Prototype                                        | Server                                                                                                                                                                                                    |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dailyKeyFromInstant(clock.now())` on the client | The same function, on the server clock. The client key is display-only; the server rejects a start for any key other than today's                                                                         |
+| `daily-schedule.json` entries                    | `daily_challenge(date_key, difficulty, published_at)` + `daily_challenge_question(date_key, difficulty, position, question_id, content_version)`, insert-only (no UPDATE/DELETE grants on published rows) |
+| Pinned `contentVersion`                          | `question_version(question_id, content_version, payload)`; rounds score against the pinned version, so later edits never change a published Daily                                                         |
+| Consumed-at-START in localStorage                | Unique `(player_id, date_key, difficulty)` on `round`, created at start                                                                                                                                   |
+| `nextDailyResetAt`                               | Returned by `GET /daily/today` with the questions (no answers)                                                                                                                                            |
+| Local streak over keys                           | Server streak over `date_key`, same rule                                                                                                                                                                  |
 
 Import of local history ("sync my progress") maps by `(dateKey, difficulty)`. Results stored before this ADR (device-date keys) are flagged as legacy on import and don't count toward server streaks or leaderboards.
 

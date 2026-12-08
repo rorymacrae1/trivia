@@ -54,16 +54,6 @@ export function RoundIntro() {
       />
     )
   }
-  if (inspection.kind === 'locked') {
-    const previous = parseRoundId(`daily-${inspection.previous}`).difficultyLabel
-    return (
-      <EmptyState
-        title="Not yet"
-        body={`Finish ${previous} first.`}
-        action={<LinkButton to="/daily">Back to Daily</LinkButton>}
-      />
-    )
-  }
   if (inspection.kind === 'blocked') {
     return (
       <EmptyState

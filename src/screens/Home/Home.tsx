@@ -44,9 +44,10 @@ export function Home() {
   const done = DIFFICULTIES.filter((d) => data?.done[d]).length
   const total = DIFFICULTIES.reduce((sum, d) => sum + (data?.done[d]?.score ?? 0), 0)
   const state = done === 0 ? 'fresh' : done === 3 ? 'done' : 'progress'
-  const nextUp = difficultyLabel(DIFFICULTIES[done] ?? 'hard')
-  const dots: DotStatus[] = [0, 1, 2].map((i) =>
-    i < done ? 'hit' : i === done ? 'current' : 'todo',
+  const nextIndex = DIFFICULTIES.findIndex((d) => !data?.done[d])
+  const nextUp = difficultyLabel(DIFFICULTIES[nextIndex] ?? 'hard')
+  const dots: DotStatus[] = DIFFICULTIES.map((d, i) =>
+    data?.done[d] ? 'hit' : i === nextIndex ? 'current' : 'todo',
   )
 
   return (
@@ -93,7 +94,7 @@ export function Home() {
                 {DIFFICULTIES.map(
                   (d) => `${difficultyLabel(d)} ${formatDuration(durationFor(d))}`,
                 ).join(' · ')}
-                . New questions at midnight.
+                . New questions at midnight UK time.
               </p>
             </>
           ) : state === 'progress' ? (
