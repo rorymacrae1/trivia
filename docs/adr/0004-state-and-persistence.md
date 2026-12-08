@@ -1,6 +1,6 @@
 # ADR-0004: State management and persistence
 
-Status: Accepted (prototype) · Date: 2026-12-07
+Status: Accepted (prototype) · Date: 2026-12-07 · **Superseded in part** by [ADR-0006](0006-difficulty-timers-and-skip-return.md): round state machine (slots + `current`, `GOTO`/`FINISH`), per-difficulty `endsAt`, v2 shapes of `active-round`/`history`/`daily`.
 
 ## Context
 
