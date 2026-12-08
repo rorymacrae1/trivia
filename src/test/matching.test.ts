@@ -9,11 +9,10 @@ const q = (id: string): Question => {
 }
 
 const STATES = 'geo-us-states-by-total-area'
-const ELEMENTS = 'sci-first-ten-elements-by-atomic-number'
-const PRESIDENTS = 'hist-first-ten-us-presidents'
-const PIXAR = 'film-pixar-first-ten-features'
+const BODIES = 'sci-largest-solar-system-bodies-by-diameter'
+const PRESIDENTS = 'hist-longest-lived-us-presidents'
+const FILMS = 'film-highest-grossing-films-worldwide'
 const MOONS = 'sci-largest-moons-by-diameter'
-const EMPERORS = 'hist-first-ten-roman-emperors'
 
 const outcome = (r: MatchResult) =>
   r.kind === 'ranked' || r.kind === 'extra' ? `${r.kind}:${r.rank}` : r.kind
@@ -43,33 +42,33 @@ describe('matching: accepts', () => {
     [STATES, 'New-Mexico', 'ranked:5'],
     [STATES, 'alaska!', 'ranked:1'],
     // accents
-    [ELEMENTS, 'Hýdrógen', 'ranked:1'],
-    [ELEMENTS, 'HÉLIUM', 'ranked:2'],
+    [BODIES, 'Júpiter', 'ranked:2'],
+    [BODIES, 'SÁTURN', 'ranked:3'],
     // aliases
     [STATES, 'tx', 'ranked:2'],
     [STATES, 'Cali', 'ranked:3'],
-    [PRESIDENTS, 'Washington', 'ranked:1'],
-    [PRESIDENTS, 'jq adams', 'ranked:6'],
-    [PRESIDENTS, 'Van Buren', 'ranked:8'],
-    [PIXAR, 'monsters inc', 'ranked:4'],
-    [PIXAR, 'Wall E', 'ranked:9'],
-    [PIXAR, 'walle', 'ranked:9'],
-    [PIXAR, 'Toy Story Two', 'ranked:3'],
-    [PIXAR, 'Incredibles', 'ranked:6'],
+    [PRESIDENTS, 'Carter', 'ranked:1'],
+    [PRESIDENTS, 'jq adams', 'extra:11'],
+    [PRESIDENTS, 'Van Buren', 'extra:12'],
+    [FILMS, 'endgame', 'ranked:2'],
+    [FILMS, 'Spiderman No Way Home', 'ranked:7'],
+    [FILMS, 'Spider Man No Way Home', 'ranked:7'],
+    [FILMS, 'Avatar 2', 'ranked:3'],
+    [FILMS, 'Force Awakens', 'ranked:5'],
     [MOONS, 'The Moon', 'ranked:5'],
     [MOONS, 'luna', 'ranked:5'],
     // one-edit typos (5-8 chars) and two-edit typos (9+ chars)
     [STATES, 'Calfornia', 'ranked:3'],
     [STATES, 'Arizonna', 'ranked:6'],
     [STATES, 'Nevda', 'ranked:7'],
-    [ELEMENTS, 'Hydorgen', 'ranked:1'],
-    [ELEMENTS, 'Nitrogn', 'ranked:7'],
-    [PRESIDENTS, 'Thomas Jeferson', 'ranked:3'],
-    [PRESIDENTS, 'Gorge Washingtn', 'ranked:1'],
+    [BODIES, 'Jupitre', 'ranked:2'],
+    [BODIES, 'Neptne', 'ranked:5'],
+    [PRESIDENTS, 'Thomas Jeferson', 'ranked:9'],
+    [PRESIDENTS, 'Ronald Regan', 'ranked:4'],
     // just outside the Top 10
     [STATES, 'Michigan', 'extra:11'],
-    [PIXAR, 'Toy Story 3', 'extra:11'],
-    [PIXAR, 'Cars 2', 'extra:12'],
+    [FILMS, 'The Avengers', 'extra:11'],
+    [FILMS, 'Furious 7', 'extra:12'],
   ]
   it.each(table)('%s: %j -> %s', (id, input, expected) => {
     expect(outcome(matchAnswer(input, q(id)))).toBe(expected)
@@ -128,18 +127,17 @@ describe('matching: false-positive table', () => {
     [STATES, 'Tex', 'none'],
     [STATES, 'Nev', 'none'],
     [STATES, 'ZZ', 'none'],
-    [ELEMENTS, 'Hx', 'none'],
-    [ELEMENTS, '1', 'none'],
-    [ELEMENTS, '42', 'none'],
+    [BODIES, 'Jx', 'none'],
+    [BODIES, '1', 'none'],
+    [BODIES, '42', 'none'],
     // first-character change is never fuzzy
-    [ELEMENTS, 'Zeon', 'none'],
-    [ELEMENTS, 'Aeon', 'none'],
-    [ELEMENTS, 'Xarbon', 'none'],
-    // 4-character answers allow no edits
-    [PIXAR, 'Carz', 'none'],
-    [PIXAR, 'Upp', 'none'],
+    [BODIES, 'Zupiter', 'none'],
+    [BODIES, 'Xaturn', 'none'],
+    [BODIES, 'Aranus', 'none'],
+    // short answers allow no edits
+    [BODIES, 'Mers', 'none'],
+    [BODIES, 'Suns', 'none'],
     [MOONS, 'Moan', 'none'],
-    [EMPERORS, 'Nera', 'none'],
     // surnames and first names are not accepted unless they are aliases
     [PRESIDENTS, 'Adams', 'none'],
     [PRESIDENTS, 'John', 'none'],
@@ -149,27 +147,25 @@ describe('matching: false-positive table', () => {
     [PRESIDENTS, 'Roosevelt', 'none'],
     [PRESIDENTS, 'Lincoln', 'none'],
     // substrings and supersets
-    [PIXAR, 'Toy', 'none'],
-    [PIXAR, 'Story', 'none'],
-    [PIXAR, 'Toy Story 4', 'none'],
-    [PIXAR, 'Toy Story 22', 'none'],
-    [PIXAR, 'Cars 3', 'none'],
-    [PIXAR, 'Monsters', 'none'],
-    [PIXAR, 'Finding Dory', 'none'],
-    [PIXAR, 'The Lion King', 'none'],
+    [FILMS, 'Avatar 3', 'none'],
+    [FILMS, 'Star Wars', 'none'],
+    [FILMS, 'Jurassic', 'none'],
+    [FILMS, 'Spider-Man', 'none'],
+    [FILMS, 'Inside Out 3', 'none'],
+    [FILMS, 'Frozen', 'none'],
     // wrong subject entirely
-    [ELEMENTS, 'Gold', 'none'],
+    [BODIES, 'Pluto', 'none'],
     [MOONS, 'Mars', 'none'],
-    [EMPERORS, 'Julius Caesar', 'none'],
+    [FILMS, 'Shrek', 'none'],
   ]
   it.each(rejects)('%s: %j -> %s', (id, input, expected) => {
     expect(outcome(matchAnswer(input, q(id)))).toBe(expected)
   })
 
   it('an extra answer is never promoted into a ranked one by a typo', () => {
-    const r = matchAnswer('Sodium', q(ELEMENTS))
+    const r = matchAnswer('Mercury', q(BODIES))
     expect(r.kind).toBe('extra')
-    const typo = matchAnswer('Soduim', q(ELEMENTS))
+    const typo = matchAnswer('Mercruy', q(BODIES))
     expect(typo.kind === 'ranked').toBe(false)
   })
 

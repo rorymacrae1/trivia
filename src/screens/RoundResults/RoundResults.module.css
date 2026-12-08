@@ -124,6 +124,7 @@
   font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .explain {

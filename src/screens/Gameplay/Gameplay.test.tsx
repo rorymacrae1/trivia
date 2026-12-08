@@ -19,13 +19,13 @@ const NOW = 1_800_000_000_000
 const byId = (id: string) => seedQuestions.find((x) => x.id === id) as Question
 const six = [
   'geo-us-states-by-total-area',
-  'sci-first-ten-elements-by-atomic-number',
-  'hist-first-ten-us-presidents',
-  'film-pixar-first-ten-features',
+  'sci-largest-solar-system-bodies-by-diameter',
+  'hist-longest-lived-us-presidents',
+  'film-highest-grossing-films-worldwide',
   'geo-highest-mountains-by-elevation',
-  'sport-summer-olympic-hosts-1988-2024',
+  'sport-nba-career-points-leaders',
 ].map(byId)
-const ONE = ['Alaska', 'Hydrogen', 'Washington', 'Toy Story', 'Everest', 'Seoul']
+const ONE = ['Alaska', 'Sun', 'Jimmy Carter', 'Avatar', 'Everest', 'LeBron James']
 
 const progress = new LocalProgressRepository()
 const services: AppServices = {
@@ -180,7 +180,7 @@ describe('Gameplay: revisits', () => {
   it('announces a return to a skipped question', async () => {
     let s = skip(started(config()))
     for (const text of ONE.slice(1, 5)) s = submit(s, text)
-    s = submit(s, 'Seoul') // last unanswered; wraps back to Q1
+    s = submit(s, 'LeBron James') // last unanswered; wraps back to Q1
     await open(s)
     expect(live()).toContain('Back to question 1 of 6, skipped earlier')
   })

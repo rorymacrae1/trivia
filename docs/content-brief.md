@@ -129,8 +129,8 @@ Layout labels:
 - Progress: `Question {n} of 6`
 - Score: `{score} points`
 - Timer visible text: `00:42`
-- Question prompt: from data, e.g. `Name one of Pixar's first 10 feature films.`
-- Rank hint: `rankHint` from data, shown under the prompt, e.g. `Ranked by release date. The later it came out, the more it scores.` Always visible. See Question wording.
+- Question prompt: from data, e.g. `Name one of the 10 highest-grossing films of all time worldwide (2024).`
+- Rank hint: `rankHint` from data, shown under the prompt, e.g. `Ranked by worldwide box office, highest first. #10 scores 10.` Always visible. See Question wording.
 - Input label: `Your answer`
 - Input placeholder: `Type an answer`
 - Helper: `One guess per question. Position N scores N points.`
@@ -269,59 +269,61 @@ Hard    15 / 60   ▯▯▮▯▯▯
 
 ## Question wording
 
-Every question is a single-answer prompt plus a required `rankHint` line under it.
+Every question is a single-answer prompt plus a required `rankHint` line under it. Every question is a genuine Top 10 of ONE measurable metric (area, height, population, box office, medals, length, points) with the metric and data year stated, over a pool larger than ten (at least 3 extras, aim for 5+).
+
+Banned: rankings by release date, year or any chronology; "winners of X from year A to B"; complete sets or lists of exactly ten; anything where rank is arbitrary. Ranking films by a measure such as worldwide box office is fine.
 
 Templates:
 
-- Prompt: `Name one of {the first 10 / the 10 largest ...}.`
-- Chronology `rankHint`: `Ranked by release date. The later it came out, the more it scores.` Swap the noun and verb to fit ("took office", "reigned").
-- Measured `rankHint`: `Ranked by {metric}, {direction}. #10 scores 10.` Example: `Ranked by total area, largest first. #10 scores 10.`
+- Prompt: `Name one of the 10 {largest / highest / longest / most ...} {things}.`
+- `rankHint`: `Ranked by {metric}, {direction} first. #10 scores 10.` It always names the metric and direction, never a date order. Example: `Ranked by total area, largest first. #10 scores 10.`
 
-| Do                                                | Don't                                                               |
-| ------------------------------------------------- | ------------------------------------------------------------------- |
-| `Name one of Pixar's first 10 feature films.`     | `Name Pixar's first 10 feature films in order.`                     |
-| State the metric and direction in `rankHint`.     | Reveal which answer is #10, or hint at it ("the smallest of them"). |
-| Ask for one answer.                               | Use list phrasing: "list", "in order", "all of", "top 10 of".       |
-| End the prompt with a full stop, in one sentence. | Put the data year or source in the prompt. It belongs in the data.  |
+| Do                                                                | Don't                                                               |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `Name one of the 10 highest-grossing Pixar films worldwide.`      | `Name Pixar's first 10 feature films.` (chronology, a set of ten)   |
+| State the metric and direction in `rankHint`.                     | Reveal which answer is #10, or hint at it ("the smallest of them"). |
+| Ask for one answer.                                               | Use list phrasing: "list", "in order", "all of", "top 10 of".       |
+| End the prompt with a full stop, in one sentence.                 | Use a year range ("2010 to 2019") or "first N" in the prompt.       |
+| Put the data year in the prompt and in `ranking.asOf` and methodology. | Leave the metric or year out of the methodology.               |
 
 ## Seed questions
 
-Ten draft questions are written to the ADR-0001 schema. See the TODO list for where they live.
+18 draft questions in `src/data/questions.seed.json`, written to the ADR-0001 schema: 6 per difficulty so Unlimited and each Daily round can be filled. The first 10-question seed broke the Top 10 rule in six places. Those ids are retired, never reused: `sci-first-ten-elements-by-atomic-number`, `hist-first-ten-us-presidents`, `film-pixar-first-ten-features`, `sport-summer-olympic-hosts-1988-2024`, `hist-first-ten-roman-emperors`, `film-best-picture-winners-2010-2019`.
 
 Coverage:
 
-| Id                                      | Category  | Difficulty | Data year | Prompt                                                       | `rankHint`                                                               |
-| --------------------------------------- | --------- | ---------- | --------- | ------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| geo-us-states-by-total-area             | geography | easy       | 2010      | Name one of the 10 largest US states.                        | Ranked by total area, largest first. #10 scores 10.                      |
-| sci-first-ten-elements-by-atomic-number | science   | easy       | 2024      | Name one of the first 10 chemical elements.                  | Ranked by atomic number, lowest first. #10 scores 10.                    |
-| hist-first-ten-us-presidents            | history   | easy       | 1841      | Name one of the first 10 US presidents.                      | Ranked by start of term. The later they took office, the more it scores. |
-| film-pixar-first-ten-features           | film      | easy       | 2009      | Name one of Pixar's first 10 feature films.                  | Ranked by release date. The later it came out, the more it scores.       |
-| geo-highest-mountains-by-elevation      | geography | medium     | 2020      | Name one of the 10 highest mountains above sea level.        | Ranked by elevation, highest first. #10 scores 10.                       |
-| sport-summer-olympic-hosts-1988-2024    | sport     | medium     | 2024      | Name one host city of the Summer Olympics from 1988 to 2024. | Ranked by year hosted. The later the Games, the more it scores.          |
-| hist-first-ten-roman-emperors           | history   | medium     | 81 AD     | Name one of the first 10 Roman emperors.                     | Ranked by start of reign. The later they reigned, the more it scores.    |
-| film-best-picture-winners-2010-2019     | film      | medium     | 2019      | Name one Best Picture winner from the 2010 to 2019 Oscars.   | Ranked by ceremony year. The later it won, the more it scores.           |
-| geo-largest-islands-by-area             | geography | hard       | 2024      | Name one of the 10 largest islands in the world.             | Ranked by area, largest first. #10 scores 10.                            |
-| sci-largest-moons-by-diameter           | science   | hard       | 2024      | Name one of the 10 largest moons in the solar system.        | Ranked by diameter, largest first. #10 scores 10.                        |
+| Id                                           | Category  | Difficulty | Metric (data year)                 | `rankHint`                                                      |
+| -------------------------------------------- | --------- | ---------- | ---------------------------------- | --------------------------------------------------------------- |
+| geo-us-states-by-total-area                  | geography | easy       | Total area (2010)                  | Ranked by total area, largest first. #10 scores 10.             |
+| geo-largest-countries-by-area                | geography | easy       | Total area (2024)                  | Ranked by total area, largest first. #10 scores 10.             |
+| sci-largest-solar-system-bodies-by-diameter  | science   | easy       | Mean diameter (2024)               | Ranked by mean diameter, largest first. #10 scores 10.          |
+| hist-longest-lived-us-presidents             | history   | easy       | Age at death (2024)                | Ranked by age at death, oldest first. #10 scores 10.            |
+| film-highest-grossing-films-worldwide        | film      | easy       | Worldwide box office (2024)        | Ranked by worldwide box office, highest first. #10 scores 10.   |
+| sport-paris-2024-total-medals-by-country     | sport     | easy       | Total medals won (2024)            | Ranked by total medals won, most first. #10 scores 10.          |
+| geo-highest-mountains-by-elevation           | geography | medium     | Elevation (2020)                   | Ranked by elevation, highest first. #10 scores 10.              |
+| geo-most-populous-countries                  | geography | medium     | Population (2023)                  | Ranked by population, largest first. #10 scores 10.             |
+| sci-most-abundant-elements-in-earths-crust   | science   | medium     | Crustal abundance (2024)           | Ranked by crustal abundance, most abundant first. #10 scores 10. |
+| hist-largest-us-cities-by-population-1900   | history   | medium     | Population (1900)                  | Ranked by 1900 population, largest first. #10 scores 10.        |
+| film-pixar-highest-grossing-films-worldwide  | film      | medium     | Worldwide box office (2024)        | Ranked by worldwide box office, highest first. #10 scores 10.   |
+| sport-nba-career-points-leaders              | sport     | medium     | Career points (2024)               | Ranked by career points, most first. #10 scores 10.             |
+| geo-largest-islands-by-area                  | geography | hard       | Island area (2024)                 | Ranked by island area, largest first. #10 scores 10.            |
+| geo-longest-coastlines-by-country            | geography | hard       | Coastline length (2024)            | Ranked by coastline length, longest first. #10 scores 10.       |
+| sci-largest-moons-by-diameter                | science   | hard       | Mean diameter (2024)               | Ranked by mean diameter, largest first. #10 scores 10.          |
+| nature-largest-lakes-by-surface-area         | nature    | hard       | Surface area (2024)                | Ranked by surface area, largest first. #10 scores 10.           |
+| nature-longest-rivers-by-length              | nature    | hard       | River length (2024)                | Ranked by length, longest first. #10 scores 10.                 |
+| sport-mlb-career-home-run-leaders            | sport     | hard       | Career home runs (2024)            | Ranked by career home runs, most first. #10 scores 10.          |
 
-Chronology `rankHint` direction is draft. Check it against each question's rank order in the data.
-
-Chosen for stable rankings. Six are chronological or numerical orderings that never change. Four are measurements that move slowly.
+All values are rounded and unverified. See `docs/data-notes.md` for the uncertain items.
 
 ## TODO for the user
 
-1. **Seed file not written.** My edit hook rejected `src/data/questions.seed.json` as out of scope, and a draft copy elsewhere was rejected too. The 10 questions are listed above. Ask a builder to author the JSON in the ADR-0001 shape.
+1. **Seed file is written.** `src/data/questions.seed.json` has 18 draft questions. Everything in it is unverified and still needs a human fact-check.
 2. **`unverified` is not in ADR-0001.** The schema allows `draft | verified | needs-review | retired`. The seed uses `draft`. Decide whether to add `unverified` by ADR.
 3. **`lastVerifiedOn` is `null`.** I wrote every question from memory and have not checked it against a source. A date would claim a check that didn't happen. Each source has `accessedOn: 2026-12-07` as a placeholder for the same reason.
-4. **Category ids are invented.** `geography`, `science`, `history`, `film`, `sport` need to match `src/data/categories.ts`.
-5. **Check every source URL.** All are Wikipedia, NASA or IUPAC pages I believe exist. I haven't opened them.
-6. **Higher-risk questions:**
-   - `geo-largest-islands-by-area`: approximate areas, Honshu and ranks 11 to 15 especially. The "four of the ten" fun fact needs a check.
-   - `sci-largest-moons-by-diameter`: ranks 8 to 10 sit within 55 km of each other.
-   - `geo-highest-mountains-by-elevation`: confirm 2020 elevations for ranks 6 to 10.
-   - `hist-first-ten-us-presidents`: confirm the 31-day Harrison fact.
-   - `sport-summer-olympic-hosts-1988-2024`: only 2 extra answers (ADR recommends 5). Check the Paris "third Games" fun fact.
-   - `film-best-picture-winners-2010-2019`: confirm the 2024 extra (Anora).
-7. **Chronological questions** use "position in time" as rank. Confirm this fits the product, since ADR-0001 describes a ranked metric.
+4. **Category ids** `geography`, `science`, `history`, `film`, `sport`, `nature` match `src/data/categories.ts`.
+5. **Check every source URL.** All are Wikipedia, NASA, UN or CIA pages I believe exist. I haven't opened them.
+6. **Higher-risk questions:** see the uncertain-items table in `docs/data-notes.md`.
+7. **Ranking rule:** every question must rank by a measured metric. Chronology is banned and content-lint enforces it.
 8. **Share link:** add the production URL to the share text.
 9. **Expired-while-typing rule:** decide whether the unsent input is scored. ADR-0005 wasn't read for this draft, so check the feedback chip copy against it.
 10. **Streak and daily reset time:** the copy says midnight. Confirm midnight local time against ADR-0003.

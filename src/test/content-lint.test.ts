@@ -24,6 +24,14 @@ const entriesOf = (q: Question): Entry[] =>
 const maxEdits = (n: number) => (n <= 4 ? 0 : n <= 8 ? 1 : 2)
 const digits = numericSignature
 
+// Rankings by date, order or chronology are not allowed (docs/adr/0001, product rule).
+const CHRONOLOGY =
+  /\b(release date|date of|dates? (first )?(inaugurated|released|elected)|year of|years? hosted|chronolog\w*|in order of (date|year|release|accession)|took office|taking office|accession|inaugurat\w*|start of (term|reign)|the later\b|ordinal|first \d+|numbered \d+)/i
+const DATE_RANGE_PROMPT = /\b(1[5-9]|20)\d{2}\s*(to|-|–|—)\s*(1[5-9]|20)\d{2}\b/i
+const YEAR = /\b(1[5-9]|20)\d{2}\b/
+const RANK_HINT = /^Ranked by [^,]+, [a-z][a-z -]* first\. #10 scores 10\.$/
+const metricBase = (metric: string) => (metric.split('(')[0] ?? metric).trim().toLowerCase()
+
 describe('content lint: seed bank', () => {
   it('parses with no schema errors', () => {
     expect(seedErrors).toEqual([])
@@ -40,9 +48,9 @@ describe('content lint: seed bank', () => {
     for (const x of seedQuestions) expect(known.has(x.categoryId), x.id).toBe(true)
   })
 
-  it('covers every difficulty', () => {
+  it('has at least 6 questions per difficulty (Unlimited and Daily rounds need 6)', () => {
     for (const d of ['easy', 'medium', 'hard']) {
-      expect(seedQuestions.filter((x) => x.difficulty === d).length, d).toBeGreaterThanOrEqual(2)
+      expect(seedQuestions.filter((x) => x.difficulty === d).length, d).toBeGreaterThanOrEqual(6)
     }
   })
 
@@ -68,9 +76,33 @@ describe('content lint: seed bank', () => {
       expect(question.prompt).not.toMatch(/\bin order\b|first 10\b.*\border\b/i)
     })
 
-    it('has a short rankHint', () => {
+    it('is not a "first N" set or a date-range question', () => {
+      expect(question.prompt).not.toMatch(/\bfirst \d+\b/i)
+      expect(question.prompt).not.toMatch(DATE_RANGE_PROMPT)
+    })
+
+    it('has a short rankHint that names the metric and direction', () => {
       expect(question.rankHint.trim().length).toBeGreaterThan(0)
       expect(question.rankHint.length).toBeLessThanOrEqual(90)
+      expect(question.rankHint).toMatch(RANK_HINT)
+    })
+
+    it('ranks by a measured metric, never by chronology or date order', () => {
+      const { metric, methodology } = question.ranking
+      expect(metric).not.toMatch(CHRONOLOGY)
+      expect(metric).not.toMatch(/^(date|year|number|order)\b/i)
+      expect(methodology).not.toMatch(CHRONOLOGY)
+      expect(question.rankHint).not.toMatch(CHRONOLOGY)
+    })
+
+    it('names the metric and a year in the methodology', () => {
+      const { metric, methodology } = question.ranking
+      expect(methodology.toLowerCase(), 'metric').toContain(metricBase(metric))
+      expect(methodology, 'year').toMatch(YEAR)
+    })
+
+    it('has at least 3 extra answers beyond rank 10', () => {
+      expect(question.extraAnswers.length).toBeGreaterThanOrEqual(3)
     })
 
     it('only cites http(s) sources', () => {
@@ -139,7 +171,7 @@ describe('content lint: seed bank', () => {
     })
 
     it('ranks values consistently with the stated order', () => {
-      const nums = question.answers
+      const nums = [...question.answers, ...question.extraAnswers]
         .toSorted((a, b) => a.rank - b.rank)
         .map((a) =>
           a.value && !/\b(BC|AD)\b|\(/.test(a.value)

@@ -23,14 +23,14 @@ import {
 const byId = (id: string) => seedQuestions.find((x) => x.id === id) as Question
 const six = [
   'geo-us-states-by-total-area',
-  'sci-first-ten-elements-by-atomic-number',
-  'hist-first-ten-us-presidents',
-  'film-pixar-first-ten-features',
+  'sci-largest-solar-system-bodies-by-diameter',
+  'hist-longest-lived-us-presidents',
+  'film-highest-grossing-films-worldwide',
   'geo-highest-mountains-by-elevation',
-  'sport-summer-olympic-hosts-1988-2024',
+  'sport-nba-career-points-leaders',
 ].map(byId)
 // Position of the first answer in each question above.
-const ONE = ['Alaska', 'Hydrogen', 'Washington', 'Toy Story', 'Everest', 'Seoul']
+const ONE = ['Alaska', 'Sun', 'Jimmy Carter', 'Avatar', 'Everest', 'LeBron James']
 
 const config = (over: Partial<RoundConfig> = {}): RoundConfig => ({
   roundId: 'unl-medium',
@@ -115,7 +115,7 @@ describe('EXPIRE with a draft', () => {
   it('scores the draft on the frontier and leaves the rest unanswered', () => {
     let s = start()
     s = submit(s, 'Alaska')
-    s = draft(s, 'helium')
+    s = draft(s, 'jupiter')
     s = act(s, { type: 'EXPIRE', now: EXPIRY })
     expect(s.endReason).toBe('expired')
     expect(s.finishedAt).toBe(EXPIRY)
@@ -131,7 +131,7 @@ describe('EXPIRE with a draft', () => {
     for (const text of ['', '   ']) {
       let s = start()
       s = skip(s)
-      s = submit(s, 'Hydrogen')
+      s = submit(s, 'Sun')
       s = draft(s, text)
       s = act(s, { type: 'EXPIRE', now: EXPIRY })
       expect(toFinalRecords(s).map((r) => r.result.kind)).toEqual([
@@ -167,7 +167,7 @@ describe('actions after the deadline behave as EXPIRE', () => {
   it('SKIP scores the draft rather than skipping', () => {
     let s = start()
     s = skip(s)
-    s = draft(s, 'Hydrogen')
+    s = draft(s, 'Sun')
     s = skip(s, late + 5000)
     expect(s.endReason).toBe('expired')
     expect(s.finishedAt).toBe(late)
@@ -178,7 +178,7 @@ describe('actions after the deadline behave as EXPIRE', () => {
   it('GOTO scores the draft of the question being left', () => {
     let s = start()
     s = skip(s)
-    s = draft(s, 'Hydrogen')
+    s = draft(s, 'Sun')
     s = act(s, { type: 'GOTO', index: 0, now: late })
     expect(s.endReason).toBe('expired')
     expect(code(s)).toBe('sauuuu')
@@ -262,7 +262,7 @@ describe('resumeRound outcomes', () => {
   const midRound = (over: Partial<RoundConfig> = {}) => {
     let s = start(config(over))
     s = submit(s, 'Alaska')
-    return draft(s, 'helium')
+    return draft(s, 'jupiter')
   }
 
   it('past the deadline a Daily round is finalised with the saved draft scored', () => {
@@ -284,7 +284,7 @@ describe('resumeRound outcomes', () => {
   it('one millisecond before the deadline it resumes with the draft', () => {
     const out = resumeRound(snapshot(midRound()), six, 89_999)
     expect(out.kind).toBe('resumed')
-    if (out.kind === 'resumed') expect(out.state).toMatchObject({ current: 1, draft: 'helium' })
+    if (out.kind === 'resumed') expect(out.state).toMatchObject({ current: 1, draft: 'jupiter' })
   })
 
   it('relaxed rounds always resume', () => {

@@ -20,11 +20,11 @@ import {
 const byId = (id: string) => seedQuestions.find((x) => x.id === id) as Question
 const six = [
   'geo-us-states-by-total-area',
-  'sci-first-ten-elements-by-atomic-number',
-  'hist-first-ten-us-presidents',
-  'film-pixar-first-ten-features',
+  'sci-largest-solar-system-bodies-by-diameter',
+  'hist-longest-lived-us-presidents',
+  'film-highest-grossing-films-worldwide',
   'geo-highest-mountains-by-elevation',
-  'sport-summer-olympic-hosts-1988-2024',
+  'sport-nba-career-points-leaders',
 ].map(byId)
 
 const config = (over: Partial<RoundConfig> = {}): RoundConfig => ({
@@ -43,8 +43,15 @@ const submit = (s: RoundState, text: string, now: number) =>
 describe('round: 6 questions on a difficulty clock', () => {
   it('scores each answer by its position and completes after six', () => {
     let s = start()
-    // Positions: Alaska 1, Helium 2, Jefferson 3, Cars 7, Lhotse 4, Seoul 1
-    for (const [i, a] of ['Alaska', 'Helium', 'Jefferson', 'Cars', 'Lhotse', 'Seoul'].entries()) {
+    // Positions: Alaska 1, Jupiter 2, Gerald Ford 3, No Way Home 7, Lhotse 4, LeBron James 1
+    for (const [i, a] of [
+      'Alaska',
+      'Jupiter',
+      'Gerald Ford',
+      'No Way Home',
+      'Lhotse',
+      'LeBron James',
+    ].entries()) {
       s = submit(s, a, 1000 * (i + 1))
     }
     expect(s.phase).toBe('finished')
@@ -83,7 +90,7 @@ describe('round: 6 questions on a difficulty clock', () => {
   it('does not pause: wall-clock time passing between actions still ends the round at the deadline', () => {
     let s = start()
     s = submit(s, 'Alaska', 10_000)
-    s = roundReducer(s, { type: 'SET_DRAFT', text: 'helium' })
+    s = roundReducer(s, { type: 'SET_DRAFT', text: 'jupiter' })
     s = roundReducer(s, { type: 'EXPIRE', now: 120_000 })
     expect(s.endReason).toBe('expired')
     expect(toFinalRecords(s).map((r) => r.result.kind)).toEqual([

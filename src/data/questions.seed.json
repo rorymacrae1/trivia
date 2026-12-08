@@ -11,7 +11,7 @@
       "unit": "sq mi",
       "order": "desc",
       "asOf": "2010",
-      "methodology": "50 states only; District of Columbia and territories excluded. Total area (land and inland/coastal water) per the 2010 US Census. No ties in the top 15."
+      "methodology": "Total area (land and inland/coastal water) per the 2010 US Census. 50 states only; District of Columbia and territories excluded. No ties in the top 15."
     },
     "answers": [
       { "rank": 1, "canonical": "Alaska", "aliases": ["AK"], "value": "≈665,400 sq mi" },
@@ -50,170 +50,382 @@
   },
   {
     "schemaVersion": 1,
-    "id": "sci-first-ten-elements-by-atomic-number",
-    "prompt": "Name one of the first 10 chemical elements.",
-    "rankHint": "Ranked by atomic number, lowest first. #10 scores 10.",
-    "categoryId": "science",
+    "id": "geo-largest-countries-by-area",
+    "prompt": "Name one of the 10 largest countries in the world by total area (2024).",
+    "rankHint": "Ranked by total area, largest first. #10 scores 10.",
+    "categoryId": "geography",
     "difficulty": "easy",
     "ranking": {
-      "metric": "Atomic number",
-      "order": "asc",
+      "metric": "Total area (land plus water)",
+      "unit": "km²",
+      "order": "desc",
       "asOf": "2024",
-      "methodology": "Elements 1 to 10 of the periodic table, ordered by atomic number (number of protons). Atomic numbers are unique, so there are no ties."
+      "methodology": "Total area (land plus inland water) of sovereign states, using the common 2024 UN and CIA World Factbook figures. Antarctica and dependent territories are excluded. The US ranks above China on these figures; some sources swap them. No ties."
     },
     "answers": [
-      { "rank": 1, "canonical": "Hydrogen", "aliases": ["H"], "value": "Z = 1" },
-      { "rank": 2, "canonical": "Helium", "aliases": ["He"], "value": "Z = 2" },
-      { "rank": 3, "canonical": "Lithium", "aliases": ["Li"], "value": "Z = 3" },
-      { "rank": 4, "canonical": "Beryllium", "aliases": ["Be"], "value": "Z = 4" },
-      { "rank": 5, "canonical": "Boron", "aliases": ["B"], "value": "Z = 5", "fuzzy": "off" },
-      { "rank": 6, "canonical": "Carbon", "aliases": ["C"], "value": "Z = 6" },
-      { "rank": 7, "canonical": "Nitrogen", "aliases": ["N"], "value": "Z = 7" },
-      { "rank": 8, "canonical": "Oxygen", "aliases": ["O"], "value": "Z = 8" },
-      { "rank": 9, "canonical": "Fluorine", "aliases": ["F", "Flourine"], "value": "Z = 9" },
-      { "rank": 10, "canonical": "Neon", "aliases": ["Ne"], "value": "Z = 10", "fuzzy": "off" }
-    ],
-    "extraAnswers": [
-      { "rank": 11, "canonical": "Sodium", "aliases": ["Na"], "value": "Z = 11" },
-      { "rank": 12, "canonical": "Magnesium", "aliases": ["Mg"], "value": "Z = 12" },
-      { "rank": 13, "canonical": "Aluminium", "aliases": ["Aluminum", "Al"], "value": "Z = 13" },
-      { "rank": 14, "canonical": "Silicon", "aliases": ["Si"], "value": "Z = 14" },
-      { "rank": 15, "canonical": "Phosphorus", "aliases": ["P"], "value": "Z = 15" }
-    ],
-    "sources": [
       {
-        "title": "Periodic table (IUPAC)",
-        "url": "https://iupac.org/what-we-do/periodic-table-of-elements/",
-        "accessedOn": "2026-12-07"
+        "rank": 1,
+        "canonical": "Russia",
+        "aliases": ["Russian Federation"],
+        "value": "≈17,098,000 km²"
       },
-      {
-        "title": "List of chemical elements (Wikipedia)",
-        "url": "https://en.wikipedia.org/wiki/List_of_chemical_elements",
-        "accessedOn": "2026-12-07"
-      }
-    ],
-    "explanation": "Hydrogen and helium make up almost all the ordinary matter in the universe.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
-    "tags": ["periodic-table", "chemistry"]
-  },
-  {
-    "schemaVersion": 1,
-    "id": "hist-first-ten-us-presidents",
-    "prompt": "Name one of the first 10 presidents of the United States.",
-    "rankHint": "Ranked by date of taking office. The later, the more it scores.",
-    "categoryId": "history",
-    "difficulty": "easy",
-    "ranking": {
-      "metric": "Date first inaugurated",
-      "order": "asc",
-      "asOf": "1841",
-      "methodology": "Presidents numbered 1 to 10 by date of first taking office. Ordinal numbering is the official convention; no ties."
-    },
-    "answers": [
-      { "rank": 1, "canonical": "George Washington", "aliases": ["Washington"], "value": "1789" },
-      { "rank": 2, "canonical": "John Adams", "aliases": [], "value": "1797" },
-      { "rank": 3, "canonical": "Thomas Jefferson", "aliases": ["Jefferson"], "value": "1801" },
-      { "rank": 4, "canonical": "James Madison", "aliases": ["Madison"], "value": "1809" },
-      { "rank": 5, "canonical": "James Monroe", "aliases": ["Monroe"], "value": "1817" },
-      { "rank": 6, "canonical": "John Quincy Adams", "aliases": ["JQ Adams"], "value": "1825" },
-      { "rank": 7, "canonical": "Andrew Jackson", "aliases": ["Jackson"], "value": "1829" },
-      { "rank": 8, "canonical": "Martin Van Buren", "aliases": ["Van Buren"], "value": "1837" },
-      {
-        "rank": 9,
-        "canonical": "William Henry Harrison",
-        "aliases": ["William Harrison", "Harrison"],
-        "value": "1841"
-      },
-      { "rank": 10, "canonical": "John Tyler", "aliases": ["Tyler"], "value": "1841" }
-    ],
-    "extraAnswers": [
-      {
-        "rank": 11,
-        "canonical": "James K. Polk",
-        "aliases": ["James Polk", "Polk"],
-        "value": "1845"
-      },
-      { "rank": 12, "canonical": "Zachary Taylor", "aliases": ["Taylor"], "value": "1849" },
-      { "rank": 13, "canonical": "Millard Fillmore", "aliases": ["Fillmore"], "value": "1850" },
-      { "rank": 14, "canonical": "Franklin Pierce", "aliases": ["Pierce"], "value": "1853" },
-      { "rank": 15, "canonical": "James Buchanan", "aliases": ["Buchanan"], "value": "1857" }
-    ],
-    "sources": [
-      {
-        "title": "List of presidents of the United States (Wikipedia)",
-        "url": "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States",
-        "accessedOn": "2026-12-07"
-      }
-    ],
-    "explanation": "William Henry Harrison served only about a month in 1841, and Tyler became the first vice president to take over the presidency.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
-    "tags": ["usa", "chronology"]
-  },
-  {
-    "schemaVersion": 1,
-    "id": "film-pixar-first-ten-features",
-    "prompt": "Name one of Pixar's first 10 feature films.",
-    "rankHint": "Ranked by release date. The later it came out, the more it scores.",
-    "categoryId": "film",
-    "difficulty": "easy",
-    "ranking": {
-      "metric": "US theatrical release date",
-      "order": "asc",
-      "asOf": "2009",
-      "methodology": "Pixar-produced theatrical feature films by original US release date. Shorts and films from other Disney studios excluded. No two releases share a date."
-    },
-    "answers": [
-      { "rank": 1, "canonical": "Toy Story", "aliases": [], "value": "1995", "fuzzy": "off" },
-      { "rank": 2, "canonical": "A Bug's Life", "aliases": ["Bugs Life"], "value": "1998" },
+      { "rank": 2, "canonical": "Canada", "aliases": [], "value": "≈9,985,000 km²" },
       {
         "rank": 3,
-        "canonical": "Toy Story 2",
-        "aliases": ["Toy Story Two"],
-        "value": "1999",
-        "fuzzy": "off"
+        "canonical": "United States",
+        "aliases": ["USA", "US", "U.S.", "United States of America", "America"],
+        "value": "≈9,834,000 km²"
       },
       {
         "rank": 4,
-        "canonical": "Monsters, Inc.",
-        "aliases": ["Monsters Inc", "Monsters Incorporated"],
-        "value": "2001"
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China"],
+        "value": "≈9,597,000 km²"
       },
-      { "rank": 5, "canonical": "Finding Nemo", "aliases": ["Nemo"], "value": "2003" },
-      { "rank": 6, "canonical": "The Incredibles", "aliases": ["Incredibles"], "value": "2004" },
-      { "rank": 7, "canonical": "Cars", "aliases": [], "value": "2006", "fuzzy": "off" },
-      { "rank": 8, "canonical": "Ratatouille", "aliases": [], "value": "2007" },
-      { "rank": 9, "canonical": "WALL-E", "aliases": ["Wall E", "Walle"], "value": "2008" },
-      { "rank": 10, "canonical": "Up", "aliases": [], "value": "2009", "fuzzy": "off" }
+      { "rank": 5, "canonical": "Brazil", "aliases": [], "value": "≈8,516,000 km²" },
+      { "rank": 6, "canonical": "Australia", "aliases": [], "value": "≈7,741,000 km²" },
+      { "rank": 7, "canonical": "India", "aliases": [], "value": "≈3,287,000 km²" },
+      { "rank": 8, "canonical": "Argentina", "aliases": [], "value": "≈2,780,000 km²" },
+      {
+        "rank": 9,
+        "canonical": "Kazakhstan",
+        "aliases": ["Kazakstan"],
+        "value": "≈2,725,000 km²"
+      },
+      { "rank": 10, "canonical": "Algeria", "aliases": [], "value": "≈2,382,000 km²" }
     ],
     "extraAnswers": [
       {
         "rank": 11,
-        "canonical": "Toy Story 3",
-        "aliases": ["Toy Story Three"],
-        "value": "2010",
-        "fuzzy": "off"
+        "canonical": "Democratic Republic of the Congo",
+        "aliases": ["DRC", "DR Congo", "Congo-Kinshasa"],
+        "value": "≈2,345,000 km²"
       },
-      {
-        "rank": 12,
-        "canonical": "Cars 2",
-        "aliases": ["Cars Two"],
-        "value": "2011",
-        "fuzzy": "off"
-      },
-      { "rank": 13, "canonical": "Brave", "aliases": [], "value": "2012" },
-      { "rank": 14, "canonical": "Monsters University", "aliases": [], "value": "2013" },
-      { "rank": 15, "canonical": "Inside Out", "aliases": [], "value": "2015" }
+      { "rank": 12, "canonical": "Saudi Arabia", "aliases": ["KSA"], "value": "≈2,150,000 km²" },
+      { "rank": 13, "canonical": "Mexico", "aliases": [], "value": "≈1,964,000 km²" },
+      { "rank": 14, "canonical": "Indonesia", "aliases": [], "value": "≈1,905,000 km²" },
+      { "rank": 15, "canonical": "Sudan", "aliases": [], "value": "≈1,861,000 km²" }
     ],
     "sources": [
       {
-        "title": "List of Pixar films (Wikipedia)",
-        "url": "https://en.wikipedia.org/wiki/List_of_Pixar_films",
+        "title": "List of countries and dependencies by area (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
         "accessedOn": "2026-12-07"
       }
     ],
-    "explanation": "Toy Story (1995) was the first entirely computer-animated feature film.",
+    "explanation": "Russia is almost twice the size of Canada, the next largest country.",
     "verification": { "status": "draft", "lastVerifiedOn": null },
-    "tags": ["animation", "chronology"]
+    "tags": ["countries", "area"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sci-largest-solar-system-bodies-by-diameter",
+    "prompt": "Name one of the 10 largest objects in the Solar System by diameter (2024).",
+    "rankHint": "Ranked by mean diameter, largest first. #10 scores 10.",
+    "categoryId": "science",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Mean diameter",
+      "unit": "km",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "Mean diameter (2024 NASA/JPL values) of the Sun, the eight planets and all moons; dwarf planets and asteroids are all smaller than the top 15. Planet diameters are volumetric means. No ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Sun", "aliases": ["The Sun", "Sol"], "value": "≈1,391,400 km" },
+      { "rank": 2, "canonical": "Jupiter", "aliases": [], "value": "≈139,820 km" },
+      { "rank": 3, "canonical": "Saturn", "aliases": [], "value": "≈116,460 km" },
+      { "rank": 4, "canonical": "Uranus", "aliases": [], "value": "≈50,724 km" },
+      { "rank": 5, "canonical": "Neptune", "aliases": [], "value": "≈49,244 km" },
+      { "rank": 6, "canonical": "Earth", "aliases": [], "value": "≈12,742 km" },
+      { "rank": 7, "canonical": "Venus", "aliases": [], "value": "≈12,104 km" },
+      { "rank": 8, "canonical": "Mars", "aliases": [], "value": "≈6,779 km" },
+      { "rank": 9, "canonical": "Ganymede", "aliases": [], "value": "≈5,268 km" },
+      { "rank": 10, "canonical": "Titan", "aliases": [], "value": "≈5,150 km", "fuzzy": "off" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Mercury", "aliases": [], "value": "≈4,879 km" },
+      { "rank": 12, "canonical": "Callisto", "aliases": [], "value": "≈4,821 km" },
+      { "rank": 13, "canonical": "Io", "aliases": [], "value": "≈3,643 km" },
+      {
+        "rank": 14,
+        "canonical": "Moon",
+        "aliases": ["The Moon", "Luna", "Earth's Moon"],
+        "value": "≈3,475 km"
+      },
+      { "rank": 15, "canonical": "Europa", "aliases": [], "value": "≈3,122 km" }
+    ],
+    "sources": [
+      {
+        "title": "List of Solar System objects by size (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/List_of_Solar_System_objects_by_size",
+        "accessedOn": "2026-12-07"
+      },
+      {
+        "title": "NASA Solar System Exploration",
+        "url": "https://science.nasa.gov/solar-system/",
+        "accessedOn": "2026-12-07"
+      }
+    ],
+    "explanation": "Two moons, Ganymede and Titan, are larger than the planet Mercury.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["solar-system", "size"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hist-longest-lived-us-presidents",
+    "prompt": "Name one of the 10 longest-lived US presidents (2024).",
+    "rankHint": "Ranked by age at death, oldest first. #10 scores 10.",
+    "categoryId": "history",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Age at death",
+      "unit": "years",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "Age at death, computed from exact birth and death dates, of US presidents who have died as of 2024 (Jimmy Carter died in December 2024). Living presidents are excluded. No ties at this precision."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Jimmy Carter",
+        "aliases": ["Carter", "James Carter", "James Earl Carter"],
+        "value": "≈100.2 years"
+      },
+      {
+        "rank": 2,
+        "canonical": "George H. W. Bush",
+        "aliases": ["George HW Bush", "George Bush Sr", "Bush Sr", "Bush 41"],
+        "value": "≈94.5 years"
+      },
+      {
+        "rank": 3,
+        "canonical": "Gerald Ford",
+        "aliases": ["Ford", "Gerald R. Ford", "Jerry Ford"],
+        "value": "≈93.5 years"
+      },
+      { "rank": 4, "canonical": "Ronald Reagan", "aliases": ["Reagan"], "value": "≈93.3 years" },
+      {
+        "rank": 5,
+        "canonical": "John Adams",
+        "aliases": [],
+        "value": "≈90.7 years",
+        "fuzzy": "off"
+      },
+      { "rank": 6, "canonical": "Herbert Hoover", "aliases": ["Hoover"], "value": "≈90.2 years" },
+      {
+        "rank": 7,
+        "canonical": "Harry S. Truman",
+        "aliases": ["Harry Truman", "Truman"],
+        "value": "≈88.6 years"
+      },
+      { "rank": 8, "canonical": "James Madison", "aliases": ["Madison"], "value": "≈85.3 years" },
+      {
+        "rank": 9,
+        "canonical": "Thomas Jefferson",
+        "aliases": ["Jefferson"],
+        "value": "≈83.2 years"
+      },
+      { "rank": 10, "canonical": "Richard Nixon", "aliases": ["Nixon"], "value": "≈81.3 years" }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "John Quincy Adams",
+        "aliases": ["JQ Adams", "John Q. Adams"],
+        "value": "≈80.6 years"
+      },
+      {
+        "rank": 12,
+        "canonical": "Martin Van Buren",
+        "aliases": ["Van Buren"],
+        "value": "≈79.6 years"
+      },
+      {
+        "rank": 13,
+        "canonical": "Dwight D. Eisenhower",
+        "aliases": ["Dwight Eisenhower", "Eisenhower", "Ike"],
+        "value": "≈78.5 years"
+      },
+      { "rank": 14, "canonical": "Andrew Jackson", "aliases": ["Jackson"], "value": "≈78.2 years" },
+      { "rank": 15, "canonical": "James Buchanan", "aliases": ["Buchanan"], "value": "≈77.1 years" }
+    ],
+    "sources": [
+      {
+        "title": "List of presidents of the United States by age (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States_by_age",
+        "accessedOn": "2026-12-07"
+      }
+    ],
+    "explanation": "Jimmy Carter is the only US president to reach 100.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["usa", "longevity"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "film-highest-grossing-films-worldwide",
+    "prompt": "Name one of the 10 highest-grossing films of all time worldwide (2024).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "categoryId": "film",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Worldwide box office gross",
+      "unit": "USD",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "Worldwide box office gross in nominal US dollars at the end of 2024, including re-releases and not adjusted for inflation. Rounded to $0.01B. The 2019 Lion King is the live-action-style remake, not the 1994 original."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Avatar", "aliases": [], "value": "≈$2.92B" },
+      {
+        "rank": 2,
+        "canonical": "Avengers: Endgame",
+        "aliases": ["Avengers Endgame", "Endgame"],
+        "value": "≈$2.80B"
+      },
+      {
+        "rank": 3,
+        "canonical": "Avatar: The Way of Water",
+        "aliases": ["Avatar The Way of Water", "Way of Water", "Avatar 2"],
+        "value": "≈$2.32B"
+      },
+      { "rank": 4, "canonical": "Titanic", "aliases": [], "value": "≈$2.26B" },
+      {
+        "rank": 5,
+        "canonical": "Star Wars: The Force Awakens",
+        "aliases": ["Star Wars The Force Awakens", "The Force Awakens", "Force Awakens"],
+        "value": "≈$2.07B"
+      },
+      {
+        "rank": 6,
+        "canonical": "Avengers: Infinity War",
+        "aliases": ["Avengers Infinity War", "Infinity War"],
+        "value": "≈$2.05B"
+      },
+      {
+        "rank": 7,
+        "canonical": "Spider-Man: No Way Home",
+        "aliases": ["Spiderman No Way Home", "Spider-Man No Way Home", "No Way Home"],
+        "value": "≈$1.92B"
+      },
+      {
+        "rank": 8,
+        "canonical": "Inside Out 2",
+        "aliases": ["Inside Out Two"],
+        "value": "≈$1.70B",
+        "fuzzy": "off"
+      },
+      { "rank": 9, "canonical": "Jurassic World", "aliases": [], "value": "≈$1.67B" },
+      {
+        "rank": 10,
+        "canonical": "The Lion King",
+        "aliases": ["Lion King", "The Lion King 2019", "Lion King 2019"],
+        "value": "≈$1.66B"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Avengers",
+        "aliases": ["Avengers", "Marvel's The Avengers"],
+        "value": "≈$1.52B"
+      },
+      {
+        "rank": 12,
+        "canonical": "Furious 7",
+        "aliases": ["Fast and Furious 7", "Fast & Furious 7"],
+        "value": "≈$1.52B",
+        "fuzzy": "off"
+      },
+      {
+        "rank": 13,
+        "canonical": "Top Gun: Maverick",
+        "aliases": ["Top Gun Maverick", "Maverick"],
+        "value": "≈$1.50B"
+      },
+      {
+        "rank": 14,
+        "canonical": "Frozen II",
+        "aliases": ["Frozen 2"],
+        "value": "≈$1.45B",
+        "fuzzy": "off"
+      },
+      { "rank": 15, "canonical": "Barbie", "aliases": [], "value": "≈$1.45B" }
+    ],
+    "sources": [
+      {
+        "title": "List of highest-grossing films (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/List_of_highest-grossing_films",
+        "accessedOn": "2026-12-07"
+      }
+    ],
+    "explanation": "James Cameron directed both Avatar and Titanic, and both sit in the top 10.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["box-office", "worldwide"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sport-paris-2024-total-medals-by-country",
+    "prompt": "Name one of the 10 countries that won the most medals at the Paris 2024 Olympics.",
+    "rankHint": "Ranked by total medals won, most first. #10 scores 10.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Total medals won",
+      "unit": "medals",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "Total medals won (gold, silver and bronze) at the 2024 Summer Olympics in Paris, by National Olympic Committee. Ties are broken by gold medals. Neutral athletes and the Refugee Olympic Team are excluded."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "U.S.", "United States of America", "America"],
+        "value": "126 medals"
+      },
+      {
+        "rank": 2,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China"],
+        "value": "91 medals"
+      },
+      {
+        "rank": 3,
+        "canonical": "Great Britain",
+        "aliases": ["GB", "Britain", "UK", "United Kingdom"],
+        "value": "65 medals"
+      },
+      { "rank": 4, "canonical": "France", "aliases": [], "value": "64 medals" },
+      { "rank": 5, "canonical": "Australia", "aliases": [], "value": "53 medals" },
+      { "rank": 6, "canonical": "Japan", "aliases": [], "value": "45 medals" },
+      { "rank": 7, "canonical": "Italy", "aliases": [], "value": "40 medals" },
+      { "rank": 8, "canonical": "Netherlands", "aliases": ["Holland"], "value": "34 medals" },
+      { "rank": 9, "canonical": "Germany", "aliases": [], "value": "33 medals" },
+      {
+        "rank": 10,
+        "canonical": "South Korea",
+        "aliases": ["Korea", "Republic of Korea"],
+        "value": "32 medals"
+      }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Canada", "aliases": [], "value": "27 medals" },
+      { "rank": 12, "canonical": "New Zealand", "aliases": ["NZ"], "value": "20 medals" },
+      { "rank": 13, "canonical": "Brazil", "aliases": [], "value": "20 medals" },
+      { "rank": 14, "canonical": "Hungary", "aliases": [], "value": "19 medals" },
+      { "rank": 15, "canonical": "Spain", "aliases": [], "value": "18 medals" }
+    ],
+    "sources": [
+      {
+        "title": "2024 Summer Olympics medal table (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
+        "accessedOn": "2026-12-07"
+      }
+    ],
+    "explanation": "The US and China tied on 40 golds in Paris, and the US won the tiebreak on silver medals.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["olympics", "medals"]
   },
   {
     "schemaVersion": 1,
@@ -227,7 +439,7 @@
       "unit": "m",
       "order": "desc",
       "asOf": "2020",
-      "methodology": "Independent main peaks from the standard list of the 14 eight-thousanders; subsidiary summits (e.g. Lhotse Shar, Yalung Kang, Everest South Summit) excluded. Everest uses the 2020 China-Nepal figure. Heights are rounded published values; no ties."
+      "methodology": "Elevation above sea level (2020 figures) of independent main peaks from the standard list of the 14 eight-thousanders; subsidiary summits (e.g. Lhotse Shar, Yalung Kang, Everest South Summit) excluded. Everest uses the 2020 China-Nepal figure. Heights are rounded published values; no ties."
     },
     "answers": [
       {
@@ -304,175 +516,375 @@
   },
   {
     "schemaVersion": 1,
-    "id": "sport-summer-olympic-hosts-1988-2024",
-    "prompt": "Name one of the Summer Olympics host cities from 1988 to 2024.",
-    "rankHint": "Ranked by year of the Games. The later it was held, the more it scores.",
-    "categoryId": "sport",
+    "id": "geo-most-populous-countries",
+    "prompt": "Name one of the 10 most populous countries in the world (2023).",
+    "rankHint": "Ranked by population, largest first. #10 scores 10.",
+    "categoryId": "geography",
     "difficulty": "medium",
     "ranking": {
-      "metric": "Year of the Games",
-      "order": "asc",
-      "asOf": "2024",
-      "methodology": "Host city of each Summer Olympic Games from 1988 to 2024, by edition year. Tokyo is listed as 2020 although held in 2021. One edition per year, so no ties."
+      "metric": "Population",
+      "unit": "million",
+      "order": "desc",
+      "asOf": "2023",
+      "methodology": "Population (mid-2023 estimates from the UN World Population Prospects 2022 revision), rounded to the nearest million. Sovereign states only. India and China are within 3 million of each other, so the order of the top two depends on the source year."
     },
     "answers": [
-      { "rank": 1, "canonical": "Seoul", "aliases": [], "value": "1988" },
-      { "rank": 2, "canonical": "Barcelona", "aliases": [], "value": "1992" },
-      { "rank": 3, "canonical": "Atlanta", "aliases": [], "value": "1996" },
-      { "rank": 4, "canonical": "Sydney", "aliases": [], "value": "2000" },
-      { "rank": 5, "canonical": "Athens", "aliases": [], "value": "2004" },
-      { "rank": 6, "canonical": "Beijing", "aliases": ["Peking"], "value": "2008" },
-      { "rank": 7, "canonical": "London", "aliases": [], "value": "2012" },
-      { "rank": 8, "canonical": "Rio de Janeiro", "aliases": ["Rio"], "value": "2016" },
-      { "rank": 9, "canonical": "Tokyo", "aliases": [], "value": "2020 (held 2021)" },
-      { "rank": 10, "canonical": "Paris", "aliases": [], "value": "2024" }
+      { "rank": 1, "canonical": "India", "aliases": [], "value": "≈1,429 million" },
+      {
+        "rank": 2,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China"],
+        "value": "≈1,426 million"
+      },
+      {
+        "rank": 3,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "U.S.", "United States of America", "America"],
+        "value": "≈340 million"
+      },
+      { "rank": 4, "canonical": "Indonesia", "aliases": [], "value": "≈278 million" },
+      { "rank": 5, "canonical": "Pakistan", "aliases": [], "value": "≈240 million" },
+      { "rank": 6, "canonical": "Nigeria", "aliases": [], "value": "≈224 million" },
+      { "rank": 7, "canonical": "Brazil", "aliases": [], "value": "≈216 million" },
+      { "rank": 8, "canonical": "Bangladesh", "aliases": [], "value": "≈173 million" },
+      {
+        "rank": 9,
+        "canonical": "Russia",
+        "aliases": ["Russian Federation"],
+        "value": "≈144 million"
+      },
+      { "rank": 10, "canonical": "Mexico", "aliases": [], "value": "≈128 million" }
     ],
     "extraAnswers": [
-      { "rank": 11, "canonical": "Los Angeles", "aliases": ["LA"], "value": "2028" },
-      { "rank": 12, "canonical": "Brisbane", "aliases": [], "value": "2032" }
+      { "rank": 11, "canonical": "Ethiopia", "aliases": [], "value": "≈126 million" },
+      { "rank": 12, "canonical": "Japan", "aliases": [], "value": "≈123 million" },
+      { "rank": 13, "canonical": "Philippines", "aliases": [], "value": "≈117 million" },
+      { "rank": 14, "canonical": "Egypt", "aliases": [], "value": "≈113 million" },
+      {
+        "rank": 15,
+        "canonical": "Democratic Republic of the Congo",
+        "aliases": ["DRC", "DR Congo", "Congo-Kinshasa"],
+        "value": "≈102 million"
+      }
     ],
     "sources": [
       {
-        "title": "List of Olympic Games host cities (Wikipedia)",
-        "url": "https://en.wikipedia.org/wiki/List_of_Olympic_Games_host_cities",
+        "title": "List of countries and dependencies by population (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population",
+        "accessedOn": "2026-12-07"
+      },
+      {
+        "title": "UN World Population Prospects",
+        "url": "https://population.un.org/wpp/",
         "accessedOn": "2026-12-07"
       }
     ],
-    "explanation": "Tokyo 2020 kept its name after the Games were postponed a year by the pandemic.",
+    "explanation": "India overtook China as the most populous country in 2023.",
     "verification": { "status": "draft", "lastVerifiedOn": null },
-    "tags": ["olympics", "chronology"]
+    "tags": ["countries", "population"]
   },
   {
     "schemaVersion": 1,
-    "id": "hist-first-ten-roman-emperors",
-    "prompt": "Name one of the first 10 Roman emperors (to 81 AD).",
-    "rankHint": "Ranked by date of accession. The later they took power, the more it scores.",
+    "id": "sci-most-abundant-elements-in-earths-crust",
+    "prompt": "Name one of the 10 most abundant elements in Earth's crust by mass (2024).",
+    "rankHint": "Ranked by crustal abundance, most abundant first. #10 scores 10.",
+    "categoryId": "science",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Abundance in Earth's crust",
+      "unit": "mg/kg",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "Abundance in Earth's crust by mass, in mg/kg (ppm), using the widely cited CRC Handbook estimates as listed in 2024. Estimates differ slightly between sources, but the order of the top 10 is stable. No ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Oxygen", "aliases": ["O"], "value": "≈461,000 mg/kg" },
+      { "rank": 2, "canonical": "Silicon", "aliases": ["Si"], "value": "≈282,000 mg/kg" },
+      {
+        "rank": 3,
+        "canonical": "Aluminium",
+        "aliases": ["Aluminum", "Al"],
+        "value": "≈82,300 mg/kg"
+      },
+      { "rank": 4, "canonical": "Iron", "aliases": ["Fe"], "value": "≈56,300 mg/kg" },
+      { "rank": 5, "canonical": "Calcium", "aliases": ["Ca"], "value": "≈41,500 mg/kg" },
+      { "rank": 6, "canonical": "Sodium", "aliases": ["Na"], "value": "≈23,600 mg/kg" },
+      { "rank": 7, "canonical": "Magnesium", "aliases": ["Mg"], "value": "≈23,300 mg/kg" },
+      { "rank": 8, "canonical": "Potassium", "aliases": ["K"], "value": "≈20,900 mg/kg" },
+      { "rank": 9, "canonical": "Titanium", "aliases": ["Ti"], "value": "≈5,650 mg/kg" },
+      { "rank": 10, "canonical": "Hydrogen", "aliases": ["H"], "value": "≈1,400 mg/kg" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Phosphorus", "aliases": ["P"], "value": "≈1,050 mg/kg" },
+      { "rank": 12, "canonical": "Manganese", "aliases": ["Mn"], "value": "≈950 mg/kg" },
+      { "rank": 13, "canonical": "Fluorine", "aliases": ["F", "Flourine"], "value": "≈585 mg/kg" },
+      { "rank": 14, "canonical": "Barium", "aliases": ["Ba"], "value": "≈425 mg/kg" },
+      { "rank": 15, "canonical": "Strontium", "aliases": ["Sr"], "value": "≈370 mg/kg" }
+    ],
+    "sources": [
+      {
+        "title": "Abundance of elements in Earth's crust (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Abundance_of_elements_in_Earth%27s_crust",
+        "accessedOn": "2026-12-07"
+      }
+    ],
+    "explanation": "Oxygen and silicon together make up about three quarters of the crust by mass.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["elements", "geochemistry"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "hist-largest-us-cities-by-population-1900",
+    "prompt": "Name one of the 10 largest US cities by population (1900 census).",
+    "rankHint": "Ranked by 1900 population, largest first. #10 scores 10.",
     "categoryId": "history",
     "difficulty": "medium",
     "ranking": {
-      "metric": "Date of accession",
-      "order": "asc",
-      "asOf": "81 AD",
-      "methodology": "Emperors of the Principate in order of accession, beginning with Augustus (27 BC). Julius Caesar was never emperor and is excluded. The four emperors of 69 AD (Galba, Otho, Vitellius, Vespasian) are ordered by accession date. No ties."
+      "metric": "Population",
+      "unit": "people",
+      "order": "desc",
+      "asOf": "1900",
+      "methodology": "Population of incorporated places in the 1900 US Census, rounded to the nearest thousand. New York is counted as the consolidated city created in 1898. No ties."
     },
     "answers": [
       {
         "rank": 1,
-        "canonical": "Augustus",
-        "aliases": ["Octavian", "Octavius", "Caesar Augustus"],
-        "value": "27 BC"
+        "canonical": "New York City",
+        "aliases": ["New York", "NYC"],
+        "value": "≈3,437,000"
       },
-      { "rank": 2, "canonical": "Tiberius", "aliases": [], "value": "14 AD" },
+      { "rank": 2, "canonical": "Chicago", "aliases": [], "value": "≈1,699,000" },
+      { "rank": 3, "canonical": "Philadelphia", "aliases": ["Philly"], "value": "≈1,294,000" },
       {
-        "rank": 3,
-        "canonical": "Caligula",
-        "aliases": ["Gaius", "Gaius Caesar"],
-        "value": "37 AD"
+        "rank": 4,
+        "canonical": "St. Louis",
+        "aliases": ["Saint Louis", "St Louis"],
+        "value": "≈575,000"
       },
-      { "rank": 4, "canonical": "Claudius", "aliases": [], "value": "41 AD" },
-      { "rank": 5, "canonical": "Nero", "aliases": [], "value": "54 AD" },
-      { "rank": 6, "canonical": "Galba", "aliases": [], "value": "68 AD" },
-      { "rank": 7, "canonical": "Otho", "aliases": ["Marcus Salvius Otho"], "value": "69 AD" },
-      { "rank": 8, "canonical": "Vitellius", "aliases": [], "value": "69 AD" },
-      { "rank": 9, "canonical": "Vespasian", "aliases": [], "value": "69 AD" },
-      { "rank": 10, "canonical": "Titus", "aliases": [], "value": "79 AD", "fuzzy": "off" }
+      { "rank": 5, "canonical": "Boston", "aliases": [], "value": "≈561,000" },
+      { "rank": 6, "canonical": "Baltimore", "aliases": [], "value": "≈509,000" },
+      { "rank": 7, "canonical": "Cleveland", "aliases": [], "value": "≈382,000" },
+      { "rank": 8, "canonical": "Buffalo", "aliases": [], "value": "≈352,000" },
+      { "rank": 9, "canonical": "San Francisco", "aliases": ["SF"], "value": "≈343,000" },
+      { "rank": 10, "canonical": "Cincinnati", "aliases": [], "value": "≈326,000" }
     ],
     "extraAnswers": [
-      { "rank": 11, "canonical": "Domitian", "aliases": [], "value": "81 AD" },
-      { "rank": 12, "canonical": "Nerva", "aliases": [], "value": "96 AD" },
-      { "rank": 13, "canonical": "Trajan", "aliases": [], "value": "98 AD" },
-      { "rank": 14, "canonical": "Hadrian", "aliases": [], "value": "117 AD" },
-      { "rank": 15, "canonical": "Antoninus Pius", "aliases": ["Antoninus"], "value": "138 AD" }
+      { "rank": 11, "canonical": "Pittsburgh", "aliases": [], "value": "≈322,000" },
+      { "rank": 12, "canonical": "New Orleans", "aliases": [], "value": "≈287,000" },
+      { "rank": 13, "canonical": "Detroit", "aliases": [], "value": "≈286,000" },
+      { "rank": 14, "canonical": "Milwaukee", "aliases": [], "value": "≈285,000" },
+      {
+        "rank": 15,
+        "canonical": "Washington",
+        "aliases": ["Washington DC", "Washington D.C."],
+        "value": "≈279,000"
+      }
     ],
     "sources": [
       {
-        "title": "List of Roman emperors (Wikipedia)",
-        "url": "https://en.wikipedia.org/wiki/List_of_Roman_emperors",
+        "title": "1900 United States census (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/1900_United_States_census",
         "accessedOn": "2026-12-07"
       }
     ],
-    "explanation": "Galba, Otho, Vitellius and Vespasian all ruled in 69 AD, the Year of the Four Emperors.",
+    "explanation": "In 1900, Los Angeles was not yet among the 35 largest US cities.",
     "verification": { "status": "draft", "lastVerifiedOn": null },
-    "tags": ["rome", "chronology"]
+    "tags": ["usa", "census", "cities"]
   },
   {
     "schemaVersion": 1,
-    "id": "film-best-picture-winners-2010-2019",
-    "prompt": "Name one of the Best Picture winners at the 2010 to 2019 Academy Awards.",
-    "rankHint": "Ranked by ceremony year. The later it won, the more it scores.",
+    "id": "film-pixar-highest-grossing-films-worldwide",
+    "prompt": "Name one of the 10 highest-grossing Pixar films worldwide (2024).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
     "categoryId": "film",
     "difficulty": "medium",
     "ranking": {
-      "metric": "Year of the Academy Awards ceremony",
-      "order": "asc",
-      "asOf": "2019",
-      "methodology": "Winner of Best Picture at each ceremony held 2010 to 2019 (honouring films from 2009 to 2018). Ranked by ceremony year, one winner per year, so no ties."
+      "metric": "Worldwide box office gross",
+      "unit": "USD",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "Worldwide box office gross in nominal US dollars at the end of 2024, including re-releases. Pixar theatrical features only; Disney Animation films such as Frozen and Zootopia are excluded. Rounded to $0.01B, so adjacent ranks can show the same value."
     },
     "answers": [
       {
         "rank": 1,
-        "canonical": "The Hurt Locker",
-        "aliases": ["Hurt Locker"],
-        "value": "2010 ceremony"
-      },
-      {
-        "rank": 2,
-        "canonical": "The King's Speech",
-        "aliases": ["King's Speech"],
-        "value": "2011 ceremony"
-      },
-      { "rank": 3, "canonical": "The Artist", "aliases": ["Artist"], "value": "2012 ceremony" },
-      { "rank": 4, "canonical": "Argo", "aliases": [], "value": "2013 ceremony" },
-      {
-        "rank": 5,
-        "canonical": "12 Years a Slave",
-        "aliases": ["Twelve Years a Slave"],
-        "value": "2014 ceremony",
+        "canonical": "Inside Out 2",
+        "aliases": ["Inside Out Two"],
+        "value": "≈$1.70B",
         "fuzzy": "off"
       },
       {
-        "rank": 6,
-        "canonical": "Birdman",
-        "aliases": ["Birdman or (The Unexpected Virtue of Ignorance)"],
-        "value": "2015 ceremony"
+        "rank": 2,
+        "canonical": "Incredibles 2",
+        "aliases": ["The Incredibles 2", "Incredibles Two"],
+        "value": "≈$1.24B",
+        "fuzzy": "off"
       },
-      { "rank": 7, "canonical": "Spotlight", "aliases": [], "value": "2016 ceremony" },
-      { "rank": 8, "canonical": "Moonlight", "aliases": [], "value": "2017 ceremony" },
       {
-        "rank": 9,
-        "canonical": "The Shape of Water",
-        "aliases": ["Shape of Water"],
-        "value": "2018 ceremony"
+        "rank": 3,
+        "canonical": "Toy Story 4",
+        "aliases": ["Toy Story Four"],
+        "value": "≈$1.07B",
+        "fuzzy": "off"
       },
-      { "rank": 10, "canonical": "Green Book", "aliases": [], "value": "2019 ceremony" }
+      {
+        "rank": 4,
+        "canonical": "Toy Story 3",
+        "aliases": ["Toy Story Three"],
+        "value": "≈$1.07B",
+        "fuzzy": "off"
+      },
+      { "rank": 5, "canonical": "Finding Dory", "aliases": ["Dory"], "value": "≈$1.03B" },
+      { "rank": 6, "canonical": "Finding Nemo", "aliases": ["Nemo"], "value": "≈$0.94B" },
+      {
+        "rank": 7,
+        "canonical": "Inside Out",
+        "aliases": [],
+        "value": "≈$0.86B",
+        "fuzzy": "off"
+      },
+      { "rank": 8, "canonical": "Coco", "aliases": [], "value": "≈$0.81B" },
+      { "rank": 9, "canonical": "Monsters University", "aliases": [], "value": "≈$0.74B" },
+      { "rank": 10, "canonical": "Up", "aliases": [], "value": "≈$0.74B", "fuzzy": "off" }
     ],
     "extraAnswers": [
-      { "rank": 11, "canonical": "Parasite", "aliases": [], "value": "2020 ceremony" },
-      { "rank": 12, "canonical": "Nomadland", "aliases": [], "value": "2021 ceremony" },
-      { "rank": 13, "canonical": "CODA", "aliases": [], "value": "2022 ceremony", "fuzzy": "off" },
+      {
+        "rank": 11,
+        "canonical": "The Incredibles",
+        "aliases": ["Incredibles"],
+        "value": "≈$0.63B",
+        "fuzzy": "off"
+      },
+      { "rank": 12, "canonical": "Ratatouille", "aliases": [], "value": "≈$0.63B" },
+      {
+        "rank": 13,
+        "canonical": "Monsters, Inc.",
+        "aliases": ["Monsters Inc", "Monsters Incorporated"],
+        "value": "≈$0.58B"
+      },
       {
         "rank": 14,
-        "canonical": "Everything Everywhere All at Once",
-        "aliases": ["EEAAO"],
-        "value": "2023 ceremony"
+        "canonical": "Cars 2",
+        "aliases": ["Cars Two"],
+        "value": "≈$0.56B",
+        "fuzzy": "off"
       },
-      { "rank": 15, "canonical": "Oppenheimer", "aliases": [], "value": "2024 ceremony" }
+      { "rank": 15, "canonical": "Brave", "aliases": [], "value": "≈$0.54B" }
     ],
     "sources": [
       {
-        "title": "List of Academy Award winners and nominees for Best Picture (Wikipedia)",
-        "url": "https://en.wikipedia.org/wiki/List_of_Academy_Award-winning_films",
+        "title": "List of Pixar films (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/List_of_Pixar_films",
         "accessedOn": "2026-12-07"
       },
       {
-        "title": "Academy Awards Database (oscars.org)",
-        "url": "https://awardsdatabase.oscars.org/",
+        "title": "Box Office Mojo",
+        "url": "https://www.boxofficemojo.com/",
         "accessedOn": "2026-12-07"
       }
     ],
-    "explanation": "Parasite, the next winner after this decade, was the first non-English-language film to win Best Picture.",
+    "explanation": "Inside Out 2 became the highest-grossing animated film of its time in 2024.",
     "verification": { "status": "draft", "lastVerifiedOn": null },
-    "tags": ["oscars", "chronology"]
+    "tags": ["animation", "box-office"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sport-nba-career-points-leaders",
+    "prompt": "Name one of the 10 players with the most career points in NBA history (2024).",
+    "rankHint": "Ranked by career points, most first. #10 scores 10.",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Career regular-season points",
+      "unit": "points",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "Career regular-season points in the NBA through the 2023-24 season (2024 data). Playoff, ABA and college points are excluded. No ties."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "LeBron James",
+        "aliases": ["LeBron", "Lebron"],
+        "value": "40,474"
+      },
+      {
+        "rank": 2,
+        "canonical": "Kareem Abdul-Jabbar",
+        "aliases": ["Kareem", "Abdul-Jabbar", "Lew Alcindor"],
+        "value": "38,387"
+      },
+      { "rank": 3, "canonical": "Karl Malone", "aliases": [], "value": "36,928" },
+      { "rank": 4, "canonical": "Kobe Bryant", "aliases": ["Kobe"], "value": "33,643" },
+      {
+        "rank": 5,
+        "canonical": "Michael Jordan",
+        "aliases": ["Jordan", "MJ"],
+        "value": "32,292"
+      },
+      {
+        "rank": 6,
+        "canonical": "Dirk Nowitzki",
+        "aliases": ["Dirk", "Nowitzki"],
+        "value": "31,560"
+      },
+      {
+        "rank": 7,
+        "canonical": "Wilt Chamberlain",
+        "aliases": ["Wilt", "Chamberlain"],
+        "value": "31,419"
+      },
+      {
+        "rank": 8,
+        "canonical": "Kevin Durant",
+        "aliases": ["KD", "Durant"],
+        "value": "28,924"
+      },
+      {
+        "rank": 9,
+        "canonical": "Shaquille O'Neal",
+        "aliases": ["Shaq", "Shaquille ONeal"],
+        "value": "28,596"
+      },
+      {
+        "rank": 10,
+        "canonical": "Carmelo Anthony",
+        "aliases": ["Carmelo", "Melo"],
+        "value": "28,289"
+      }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Moses Malone", "aliases": [], "value": "27,409" },
+      { "rank": 12, "canonical": "Elvin Hayes", "aliases": [], "value": "27,313" },
+      {
+        "rank": 13,
+        "canonical": "Hakeem Olajuwon",
+        "aliases": ["Hakeem", "Olajuwon", "Akeem Olajuwon"],
+        "value": "26,946"
+      },
+      {
+        "rank": 14,
+        "canonical": "Oscar Robertson",
+        "aliases": ["Oscar", "Big O"],
+        "value": "26,710"
+      },
+      {
+        "rank": 15,
+        "canonical": "Dominique Wilkins",
+        "aliases": ["Wilkins"],
+        "value": "26,668"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of NBA career scoring leaders (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/List_of_National_Basketball_Association_career_scoring_leaders",
+        "accessedOn": "2026-12-07"
+      }
+    ],
+    "explanation": "LeBron James passed Kareem Abdul-Jabbar's long-standing record in 2023.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["basketball", "nba"]
   },
   {
     "schemaVersion": 1,
@@ -486,7 +898,7 @@
       "unit": "km²",
       "order": "desc",
       "asOf": "2024",
-      "methodology": "Islands as commonly listed; Australia is treated as a continent and excluded. Areas are rounded published figures and vary slightly between sources; the order of the top 10 is stable across common sources. No ties."
+      "methodology": "Island area (2024 figures) of islands as commonly listed; Australia is treated as a continent and excluded. Areas are rounded published figures and vary slightly between sources; the order of the top 10 is stable across common sources. No ties."
     },
     "answers": [
       {
@@ -555,7 +967,7 @@
       "unit": "km",
       "order": "desc",
       "asOf": "2024",
-      "methodology": "Natural satellites of planets and dwarf planets, by mean diameter. Rhea and Oberon are close (about 5 km apart); the order follows NASA/JPL mean values. No exact ties."
+      "methodology": "Natural satellites of planets and dwarf planets, by mean diameter (2024 NASA/JPL values). Rhea and Oberon are close (about 5 km apart); the order follows the NASA/JPL mean values. No exact ties."
     },
     "answers": [
       { "rank": 1, "canonical": "Ganymede", "aliases": [], "value": "≈5,268 km" },
@@ -596,5 +1008,351 @@
     "explanation": "Ganymede and Titan are both larger than the planet Mercury.",
     "verification": { "status": "draft", "lastVerifiedOn": null },
     "tags": ["moons", "solar-system"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "geo-longest-coastlines-by-country",
+    "prompt": "Name one of the 10 countries with the longest coastlines (2024).",
+    "rankHint": "Ranked by coastline length, longest first. #10 scores 10.",
+    "categoryId": "geography",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Coastline length",
+      "unit": "km",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "Coastline length including islands, per the CIA World Factbook figures listed in 2024. Measured coastlines depend on the scale used, so other sources differ; the top-10 order follows the Factbook. Dependent territories such as Greenland are excluded. No ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Canada", "aliases": [], "value": "202,080 km" },
+      { "rank": 2, "canonical": "Norway", "aliases": [], "value": "58,133 km" },
+      { "rank": 3, "canonical": "Indonesia", "aliases": [], "value": "54,720 km" },
+      {
+        "rank": 4,
+        "canonical": "Russia",
+        "aliases": ["Russian Federation"],
+        "value": "37,653 km"
+      },
+      { "rank": 5, "canonical": "Philippines", "aliases": [], "value": "36,289 km" },
+      { "rank": 6, "canonical": "Japan", "aliases": [], "value": "29,751 km" },
+      { "rank": 7, "canonical": "Australia", "aliases": [], "value": "25,760 km" },
+      {
+        "rank": 8,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "U.S.", "United States of America", "America"],
+        "value": "19,924 km"
+      },
+      { "rank": 9, "canonical": "New Zealand", "aliases": ["NZ"], "value": "15,134 km" },
+      {
+        "rank": 10,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China"],
+        "value": "14,500 km"
+      }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Greece", "aliases": [], "value": "13,676 km" },
+      {
+        "rank": 12,
+        "canonical": "United Kingdom",
+        "aliases": ["UK", "Britain", "Great Britain"],
+        "value": "12,429 km"
+      },
+      { "rank": 13, "canonical": "Mexico", "aliases": [], "value": "9,330 km" },
+      { "rank": 14, "canonical": "Italy", "aliases": [], "value": "7,600 km" },
+      { "rank": 15, "canonical": "Brazil", "aliases": [], "value": "7,491 km" }
+    ],
+    "sources": [
+      {
+        "title": "List of countries by length of coastline (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/List_of_countries_by_length_of_coastline",
+        "accessedOn": "2026-12-07"
+      },
+      {
+        "title": "CIA World Factbook: Coastline",
+        "url": "https://www.cia.gov/the-world-factbook/field/coastline/",
+        "accessedOn": "2026-12-07"
+      }
+    ],
+    "explanation": "Canada's coastline is more than three times longer than Norway's, the next longest.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["countries", "coastline"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "nature-largest-lakes-by-surface-area",
+    "prompt": "Name one of the 10 largest lakes in the world by surface area (2024).",
+    "rankHint": "Ranked by surface area, largest first. #10 scores 10.",
+    "categoryId": "nature",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Surface area",
+      "unit": "km²",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "Surface area of natural lakes (2024 figures). The Caspian Sea is counted as a lake; reservoirs are excluded. Areas are rounded and vary by source, but the top-10 order is stable across common sources. No ties."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Caspian Sea",
+        "aliases": ["Caspian"],
+        "value": "≈371,000 km²"
+      },
+      {
+        "rank": 2,
+        "canonical": "Lake Superior",
+        "aliases": ["Superior"],
+        "value": "≈82,100 km²"
+      },
+      {
+        "rank": 3,
+        "canonical": "Lake Victoria",
+        "aliases": ["Victoria"],
+        "value": "≈68,800 km²"
+      },
+      { "rank": 4, "canonical": "Lake Huron", "aliases": ["Huron"], "value": "≈59,600 km²" },
+      {
+        "rank": 5,
+        "canonical": "Lake Michigan",
+        "aliases": ["Michigan"],
+        "value": "≈58,000 km²"
+      },
+      {
+        "rank": 6,
+        "canonical": "Lake Tanganyika",
+        "aliases": ["Tanganyika"],
+        "value": "≈32,900 km²"
+      },
+      { "rank": 7, "canonical": "Lake Baikal", "aliases": ["Baikal"], "value": "≈31,700 km²" },
+      {
+        "rank": 8,
+        "canonical": "Great Bear Lake",
+        "aliases": ["Great Bear"],
+        "value": "≈31,100 km²"
+      },
+      {
+        "rank": 9,
+        "canonical": "Lake Malawi",
+        "aliases": ["Malawi", "Lake Nyasa", "Nyasa"],
+        "value": "≈29,600 km²"
+      },
+      {
+        "rank": 10,
+        "canonical": "Great Slave Lake",
+        "aliases": ["Great Slave"],
+        "value": "≈28,600 km²"
+      }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Lake Erie", "aliases": ["Erie"], "value": "≈25,700 km²" },
+      {
+        "rank": 12,
+        "canonical": "Lake Winnipeg",
+        "aliases": ["Winnipeg"],
+        "value": "≈24,500 km²"
+      },
+      {
+        "rank": 13,
+        "canonical": "Lake Ontario",
+        "aliases": ["Ontario"],
+        "value": "≈18,960 km²"
+      },
+      { "rank": 14, "canonical": "Lake Ladoga", "aliases": ["Ladoga"], "value": "≈17,700 km²" },
+      {
+        "rank": 15,
+        "canonical": "Lake Balkhash",
+        "aliases": ["Balkhash"],
+        "value": "≈16,400 km²"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of lakes by area (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/List_of_lakes_by_area",
+        "accessedOn": "2026-12-07"
+      }
+    ],
+    "explanation": "The Caspian Sea is larger than the next six largest lakes combined.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["lakes", "area"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "nature-longest-rivers-by-length",
+    "prompt": "Name one of the 10 longest rivers in the world (2024).",
+    "rankHint": "Ranked by length, longest first. #10 scores 10.",
+    "categoryId": "nature",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "River length",
+      "unit": "km",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "River length (2024 figures) of each river system as commonly listed: the Mississippi with the Missouri, the Ob with the Irtysh, the Amur with the Argun, the Yenisei with the Angara and Selenga, and the Paraná with the Río de la Plata. Lengths are rounded and the Nile and Amazon order is disputed by some sources; the order follows the standard published list. No ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Nile", "aliases": ["River Nile"], "value": "≈6,650 km" },
+      {
+        "rank": 2,
+        "canonical": "Amazon",
+        "aliases": ["Amazon River"],
+        "value": "≈6,400 km"
+      },
+      {
+        "rank": 3,
+        "canonical": "Yangtze",
+        "aliases": ["Yangtze River", "Chang Jiang", "Yangzi"],
+        "value": "≈6,300 km"
+      },
+      {
+        "rank": 4,
+        "canonical": "Mississippi-Missouri",
+        "aliases": ["Mississippi", "Mississippi River", "Missouri", "Missouri River"],
+        "value": "≈6,275 km"
+      },
+      {
+        "rank": 5,
+        "canonical": "Yenisei",
+        "aliases": ["Yenisey", "Yenisei-Angara-Selenga"],
+        "value": "≈5,539 km"
+      },
+      {
+        "rank": 6,
+        "canonical": "Yellow River",
+        "aliases": ["Huang He", "Yellow"],
+        "value": "≈5,464 km"
+      },
+      {
+        "rank": 7,
+        "canonical": "Ob-Irtysh",
+        "aliases": ["Ob", "Irtysh", "Ob River"],
+        "value": "≈5,410 km"
+      },
+      {
+        "rank": 8,
+        "canonical": "Paraná",
+        "aliases": ["Parana", "Parana River", "Rio de la Plata"],
+        "value": "≈4,880 km"
+      },
+      {
+        "rank": 9,
+        "canonical": "Congo",
+        "aliases": ["Congo River", "Zaire River"],
+        "value": "≈4,700 km"
+      },
+      {
+        "rank": 10,
+        "canonical": "Amur",
+        "aliases": ["Amur River", "Heilong Jiang", "Amur-Argun"],
+        "value": "≈4,444 km"
+      }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Lena", "aliases": ["Lena River"], "value": "≈4,400 km" },
+      { "rank": 12, "canonical": "Mekong", "aliases": ["Mekong River"], "value": "≈4,350 km" },
+      {
+        "rank": 13,
+        "canonical": "Mackenzie",
+        "aliases": ["Mackenzie River"],
+        "value": "≈4,241 km"
+      },
+      { "rank": 14, "canonical": "Niger", "aliases": ["Niger River"], "value": "≈4,180 km" },
+      {
+        "rank": 15,
+        "canonical": "Brahmaputra",
+        "aliases": ["Brahmaputra River"],
+        "value": "≈3,848 km"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of river systems by length (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/List_of_river_systems_by_length",
+        "accessedOn": "2026-12-07"
+      }
+    ],
+    "explanation": "Five of the ten longest river systems flow through China, Russia or Mongolia.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["rivers", "length"]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "sport-mlb-career-home-run-leaders",
+    "prompt": "Name one of the 10 players with the most career home runs in MLB history (2024).",
+    "rankHint": "Ranked by career home runs, most first. #10 scores 10.",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Career regular-season home runs",
+      "unit": "home runs",
+      "order": "desc",
+      "asOf": "2024",
+      "methodology": "Career regular-season home runs in Major League Baseball through 2024. Postseason and Negro leagues statistics are excluded. No ties."
+    },
+    "answers": [
+      { "rank": 1, "canonical": "Barry Bonds", "aliases": ["Bonds"], "value": "762" },
+      {
+        "rank": 2,
+        "canonical": "Hank Aaron",
+        "aliases": ["Henry Aaron", "Aaron"],
+        "value": "755"
+      },
+      {
+        "rank": 3,
+        "canonical": "Babe Ruth",
+        "aliases": ["Ruth", "George Herman Ruth"],
+        "value": "714"
+      },
+      { "rank": 4, "canonical": "Albert Pujols", "aliases": ["Pujols"], "value": "703" },
+      {
+        "rank": 5,
+        "canonical": "Alex Rodriguez",
+        "aliases": ["A-Rod", "ARod", "A Rod"],
+        "value": "696"
+      },
+      { "rank": 6, "canonical": "Willie Mays", "aliases": ["Mays"], "value": "660" },
+      {
+        "rank": 7,
+        "canonical": "Ken Griffey Jr.",
+        "aliases": ["Ken Griffey", "Griffey Jr", "Griffey"],
+        "value": "630"
+      },
+      { "rank": 8, "canonical": "Jim Thome", "aliases": ["Thome"], "value": "612" },
+      { "rank": 9, "canonical": "Sammy Sosa", "aliases": ["Sosa"], "value": "609" },
+      { "rank": 10, "canonical": "Frank Robinson", "aliases": [], "value": "586" }
+    ],
+    "extraAnswers": [
+      { "rank": 11, "canonical": "Mark McGwire", "aliases": ["McGwire"], "value": "583" },
+      {
+        "rank": 12,
+        "canonical": "Harmon Killebrew",
+        "aliases": ["Killebrew"],
+        "value": "573"
+      },
+      {
+        "rank": 13,
+        "canonical": "Rafael Palmeiro",
+        "aliases": ["Palmeiro"],
+        "value": "569"
+      },
+      { "rank": 14, "canonical": "Reggie Jackson", "aliases": [], "value": "563" },
+      {
+        "rank": 15,
+        "canonical": "Manny Ramirez",
+        "aliases": ["Manny", "Ramirez"],
+        "value": "555"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of Major League Baseball career home run leaders (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/List_of_Major_League_Baseball_career_home_run_leaders",
+        "accessedOn": "2026-12-07"
+      }
+    ],
+    "explanation": "Barry Bonds passed Hank Aaron's record of 755 in 2007.",
+    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "tags": ["baseball", "mlb"]
   }
 ]

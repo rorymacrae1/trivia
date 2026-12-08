@@ -28,12 +28,12 @@ const q = (id: string) => {
   return found
 }
 const states = q('geo-us-states-by-total-area')
-const elements = q('sci-first-ten-elements-by-atomic-number')
+const bodies = q('sci-largest-solar-system-bodies-by-diameter')
 
 describe('seed loader', () => {
   it('loads the seed without errors', () => {
     expect(seedErrors).toEqual([])
-    expect(seedQuestions).toHaveLength(10)
+    expect(seedQuestions).toHaveLength(18)
   })
   it('reports bad items individually', () => {
     const r = parseQuestions([{ id: 'x' }, states, states])
@@ -71,12 +71,12 @@ describe('matchAnswer', () => {
 
   it('accepts one-edit typos on 5+ letter answers', () => {
     expect(matchAnswer('Alask', states).kind).toBe('ranked')
-    expect(matchAnswer('Hydroge', elements).kind).toBe('ranked')
+    expect(matchAnswer('Jupite', bodies).kind).toBe('ranked')
   })
 
   it('does no fuzzy matching on short or numeric input', () => {
-    expect(matchAnswer('Hx', elements).kind).toBe('none')
-    expect(matchAnswer('42', elements).kind).toBe('none')
+    expect(matchAnswer('Jx', bodies).kind).toBe('none')
+    expect(matchAnswer('42', bodies).kind).toBe('none')
   })
 
   it('blocks first-character changes and respects fuzzy off', () => {
@@ -156,7 +156,7 @@ describe('round reducer', () => {
     dateKey: '2026-12-08',
     difficulty: 'easy',
     timing: 'timed',
-    questions: [states, elements, q('hist-first-ten-us-presidents')],
+    questions: [states, bodies, q('hist-longest-lived-us-presidents')],
     ...over,
   })
   const start = (c = config()) => roundReducer(createRound(c), { type: 'START', now: 1000 })
@@ -217,7 +217,7 @@ describe('round reducer', () => {
     const base = () => {
       let s = start()
       s = roundReducer(s, { type: 'SUBMIT', text: 'Alaska', now: 2000 })
-      s = roundReducer(s, { type: 'SET_DRAFT', text: 'hydrogen' })
+      s = roundReducer(s, { type: 'SET_DRAFT', text: 'jupiter' })
       return toSnapshot(s)!
     }
     it('keeps the true remaining time', () => {
@@ -225,21 +225,21 @@ describe('round reducer', () => {
       expect(out.kind).toBe('resumed')
       if (out.kind === 'resumed') {
         expect(remainingMs(out.state, 31_000)).toBe(90_000)
-        expect(out.state.draft).toBe('hydrogen')
+        expect(out.state.draft).toBe('jupiter')
         expect(out.state.slots.filter((s) => s.status === 'answered')).toHaveLength(1)
       }
     })
     it('finalises an expired daily and scores the saved draft', () => {
       const out = resumeRound(base(), config().questions, 130_000)
       expect(out.kind).toBe('finalised')
-      if (out.kind === 'finalised') expect(roundScore(out.state)).toBe(2)
+      if (out.kind === 'finalised') expect(roundScore(out.state)).toBe(3)
     })
     it('discards an expired unlimited round', () => {
       const snap = { ...base(), mode: 'unlimited' as const }
       expect(resumeRound(snap, config().questions, 130_000).kind).toBe('discarded')
     })
     it('rejects mismatched questions', () => {
-      expect(resumeRound(base(), [elements], 2000).kind).toBe('invalid')
+      expect(resumeRound(base(), [bodies], 2000).kind).toBe('invalid')
     })
   })
 })
@@ -253,7 +253,7 @@ describe('daily selection', () => {
     expect(selectDailyIds('2026-12-09', seedQuestions, opts)).not.toEqual(a)
   })
 
-  it('fills 6 per round from 10 questions, reusing across difficulties only when unavoidable', () => {
+  it('fills 6 per round from the 6 questions of each difficulty without reuse', () => {
     const ids = selectDailyIds('2026-12-08', seedQuestions, opts)
     for (const d of ['easy', 'medium', 'hard'] as const) {
       expect(ids[d]).toHaveLength(6)
@@ -263,7 +263,7 @@ describe('daily selection', () => {
     for (const d of ['easy', 'medium', 'hard'] as const) {
       expect(own(d).every((id) => ids[d].includes(id))).toBe(true)
     }
-    expect(new Set([...ids.easy, ...ids.medium, ...ids.hard]).size).toBe(10)
+    expect(new Set([...ids.easy, ...ids.medium, ...ids.hard]).size).toBe(18)
   })
 
   it('does not reuse across rounds when the bank is big enough', () => {

@@ -19,9 +19,9 @@ const T0 = new Date(2026, 11, 8, 10, 0, 0).getTime()
 const byId = (id: string) => seedQuestions.find((x) => x.id === id) as Question
 
 const play = (roundId: string, difficulty: Difficulty, dateKey: string, answers: string[]) => {
-  const questions = ['geo-us-states-by-total-area', 'sci-first-ten-elements-by-atomic-number']
+  const questions = ['geo-us-states-by-total-area', 'sci-largest-solar-system-bodies-by-diameter']
     .map(byId)
-    .concat(byId('hist-first-ten-us-presidents'))
+    .concat(byId('hist-longest-lived-us-presidents'))
   let s = roundReducer(
     createRound({
       roundId,
@@ -74,7 +74,7 @@ describe('corrupt storage recovery', () => {
 
   it('resets only the broken key', async () => {
     const repo = new LocalProgressRepository()
-    const good = play('daily-easy', 'easy', '2026-12-08', ['Alaska', 'Helium', 'Jefferson'])
+    const good = play('daily-easy', 'easy', '2026-12-08', ['Alaska', 'Jupiter', 'Gerald Ford'])
     await repo.recordResult(good)
     window.localStorage.setItem(ns('history'), '%%%')
     expect(await repo.getHistory()).toEqual([])
@@ -106,8 +106,8 @@ describe('progress repository', () => {
 
   it('records a daily round once per difficulty and day (no replay overwrite)', async () => {
     const repo = new LocalProgressRepository()
-    const first = play('daily-easy', 'easy', '2026-12-08', ['Alaska', 'Helium', 'Jefferson'])
-    const replay = play('daily-easy', 'easy', '2026-12-08', ['Texas', 'Neon', 'Adams'])
+    const first = play('daily-easy', 'easy', '2026-12-08', ['Alaska', 'Jupiter', 'Gerald Ford'])
+    const replay = play('daily-easy', 'easy', '2026-12-08', ['Texas', 'Neptune', 'Madison'])
     await repo.recordResult(first)
     await repo.recordResult({ ...replay, startedAt: replay.startedAt + 5 })
     expect((await repo.getDaily('2026-12-08')).easy?.score).toBe(first.score)
@@ -201,28 +201,28 @@ describe('daily determinism', () => {
     expect(selectDailyIds('2026-12-08', seedQuestions, { statuses })).toMatchInlineSnapshot(`
       {
         "easy": [
-          "film-pixar-first-ten-features",
+          "geo-largest-countries-by-area",
+          "film-highest-grossing-films-worldwide",
+          "sport-paris-2024-total-medals-by-country",
+          "sci-largest-solar-system-bodies-by-diameter",
+          "hist-longest-lived-us-presidents",
           "geo-us-states-by-total-area",
-          "sci-first-ten-elements-by-atomic-number",
-          "hist-first-ten-us-presidents",
-          "sport-summer-olympic-hosts-1988-2024",
-          "geo-highest-mountains-by-elevation",
         ],
         "hard": [
-          "sci-largest-moons-by-diameter",
           "geo-largest-islands-by-area",
-          "sport-summer-olympic-hosts-1988-2024",
-          "film-best-picture-winners-2010-2019",
-          "hist-first-ten-roman-emperors",
-          "geo-highest-mountains-by-elevation",
+          "sport-mlb-career-home-run-leaders",
+          "nature-longest-rivers-by-length",
+          "sci-largest-moons-by-diameter",
+          "geo-longest-coastlines-by-country",
+          "nature-largest-lakes-by-surface-area",
         ],
         "medium": [
-          "hist-first-ten-roman-emperors",
-          "sport-summer-olympic-hosts-1988-2024",
-          "film-best-picture-winners-2010-2019",
+          "film-pixar-highest-grossing-films-worldwide",
+          "sci-most-abundant-elements-in-earths-crust",
+          "hist-largest-us-cities-by-population-1900",
+          "sport-nba-career-points-leaders",
           "geo-highest-mountains-by-elevation",
-          "sci-first-ten-elements-by-atomic-number",
-          "film-pixar-first-ten-features",
+          "geo-most-populous-countries",
         ],
       }
     `)

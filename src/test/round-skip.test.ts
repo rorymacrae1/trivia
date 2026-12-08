@@ -24,11 +24,11 @@ import { activeRoundV1toV2, dailyV1toV2, historyV1toV2 } from '../storage/migrat
 const byId = (id: string) => seedQuestions.find((x) => x.id === id) as Question
 const six = [
   'geo-us-states-by-total-area',
-  'sci-first-ten-elements-by-atomic-number',
-  'hist-first-ten-us-presidents',
-  'film-pixar-first-ten-features',
+  'sci-largest-solar-system-bodies-by-diameter',
+  'hist-longest-lived-us-presidents',
+  'film-highest-grossing-films-worldwide',
   'geo-highest-mountains-by-elevation',
-  'sport-summer-olympic-hosts-1988-2024',
+  'sport-nba-career-points-leaders',
 ].map(byId)
 
 const config = (over: Partial<RoundConfig> = {}): RoundConfig => ({
@@ -94,7 +94,7 @@ describe('skip and return', () => {
   it('cycles back to skipped questions once the frontier is exhausted', () => {
     let s = start()
     s = skip(s) // Q1 skipped -> Q2
-    s = submit(s, 'Helium')
+    s = submit(s, 'Jupiter')
     for (let i = 0; i < 3; i++) s = submit(s, 'x')
     expect(statuses(s)).toBe('saaaau')
     s = skip(s) // Q6 skipped; wraps to Q1

@@ -22,14 +22,14 @@ interface Question {
   categoryId: CategoryId // key into categories.ts registry
   difficulty: Difficulty
   ranking: {
-    metric: string // "Total area"
+    metric: string // ONE measurable quantity: "Total area", "Worldwide box office gross"
     unit?: string // "km²"
     order: 'desc' | 'asc'
     asOf: string // ISO date or year the ranking reflects
-    methodology: string // how the list was built, inclusions/exclusions, tie-break rule
+    methodology: string // names the metric and a data year; inclusions/exclusions, tie-break rule
   }
   answers: RankedAnswer[] // exactly 10, ranks 1..10 unique
-  extraAnswers: ExtraAnswer[] // rank 11+ (optional, recommended ≥ 5): valid but score 0, "just outside" feedback
+  extraAnswers: ExtraAnswer[] // rank 11+ (required ≥ 3 by lint, aim for ≥ 5): valid but score 0, "just outside" feedback
   sources: { title: string; url: string; accessedOn: string }[] // ≥ 1 for 'verified'
   explanation?: string // shown on Round results
   verification: {
@@ -55,7 +55,11 @@ interface ExtraAnswer extends Omit<RankedAnswer, 'rank'> {
 
 **Content-lint rules** (fail the unit test suite):
 
-- 10 answers with unique ranks 1–10. Extra ranks are > 10 and unique.
+- 10 answers with unique ranks 1–10. Extra ranks are > 10 and unique, with **at least 3 extras**.
+- `ranking.methodology` names the metric (the text of `ranking.metric` before any parenthesis) and a four-digit data year.
+- Chronology is rejected: `metric`, `methodology` and `rankHint` must not rank by date, year, order of events, release, accession or taking office, and prompts must not say "first N" or give a year range ("2010 to 2019").
+- `rankHint` matches `Ranked by <metric>, <direction> first. #10 scores 10.` and is ≤ 90 chars.
+- The seed bank has at least 6 questions per difficulty, so Unlimited and a Daily round (6 questions) can always be filled.
 - After normalisation ([ADR-0002](0002-answer-matching.md)), no canonical name or alias collides across entries in the same question. Collisions are ambiguity and must be resolved by editing aliases.
 - Pairs of entries whose normalised forms fall within the fuzzy distance of each other must set `fuzzy: 'off'` on at least one entry.
 - `verified` requires ≥ 1 source and `lastVerifiedOn`. `lastVerifiedOn` older than 365 days produces a warning.
@@ -66,12 +70,21 @@ Ties in source data: the methodology must state the tie-break (e.g. alphabetical
 
 ## Addendum (2026-12-08): single-answer prompts and `rankHint`
 
-The game takes one guess and rank N scores N points, so prompts must ask for a single answer ("Name one of Pixar's first 10 feature films.") and never imply an ordered list or reveal which answer is #10. A required `rankHint` (≤ 90 chars) states how ranking maps to points, with one wording pattern:
+The game takes one guess and rank N scores N points, so prompts must ask for a single answer ("Name one of the 10 highest-grossing films of all time worldwide.") and never imply an ordered list or reveal which answer is #10. A required `rankHint` (≤ 90 chars) states the metric and direction, with one wording pattern: "Ranked by <metric>, <direction> first. #10 scores 10." (for example "Ranked by worldwide box office, highest first. #10 scores 10.").
 
-- Chronology: "Ranked by release date. The later it came out, the more it scores."
-- Measured ranking: "Ranked by <metric>, <direction>. #10 scores 10."
+Content-lint rejects "in order" phrasing in prompts, and a missing, over-long or off-pattern `rankHint`.
 
-Content-lint rejects "in order" phrasing in prompts and a missing or over-long `rankHint`.
+## Addendum (2026-12-08): what counts as a Top 10 (product rule)
+
+Every question is a genuine Top 10 of something: ONE measurable ranking metric (area, height, population, box office, medals, length, points), with the metric and data year stated, over a pool larger than ten so that #11 and below are real near-misses (at least 3 extras, aim for 5+).
+
+Not allowed:
+
+- Rankings by release date, year or any chronology ("first 10 presidents", "Pixar's first 10 films", "hosts 1988 to 2024").
+- "Winners of X from year A to year B", complete sets and lists of exactly ten, or anything where rank is arbitrary (atomic number order, accession order).
+- Rankings with no defensible tie-break.
+
+Ranking films by a measure such as worldwide box office is fine. The first seed bank broke this rule in six questions. They were replaced and their ids are retired (see `docs/data-notes.md`), never reused.
 
 ## Options considered
 
