@@ -54,8 +54,8 @@ src/
   styles/         # tokens.css, global.css, breakpoints
   domain/         # PURE TS, no React/DOM: types, scoring, matching/, round/ (reducer), daily/, stats/
   data/
-    questions/    # <categoryId>.ts mock content (Zod-validated in tests)
-    categories.ts # category registry (id, label, icon, order) — add a category = add entry + file
+    questions.seed.json  # all mock questions (Zod-validated at load and in content-lint)
+    categories.ts # category registry (id, label, icon, order) — add a category = add entry + append its questions to questions.seed.json
     daily-schedule.json  # generated, append-only, pins { id, contentVersion } (ADR-0003, ADR-0007; M4b)
     repositories/ # interfaces + local implementations (QuestionRepository, ProgressRepository)
   storage/        # versioned localStorage adapter + migrations

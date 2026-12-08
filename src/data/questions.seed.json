@@ -1,6 +1,7 @@
 [
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "geo-us-states-by-total-area",
     "contentType": "objective",
     "prompt": "Name one of the 10 largest US states by total area (2010 Census).",
@@ -11,7 +12,7 @@
       "metric": "Total area (land plus water)",
       "unit": "sq mi",
       "order": "desc",
-      "asOf": "2010",
+      "rankingEffectiveDate": "2010",
       "methodology": "Total area (land and inland/coastal water) per the 2010 US Census. 50 states only; District of Columbia and territories excluded. No ties in the top 15."
     },
     "answers": [
@@ -42,15 +43,16 @@
       {
         "title": "List of U.S. states and territories by area (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_area",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "Alaska is more than twice the size of Texas, and bigger than the next three states combined.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["usa", "area"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "geo-largest-countries-by-area",
     "contentType": "objective",
     "prompt": "Name one of the 10 largest countries in the world by total area (2024).",
@@ -61,7 +63,7 @@
       "metric": "Total area (land plus water)",
       "unit": "km²",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Total area (land plus inland water) of sovereign states, using the common 2024 UN and CIA World Factbook figures. Antarctica and dependent territories are excluded. The US ranks above China on these figures; some sources swap them. No ties."
     },
     "answers": [
@@ -112,15 +114,16 @@
       {
         "title": "List of countries and dependencies by area (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "Russia is almost twice the size of Canada, the next largest country.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["countries", "area"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "sci-largest-solar-system-bodies-by-diameter",
     "contentType": "objective",
     "prompt": "Name one of the 10 largest objects in the Solar System by diameter (2024).",
@@ -131,7 +134,7 @@
       "metric": "Mean diameter",
       "unit": "km",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Mean diameter (2024 NASA/JPL values) of the Sun, the eight planets and all moons; dwarf planets and asteroids are all smaller than the top 15. Planet diameters are volumetric means. No ties."
     },
     "answers": [
@@ -162,20 +165,21 @@
       {
         "title": "List of Solar System objects by size (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_Solar_System_objects_by_size",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       },
       {
         "title": "NASA Solar System Exploration",
         "url": "https://science.nasa.gov/solar-system/",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "Two moons, Ganymede and Titan, are larger than the planet Mercury.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["solar-system", "size"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "hist-longest-lived-us-presidents",
     "contentType": "objective",
     "prompt": "Name one of the 10 longest-lived US presidents (2024).",
@@ -186,7 +190,7 @@
       "metric": "Age at death",
       "unit": "years",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Age at death, computed from exact birth and death dates, of US presidents who have died as of 2024 (Jimmy Carter died in December 2024). Living presidents are excluded. No ties at this precision."
     },
     "answers": [
@@ -258,15 +262,16 @@
       {
         "title": "List of presidents of the United States by age (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States_by_age",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "Jimmy Carter is the only US president to reach 100.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["usa", "longevity"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "film-highest-grossing-films-worldwide",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 highest-grossing films of all time worldwide (2024).",
@@ -277,7 +282,7 @@
       "metric": "Worldwide box office gross",
       "unit": "USD",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Worldwide box office gross in nominal US dollars at the end of 2024, including re-releases and not adjusted for inflation. Rounded to $0.01B. The 2019 Lion King is the live-action-style remake, not the 1994 original."
     },
     "answers": [
@@ -361,15 +366,16 @@
       {
         "title": "List of highest-grossing films (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_highest-grossing_films",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "James Cameron directed both Avatar and Titanic, and both sit in the top 10.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["box-office", "worldwide"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "sport-paris-2024-total-medals-by-country",
     "contentType": "objective",
     "prompt": "Name one of the 10 countries that won the most medals at the Paris 2024 Olympics.",
@@ -380,7 +386,7 @@
       "metric": "Total medals won",
       "unit": "medals",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Total medals won (gold, silver and bronze) at the 2024 Summer Olympics in Paris, by National Olympic Committee. Ties are broken by gold medals. Neutral athletes and the Refugee Olympic Team are excluded."
     },
     "answers": [
@@ -426,15 +432,16 @@
       {
         "title": "2024 Summer Olympics medal table (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "The US and China tied on 40 golds in Paris, and the US won the tiebreak on silver medals.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["olympics", "medals"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "geo-highest-mountains-by-elevation",
     "contentType": "objective",
     "prompt": "Name one of the 10 highest mountains above sea level (2020).",
@@ -445,7 +452,7 @@
       "metric": "Elevation above sea level",
       "unit": "m",
       "order": "desc",
-      "asOf": "2020",
+      "rankingEffectiveDate": "2020",
       "methodology": "Elevation above sea level (2020 figures) of independent main peaks from the standard list of the 14 eight-thousanders; subsidiary summits (e.g. Lhotse Shar, Yalung Kang, Everest South Summit) excluded. Everest uses the 2020 China-Nepal figure. Heights are rounded published values; no ties."
     },
     "answers": [
@@ -509,20 +516,21 @@
       {
         "title": "List of highest mountains on Earth (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_highest_mountains_on_Earth",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       },
       {
         "title": "Eight-thousander (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/Eight-thousander",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "All ten stand in the Himalaya or Karakoram, and only Everest has been officially remeasured recently (2020).",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["mountains", "eight-thousanders"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "geo-most-populous-countries",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most populous countries in the world (2023).",
@@ -533,7 +541,7 @@
       "metric": "Population",
       "unit": "million",
       "order": "desc",
-      "asOf": "2023",
+      "rankingEffectiveDate": "2023",
       "methodology": "Population (mid-2023 estimates from the UN World Population Prospects 2022 revision), rounded to the nearest million. Sovereign states only. India and China are within 3 million of each other, so the order of the top two depends on the source year."
     },
     "answers": [
@@ -579,20 +587,21 @@
       {
         "title": "List of countries and dependencies by population (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       },
       {
         "title": "UN World Population Prospects",
         "url": "https://population.un.org/wpp/",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "India overtook China as the most populous country in 2023.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["countries", "population"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "sci-most-abundant-elements-in-earths-crust",
     "contentType": "objective",
     "prompt": "Name one of the 10 most abundant elements in Earth's crust by mass (2024).",
@@ -603,7 +612,7 @@
       "metric": "Abundance in Earth's crust",
       "unit": "mg/kg",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Abundance in Earth's crust by mass, in mg/kg (ppm), using the widely cited CRC Handbook estimates as listed in 2024. Estimates differ slightly between sources, but the order of the top 10 is stable. No ties."
     },
     "answers": [
@@ -634,15 +643,16 @@
       {
         "title": "Abundance of elements in Earth's crust (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/Abundance_of_elements_in_Earth%27s_crust",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "Oxygen and silicon together make up about three quarters of the crust by mass.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["elements", "geochemistry"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "hist-largest-us-cities-by-population-1900",
     "contentType": "objective",
     "prompt": "Name one of the 10 largest US cities by population (1900 census).",
@@ -653,7 +663,7 @@
       "metric": "Population",
       "unit": "people",
       "order": "desc",
-      "asOf": "1900",
+      "rankingEffectiveDate": "1900",
       "methodology": "Population of incorporated places in the 1900 US Census, rounded to the nearest thousand. New York is counted as the consolidated city created in 1898. No ties."
     },
     "answers": [
@@ -694,15 +704,16 @@
       {
         "title": "1900 United States census (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/1900_United_States_census",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "In 1900, Los Angeles was not yet among the 35 largest US cities.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["usa", "census", "cities"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "film-pixar-highest-grossing-films-worldwide",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 highest-grossing Pixar films worldwide (2024).",
@@ -713,7 +724,7 @@
       "metric": "Worldwide box office gross",
       "unit": "USD",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Worldwide box office gross in nominal US dollars at the end of 2024, including re-releases. Pixar theatrical features only; Disney Animation films such as Frozen and Zootopia are excluded. Rounded to $0.01B except where needed to separate adjacent ranks."
     },
     "answers": [
@@ -786,20 +797,21 @@
       {
         "title": "List of Pixar films (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_Pixar_films",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       },
       {
         "title": "Box Office Mojo",
         "url": "https://www.boxofficemojo.com/",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "Inside Out 2 became the highest-grossing animated film of its time in 2024.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["animation", "box-office"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "sport-nba-career-points-leaders",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 players with the most career points in NBA history (2024).",
@@ -810,7 +822,7 @@
       "metric": "Career regular-season points",
       "unit": "points",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Career regular-season points in the NBA through the 2023-24 season (2024 data). Playoff, ABA and college points are excluded. No ties."
     },
     "answers": [
@@ -891,15 +903,16 @@
       {
         "title": "List of NBA career scoring leaders (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_National_Basketball_Association_career_scoring_leaders",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "LeBron James passed Kareem Abdul-Jabbar's long-standing record in 2023.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["basketball", "nba"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "geo-largest-islands-by-area",
     "contentType": "objective",
     "prompt": "Name one of the 10 largest islands in the world by area (2024).",
@@ -910,7 +923,7 @@
       "metric": "Island area",
       "unit": "km²",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Island area (2024 figures) of islands as commonly listed; Australia is treated as a continent and excluded. Areas are rounded published figures and vary slightly between sources; the order of the top 10 is stable across common sources. No ties."
     },
     "answers": [
@@ -961,15 +974,16 @@
       {
         "title": "List of islands by area (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "Greenland is almost three times the size of New Guinea, the next largest island.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["islands", "area"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "sci-largest-moons-by-diameter",
     "contentType": "objective",
     "prompt": "Name one of the 10 largest moons in the Solar System (2024).",
@@ -980,7 +994,7 @@
       "metric": "Mean diameter",
       "unit": "km",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Natural satellites of planets and dwarf planets, by mean diameter (2024 NASA/JPL values). Rhea and Oberon are close (about 5 km apart); the order follows the NASA/JPL mean values. No exact ties."
     },
     "answers": [
@@ -1011,20 +1025,21 @@
       {
         "title": "List of natural satellites (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_natural_satellites",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       },
       {
         "title": "NASA Solar System Exploration: Moons",
         "url": "https://science.nasa.gov/solar-system/moons/",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "Ganymede and Titan are both larger than the planet Mercury.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["moons", "solar-system"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "geo-longest-coastlines-by-country",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 countries with the longest coastlines (2024).",
@@ -1035,7 +1050,7 @@
       "metric": "Coastline length",
       "unit": "km",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Coastline length including islands, per the CIA World Factbook figures listed in 2024. Measured coastlines depend on the scale used, so other sources differ; the top-10 order follows the Factbook. Dependent territories such as Greenland are excluded. No ties."
     },
     "answers": [
@@ -1081,20 +1096,21 @@
       {
         "title": "List of countries by length of coastline (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_countries_by_length_of_coastline",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       },
       {
         "title": "CIA World Factbook: Coastline",
         "url": "https://www.cia.gov/the-world-factbook/field/coastline/",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "Canada's coastline is more than three times longer than Norway's, the next longest.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["countries", "coastline"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "nature-largest-lakes-by-surface-area",
     "contentType": "objective",
     "prompt": "Name one of the 10 largest lakes in the world by surface area (2024).",
@@ -1105,7 +1121,7 @@
       "metric": "Surface area",
       "unit": "km²",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Surface area of natural lakes (2024 figures). The Caspian Sea is counted as a lake; reservoirs are excluded. Areas are rounded and vary by source, but the top-10 order is stable across common sources. No ties."
     },
     "answers": [
@@ -1186,15 +1202,16 @@
       {
         "title": "List of lakes by area (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_lakes_by_area",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "The Caspian Sea is larger than the next six largest lakes combined.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["lakes", "area"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "nature-longest-rivers-by-length",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 longest rivers in the world (2024).",
@@ -1205,7 +1222,7 @@
       "metric": "River length",
       "unit": "km",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "River length (2024 figures) of each river system as commonly listed: the Mississippi with the Missouri, the Ob with the Irtysh, the Amur with the Argun, the Yenisei with the Angara and Selenga, and the Paraná with the Río de la Plata. Lengths are rounded and the Nile and Amazon order is disputed by some sources; the order follows the standard published list. No ties."
     },
     "answers": [
@@ -1286,15 +1303,16 @@
       {
         "title": "List of river systems by length (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_river_systems_by_length",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "Five of the ten longest river systems flow through China, Russia or Mongolia.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["rivers", "length"]
   },
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
+    "contentVersion": 1,
     "id": "sport-mlb-career-home-run-leaders",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 players with the most career home runs in MLB history (2024).",
@@ -1305,7 +1323,7 @@
       "metric": "Career regular-season home runs",
       "unit": "home runs",
       "order": "desc",
-      "asOf": "2024",
+      "rankingEffectiveDate": "2024",
       "methodology": "Career regular-season home runs in Major League Baseball through 2024. Postseason and Negro leagues statistics are excluded. No ties."
     },
     "answers": [
@@ -1366,11 +1384,11 @@
       {
         "title": "List of Major League Baseball career home run leaders (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_Major_League_Baseball_career_home_run_leaders",
-        "accessedOn": "2026-12-07"
+        "sourceRetrievedOn": "2026-12-07"
       }
     ],
     "explanation": "Barry Bonds passed Hank Aaron's record of 755 in 2007.",
-    "verification": { "status": "draft", "lastVerifiedOn": null },
+    "verification": { "approvalStatus": "draft", "lastVerifiedOn": null },
     "tags": ["baseball", "mlb"]
   }
 ]

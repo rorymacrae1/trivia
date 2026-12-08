@@ -40,9 +40,7 @@ const metricBase = (metric: string) => (metric.split('(')[0] ?? metric).trim().t
 
 describe('content lint: alias coverage report (warnings only)', () => {
   it('lists top-10 answers likely to have variants but no alias', () => {
-    const lines = seedQuestions.flatMap((q) =>
-      answersMissingAliases(q).map((a) => `${q.id}: ${a}`),
-    )
+    const lines = seedQuestions.flatMap((q) => answersMissingAliases(q).map((a) => `${q.id}: ${a}`))
     if (lines.length > 0) console.warn(`[alias warnings]\n${lines.join('\n')}`)
     expect(lines).toBeInstanceOf(Array)
   })
@@ -126,7 +124,7 @@ describe('content lint: seed bank', () => {
     })
 
     it('verified questions carry a source and a verification date', () => {
-      if (question.verification.status !== 'verified') return
+      if (question.verification.approvalStatus !== 'verified') return
       expect(question.sources.length).toBeGreaterThanOrEqual(1)
       expect(question.verification.lastVerifiedOn).toBeTruthy()
     })
@@ -193,10 +191,10 @@ describe('content lint: seed bank', () => {
 
     it('requires a dated methodology and a dated source for data-dependent content', () => {
       if (question.contentType !== 'data-dependent') return
-      expect(question.ranking.asOf).toMatch(YEAR)
+      expect(question.ranking.rankingEffectiveDate).toMatch(YEAR)
       expect(question.ranking.methodology).toMatch(YEAR)
       expect(question.sources.length).toBeGreaterThanOrEqual(1)
-      for (const s of question.sources) expect(s.accessedOn.trim(), s.url).not.toBe('')
+      for (const s of question.sources) expect(s.sourceRetrievedOn.trim(), s.url).not.toBe('')
     })
 
     it('has no tied values across ranks 1 to 11 (checklist 7)', () => {
@@ -208,7 +206,7 @@ describe('content lint: seed bank', () => {
     })
 
     it('only reaches verified with answers verified and a source (checklist 3, 4)', () => {
-      if (question.verification.status !== 'verified') return
+      if (question.verification.approvalStatus !== 'verified') return
       expect(question.checklist.answersVerified).toBe(true)
       expect(question.sources.length).toBeGreaterThanOrEqual(1)
     })

@@ -284,7 +284,7 @@ Templates:
 | State the metric and direction in `rankHint`.                     | Reveal which answer is #10, or hint at it ("the smallest of them"). |
 | Ask for one answer.                                               | Use list phrasing: "list", "in order", "all of", "top 10 of".       |
 | End the prompt with a full stop, in one sentence.                 | Use a year range ("2010 to 2019") or "first N" in the prompt.       |
-| Put the data year in the prompt and in `ranking.asOf` and methodology. | Leave the metric or year out of the methodology.               |
+| Put the data year in the prompt and in `ranking.rankingEffectiveDate` and methodology. | Leave the metric or year out of the methodology.               |
 
 ### Quality bar
 

@@ -57,7 +57,7 @@ export class LocalQuestionRepository implements QuestionRepository {
     const categories = new Set(filter.categories)
     return bank.filter(
       (q) =>
-        q.verification.status !== 'retired' &&
+        q.verification.approvalStatus !== 'retired' &&
         categories.has(q.categoryId) &&
         (filter.difficulty === 'mixed' || q.difficulty === filter.difficulty),
     )

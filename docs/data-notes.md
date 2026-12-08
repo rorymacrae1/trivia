@@ -1,6 +1,6 @@
 # Data notes: seed questions
 
-All 18 are `draft`, `lastVerifiedOn: null`. Source `accessedOn` is a placeholder; no URL was opened. Written from memory, so treat every figure as unverified.
+All 18 are `draft`, `lastVerifiedOn: null`. Source `sourceRetrievedOn` is a placeholder; no URL was opened. Written from memory, so treat every figure as unverified.
 
 ## Product rule
 Every question ranks ONE measurable metric with a stated data year over a pool larger than ten (at least 3 extras). No chronology, no "first N", no date-range winners. Enforced by `src/test/content-lint.test.ts`. See ADR 0001.

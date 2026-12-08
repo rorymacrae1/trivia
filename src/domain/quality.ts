@@ -41,7 +41,7 @@ export function answersMissingAliases(q: Question): string[] {
 }
 
 export function scoreQuestion(q: Question): QualityItem[] {
-  const { metric, methodology, asOf } = q.ranking
+  const { metric, methodology, rankingEffectiveDate } = q.ranking
   const base = (metric.split('(')[0] ?? metric).trim().toLowerCase()
   const ties = findTies(q)
   const missing = answersMissingAliases(q)
@@ -70,18 +70,13 @@ export function scoreQuestion(q: Question): QualityItem[] {
     auto(
       4,
       'Primary sources recorded',
-      q.sources.length >= 1 && q.sources.every((s) => s.accessedOn.trim() !== ''),
+      q.sources.length >= 1 && q.sources.every((s) => s.sourceRetrievedOn.trim() !== ''),
     ),
-    auto(5, 'Ranking date documented', YEAR.test(asOf)),
+    auto(5, 'Ranking date documented', YEAR.test(rankingEffectiveDate)),
     auto(6, 'Aliases covered', missing.length === 0, missing.join(', ')),
     auto(7, 'No ties', ties.length === 0, ties.join('; ')),
     human(8, 'Fits difficulty', c.difficultyAppropriate),
-    auto(
-      9,
-      'Fits gameplay time',
-      q.prompt.length <= MAX_PROMPT_LENGTH,
-      `${q.prompt.length} chars`,
-    ),
+    auto(9, 'Fits gameplay time', q.prompt.length <= MAX_PROMPT_LENGTH, `${q.prompt.length} chars`),
     human(10, 'Interesting reveal', c.interestingReveal),
   ]
 }

@@ -18,7 +18,7 @@ try {
     return {
       id: q.id,
       type: q.contentType,
-      status: q.verification.status,
+      status: q.verification.approvalStatus,
       auto: items.filter((i) => i.kind === 'auto' && i.pass).length,
       human: items.filter((i) => i.kind === 'human' && i.pass).length,
       score: scoreOf(items),

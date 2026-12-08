@@ -57,5 +57,6 @@ Tests are table-driven, and every question in the bank can carry an optional `ma
 ## Consequences
 
 - Matching quality depends on how well aliases are authored. This is the main ongoing content cost.
+- **Deliberate exception to "abbreviations via curated aliases only" (PRD v1.1):** the generic token expansions `st`→`saint`, `mt`→`mount`, `ft`→`fort` stay in normalisation. Decided by the delivery lead as a small, conservative list applied identically to input, canonicals and aliases. Answer-specific abbreviations ("DRC", "NYC") still need curated aliases, and no further automatic expansions are added without an ADR.
 - English-centric normalisation. Localisation would need per-locale token maps.
 - Identical logic can run server-side later, because it's pure TS that can be shared with a Node API.

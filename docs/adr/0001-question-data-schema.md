@@ -8,7 +8,7 @@ Questions are the product. They must support scoring (rank → points), tolerant
 
 ## Decision
 
-Content lives in `src/data/questions/<categoryId>.ts` as typed objects. A Zod schema in `src/domain/question.ts` validates it, and a unit test runs `content-lint` over the whole bank.
+Content lives in `src/data/questions.seed.json` (one file for the whole bank) and is validated at load by a Zod schema in `src/domain/question.schema.ts`; types are in `src/domain/question.ts`. A unit test runs `content-lint` over the whole bank. Adding a category means an entry in `src/data/categories.ts` plus its questions appended to the seed file.
 
 ```ts
 type Difficulty = 'easy' | 'medium' | 'hard'
@@ -95,8 +95,8 @@ Every question is scored out of 10. Automatic items are computed by `src/domain/
 | 1 | Question is clear and unambiguous | Human: `checklist.clearAndUnambiguous` |
 | 2 | Ranking has a defined methodology (names the metric, dated) | Lint |
 | 3 | All ten answers independently verified | Human: `checklist.answersVerified` |
-| 4 | Primary sources recorded (at least one, with `accessedOn`) | Lint |
-| 5 | Ranking date or effective period documented (`ranking.asOf`) | Lint |
+| 4 | Primary sources recorded (at least one, with `sourceRetrievedOn`) | Lint |
+| 5 | Ranking date or effective period documented (`ranking.rankingEffectiveDate`) | Lint |
 | 6 | Aliases and spelling variants covered | Warning report (multi-word, numbered or punctuated answers with no alias) |
 | 7 | No unresolved ties (equal values across ranks 1 to 11) | Lint |
 | 8 | Appropriate for its difficulty | Human: `checklist.difficultyAppropriate` |
@@ -110,7 +110,7 @@ Required `contentType`:
 | Value | Examples | Rule |
 |---|---|---|
 | `objective` | largest countries, longest rivers, highest mountains | Excellent. Preferred. |
-| `data-dependent` | most spoken languages, best-selling films, career records | Good. Lint requires a dated `asOf`, a dated methodology and a dated source. |
+| `data-dependent` | most spoken languages, best-selling films, career records | Good. Lint requires a dated `rankingEffectiveDate`, a dated methodology and a dated source. |
 | subjective (not representable) | best footballers, greatest films, most influential people | Avoid initially. The schema rejects it. |
 
 ## Options considered
@@ -126,3 +126,20 @@ Required `contentType`:
 - Maps cleanly to Postgres later: `questions` (jsonb `ranking`, `verification`), `answers(question_id, rank, canonical, aliases text[])`, `sources`.
 - Answers ship in the client bundle, so they are visible in devtools. This is accepted for the prototype (see critique #12).
 - `schemaVersion` allows content migrations without breaking stored history.
+
+## Addendum (2026-12-08): schemaVersion 2, PRD §8.2 metadata (M4a)
+
+One-way door. `schemaVersion` is now `2`, with these changes (the seed was rewritten in place; there is no runtime migration, because stored data references question ids only):
+
+| Change | Detail |
+|---|---|
+| Added `contentVersion` | Integer ≥ 1, all questions start at 1. Bump on any change to answers, aliases, ranking or prompt. The Daily schedule pins `{ id, contentVersion }` (ADR-0003, ADR-0007). |
+| `sources[].accessedOn` → `sourceRetrievedOn` | Same meaning. |
+| `ranking.asOf` → `rankingEffectiveDate` | Same meaning. |
+| `verification.status` → `verification.approvalStatus` | Same values: `draft`, `verified`, `needs-review`, `retired`. |
+
+The field names in the interface above are the schemaVersion 1 names; read them through this table. Rules that mention `status`, `asOf` or `accessedOn` apply to the renamed fields.
+
+## Addendum (2026-12-08): draft questions in the prototype Daily
+
+The rule "only `verified` questions are eligible for Daily" is the production rule. Per [ADR-0007](0007-daily-reset-europe-london-and-any-order.md), the prototype Daily schedule may include `draft` questions (entries marked `prototype: true`, never imported to production) because no seed question has been human-verified yet. Production requires `approvalStatus: 'verified'`.

@@ -36,7 +36,7 @@ New or changed tests must pass 5 runs in a row (`npx playwright test --repeat-ea
 - Mobile-first CSS. Desktop layouts at ≥ 1024 px are real layouts, not a stretched phone view.
 - Accessibility: semantic HTML, visible focus, `aria-live` for feedback and timer milestones, respect `prefers-reduced-motion`, target WCAG 2.2 AA.
 - Tests: domain is table-driven with Vitest. Screens use Testing Library queries by role/label. E2E uses `page.clock` for time and dates, with no `waitForTimeout`.
-- Adding a category = an entry in `src/data/categories.ts` + `src/data/questions/<categoryId>.ts`. Nothing else should need to change.
+- Adding a category = an entry in `src/data/categories.ts` + its questions appended to `src/data/questions.seed.json` (validated by the Zod schema and content-lint). Nothing else should need to change.
 
 ## Agent etiquette
 - Don't commit or push. Stop any server you start. Only use ports 5317 / 4317.

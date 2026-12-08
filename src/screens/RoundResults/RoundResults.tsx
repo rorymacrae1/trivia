@@ -174,7 +174,7 @@ export function RoundResults() {
                     </>
                   ) : null}
                   <p className={styles.meta}>
-                    {q.ranking.metric}, as of {q.ranking.asOf}. {q.ranking.methodology}
+                    {q.ranking.metric}, as of {q.ranking.rankingEffectiveDate}. {q.ranking.methodology}
                   </p>
                   {q.sources.length > 0 ? (
                     <p className={styles.meta}>

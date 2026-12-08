@@ -275,7 +275,7 @@ describe('daily selection', () => {
           id: `q-${d}-${i}`,
           difficulty: d,
           categoryId: `cat-${i}`,
-          verification: { status: 'verified', lastVerifiedOn: '2026-12-01' },
+          verification: { approvalStatus: 'verified', lastVerifiedOn: '2026-12-01' },
           sources: states.sources,
         })
       }

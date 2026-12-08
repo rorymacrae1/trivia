@@ -73,7 +73,7 @@ export function selectDailyIds(
   const statuses = options.statuses ?? ['verified']
   const exclude = options.exclude ?? new Set<string>()
   const pool = questions
-    .filter((q) => statuses.includes(q.verification.status))
+    .filter((q) => statuses.includes(q.verification.approvalStatus))
     .sort((a, b) => a.id.localeCompare(b.id))
   const tier = (d: Difficulty) => pool.filter((q) => q.difficulty === d)
 

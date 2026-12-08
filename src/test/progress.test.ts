@@ -192,7 +192,7 @@ describe('daily determinism', () => {
   it('never selects a retired or draft question for Daily when only verified is allowed', () => {
     const only = seedQuestions.map((x) => ({
       ...x,
-      verification: { ...x.verification, status: 'retired' as const },
+      verification: { ...x.verification, approvalStatus: 'retired' as const },
     }))
     expect(selectDailyIds('2026-12-08', only, { statuses }).easy).toEqual([])
   })

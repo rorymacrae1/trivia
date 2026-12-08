@@ -25,7 +25,8 @@ export const extraAnswerSchema = z.object({
 
 export const questionSchema = z
   .object({
-    schemaVersion: z.literal(1),
+    schemaVersion: z.literal(2),
+    contentVersion: z.number().int().min(1),
     id: slug,
     prompt: text,
     rankHint: text.max(90),
@@ -36,17 +37,17 @@ export const questionSchema = z
       metric: text,
       unit: z.string().optional(),
       order: z.enum(['desc', 'asc']),
-      asOf: text,
+      rankingEffectiveDate: text,
       methodology: text,
     }),
     answers: z.array(rankedAnswerSchema).length(10),
     extraAnswers: z.array(extraAnswerSchema).default([]),
     sources: z
-      .array(z.object({ title: text, url: z.url({ protocol: /^https?$/ }), accessedOn: text }))
+      .array(z.object({ title: text, url: z.url({ protocol: /^https?$/ }), sourceRetrievedOn: text }))
       .default([]),
     explanation: z.string().optional(),
     verification: z.object({
-      status: z.enum(VERIFICATION_STATUSES),
+      approvalStatus: z.enum(VERIFICATION_STATUSES),
       lastVerifiedOn: z.string().nullable(),
       verifiedBy: z.string().optional(),
       notes: z.string().optional(),
@@ -79,7 +80,7 @@ export const questionSchema = z
         message: 'extra ranks must be unique',
       })
     }
-    if (q.verification.status === 'verified') {
+    if (q.verification.approvalStatus === 'verified') {
       if (q.sources.length < 1 || !q.verification.lastVerifiedOn) {
         ctx.addIssue({
           code: 'custom',
