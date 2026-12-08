@@ -1,0 +1,134 @@
+# ADR-0009: Guest identity and sessions
+
+Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §4.1, §4.2, §11.3 · Related: [ADR-0008](0008-backend-architecture.md), [ADR-0011](0011-data-model.md), [ADR-0007](0007-daily-reset-europe-london-and-any-order.md) §6
+
+## Context
+
+Players start as guests with no registration (PRD §4.1). Their progress must persist across visits on the same device (PRD §19.2), and registration later must link credentials to the **same** player without duplicates (PRD §4.2). Identity must be independent of the authentication mechanism. The prototype keeps history in localStorage (`t10:v1:history`, `t10:v1:daily`), which a server identity replaces.
+
+## Decision drivers
+
+| Driver | Implication |
+|---|---|
+| Zero-friction start | No form, no consent wall for strictly necessary storage |
+| Session theft resistance (PRD §11.3) | Token not readable by JS; revocable server-side |
+| Fair daily attempts | Attempts keyed by server player id, not by device state |
+| Privacy (UK GDPR / PECR; region open) | Minimal personal data, deletion and export on request |
+| Small ops footprint | No extra infrastructure (no Redis) for MVP |
+
+## Options considered
+
+### When to create the guest
+
+| Option | Pros | Cons |
+|---|---|---|
+| Eager: SPA calls `POST /session` on every first load | Matches PRD §4.1 step order literally | Every crawler or bounce creates a player row; needs pruning |
+| **Lazy: create on the first write (chosen)** | Rows only for people who play; no pruning job for empties | Read endpoints must handle "no player yet" (they return empty progress) |
+
+Lazy creation still meets the PRD's intent: identity, profile and session are created on the server, transparently, before anything is persisted, and the player starts immediately.
+
+### Session mechanism
+
+| Option | XSS exfiltration | Revocation | CSRF exposure | Complexity |
+|---|---|---|---|---|
+| **Opaque random token in an httpOnly cookie, hash stored in DB (chosen)** | Not readable by JS | Delete the row | Yes, mitigated below | Low |
+| JWT in an httpOnly cookie | Not readable | Needs a denylist or short TTL + refresh | Yes | Medium, no benefit at this scale |
+| Bearer token in localStorage | **Readable by any XSS** | Delete the row | None | Low, but weakest |
+
+## Decision
+
+### 1. Guest creation
+
+- Any state-changing endpoint (start round, profile update, import) runs an `ensurePlayer` hook: with no valid session, it creates in one transaction a `player` (`kind = 'guest'`), a `player_profile` (generated username and unique `player_code`, default avatar), and a `player_session`, then sets the cookie.
+- Read endpoints without a session return empty progress, never an error, and never create a player.
+- `GET /api/v1/me` returns `{ playerId, kind, profile, streak }` or `204` with no session.
+- Generated usernames are the default until PRD §18 "Guest profiles" is decided; the player can change it.
+
+### 2. Session cookie
+
+| Attribute | Value | Why |
+|---|---|---|
+| Name | `__Host-t10_sid` | `__Host-` forces `Secure`, `Path=/` and no `Domain`, so no subdomain can set or read it |
+| Value | 32 random bytes, base64url | 256-bit, unguessable |
+| `HttpOnly` | yes | Not readable by scripts |
+| `Secure` | yes | HTTPS only (localhost is exempt in browsers for dev) |
+| `SameSite` | `Lax` | Not sent on cross-site POST/fetch; still sent on top-level navigation from a shared link |
+| `Max-Age` | 400 days, **sliding** (re-issued when `last_used_at` is older than 24 h) | 400 days is the cap modern browsers apply to cookie lifetimes (RFC 6265bis); verify per browser at build |
+
+- The DB stores `token_hash = HMAC-SHA-256(SESSION_TOKEN_PEPPER, token)`, never the token. A database leak alone yields no usable sessions.
+- Lookups by `token_hash` (unique index). Expired or revoked rows are rejected and cleared by a daily job.
+- One player can have many sessions (one per browser). `DELETE /api/v1/session` revokes the current one.
+- **Same origin is required.** The SPA and `/api/v1` are served from one origin (ADR-0008 §3). Safari's tracking prevention can cap cookies set by a server that appears third-party to the page (for example a CNAME to a different IP range) to 7 days. A same-origin reverse proxy avoids that; **verify on the chosen host with a real Safari device in M5c.**
+
+### 3. CSRF and CORS
+
+Defence in depth, no CSRF token needed:
+
+1. `SameSite=Lax` cookie.
+2. All unsafe methods require `Content-Type: application/json` (cross-origin JSON forces a CORS preflight, which the API does not grant).
+3. All unsafe methods require `Sec-Fetch-Site: same-origin` when present, otherwise an `Origin` equal to `PUBLIC_ORIGIN`. Requests with neither are rejected.
+4. No CORS headers at all (same origin). If a separate API origin is ever required, it must be same-site, with an explicit allowlist and `credentials: true`, in a new ADR.
+
+Existing CSP (`default-src 'self'`, `script-src 'self'`) stays the primary XSS control.
+
+### 4. Rate limiting
+
+`@fastify/rate-limit`, keyed by player id when a session exists, otherwise by client IP (`TRUST_PROXY` set to the host's proxy hop count so the IP is the real client). Limits are **estimates** to tune with beta data:
+
+| Endpoint | Limit |
+|---|---|
+| Guest creation (first write without a session) | 10 / hour / IP |
+| `POST /rounds` | 30 / min / player |
+| `POST /rounds/:id/actions` | 60 / min / player (a round needs ≤ ~15) |
+| `POST /me/import` | 5 / day / player |
+| `PATCH /me/profile` | 20 / hour / player |
+| Everything else | 300 / min / IP |
+
+- MVP store: in memory, per instance. With N instances the effective limit is N×; accepted while N ≤ 2. Move to a Postgres-backed or Redis store when scaling beyond that (two-way door).
+- Daily one-attempt is enforced by a database constraint (ADR-0011), never by rate limits.
+- **Known limitation:** clearing cookies creates a new guest who can replay today's Daily after seeing the answers. Harmless without leaderboards; Daily leaderboards (post-MVP) need a mitigation (for example registered-only eligibility or first-attempt-per-device signals) in their own ADR.
+
+### 5. Optional registration later (design reserved, not built in MVP)
+
+- An `account` table (`player_id`, `provider`, `provider_subject`, unique on `(provider, provider_subject)`) attaches credentials to the **current** player. The player id never changes.
+- Linking when the credential is new: insert `account`, set `player.kind = 'registered'`, in one transaction.
+- Linking when the credential already belongs to another player (signed up on device A, now a guest on device B): sign in as A, then offer to merge B into A in one serialisable transaction. Merge rules: rounds move to A; for a Daily `(date, difficulty)` held by both, keep the earlier `started_at` and mark the other `superseded`; recompute daily progress and streak from rounds; mark B `merged_into = A`. Details in a future ADR with the provider choice.
+
+### 6. Importing prototype localStorage history
+
+**Decision: yes, one-time, history and personal stats only.**
+
+| Option | Outcome |
+|---|---|
+| No import | Prototype testers lose history; simplest |
+| Import trusted as-is | Client-claimed scores enter server data |
+| **Import, re-scored on the server, flagged `source = 'import'` (chosen)** | History kept; nothing unverified counts for fairness |
+
+- After the API cutover (plan M5f), on first load the client reads `t10:v1:history` and `t10:v1:daily` through the existing `readKey` (migrated, Zod-validated) and, if `t10:v1:imported` is absent, offers "Bring your past rounds to this device's profile". The player can decline.
+- `POST /api/v1/me/import` with `Idempotency-Key`, body `{ format: 't10-local-v2', results: RoundResult[] }`, ≤ 500 results, ≤ 1 MB.
+- The server validates with Zod and **recomputes every record's points by running the matcher on `input`** against the question's current version, ignoring client `points` and `score`. Unknown question ids are kept as unscored records.
+- Imported rounds: `source = 'import'`, `leaderboard_eligible = false`, never count toward streaks, achievements or Daily attempts. Prototype Daily content is not the production schedule (ADR-0007 §5), so imported Daily rounds can't consume a live attempt. Unique `(player_id, source_round_ref)` makes repeats no-ops.
+- On success the client writes `t10:v1:imported = { at, count }` and leaves the old keys in place for two releases, then deletes them. An in-flight `active-round` is not imported.
+- Streak carry-over is **not** offered (two-way door; add later if testers ask).
+
+### 7. Privacy, retention and deletion
+
+| Data | Classification | Retention |
+|---|---|---|
+| Player id, session hashes | Pseudonymous identifier | Sessions: until expiry or revocation + 1 day |
+| Username, avatar | Personal if the player uses their real name | Life of the player |
+| Rounds, answers (free text) | Gameplay data, may contain anything the player typed | Life of the player |
+| IP address, user agent | Personal data | **Not stored in the DB.** Request logs only, 30 days (**estimate**, set with the hosting/logging vendor) |
+
+- The session cookie is **strictly necessary**, so it needs no consent banner under UK PECR / EU ePrivacy. Analytics must be cookieless or behind consent (open question).
+- `GET /api/v1/me/export`: JSON of profile, rounds, answers, daily progress and streak (data portability / subject access).
+- `DELETE /api/v1/me`: hard delete in one transaction; `ON DELETE CASCADE` from `player` removes sessions, profile, rounds, answers, progress and streak. Clears the cookie. Logs age out. Aggregated, anonymised analytics are kept.
+- **Inactive guests:** a guest whose last session use is older than 400 days can no longer hold a valid cookie, so the data is unreachable; a monthly job deletes it.
+- Children's data, lawful basis wording and the privacy notice need a legal review once the GDPR region is confirmed (open question).
+
+## Consequences
+
+- Clearing site data or switching browsers loses a guest's identity; only registration (later) solves it. Same as today, but no longer subject to Safari's 7-day localStorage eviction for inactive sites.
+- No Redis, no JWT library, no CSRF token plumbing.
+- **One-way doors:** cookie name and token-hash format (changing them logs everyone out), player id independent of auth.
+- **Two-way doors:** rate-limit values and store, lazy vs eager creation, streak carry-over on import.

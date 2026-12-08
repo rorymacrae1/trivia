@@ -6,7 +6,7 @@ Browser trivia game. Round = 6 questions, one non-pausing timer whose length dep
 Modes: **Daily** (Easy/Medium/Hard rounds, identical for all players on a Europe/London date, any order, no replay, streak, share; [ADR-0007](adr/0007-daily-reset-europe-london-and-any-order.md)) and **Unlimited** (pick categories and difficulty, Mixed 90 s, optional untimed Relaxed mode, replay).
 Product source of truth: [PRD v1.1](../PRD.md).
 **In scope now:** React + TypeScript + Vite SPA, mock question data in the bundle, localStorage persistence.
-**Out of scope:** backend, accounts, leaderboards, anti-cheat. The design keeps a seam for a later Postgres/API (see [ADR-0004](adr/0004-state-and-persistence.md)).
+**Out of scope (prototype, M1–M4):** backend, accounts, leaderboards, anti-cheat. The design keeps a seam for a later Postgres/API (see [ADR-0004](adr/0004-state-and-persistence.md)). **M5** adds the backend MVP ([ADR-0008](adr/0008-backend-architecture.md) to [ADR-0011](adr/0011-data-model.md)).
 
 Related: [ADRs](adr/) · [Brief critique](brief-critique.md) · [AGENTS.md](../AGENTS.md)
 
@@ -128,9 +128,62 @@ Ordered by dependency: M4b pins `contentVersion`, so M4a goes first. M4c–M4f a
 - **M4f — "Not played" states.** Home and Daily summary show unplayed difficulties as "Not played", never `0`; the combined total shows played rounds only ("x / 180 · n of 3 played").
   **Accept:** component tests for 0, 1, 3 played; a played round that scored 0 shows `0`, not "Not played".
 
-### M5 — Backend MVP (Node + TS, Postgres)
+### M5 — Backend MVP (Node + TS modular monolith, Postgres)
 
-Placeholder. Hosting is open (PRD §18). Design to follow.
+Design: [ADR-0008](adr/0008-backend-architecture.md) (architecture), [ADR-0009](adr/0009-guest-identity-and-sessions.md) (identity), [ADR-0010](adr/0010-server-authoritative-rounds.md) (rounds), [ADR-0011](adr/0011-data-model.md) (data model). Each sub-milestone is one builder delegation.
+
+**Order and risk.** Dependencies fix the order `M5a → (M5b ∥ M5c) → M5d → M5e → M5f`. Within it, the riskiest assumptions come first: M5a proves the repo split doesn't break the prototype; M5b proves content immutability end to end; **M5d is the highest-risk milestone** (deadline, grace, idempotency, concurrency) and gets the strictest gate. Hosting must be decided before M5c finishes (the Safari cookie check needs a real deploy).
+
+**Prototype stays deployable throughout.** `apps/web` builds with `VITE_DATA_SOURCE=local` (default) until M5f flips it. Each milestone's gate includes the full existing `npm run verify`.
+
+**Ports.** Web 5317 (dev) / 4317 (preview, e2e) unchanged. API 5318 (dev) / 4318 (e2e). Local Postgres (docker compose) 5319. Integration tests use Testcontainers on random ports. Docker is required for integration and e2e.
+
+| # | Delivers | Depends on | Risk |
+|---|---|---|---|
+| M5a | Workspaces split, API skeleton, CI | — | High (touches every path) |
+| M5b | Content and daily schema, migrations, content import | M5a | Medium (one-way-door schema) |
+| M5c | Guest identity, sessions, CSRF, rate limits, export and delete | M5a | Medium (cookie behaviour per browser) |
+| M5d | Round engine and answer API | M5b, M5c | **Highest** |
+| M5e | Daily, streaks, results, history and stats API | M5d | Medium |
+| M5f | Frontend on `ApiRepository`, localStorage import, e2e against the API | M5e | Medium |
+
+#### M5a — Repo split, API skeleton, CI · owner: builder
+
+- npm workspaces: move the SPA to `apps/web`, `src/domain` to `packages/domain`, create `packages/contracts` and `packages/content` (seed, categories, schedule, content-lint, generator). No behaviour change.
+- `apps/api`: Fastify with Zod type provider, `platform/config.ts` (Zod-validated env, `.env.example`), pino with redaction, RFC 9457 error handler, `GET /healthz`, `GET /readyz`, OpenAPI generation to `packages/contracts/openapi.json`, injectable `Clock` and the test-only clock endpoint (refused in production).
+- Drizzle + `pg` wired with an empty first migration; docker compose for local Postgres; Testcontainers harness.
+- Lint boundaries per ADR-0008 §1. CI per ADR-0008 §7. Host root directory → `apps/web`. Update `AGENTS.md` (layout, ports, commands, Docker).
+- **Accept:** `npm run verify` green with the same unit and e2e test counts as before the split; a preview deploy of `apps/web` serves the prototype unchanged; integration test boots the API against a Testcontainers Postgres and gets `200` from `/readyz`; OpenAPI drift check fails when a schema changes without regenerating; a fixture import from `apps/web` into `packages/content` fails lint.
+
+#### M5b — Content schema, migrations, import · owner: builder (database engineer review)
+
+- Tables `category`, `question`, `question_version`, `question_answer`, `question_answer_alias`, `daily_challenge`, `daily_challenge_question`, `content_release`; roles `t10_owner` / `t10_content` / `t10_app`; insert-only triggers (ADR-0011).
+- `npm run content:import [--dry-run]` per ADR-0011 §Content migration. `content` module repository that returns domain `Question` objects by `(id, contentVersion)` with an in-process cache.
+- `db` CI job: migrate empty DB, `drizzle-kit check`, import dry run.
+- **Accept:** fresh migrate + `drizzle-kit check` clean; import twice → second run is a no-op; changing a prompt without bumping `contentVersion` aborts; `UPDATE`/`DELETE` on `question_version` and `daily_challenge_question` raises for every role; `prototype: true` schedule entries are skipped; every seed question round-trips (`repo.get(id, v)` deep-equals the Zod-parsed seed).
+
+#### M5c — Guest identity and sessions · owner: builder
+
+- Tables `player`, `player_session`, `player_profile`. `ensurePlayer` on writes, `__Host-t10_sid` cookie with hashed token, sliding expiry, CSRF checks (JSON-only, `Sec-Fetch-Site`/`Origin`), `@fastify/rate-limit` per ADR-0009 §4.
+- `GET /me`, `PATCH /me/profile`, `DELETE /session`, `GET /me/export`, `DELETE /me`; jobs for expired sessions and inactive guests.
+- **Accept:** integration tests: first write creates exactly one player, reads never do; cookie attributes asserted; cross-site and `text/plain` POSTs rejected; DB holds only token hashes; limits return `429` with `Retry-After`; `DELETE /me` leaves zero rows for the player in every player-owned table; export contains every player-owned row. Manual check on a real Safari device against the preview deploy that the cookie survives 8 days (recorded in `docs/evidence/`).
+
+#### M5d — Round engine and answer API · owner: builder (test engineer for concurrency suite)
+
+- Tables `round`, `round_question`, `round_answer`, `round_action`. `POST /rounds`, `GET /rounds/:id`, `POST /rounds/:id/actions`, `GET /rounds/:id/results` per ADR-0010 §1–§5 and §8, server-side matching, grace (`SUBMIT_GRACE_MS`), idempotency, `stale_position`, sweeper with `SKIP LOCKED`.
+- **Accept:** ADR-0010 tests 1–7 and 9 pass 5× in a row; property test: for ≥ 500 seeded action sequences the persisted state equals the pure reducer's state; leakage fitness test green; scripted load of 20 concurrent players locally gives p95 action latency < 150 ms (**estimate** target, recorded in `docs/evidence/`).
+
+#### M5e — Daily, streaks, results, history API · owner: builder
+
+- Tables `daily_progress`, `player_streak`. Finalisation hooks (ADR-0010 §5–§6), `GET /daily/today`, `GET /me/history` (cursor), `GET /me/stats` (reusing `packages/domain` stats), `GET /categories`, `POST /me/import` (ADR-0009 §6).
+- **Accept:** ADR-0010 test 8 (out-of-order finish, DST dates, gaps, imports ignored); unplayed difficulties are `null`, a played 0 is `0`; history pagination is stable under concurrent inserts; `/me/stats` equals `computeStats` over the same rounds; import re-scores from `input`, is idempotent, and never touches streaks or Daily attempts.
+
+#### M5f — Frontend on the API, import, e2e · owner: builder (Product Designer for import and error copy)
+
+- `ApiQuestionRepository` / `ApiProgressRepository` plus a `RoundGateway` seam in `hooks/game.ts` (local implementation wraps today's reducer so `VITE_DATA_SOURCE=local` keeps working). Server clock offset for the timer display, ordered action queue with idempotent retries, optimistic `nextPending` with reconciliation, "Checking…" chip state, `stale_position` handling.
+- In API mode the bundle excludes `packages/content`. One-time import prompt for prototype history. Error and offline states.
+- E2E suites run against web (4317) + API (4318) + Postgres; server time via the test clock, browser time via `page.clock`.
+- **Accept:** every existing e2e spec passes in API mode on mobile and desktop, 5×; API-mode build output contains none of a sample of canonical answers; reload mid-round resumes with the server's `endsAt`; dropped response + retry never double-scores; a second browser context replaying a finished Daily gets "already played"; import e2e from frozen v2 localStorage fixtures shows rounds labelled Imported and doesn't re-prompt; Lighthouse budgets still met. Then flip the default to `api`.
 
 Every new or changed test must pass 5 consecutive runs (`--repeat-each=5` for Playwright) before hand-off.
 
@@ -148,8 +201,8 @@ Every new or changed test must pass 5 consecutive runs (`--repeat-each=5` for Pl
 
 Use port **4317** for `vite preview`/e2e and **5317** for `vite dev`, to avoid clashing with other agents. Lighthouse is deliberately left out of `verify` for now. Add it as `verify:perf` once M2 is stable.
 
-## Later: backend seam (M5)
+## Backend seam (M5)
 
-Decided (PRD v1.1 §12.1): Node.js + TypeScript modular monolith with PostgreSQL, reusing `src/domain` on the server. Hosting is open.
+Decided (PRD v1.1 §12.1): Node.js + TypeScript modular monolith with PostgreSQL, reusing `src/domain` (as `packages/domain`) on the server. Hosting is open.
 
-`QuestionRepository` and `ProgressRepository` return Promises. The local implementations wrap bundled data and localStorage. An `ApiQuestionRepository` can be added later. The API should then serve questions **without answers** and score submissions server-side, which removes the answer-leakage risk (critique #12). Zod schemas become the API contract (exported to OpenAPI).
+`QuestionRepository` and `ProgressRepository` return Promises; the local implementations wrap bundled data and localStorage. M5f adds API implementations and a `RoundGateway` seam, because the server, not the browser, now runs the reducer. The API serves questions **without answers** until a round is finished and scores submissions server-side, which removes the answer-leakage risk (critique #12). Zod schemas in `packages/contracts` are the API contract, exported to OpenAPI. Details: [ADR-0008](adr/0008-backend-architecture.md), [ADR-0009](adr/0009-guest-identity-and-sessions.md), [ADR-0010](adr/0010-server-authoritative-rounds.md), [ADR-0011](adr/0011-data-model.md).
