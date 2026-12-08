@@ -164,14 +164,15 @@ test.describe('axe', () => {
   test('timer milestones and expiry are announced politely', async ({ page }) => {
     await openAt(page, DAY1, '/')
     await startUnlimited(page)
-    const live = page.locator('p.sr-only[role="status"]')
+    const live = page.locator('p.sr-only[role="status"]').first()
     await expect(live).toHaveAttribute('aria-live', 'polite')
     await page.clock.runFor(31_000)
     await expect(live).toHaveText('30 seconds left.')
     await page.clock.runFor(20_000)
     await expect(live).toHaveText('10 seconds left.')
     await page.clock.runFor(10_000)
-    await expect(live).toHaveText("Time's up.")
+    await expect(live).toHaveText('')
+    await expect(page.getByRole('heading', { name: "Time's up." })).toBeVisible()
   })
 
   test('respects reduced motion', async ({ page }) => {

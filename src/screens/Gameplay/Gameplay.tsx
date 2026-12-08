@@ -30,7 +30,7 @@ const TOTAL = QUESTIONS_PER_ROUND
 
 function milestone(remainingMs: number): string {
   const secs = Math.ceil(remainingMs / 1000)
-  if (secs <= 0) return "Time's up."
+  if (secs <= 0) return ''
   if (secs <= 5) return '5 seconds left.'
   if (secs <= 10) return '10 seconds left.'
   if (secs <= 30) return '30 seconds left.'
@@ -159,7 +159,10 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
   return (
     <div className={styles.layout}>
       <p className="sr-only" role="status" aria-live="polite">
-        {relaxed ? '' : expired ? "Time's up." : remaining === null ? '' : milestone(remaining)}
+        {relaxed || expired || remaining === null ? '' : milestone(remaining)}
+      </p>
+      <p className="sr-only" role="status" aria-live="polite">
+        {playing && shown ? `Question ${shownNumber} of ${TOTAL}: ${shown.prompt}` : ''}
       </p>
 
       <aside className={styles.rail}>

@@ -19,6 +19,7 @@ export function ProgressDots({ statuses, label, className }: Props) {
       aria-valuemin={1}
       aria-valuemax={statuses.length}
       aria-valuenow={current}
+      aria-valuetext={`${label}, ${current} of ${statuses.length}`}
     >
       {statuses.map((s, i) => (
         <span key={i} className={cx(styles.dot, styles[s])} />

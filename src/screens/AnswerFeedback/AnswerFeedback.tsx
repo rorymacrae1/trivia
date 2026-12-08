@@ -33,6 +33,12 @@ export function feedbackText(f: FeedbackVM): Text {
   }
 }
 
+function spoken(f: FeedbackVM | null): string {
+  if (f?.kind === 'hit')
+    return `Correct, number ${f.rank}, ${f.rank} ${f.rank === 1 ? 'point' : 'points'}.`
+  return ''
+}
+
 /** Always rendered so the live region exists before the first announcement. Reserves its height to avoid layout shift. */
 export function AnswerFeedback({
   feedback,
@@ -47,9 +53,10 @@ export function AnswerFeedback({
     <div className={styles.slot} role="status" aria-live="polite">
       {text ? (
         <div className={styles.item} key={`${token}-${feedback?.kind}-${text.chip}`}>
-          <Chip tone={text.tone} className={styles.chip}>
+          <Chip tone={text.tone} className={styles.chip} aria-hidden={feedback?.kind === 'hit'}>
             {text.chip}
           </Chip>
+          <span className="sr-only">{spoken(feedback)}</span>
           {text.detail ? <span className={styles.detail}>{text.detail}</span> : null}
         </div>
       ) : null}

@@ -6,7 +6,6 @@ const CURRENT_VERSION = 1
 /** One migration per stored version: `migrations[v]` turns v-data into (v+1)-data. */
 export type Migrations = Record<number, (data: unknown) => unknown>
 
-const memory = new Map<string, string>()
 let persistent = true
 const listeners = new Set<() => void>()
 
@@ -30,41 +29,42 @@ function markUnavailable() {
   }
 }
 
+// null marks a key removed while localStorage was unwritable.
+const memory = new Map<string, string | null>()
+
 function rawGet(key: string): string | null {
-  if (persistent) {
-    try {
-      return window.localStorage.getItem(key)
-    } catch {
-      markUnavailable()
-    }
+  if (memory.has(key)) return memory.get(key) ?? null
+  try {
+    return window.localStorage.getItem(key)
+  } catch {
+    markUnavailable()
+    return null
   }
-  return memory.get(key) ?? null
 }
 
 function rawSet(key: string, value: string): void {
-  if (persistent) {
-    try {
-      window.localStorage.setItem(key, value)
-      return
-    } catch {
-      markUnavailable()
-    }
+  try {
+    window.localStorage.setItem(key, value)
+    memory.delete(key)
+  } catch {
+    markUnavailable()
+    memory.set(key, value)
   }
-  memory.set(key, value)
 }
 
 function rawRemove(key: string): void {
-  memory.delete(key)
   try {
     window.localStorage.removeItem(key)
+    memory.delete(key)
   } catch {
     markUnavailable()
+    memory.set(key, null)
   }
 }
 
 function backup(key: string, raw: string) {
   try {
-    rawSet(`t10:corrupt:${key}:${Date.now()}`, raw)
+    rawSet(`t10:corrupt:${key}`, raw)
   } catch {
     // Backup is best effort.
   }
@@ -93,7 +93,10 @@ export function readKey<S extends z.ZodType>(
     }
     let version = parsed.v
     let data: unknown = parsed.data
-    if (version > CURRENT_VERSION) throw new Error('newer version')
+    if (version > CURRENT_VERSION) {
+      console.warn(`Ignoring ${key}: saved by a newer version`)
+      return fallback
+    }
     while (version < CURRENT_VERSION) {
       const migrate = migrations[version]
       if (!migrate) throw new Error(`no migration from v${version}`)

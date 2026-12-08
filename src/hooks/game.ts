@@ -92,7 +92,6 @@ export async function inspectRound(s: AppServices, roundId: string): Promise<Rou
   if (active?.mode === 'daily') return { kind: 'blocked', resumeId: active.roundId }
   const previous = DAILY_ORDER[DAILY_ORDER.indexOf(difficulty) - 1]
   if (previous && !done[previous]) return { kind: 'locked', previous }
-  if (active) await s.progress.clearActive()
   return { kind: 'ready' }
 }
 
@@ -110,6 +109,7 @@ export async function startRound(
   const status = await inspectRound(s, roundId)
   if (status.kind === 'resume') return true
   if (status.kind !== 'ready') return false
+  await s.progress.clearActive()
   const meta = parseRoundId(roundId)
   if (!meta.difficulty) return false
   const now = s.clock.now()

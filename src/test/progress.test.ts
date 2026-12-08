@@ -53,7 +53,6 @@ describe('corrupt storage recovery', () => {
     ['not json', '{{{'],
     ['wrong envelope', JSON.stringify({ hello: 1 })],
     ['envelope without data', JSON.stringify({ v: 1 })],
-    ['newer version', JSON.stringify({ v: 99, data: [] })],
     ['unknown older version', JSON.stringify({ v: 0, data: [] })],
     ['wrong shape', JSON.stringify({ v: 1, data: { nope: true } })],
     ['null payload', 'null'],
@@ -63,6 +62,14 @@ describe('corrupt storage recovery', () => {
     expect(window.localStorage.getItem(ns('history'))).toBeNull()
     expect(backups()).toHaveLength(1)
     expect(window.localStorage.getItem(backups()[0] as string)).toBe(raw)
+  })
+
+  it('newer version: falls back but leaves the saved data untouched', () => {
+    const raw = JSON.stringify({ v: 99, data: [] })
+    window.localStorage.setItem(ns('history'), raw)
+    expect(readKey('history', historySchema, [])).toEqual([])
+    expect(window.localStorage.getItem(ns('history'))).toBe(raw)
+    expect(backups()).toHaveLength(0)
   })
 
   it('resets only the broken key', async () => {

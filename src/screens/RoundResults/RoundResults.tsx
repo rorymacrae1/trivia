@@ -7,6 +7,7 @@ import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { difficultyLabel, parseRoundId } from '../../lib/roundId'
+import { useEffect, useRef } from 'react'
 import { useParams } from 'react-router'
 import styles from './RoundResults.module.css'
 
@@ -46,12 +47,18 @@ export function RoundResults() {
   const app = useApp()
   const meta = parseRoundId(roundId)
   useDocumentTitle('Round results · Top 10 Trivia')
+  const heading = useRef<HTMLHeadingElement>(null)
   const loaded = useAsync(async () => {
     const result = await app.progress.getLatestResult(roundId)
     if (!result) return null
     const questions = await app.questions.getQuestions(result.questionIds)
     return { result, questions }
   }, roundId)
+
+  const ready = Boolean(loaded.data)
+  useEffect(() => {
+    if (ready) heading.current?.focus({ preventScroll: true })
+  }, [ready])
 
   if (!meta.valid || loaded.data === null) {
     return (
@@ -71,7 +78,7 @@ export function RoundResults() {
     <div className={styles.page}>
       <header className={styles.summary}>
         <p className={styles.eyebrow}>{meta.eyebrow}</p>
-        <h1 className={styles.score}>
+        <h1 className={styles.score} ref={heading} tabIndex={-1}>
           {result.score} / {result.maxScore}
         </h1>
         <p className={styles.sub}>{headline(result.score)}</p>
