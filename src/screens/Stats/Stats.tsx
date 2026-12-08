@@ -3,8 +3,9 @@ import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
+import { RoundHistoryList } from '../../components/RoundHistoryList'
 import { categories, DIFFICULTIES } from '../../data/categories'
-import { computeStats, durationFor } from '../../domain'
+import { buildRoundHistory, computeStats, durationFor } from '../../domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -12,6 +13,8 @@ import { useStorageTick, useToday } from '../../hooks/useToday'
 import { formatDuration } from '../../lib/format'
 import { difficultyLabel } from '../../lib/roundId'
 import styles from './Stats.module.css'
+
+const HISTORY_PREVIEW = 10
 
 interface BarRow {
   label: string
@@ -40,6 +43,7 @@ export function Stats() {
   const today = useToday()
   const tick = useStorageTick()
   const [confirming, setConfirming] = useState(false)
+  const [showAll, setShowAll] = useState(false)
   const loaded = useAsync(async () => {
     const history = await app.progress.getHistory()
     const ids = [...new Set(history.flatMap((r) => r.questionIds))]
@@ -51,11 +55,12 @@ export function Stats() {
     return {
       stats: computeStats(history, today, (id) => category.get(id), playedDays),
       completedDays,
+      entries: buildRoundHistory(history, daily),
     }
   }, `${today}|${tick}`)
 
   if (!loaded.data) return null
-  const { stats, completedDays } = loaded.data
+  const { stats, completedDays, entries } = loaded.data
 
   if (stats.rounds === 0) {
     return (
@@ -143,6 +148,18 @@ export function Stats() {
           </Card>
         </section>
       ) : null}
+
+      <section className={styles.section} aria-labelledby="history">
+        <h2 id="history" className={styles.h2}>
+          Round history
+        </h2>
+        <RoundHistoryList entries={showAll ? entries : entries.slice(0, HISTORY_PREVIEW)} />
+        {entries.length > HISTORY_PREVIEW && !showAll ? (
+          <Button variant="secondary" onClick={() => setShowAll(true)}>
+            Show all {entries.length} rounds
+          </Button>
+        ) : null}
+      </section>
 
       <footer className={styles.foot}>
         <p className={styles.note}>Stats live on this device only.</p>

@@ -1,10 +1,11 @@
 import { Link } from 'react-router'
 import { Card } from '../../components/Card'
+import { DailyScores } from '../../components/DailyScores'
 import { LinkButton } from '../../components/Button'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { DIFFICULTIES } from '../../data/categories'
-import { computeDailyStats, durationFor } from '../../domain'
+import { computeDailyStats, durationFor, formatDailyTotal, summarizeDaily } from '../../domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useStorageTick, useToday } from '../../hooks/useToday'
@@ -41,8 +42,9 @@ export function Home() {
     return { done, streak: computeDailyStats(played, dailyDate).currentStreak }
   }, `${dailyDate}|${tick}`).data
   const streak = data?.streak ?? 0
-  const done = DIFFICULTIES.filter((d) => data?.done[d]).length
-  const total = DIFFICULTIES.reduce((sum, d) => sum + (data?.done[d]?.score ?? 0), 0)
+  const daily = summarizeDaily(data?.done ?? {})
+  const done = daily.played
+  const total = daily.total
   const state = done === 0 ? 'fresh' : done === 3 ? 'done' : 'progress'
   const nextIndex = DIFFICULTIES.findIndex((d) => !data?.done[d])
   const nextUp = difficultyLabel(DIFFICULTIES[nextIndex] ?? 'hard')
@@ -101,6 +103,8 @@ export function Home() {
             <>
               <p className={styles.dailyMain}>{done} of 3 rounds done</p>
               <p className={styles.dailyNote}>Next up: {nextUp}</p>
+              <p className={styles.dailyNote}>{formatDailyTotal(total, done)}</p>
+              <DailyScores daily={daily} />
             </>
           ) : (
             <>
@@ -108,6 +112,7 @@ export function Home() {
               <Link to={`/daily/${dailyDate}/summary`} className={styles.dailyLink}>
                 View summary
               </Link>
+              <DailyScores daily={daily} />
             </>
           )}
           {state === 'done' ? null : (

@@ -6,6 +6,8 @@ const paths: Record<string, string> = {
   back: 'M15 5l-7 7 7 7',
   check: 'M5 12.5l4.5 4.5L19 7.500',
   lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
+  close: 'M6 6l12 12M18 6L6 18',
+  skip: 'M5 12h14M13 6l6 6-6 6',
   help: 'M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .900-1 1.700M12 17v.5',
 }
 

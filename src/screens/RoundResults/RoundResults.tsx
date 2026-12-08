@@ -2,10 +2,11 @@ import { LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { RankBadge } from '../../components/RankBadge'
+import { ResultBreakdown } from '../../components/ResultBreakdown'
+import { ShareAction } from '../../components/ShareAction'
 import { DIFFICULTIES } from '../../data/categories'
 import type { AnswerRecord, Question } from '../../domain'
-import { timeUsedMs } from '../../domain'
-import { formatDuration } from '../../lib/format'
+import { buildShareText } from '../../domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -80,7 +81,11 @@ export function RoundResults() {
   const { result, questions, nextDaily } = loaded.data
   const byId = new Map<string, Question>(questions.map((q) => [q.id, q]))
   const relaxedParam = result.timing === 'relaxed' ? '?relaxed=1' : ''
-  const used = timeUsedMs(result)
+  const shareText = buildShareText({
+    kind: meta.mode === 'daily' ? 'daily-round' : 'unlimited-round',
+    result,
+    url: window.location.origin,
+  })
 
   return (
     <div className={styles.page}>
@@ -90,12 +95,7 @@ export function RoundResults() {
           {result.score} / {result.maxScore}
         </h1>
         <p className={styles.sub}>{headline(result.score)}</p>
-        {used !== null && result.durationMs !== null ? (
-          <p className={styles.sub}>
-            {formatDuration(used)} used of {formatDuration(result.durationMs)} ·{' '}
-            {formatDuration(result.durationMs - used)} left
-          </p>
-        ) : null}
+        <ResultBreakdown result={result} />
         <div className={styles.actions}>
           {meta.mode === 'daily' && result.dateKey !== today ? (
             <LinkButton to="/daily" size="lg">
@@ -121,6 +121,12 @@ export function RoundResults() {
               </LinkButton>
             </>
           )}
+          <ShareAction
+            text={shareText}
+            title={meta.mode === 'daily' ? 'Top 10 Trivia Daily' : 'Top 10 Trivia'}
+            revealOnFailure
+            variant="secondary"
+          />
         </div>
       </header>
 

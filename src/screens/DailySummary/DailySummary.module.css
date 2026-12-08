@@ -12,11 +12,28 @@
 }
 
 .total {
-  margin-top: var(--s-3);
   color: var(--gold-500);
   font: 900 clamp(4rem, 20vw, 5.5rem) / 0.95 var(--font-display);
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
+}
+
+.totalRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+
+.played {
+  color: var(--text-muted);
+  font: 700 var(--fs-lg) / 1.2 var(--font-body);
+}
+
+.unplayed {
+  color: var(--text-muted);
+  font-weight: 700;
 }
 
 .streak {

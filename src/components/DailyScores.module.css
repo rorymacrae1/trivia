@@ -1,0 +1,30 @@
+.list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--border);
+}
+
+.name {
+  font-weight: 700;
+}
+
+.score {
+  font: 800 var(--fs-base) / 1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.none {
+  color: var(--text-muted);
+  font-weight: 600;
+}

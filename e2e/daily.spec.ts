@@ -180,7 +180,7 @@ test.describe('Daily share', () => {
     await finishAll(page)
     const text = (await page.getByLabel('Share text preview').textContent()) ?? ''
     expect(text).toContain('Top 10 Trivia · Daily · 8 Dec 2026')
-    expect(text).toContain('Total 24 / 180 · 4:30 · 1-day streak')
+    expect(text).toContain('Total 24 / 180 · 3 of 3 played · 1-day streak')
     expect(text).toMatch(/Easy\s+21 \/ 60\s+▮▮▮▮▮▮/)
     expect(text).toMatch(/Hard\s+0 \/ 60\s+▯▯▯▯▯▯/)
 

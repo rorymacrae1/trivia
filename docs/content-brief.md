@@ -278,13 +278,13 @@ Templates:
 - Prompt: `Name one of the 10 {largest / highest / longest / most ...} {things}.`
 - `rankHint`: `Ranked by {metric}, {direction} first. #10 scores 10.` It always names the metric and direction, never a date order. Example: `Ranked by total area, largest first. #10 scores 10.`
 
-| Do                                                                | Don't                                                               |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `Name one of the 10 highest-grossing Pixar films worldwide.`      | `Name Pixar's first 10 feature films.` (chronology, a set of ten)   |
-| State the metric and direction in `rankHint`.                     | Reveal which answer is #10, or hint at it ("the smallest of them"). |
-| Ask for one answer.                                               | Use list phrasing: "list", "in order", "all of", "top 10 of".       |
-| End the prompt with a full stop, in one sentence.                 | Use a year range ("2010 to 2019") or "first N" in the prompt.       |
-| Put the data year in the prompt and in `ranking.rankingEffectiveDate` and methodology. | Leave the metric or year out of the methodology.               |
+| Do                                                                                     | Don't                                                               |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `Name one of the 10 highest-grossing Pixar films worldwide.`                           | `Name Pixar's first 10 feature films.` (chronology, a set of ten)   |
+| State the metric and direction in `rankHint`.                                          | Reveal which answer is #10, or hint at it ("the smallest of them"). |
+| Ask for one answer.                                                                    | Use list phrasing: "list", "in order", "all of", "top 10 of".       |
+| End the prompt with a full stop, in one sentence.                                      | Use a year range ("2010 to 2019") or "first N" in the prompt.       |
+| Put the data year in the prompt and in `ranking.rankingEffectiveDate` and methodology. | Leave the metric or year out of the methodology.                    |
 
 ### Quality bar
 
@@ -296,26 +296,26 @@ Each question scores /10 (see the ADR-0001 addendum): clear prompt, defined meth
 
 Coverage:
 
-| Id                                           | Category  | Difficulty | Metric (data year)                 | `rankHint`                                                      |
-| -------------------------------------------- | --------- | ---------- | ---------------------------------- | --------------------------------------------------------------- |
-| geo-us-states-by-total-area                  | geography | easy       | Total area (2010)                  | Ranked by total area, largest first. #10 scores 10.             |
-| geo-largest-countries-by-area                | geography | easy       | Total area (2024)                  | Ranked by total area, largest first. #10 scores 10.             |
-| sci-largest-solar-system-bodies-by-diameter  | science   | easy       | Mean diameter (2024)               | Ranked by mean diameter, largest first. #10 scores 10.          |
-| hist-longest-lived-us-presidents             | history   | easy       | Age at death (2024)                | Ranked by age at death, oldest first. #10 scores 10.            |
-| film-highest-grossing-films-worldwide        | film      | easy       | Worldwide box office (2024)        | Ranked by worldwide box office, highest first. #10 scores 10.   |
-| sport-paris-2024-total-medals-by-country     | sport     | easy       | Total medals won (2024)            | Ranked by total medals won, most first. #10 scores 10.          |
-| geo-highest-mountains-by-elevation           | geography | medium     | Elevation (2020)                   | Ranked by elevation, highest first. #10 scores 10.              |
-| geo-most-populous-countries                  | geography | medium     | Population (2023)                  | Ranked by population, largest first. #10 scores 10.             |
-| sci-most-abundant-elements-in-earths-crust   | science   | medium     | Crustal abundance (2024)           | Ranked by crustal abundance, most abundant first. #10 scores 10. |
-| hist-largest-us-cities-by-population-1900   | history   | medium     | Population (1900)                  | Ranked by 1900 population, largest first. #10 scores 10.        |
-| film-pixar-highest-grossing-films-worldwide  | film      | medium     | Worldwide box office (2024)        | Ranked by worldwide box office, highest first. #10 scores 10.   |
-| sport-nba-career-points-leaders              | sport     | medium     | Career points (2024)               | Ranked by career points, most first. #10 scores 10.             |
-| geo-largest-islands-by-area                  | geography | hard       | Island area (2024)                 | Ranked by island area, largest first. #10 scores 10.            |
-| geo-longest-coastlines-by-country            | geography | hard       | Coastline length (2024)            | Ranked by coastline length, longest first. #10 scores 10.       |
-| sci-largest-moons-by-diameter                | science   | hard       | Mean diameter (2024)               | Ranked by mean diameter, largest first. #10 scores 10.          |
-| nature-largest-lakes-by-surface-area         | nature    | hard       | Surface area (2024)                | Ranked by surface area, largest first. #10 scores 10.           |
-| nature-longest-rivers-by-length              | nature    | hard       | River length (2024)                | Ranked by length, longest first. #10 scores 10.                 |
-| sport-mlb-career-home-run-leaders            | sport     | hard       | Career home runs (2024)            | Ranked by career home runs, most first. #10 scores 10.          |
+| Id                                          | Category  | Difficulty | Metric (data year)          | `rankHint`                                                       |
+| ------------------------------------------- | --------- | ---------- | --------------------------- | ---------------------------------------------------------------- |
+| geo-us-states-by-total-area                 | geography | easy       | Total area (2010)           | Ranked by total area, largest first. #10 scores 10.              |
+| geo-largest-countries-by-area               | geography | easy       | Total area (2024)           | Ranked by total area, largest first. #10 scores 10.              |
+| sci-largest-solar-system-bodies-by-diameter | science   | easy       | Mean diameter (2024)        | Ranked by mean diameter, largest first. #10 scores 10.           |
+| hist-longest-lived-us-presidents            | history   | easy       | Age at death (2024)         | Ranked by age at death, oldest first. #10 scores 10.             |
+| film-highest-grossing-films-worldwide       | film      | easy       | Worldwide box office (2024) | Ranked by worldwide box office, highest first. #10 scores 10.    |
+| sport-paris-2024-total-medals-by-country    | sport     | easy       | Total medals won (2024)     | Ranked by total medals won, most first. #10 scores 10.           |
+| geo-highest-mountains-by-elevation          | geography | medium     | Elevation (2020)            | Ranked by elevation, highest first. #10 scores 10.               |
+| geo-most-populous-countries                 | geography | medium     | Population (2023)           | Ranked by population, largest first. #10 scores 10.              |
+| sci-most-abundant-elements-in-earths-crust  | science   | medium     | Crustal abundance (2024)    | Ranked by crustal abundance, most abundant first. #10 scores 10. |
+| hist-largest-us-cities-by-population-1900   | history   | medium     | Population (1900)           | Ranked by 1900 population, largest first. #10 scores 10.         |
+| film-pixar-highest-grossing-films-worldwide | film      | medium     | Worldwide box office (2024) | Ranked by worldwide box office, highest first. #10 scores 10.    |
+| sport-nba-career-points-leaders             | sport     | medium     | Career points (2024)        | Ranked by career points, most first. #10 scores 10.              |
+| geo-largest-islands-by-area                 | geography | hard       | Island area (2024)          | Ranked by island area, largest first. #10 scores 10.             |
+| geo-longest-coastlines-by-country           | geography | hard       | Coastline length (2024)     | Ranked by coastline length, longest first. #10 scores 10.        |
+| sci-largest-moons-by-diameter               | science   | hard       | Mean diameter (2024)        | Ranked by mean diameter, largest first. #10 scores 10.           |
+| nature-largest-lakes-by-surface-area        | nature    | hard       | Surface area (2024)         | Ranked by surface area, largest first. #10 scores 10.            |
+| nature-longest-rivers-by-length             | nature    | hard       | River length (2024)         | Ranked by length, longest first. #10 scores 10.                  |
+| sport-mlb-career-home-run-leaders           | sport     | hard       | Career home runs (2024)     | Ranked by career home runs, most first. #10 scores 10.           |
 
 All values are rounded and unverified. See `docs/data-notes.md` for the uncertain items.
 
