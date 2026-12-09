@@ -8,10 +8,15 @@
   },
   "workspaces": [
     "apps/web",
+    "apps/api",
     "packages/*"
   ],
   "scripts": {
     "dev": "npm run dev -w @t10/web",
+    "dev:api": "npm run dev -w @t10/api",
+    "test:api": "npm run test:unit -w @t10/api",
+    "openapi:generate": "npm run openapi:generate -w @t10/api",
+    "openapi:check": "npm run openapi:check -w @t10/api",
     "typecheck": "tsc -b",
     "lint": "eslint . --max-warnings=0",
     "test:unit": "npm run test:unit -ws --if-present",

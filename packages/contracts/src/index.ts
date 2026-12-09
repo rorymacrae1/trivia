@@ -14,8 +14,28 @@ export type Problem = z.infer<typeof Problem>
 export const HealthResponse = z.object({ status: z.literal('ok') })
 export type HealthResponse = z.infer<typeof HealthResponse>
 
+// `not_configured` until the database is wired (M5a step 3); `migrations` arrives with it.
 export const ReadyResponse = z.object({
   status: z.literal('ready'),
-  migrations: z.object({ applied: z.number().int(), expected: z.number().int() }),
+  checks: z.object({
+    database: z.object({
+      status: z.enum(['ok', 'not_configured']),
+      migrations: z.object({ applied: z.number().int(), expected: z.number().int() }).optional(),
+    }),
+  }),
 })
 export type ReadyResponse = z.infer<typeof ReadyResponse>
+
+/** Test-only server clock control (ADR-0008 §6). Never registered when NODE_ENV=production. */
+export const TestClockRequest = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('set'), now: z.iso.datetime({ offset: true }) }),
+  z.object({ action: z.literal('advance'), ms: z.number().int().min(0) }),
+  z.object({ action: z.literal('reset') }),
+])
+export type TestClockRequest = z.infer<typeof TestClockRequest>
+
+export const TestClockResponse = z.object({
+  now: z.iso.datetime(),
+  frozen: z.boolean(),
+})
+export type TestClockResponse = z.infer<typeof TestClockResponse>

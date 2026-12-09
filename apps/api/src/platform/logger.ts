@@ -1,0 +1,26 @@
+import type { FastifyServerOptions } from 'fastify'
+import type { Config } from './config'
+
+export interface LogStream {
+  write(msg: string): void
+}
+
+// ADR-0008 §5: never log session credentials or answer text.
+export const REDACT_PATHS = [
+  'req.headers.cookie',
+  'req.headers.authorization',
+  'res.headers["set-cookie"]',
+  'headers.cookie',
+  'headers.authorization',
+  'headers["set-cookie"]',
+  'req.body.text',
+  'body.text',
+]
+
+export function loggerOptions(config: Config, stream?: LogStream): FastifyServerOptions['logger'] {
+  return {
+    level: config.LOG_LEVEL,
+    redact: { paths: REDACT_PATHS, censor: '[redacted]' },
+    ...(stream ? { stream } : {}),
+  }
+}

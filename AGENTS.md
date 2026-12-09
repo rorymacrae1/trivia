@@ -5,6 +5,7 @@ Read first: [docs/plan.md](docs/plan.md), [docs/adr/](docs/adr/), [docs/brief-cr
 
 ## Layout (npm workspaces, ADR-0008 §1)
 - `apps/web`: the SPA (`@t10/web`). Paths below starting `src/` are relative to it. Host root directory is `apps/web`.
+- `apps/api` (`@t10/api`): Fastify + Zod API skeleton (ADR-0008). Imports `@t10/domain` and `@t10/contracts` only. Env in `apps/api/.env.example`.
 - `packages/domain` (`@t10/domain`), `packages/content` (`@t10/content`: seed, categories, schedule, content-lint, scripts), `packages/contracts` (`@t10/contracts`).
 - Root: `e2e/`, `playwright.config.ts`, `eslint.config.js`, `tsconfig.json` (project references). Run all commands from the root.
 
@@ -15,6 +16,9 @@ Read first: [docs/plan.md](docs/plan.md), [docs/adr/](docs/adr/), [docs/brief-cr
 | Command | What it does |
 |---|---|
 | `npm run dev` | Vite dev server on **port 5317** (`--strictPort`) |
+| `npm run dev:api` | API dev server on **port 5318** (e2e uses **4318**) |
+| `npm run test:api` | API tests (Fastify `inject`; also part of `test:unit`) |
+| `npm run openapi:generate` / `openapi:check` | Write / drift-check `packages/contracts/openapi.json` |
 | `npm run typecheck` | `tsc -b` |
 | `npm run lint` | ESLint, zero warnings |
 | `npm run test:unit` | Vitest (unit + component) |
@@ -44,5 +48,5 @@ New or changed tests must pass 5 runs in a row (`npx playwright test --repeat-ea
 - Adding a category = an entry in `packages/content/src/categories.ts` + its questions appended to `packages/content/src/questions.seed.json` (validated by the Zod schema and content-lint). Nothing else should need to change.
 
 ## Agent etiquette
-- Don't commit or push. Stop any server you start. Only use ports 5317 / 4317.
+- Don't commit or push. Stop any server you start. Only use ports 5317 / 4317 (web) and 5318 / 4318 (api).
 - Don't run destructive git or filesystem commands without confirmation.
