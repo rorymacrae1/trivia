@@ -11,11 +11,13 @@
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
+    "content:import": "tsx --env-file-if-exists=.env scripts/content-import.ts",
     "openapi:generate": "tsx scripts/openapi.ts",
     "openapi:check": "tsx scripts/openapi.ts --check"
   },
   "dependencies": {
     "@fastify/swagger": "^9.9.6",
+    "@t10/content": "*",
     "@t10/contracts": "*",
     "@t10/domain": "*",
     "drizzle-orm": "^0.45.4",

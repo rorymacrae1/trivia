@@ -1,4 +1,6 @@
 import type { TestProject } from 'vitest/node'
+import { randomUUID } from 'node:crypto'
+import pg from 'pg'
 import { getContainerRuntimeClient } from 'testcontainers'
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql'
 import { runMigrations } from '../../src/platform/migrate'
@@ -14,6 +16,23 @@ declare module 'vitest' {
 
 /** One container per run, migrated once (ADR-0008 §6). Set REQUIRE_DOCKER=1 (CI) to fail instead of skip. */
 export default async function setup(project: TestProject): Promise<(() => Promise<void>) | undefined> {
+  // Escape hatch for machines without Docker: a throwaway Postgres server (superuser URL). Never used in CI.
+  const external = process.env.INTEGRATION_DATABASE_URL
+  if (external) {
+    const name = `t10_it_${randomUUID().replaceAll('-', '')}`
+    const admin = new pg.Client({ connectionString: external })
+    await admin.connect()
+    await admin.query(`create database ${name}`)
+    const url = new URL(external)
+    url.pathname = `/${name}`
+    await runMigrations(url.toString())
+    project.provide('databaseUrl', url.toString())
+    return async () => {
+      await admin.query(`drop database ${name} with (force)`)
+      await admin.end()
+    }
+  }
+
   try {
     await getContainerRuntimeClient()
   } catch (err) {
