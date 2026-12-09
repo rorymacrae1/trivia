@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
 import { bank } from './fixtures'
 
 const run = (file: string, ...args: string[]) =>
-  spawnSync(process.execPath, ['scripts/generate-daily-schedule.mjs', '--file', file, ...args], {
+  spawnSync(process.execPath, ['packages/content/scripts/generate-daily-schedule.mjs', '--file', file, ...args], {
     encoding: 'utf8',
   })
 

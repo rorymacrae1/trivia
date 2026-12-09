@@ -5,20 +5,47 @@ import jsxA11y from 'eslint-plugin-jsx-a11y'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
-const ui = ['react', 'react-dom', 'react-router', 'react-router/*']
+const WEB = 'apps/web/src'
+const API = 'apps/api/src'
 
-// Layering from docs/plan.md: screens -> components/hooks/app; hooks -> domain/data; domain -> nothing.
-const layer = (files, patterns, message) => ({
+// Boundaries: docs/plan.md layering and ADR-0008 §1. Flat config replaces (not merges) a rule's
+// options per file, so each group lists every pattern that applies to its files.
+const restrict = (files, patterns, ignores = []) => ({
   files,
-  rules: {
-    'no-restricted-imports': ['error', { patterns: [{ group: patterns, message }] }],
-  },
+  ignores,
+  rules: { '@typescript-eslint/no-restricted-imports': ['error', { patterns }] },
 })
+const ban = (group, message) => ({ group, message })
+
+const noApps = ban(['@t10/web', '@t10/web/*', '@t10/api', '@t10/api/*', '**/apps/**'], 'packages never import apps.')
+const noContentInWeb = ban(
+  ['@t10/content', '@t10/content/*', '**/packages/content/**'],
+  'apps/web imports packages/content only in src/data and src/mocks (the local data seam). Answers must not ship in the API-mode bundle (ADR-0008 §1, ADR-0010).',
+)
+const noApiInWeb = ban(['@t10/api', '@t10/api/*', '**/apps/api/**'], 'apps/web never imports apps/api.')
+const webBase = [noContentInWeb, noApiInWeb]
+const apiBase = [
+  ban(
+    ['@t10/web', '@t10/web/*', '**/apps/web/**', 'react', 'react-dom', 'react-router'],
+    'apps/api never imports the SPA.',
+  ),
+  ban(
+    ['@t10/content', '@t10/content/*', '**/packages/content/**'],
+    'apps/api imports packages/content only from import scripts (ADR-0008 §1).',
+  ),
+]
 
 export default defineConfig([
-  globalIgnores(['dist', 'node_modules', 'playwright-report', 'test-results', 'docs']),
+  globalIgnores([
+    '**/dist',
+    '**/node_modules',
+    'playwright-report',
+    'test-results',
+    'docs',
+    '**/__lint-fixtures__',
+  ]),
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: [`${WEB}/**/*.{ts,tsx}`],
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
@@ -28,32 +55,93 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['*.config.{ts,js}', 'scripts/**/*.{js,mjs,ts}', 'e2e/**/*.ts'],
+    files: ['packages/*/src/**/*.ts', 'packages/*/test/**/*.ts'],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+  },
+  {
+    files: ['packages/*/test/**/*.ts'],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: [
+      '**/*.config.{ts,js}',
+      'scripts/**/*.{js,mjs,ts}',
+      'packages/*/scripts/**/*.{js,mjs,ts}',
+      'e2e/**/*.ts',
+    ],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
-  layer(
-    ['src/domain/**'],
+  {
+    files: ['apps/api/**/*.ts'],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+    languageOptions: { globals: globals.node },
+  },
+
+  // packages/domain -> zod only.
+  restrict(
+    ['packages/domain/src/**'],
     [
-      ...ui,
-      '**/components/**',
-      '**/screens/**',
-      '**/hooks/**',
-      '**/app/**',
-      '**/data/**',
-      '**/storage/**',
+      { regex: '^(?!zod$|\\.)', message: 'packages/domain imports only zod and its own files.' },
+      ban(
+        ['**/components/**', '**/screens/**', '**/hooks/**', '**/data/**', '**/storage/**'],
+        'domain is pure TypeScript and imports nothing from the UI, data or storage layers.',
+      ),
+      noApps,
     ],
-    'domain is pure TypeScript and imports nothing from the UI, data or storage layers.',
   ),
-  layer(
-    ['src/hooks/**'],
-    ['**/screens/**', '**/components/**', '**/app/**'],
-    'hooks must not import UI layers.',
+  // packages/contracts -> zod, domain (types only).
+  restrict(
+    ['packages/contracts/src/**'],
+    [
+      {
+        regex: '^(?!zod$|@t10/domain(/|$)|\\.)',
+        message: 'packages/contracts imports only zod and @t10/domain types.',
+      },
+      { ...ban(['@t10/domain', '@t10/domain/*'], 'contracts import domain types only.'), allowTypeImports: true },
+      noApps,
+    ],
   ),
-  layer(
-    ['src/components/**'],
-    ['**/screens/**', '**/app/**'],
-    'components must not import screens or app.',
+  // packages/content -> domain.
+  restrict(
+    ['packages/content/src/**', 'packages/content/test/**'],
+    [
+      ban(['@t10/contracts', '@t10/contracts/*', 'react', 'react-dom'], 'packages/content imports only domain.'),
+      noApps,
+    ],
   ),
-  layer(['src/screens/**'], ['**/storage/**'], 'screens use repositories, never storage directly.'),
+
+  // apps/web: plan.md layering, plus no content outside the local data seam.
+  restrict([`${WEB}/**`], webBase, [
+    `${WEB}/data/**`,
+    `${WEB}/mocks/**`,
+    `${WEB}/test/**`,
+    `${WEB}/hooks/**`,
+    `${WEB}/components/**`,
+    `${WEB}/screens/**`,
+  ]),
+  restrict([`${WEB}/data/**`, `${WEB}/mocks/**`, `${WEB}/test/**`], [noApiInWeb]),
+  restrict(
+    [`${WEB}/hooks/**`],
+    [ban(['**/screens/**', '**/components/**', '**/app/**'], 'hooks must not import UI layers.'), ...webBase],
+  ),
+  restrict(
+    [`${WEB}/components/**`],
+    [ban(['**/screens/**', '**/app/**'], 'components must not import screens or app.'), ...webBase],
+  ),
+  restrict(
+    [`${WEB}/screens/**`],
+    [ban(['**/storage/**'], 'screens use repositories, never storage directly.'), ...webBase],
+  ),
+
+  // apps/api: domain + contracts; modules talk only through each other's index.ts (ADR-0008 §2).
+  restrict([`${API}/**`], apiBase, [`${API}/modules/**`, `${API}/platform/**`]),
+  restrict([`${API}/platform/**`], [ban(['**/modules/**'], 'platform must not depend on modules.'), ...apiBase]),
+  restrict(
+    [`${API}/modules/**`],
+    [
+      ban(['../*/*', '!../*/index', '!../*/index.ts'], 'modules import other modules only via their index.ts.'),
+      ...apiBase,
+    ],
+  ),
 ])

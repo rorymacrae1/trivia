@@ -19,7 +19,7 @@ export interface SeedQuestion {
 }
 
 export const bank: SeedQuestion[] = JSON.parse(
-  readFileSync(fileURLToPath(new URL('../src/data/questions.seed.json', import.meta.url)), 'utf8'),
+  readFileSync(fileURLToPath(new URL('../packages/content/src/questions.seed.json', import.meta.url)), 'utf8'),
 )
 
 export const DAY1 = Date.parse('2026-12-08T09:00:00Z')

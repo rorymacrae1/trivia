@@ -13,7 +13,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run preview',
+    command: 'npm run preview -w @t10/web',
     url: 'http://localhost:4317',
     reuseExistingServer: false,
   },

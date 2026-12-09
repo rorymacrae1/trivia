@@ -3,6 +3,11 @@
 Front-end-only prototype: React + TypeScript + Vite, mock data, localStorage. No backend.
 Read first: [docs/plan.md](docs/plan.md), [docs/adr/](docs/adr/), [docs/brief-critique.md](docs/brief-critique.md).
 
+## Layout (npm workspaces, ADR-0008 §1)
+- `apps/web`: the SPA (`@t10/web`). Paths below starting `src/` are relative to it. Host root directory is `apps/web`.
+- `packages/domain` (`@t10/domain`), `packages/content` (`@t10/content`: seed, categories, schedule, content-lint, scripts), `packages/contracts` (`@t10/contracts`).
+- Root: `e2e/`, `playwright.config.ts`, `eslint.config.js`, `tsconfig.json` (project references). Run all commands from the root.
+
 ## Runtime
 - Node 22 LTS (pin in `.nvmrc` and `package.json#engines`). Use `npm` (commit `package-lock.json`).
 
@@ -21,7 +26,7 @@ Read first: [docs/plan.md](docs/plan.md), [docs/adr/](docs/adr/), [docs/brief-cr
 New or changed tests must pass 5 runs in a row (`npx playwright test --repeat-each=5`, `npx vitest run` ×5).
 
 ## Architecture rules
-- `src/domain/` is **pure TypeScript**: no React, DOM, `Date.now()`, `Math.random()` or storage. Inject `Clock` and seeded RNG.
+- `packages/domain` is **pure TypeScript**: no React, DOM, `Date.now()`, `Math.random()` or storage. Inject `Clock` and seeded RNG.
 - Layering: `screens → components / hooks / app`; `hooks → domain + data/repositories`; `domain → nothing`. Enforced by ESLint.
 - Data access goes through `QuestionRepository` / `ProgressRepository` (async). Screens never touch `localStorage` directly.
 - Timer: derive remaining time from `endsAt`. Never decrement a counter.
@@ -36,7 +41,7 @@ New or changed tests must pass 5 runs in a row (`npx playwright test --repeat-ea
 - Mobile-first CSS. Desktop layouts at ≥ 1024 px are real layouts, not a stretched phone view.
 - Accessibility: semantic HTML, visible focus, `aria-live` for feedback and timer milestones, respect `prefers-reduced-motion`, target WCAG 2.2 AA.
 - Tests: domain is table-driven with Vitest. Screens use Testing Library queries by role/label. E2E uses `page.clock` for time and dates, with no `waitForTimeout`.
-- Adding a category = an entry in `src/data/categories.ts` + its questions appended to `src/data/questions.seed.json` (validated by the Zod schema and content-lint). Nothing else should need to change.
+- Adding a category = an entry in `packages/content/src/categories.ts` + its questions appended to `packages/content/src/questions.seed.json` (validated by the Zod schema and content-lint). Nothing else should need to change.
 
 ## Agent etiquette
 - Don't commit or push. Stop any server you start. Only use ports 5317 / 4317.

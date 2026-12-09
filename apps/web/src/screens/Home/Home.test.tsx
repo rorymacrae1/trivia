@@ -1,0 +1,119 @@
+import { cleanup, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { LocalProgressRepository, LocalQuestionRepository } from '../../data/repositories/local'
+import { dailyKeyFromInstant, type Difficulty, type RoundResult } from '@t10/domain'
+import { AppContext, type AppServices } from '../../hooks/useApp'
+import { makeResult } from '../../test/fixtures'
+import { DailySummary } from '../DailySummary/DailySummary'
+import { Home } from './Home'
+
+const NOW = Date.UTC(2026, 11, 8, 12, 0, 0)
+const TODAY = dailyKeyFromInstant(NOW)
+const progress = new LocalProgressRepository()
+const services: AppServices = {
+  questions: new LocalQuestionRepository(),
+  progress,
+  clock: { now: () => NOW },
+}
+
+const played = (
+  d: Difficulty,
+  outcomes: Parameters<typeof makeResult>[0],
+  i: number,
+): RoundResult =>
+  makeResult(outcomes, {
+    roundId: `daily-${d}`,
+    mode: 'daily',
+    difficulty: d,
+    dateKey: TODAY,
+    startedAt: NOW + i * 1000,
+    finishedAt: NOW + i * 1000 + 500,
+  })
+
+const ZERO = ['none', 'none', 'none', 'none', 'none', 'none'] as const
+const HITS = ['hit', 'hit', 'hit', 'hit', 'hit', 'hit'] as const
+
+async function play(results: RoundResult[]) {
+  for (const r of results) await progress.recordResult(r)
+}
+
+const home = () =>
+  render(
+    <AppContext.Provider value={services}>
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    </AppContext.Provider>,
+  )
+
+beforeEach(() => window.localStorage.clear())
+afterEach(cleanup)
+
+describe('Home Daily card: Not played', () => {
+  it('0 played: no per-round scores and no 0', async () => {
+    home()
+    await screen.findByText(/3 rounds: Easy, Medium, Hard/)
+    expect(screen.queryByText('Not played')).toBeNull()
+    expect(screen.queryByText(/ \/ 60/)).toBeNull()
+  })
+
+  it('1 played: unplayed rounds say Not played; total counts played rounds only', async () => {
+    await play([played('easy', HITS, 0)])
+    home()
+    expect(await screen.findByText('30 / 180 · 1 of 3 played')).toBeInTheDocument()
+    expect(screen.getAllByText('Not played')).toHaveLength(2)
+    expect(screen.getByText('30 / 60')).toBeInTheDocument()
+  })
+
+  it('3 played: no Not played', async () => {
+    await play([played('easy', HITS, 0), played('medium', HITS, 1), played('hard', HITS, 2)])
+    home()
+    expect(await screen.findByText("Today's Daily is done. 90 / 180.")).toBeInTheDocument()
+    expect(screen.queryByText('Not played')).toBeNull()
+  })
+
+  it('a played round that scored 0 shows 0, not Not played', async () => {
+    await play([played('easy', ZERO, 0)])
+    home()
+    expect(await screen.findByText('0 / 60')).toBeInTheDocument()
+    expect(screen.getAllByText('Not played')).toHaveLength(2)
+    expect(screen.getByText('0 / 180 · 1 of 3 played')).toBeInTheDocument()
+  })
+})
+
+describe('Daily summary: Not played', () => {
+  const summary = () =>
+    render(
+      <AppContext.Provider value={services}>
+        <MemoryRouter initialEntries={[`/daily/${TODAY}/summary`]}>
+          <Routes>
+            <Route path="/daily/:date/summary" element={<DailySummary />} />
+          </Routes>
+        </MemoryRouter>
+      </AppContext.Provider>,
+    )
+
+  it('0 played: empty state', async () => {
+    summary()
+    expect(await screen.findByRole('heading', { name: 'No summary yet' })).toBeInTheDocument()
+  })
+
+  it('1 played: Not played for the others, "x / 180 · n of 3 played"', async () => {
+    await play([played('medium', HITS, 0)])
+    summary()
+    expect(await screen.findByText(/1 of 3 played/, { selector: 'span' })).toBeInTheDocument()
+    expect(screen.getByText('30 / 180')).toBeInTheDocument()
+    expect(screen.getAllByText('Not played')).toHaveLength(2)
+    expect(screen.getByLabelText('Share text preview').textContent).toMatch(/Easy\s+Not played/)
+  })
+
+  it('3 played: no Not played, with a played 0 shown as 0', async () => {
+    await play([played('easy', HITS, 0), played('medium', ZERO, 1), played('hard', HITS, 2)])
+    summary()
+    expect(await screen.findByText(/3 of 3 played/, { selector: 'span' })).toBeInTheDocument()
+    expect(screen.queryByText('Not played')).toBeNull()
+    expect(screen.getByText('0 / 60')).toBeInTheDocument()
+    expect(screen.getByText('60 / 180')).toBeInTheDocument()
+  })
+})

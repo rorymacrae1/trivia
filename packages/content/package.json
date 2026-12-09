@@ -1,0 +1,26 @@
+{
+  "name": "@t10/content",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./categories": "./src/categories.ts",
+    "./seedQuestions": "./src/seedQuestions.ts",
+    "./dailySchedule": "./src/dailySchedule.ts",
+    "./questions.seed.json": "./src/questions.seed.json",
+    "./daily-schedule.json": "./src/daily-schedule.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test:unit": "vitest run",
+    "report:questions": "node scripts/question-report.mjs",
+    "schedule:daily": "node scripts/generate-daily-schedule.mjs --allow-draft"
+  },
+  "dependencies": {
+    "@t10/domain": "*"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

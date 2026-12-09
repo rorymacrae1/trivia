@@ -1,0 +1,214 @@
+import { LinkButton } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { EmptyState } from '../../components/EmptyState'
+import { RankBadge } from '../../components/RankBadge'
+import { ResultBreakdown } from '../../components/ResultBreakdown'
+import { ShareAction } from '../../components/ShareAction'
+import { DIFFICULTIES } from '../../data/categories'
+import type { AnswerRecord, Question } from '@t10/domain'
+import { buildShareText } from '@t10/domain'
+import { useApp } from '../../hooks/useApp'
+import { useAsync } from '../../hooks/useAsync'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useToday } from '../../hooks/useToday'
+import { difficultyLabel, parseRoundId } from '../../lib/roundId'
+import { useEffect, useRef } from 'react'
+import { useParams } from 'react-router'
+import styles from './RoundResults.module.css'
+
+function headline(score: number): string {
+  if (score === 0) return 'A clean sheet. Next round is yours.'
+  if (score < 20) return 'Room to climb.'
+  if (score < 40) return 'Solid round.'
+  if (score < 55) return 'Sharp.'
+  return 'Near perfect.'
+}
+
+function outcome(rec: AnswerRecord): { short: string; long: string } {
+  const r = rec.result
+  switch (r.kind) {
+    case 'ranked':
+      return { short: `+${rec.points}`, long: `#${r.rank}, +${rec.points}` }
+    case 'extra':
+      return { short: 'Missed', long: `#${r.rank}, just outside the Top 10 (${r.entry.canonical})` }
+    case 'ambiguous':
+      return { short: 'Missed', long: 'Too vague to score' }
+    case 'none':
+      return { short: 'Missed', long: 'Not in the Top 10' }
+    case 'skipped':
+      return { short: 'Skipped', long: 'Skipped' }
+    case 'unanswered':
+      return { short: 'Missed', long: 'Ran out of time' }
+  }
+}
+
+function answerLabel(rec: AnswerRecord): string {
+  if (rec.input) return rec.input
+  return rec.result.kind === 'skipped' ? 'Skipped' : 'No answer'
+}
+
+export function RoundResults() {
+  const { roundId = '', startedAt } = useParams()
+  const app = useApp()
+  const today = useToday()
+  const meta = parseRoundId(roundId)
+  useDocumentTitle('Round results · Top 10 Trivia')
+  const heading = useRef<HTMLHeadingElement>(null)
+  const loaded = useAsync(
+    async () => {
+      const started = Number(startedAt)
+      const result = startedAt
+        ? Number.isFinite(started)
+          ? await app.progress.getResult(roundId, started)
+          : null
+        : await app.progress.getLatestResult(roundId)
+      if (!result) return null
+      const questions = await app.questions.getQuestions(result.questionIds)
+      const done = result.dateKey ? await app.progress.getDaily(result.dateKey) : {}
+      const nextDaily = DIFFICULTIES.find((d) => !done[d]) ?? null
+      return { result, questions, nextDaily }
+    },
+    `${roundId}/${startedAt ?? ''}`,
+  )
+
+  const ready = Boolean(loaded.data)
+  useEffect(() => {
+    if (ready) heading.current?.focus({ preventScroll: true })
+  }, [ready])
+
+  if (!meta.valid || loaded.data === null) {
+    return (
+      <EmptyState
+        title="No results here"
+        body="This round hasn't been played, or its results are gone."
+        action={<LinkButton to="/">Go home</LinkButton>}
+      />
+    )
+  }
+  if (!loaded.data) return null
+  const { result, questions, nextDaily } = loaded.data
+  const byId = new Map<string, Question>(questions.map((q) => [q.id, q]))
+  const relaxedParam = result.timing === 'relaxed' ? '?relaxed=1' : ''
+  const shareText = buildShareText({
+    kind: meta.mode === 'daily' ? 'daily-round' : 'unlimited-round',
+    result,
+    url: window.location.origin,
+  })
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.summary}>
+        <p className={styles.eyebrow}>{meta.eyebrow}</p>
+        <h1 className={styles.score} ref={heading} tabIndex={-1}>
+          {result.score} / {result.maxScore}
+        </h1>
+        <p className={styles.sub}>{headline(result.score)}</p>
+        <ResultBreakdown result={result} />
+        <div className={styles.actions}>
+          {meta.mode === 'daily' && result.dateKey !== today ? (
+            <LinkButton to="/daily" size="lg">
+              Back to Daily
+            </LinkButton>
+          ) : meta.mode === 'daily' ? (
+            nextDaily ? (
+              <LinkButton to={`/play/daily-${nextDaily}/intro`} size="lg" variant="primary">
+                Next round: {difficultyLabel(nextDaily)}
+              </LinkButton>
+            ) : (
+              <LinkButton to={`/daily/${result.dateKey}/summary`} size="lg">
+                See Daily summary
+              </LinkButton>
+            )
+          ) : (
+            <>
+              <LinkButton to={`/play/${roundId}/intro${relaxedParam}`} size="lg">
+                Play again
+              </LinkButton>
+              <LinkButton to="/unlimited" size="lg" variant="secondary">
+                Change categories
+              </LinkButton>
+            </>
+          )}
+          <ShareAction
+            text={shareText}
+            title={meta.mode === 'daily' ? 'Top 10 Trivia Daily' : 'Top 10 Trivia'}
+            revealOnFailure
+            variant="secondary"
+          />
+        </div>
+      </header>
+
+      <ol className={styles.rows}>
+        {result.records.map((rec, i) => {
+          const q = byId.get(rec.questionId)
+          if (!q) return null
+          const out = outcome(rec)
+          const mineRank = rec.result.kind === 'ranked' ? rec.result.rank : null
+          const unit = q.ranking.unit
+          return (
+            <li key={rec.questionId}>
+              <Card as="details" className={styles.row} open={i === 0 || undefined}>
+                <summary className={styles.rowHead}>
+                  <span className={styles.rowTitle}>
+                    Q{i + 1} · {q.prompt}
+                  </span>
+                  <span className={rec.points > 0 ? styles.hit : styles.miss}>{out.short}</span>
+                </summary>
+                <div className={styles.rowBody}>
+                  <p className={styles.meta}>{q.rankHint}</p>
+                  <p>
+                    <span className={styles.label}>Your answer:</span> {answerLabel(rec)}
+                  </p>
+                  <p>
+                    <span className={styles.label}>Result:</span> {out.long}
+                  </p>
+                  <h2 className={styles.reveal}>The Top 10</h2>
+                  <ol className={styles.top10}>
+                    {q.answers
+                      .toSorted((a, b) => a.rank - b.rank)
+                      .map((a) => {
+                        const mine = mineRank === a.rank
+                        return (
+                          <li key={a.rank} className={mine ? styles.mine : undefined}>
+                            <RankBadge rank={a.rank} highlight={mine} />
+                            <span className={styles.name}>{a.canonical}</span>
+                            <span className={styles.value}>
+                              {a.value ?? ''}
+                              {a.value && unit && !a.value.includes(unit) ? ` ${unit}` : ''}
+                            </span>
+                          </li>
+                        )
+                      })}
+                  </ol>
+                  {q.explanation ? (
+                    <>
+                      <h3 className={styles.reveal}>Worth knowing</h3>
+                      <p className={styles.explain}>{q.explanation}</p>
+                    </>
+                  ) : null}
+                  <p className={styles.meta}>
+                    {q.ranking.metric}, as of {q.ranking.rankingEffectiveDate}.{' '}
+                    {q.ranking.methodology}
+                  </p>
+                  {q.sources.length > 0 ? (
+                    <p className={styles.meta}>
+                      Sources:{' '}
+                      {q.sources.map((s, n) => (
+                        <span key={s.url}>
+                          {n > 0 ? ', ' : ''}
+                          <a href={s.url} target="_blank" rel="noreferrer">
+                            {s.title}
+                          </a>
+                        </span>
+                      ))}
+                    </p>
+                  ) : null}
+                </div>
+              </Card>
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}
