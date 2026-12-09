@@ -44,6 +44,17 @@ describe('health', () => {
     })
   })
 
+  it('GET /readyz → 503 not_ready when the database is unreachable', async () => {
+    // Port 1 on loopback refuses immediately; no credentials or host details reach the response.
+    const res = await (await make({ DATABASE_URL: 'postgres://t10:secret@127.0.0.1:1/t10' })).inject({
+      method: 'GET',
+      url: '/readyz',
+    })
+    expect(res.statusCode).toBe(503)
+    expect(ReadyResponse.parse(res.json())).toEqual({ status: 'not_ready', checks: { database: { status: 'down' } } })
+    expect(res.body).not.toContain('secret')
+  })
+
   it('sets a unique x-request-id on every response', async () => {
     const a = await make()
     const [r1, r2] = await Promise.all([

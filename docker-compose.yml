@@ -1,0 +1,21 @@
+# Local Postgres for `npm run dev:api` (`npm run db:up` / `npm run db:down`). Dev-only credentials.
+# Keep the image in step with apps/api/test/integration/globalSetup.ts and .github/workflows/ci.yml.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: t10
+      POSTGRES_PASSWORD: t10
+      POSTGRES_DB: t10
+    ports:
+      - '127.0.0.1:5319:5432'
+    volumes:
+      - t10-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U t10 -d t10']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  t10-pg:

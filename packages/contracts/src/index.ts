@@ -14,12 +14,12 @@ export type Problem = z.infer<typeof Problem>
 export const HealthResponse = z.object({ status: z.literal('ok') })
 export type HealthResponse = z.infer<typeof HealthResponse>
 
-// `not_configured` until the database is wired (M5a step 3); `migrations` arrives with it.
+// `not_configured` only outside production (DATABASE_URL is optional in dev/test). 503 when not ready.
 export const ReadyResponse = z.object({
-  status: z.literal('ready'),
+  status: z.enum(['ready', 'not_ready']),
   checks: z.object({
     database: z.object({
-      status: z.enum(['ok', 'not_configured']),
+      status: z.enum(['ok', 'down', 'not_configured']),
       migrations: z.object({ applied: z.number().int(), expected: z.number().int() }).optional(),
     }),
   }),

@@ -9,10 +9,19 @@ const ConfigSchema = z
     TRUST_PROXY: z.stringbool().default(false),
     PUBLIC_ORIGIN: z.url().optional(),
     ENABLE_TEST_CLOCK: z.stringbool().default(false),
+    DATABASE_URL: z
+      .string()
+      .regex(/^postgres(ql)?:\/\//, 'must be a postgres:// or postgresql:// URL')
+      .optional(),
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
   })
   .refine((c) => !(c.NODE_ENV === 'production' && c.ENABLE_TEST_CLOCK), {
     path: ['ENABLE_TEST_CLOCK'],
     message: 'ENABLE_TEST_CLOCK is refused when NODE_ENV=production',
+  })
+  .refine((c) => c.NODE_ENV !== 'production' || c.DATABASE_URL !== undefined, {
+    path: ['DATABASE_URL'],
+    message: 'DATABASE_URL is required when NODE_ENV=production',
   })
 
 export type Config = z.infer<typeof ConfigSchema>

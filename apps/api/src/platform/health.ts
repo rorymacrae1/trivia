@@ -1,7 +1,9 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { HealthResponse, ReadyResponse } from '@t10/contracts'
+import { checkDatabase, expectedMigrationCount, isReady } from './db'
 
 export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
+  const expectedMigrations = app.database ? expectedMigrationCount() : 0
   app.get(
     '/healthz',
     {
@@ -22,9 +24,17 @@ export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         tags: ['platform'],
         summary: 'Readiness: dependencies reachable',
-        response: { 200: ReadyResponse },
+        response: { 200: ReadyResponse, 503: ReadyResponse },
       },
     },
-    async () => ({ status: 'ready' as const, checks: { database: { status: 'not_configured' as const } } }),
+    async (_request, reply) => {
+      if (!app.database) {
+        return { status: 'ready' as const, checks: { database: { status: 'not_configured' as const } } }
+      }
+      const database = await checkDatabase(app.database.pool, expectedMigrations)
+      if (database.status === 'down') app.log.warn('readyz: database unreachable')
+      if (isReady(database)) return { status: 'ready' as const, checks: { database } }
+      return reply.code(503).send({ status: 'not_ready' as const, checks: { database } })
+    },
   )
 }

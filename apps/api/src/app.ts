@@ -13,10 +13,13 @@ import { loggerOptions, type LogStream } from './platform/logger'
 import { registerProblemHandlers } from './platform/problem'
 import { healthRoutes } from './platform/health'
 import { testClockRoutes } from './platform/testClock'
+import { createDatabase, type Database } from './platform/db'
 
 declare module 'fastify' {
   interface FastifyInstance {
     clock: Clock
+    /** Null when DATABASE_URL is unset (dev/test only; required in production). */
+    database: Database | null
   }
 }
 
@@ -45,6 +48,17 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   app.setValidatorCompiler(validatorCompiler)
   app.setSerializerCompiler(serializerCompiler)
   app.decorate('clock', clock)
+  const database = config.DATABASE_URL
+    ? createDatabase({
+        url: config.DATABASE_URL,
+        poolMax: config.DATABASE_POOL_MAX,
+        onPoolError: (err) => app.log.error({ err }, 'idle database client error'),
+      })
+    : null
+  app.decorate('database', database)
+  app.addHook('onClose', async () => {
+    await database?.pool.end()
+  })
   app.addHook('onSend', async (request, reply) => {
     reply.header('x-request-id', request.id)
   })
