@@ -90,6 +90,49 @@ describe('GET /api/v1/rounds/:id', () => {
   })
 })
 
+describe('POST /api/v1/rounds/:id/actions checks before any write', () => {
+  const act = (a: FastifyInstance, body: unknown, headers: Record<string, string> = {}, id: string = randomUUID()) =>
+    a.inject({
+      method: 'POST',
+      url: `/api/v1/rounds/${id}/actions`,
+      headers: { ...JSON_SAME_ORIGIN, 'idempotency-key': randomUUID(), ...headers },
+      payload: JSON.stringify(body),
+    })
+
+  it.each([
+    ['unknown type', { type: 'START', position: 0 }],
+    ['SUBMIT without position', { type: 'SUBMIT', text: 'x' }],
+    ['SUBMIT without text', { type: 'SUBMIT', position: 0 }],
+    ['position out of range', { type: 'SKIP', position: 6 }],
+    ['GOTO without target', { type: 'GOTO', position: 0 }],
+    ['client time is not accepted', { type: 'SUBMIT', position: 0, text: 'x', sentAt: '2026-12-09T10:00:00Z' }],
+    ['huge text', { type: 'SUBMIT', position: 0, text: 'x'.repeat(1001) }],
+  ])('%s → 400 validation_failed', async (_name, body) => {
+    const res = await act(await make(), body)
+    expect(res.statusCode).toBe(400)
+    expect(Problem.parse(res.json()).type).toBe('validation_failed')
+  })
+
+  it('non-UUID round id or Idempotency-Key → 400', async () => {
+    const a = await make()
+    expect((await act(a, { type: 'FINISH' }, {}, 'abc')).statusCode).toBe(400)
+    expect((await act(a, { type: 'FINISH' }, { 'idempotency-key': 'retry-1' })).statusCode).toBe(400)
+  })
+
+  it('CSRF: cross-site → 403, text/plain → 415', async () => {
+    const a = await make()
+    expect((await act(a, { type: 'FINISH' }, { 'sec-fetch-site': 'cross-site' })).statusCode).toBe(403)
+    expect((await act(a, { type: 'FINISH' }, { 'content-type': 'text/plain' })).statusCode).toBe(415)
+  })
+
+  it('no session → 404 round_not_found, never a cookie', async () => {
+    const res = await act(await make(), { type: 'SUBMIT', position: 0, text: 'Brazil' })
+    expect(res.statusCode).toBe(404)
+    expect(Problem.parse(res.json()).type).toBe('round_not_found')
+    expect(res.headers['set-cookie']).toBeUndefined()
+  })
+})
+
 describe('round leakage fitness (ADR-0010 §8)', () => {
   // Names that would carry the answer key, rankings or provenance. The pre-finish view must never declare them.
   const FORBIDDEN = /^(answers?|extraAnswers|canonical|aliases?|alias|sources?|url|value|ranking|rankings|methodology|metric|unit|order|verification|provenance)$/i

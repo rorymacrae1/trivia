@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
-import { IdempotencyHeaders, RoundParams, RoundView, StartRoundRequest } from '@t10/contracts'
+import { IdempotencyHeaders, RoundActionRequest, RoundParams, RoundView, StartRoundRequest } from '@t10/contracts'
 import { UNSAFE_PROBLEMS, problemResponses } from '../../platform/problem'
-import type { Rounds } from './service'
+import { problemOf, type Rounds } from './service'
 
 export function roundsRoutes(rounds: Rounds): FastifyPluginAsyncZod {
   return async (app) => {
@@ -42,6 +42,30 @@ export function roundsRoutes(rounds: Rounds): FastifyPluginAsyncZod {
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
         return rounds.get(request, reply, request.params.id)
+      },
+    )
+
+    app.post(
+      '/api/v1/rounds/:id/actions',
+      {
+        schema: {
+          tags: ['rounds'],
+          summary:
+            'Apply SUBMIT, SKIP, GOTO, FINISH or EXPIRE (ADR-0010 §3). Server-side matching and deadline with ' +
+            'SUBMIT_GRACE_MS. A replayed Idempotency-Key returns the stored response. 409 stale_position / ' +
+            'round_expired / round_finished carry the current round in `round`; 422 answer_too_long / ' +
+            'idempotency_key_reused; 404 for anyone but the owner.',
+          headers: IdempotencyHeaders,
+          params: RoundParams,
+          body: RoundActionRequest,
+          response: { 200: RoundView, ...problemResponses([400, 404, 409, 422, ...UNSAFE_PROBLEMS]) },
+        },
+      },
+      async (request, reply) => {
+        reply.header('cache-control', 'no-store')
+        const result = await rounds.act(request, reply, request.params.id, request.body, request.headers['idempotency-key'])
+        if (result.status !== 200) throw problemOf(result)
+        return RoundView.parse(result.body)
       },
     )
   }

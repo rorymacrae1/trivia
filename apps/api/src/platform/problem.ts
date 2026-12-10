@@ -55,7 +55,7 @@ export class ProblemError extends Error {
     readonly detail?: string,
     readonly headers: Record<string, string> = {},
     /** RFC 9457 extension members declared on the Problem contract. */
-    readonly extensions: Pick<Problem, 'roundId'> = {},
+    readonly extensions: Pick<Problem, 'roundId' | 'round'> = {},
   ) {
     super(detail ?? title)
     this.name = 'ProblemError'

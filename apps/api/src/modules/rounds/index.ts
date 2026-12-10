@@ -1,7 +1,7 @@
 import { ownedBy, ownedVia, type PlayerOwnedTable } from '../../platform/playerData'
 import { dailyAttempt, round, roundAction, roundAnswer, roundQuestion } from './tables'
 
-export { createRounds, type Rounds } from './service'
+export { createRounds, type FinishedRound, type RoundFinaliser, type Rounds } from './service'
 export { roundsRoutes } from './routes'
 
 const viaRound = { table: round, key: round.id, owner: round.playerId }

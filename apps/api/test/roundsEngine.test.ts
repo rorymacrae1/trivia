@@ -1,0 +1,223 @@
+import { describe, expect, it } from 'vitest'
+import type { RoundActionRequest } from '@t10/contracts'
+import { createRound, mulberry32, roundReducer, type Question, type RoundState } from '@t10/domain'
+import { seedQuestions } from '@t10/content'
+import { ControllableClock } from '../src/platform/clock'
+import {
+  decide,
+  isOverdue,
+  replayOf,
+  requestHash,
+  slotColumns,
+  toState,
+  type AnswerRow,
+  type RoundRow,
+} from '../src/modules/rounds/engine'
+
+const T0 = Date.parse('2026-12-09T10:00:00Z')
+const GRACE = 2000
+const QUESTIONS = seedQuestions.slice(0, 6)
+const q0 = QUESTIONS[0] as Question
+const rank3 = q0.answers.find((a) => a.rank === 3)?.canonical ?? ''
+
+function started(timing: 'timed' | 'relaxed' = 'timed', mode: 'daily' | 'unlimited' = 'daily'): RoundState {
+  const config = {
+    roundId: '00000000-0000-7000-8000-000000000001',
+    mode,
+    ...(mode === 'daily' && { dateKey: '2026-12-09' }),
+    difficulty: 'easy' as const,
+    timing,
+    durationMs: timing === 'timed' ? 120_000 : null,
+    questions: QUESTIONS,
+  }
+  return roundReducer(createRound(config), { type: 'START', now: T0 })
+}
+
+const submit = (text: string, position = 0): RoundActionRequest => ({ type: 'SUBMIT', position, text })
+
+describe('decide: deadline and grace (ADR-0010 §3, test 3)', () => {
+  const clock = new ControllableClock()
+  const deadline = T0 + 120_000
+
+  it.each([
+    ['deadline − 1 ms', -1, 'applied', 'playing', null],
+    ['deadline', 0, 'applied', 'finished', null],
+    ['deadline + 1 ms', 1, 'grace', 'finished', null],
+    ['deadline + grace', GRACE, 'grace', 'finished', null],
+    ['deadline + grace + 1 ms', GRACE + 1, 'rejected_late', 'finished', 'round_expired'],
+  ] as const)('SUBMIT at %s', (_name, offset, outcome, phase, problem) => {
+    clock.set(deadline + offset)
+    const d = decide(started(), submit(rank3), clock.now(), GRACE)
+    expect(d.outcome).toBe(outcome)
+    expect(d.problem).toBe(problem)
+    expect(d.state.phase).toBe(phase)
+    const slot = d.state.slots[0]
+    if (problem) {
+      expect(slot?.status).toBe('unanswered')
+      expect(d.state.endReason).toBe('expired')
+    } else {
+      expect(slot?.record?.points).toBe(3)
+      // atMs is clamped to the deadline (ADR-0010 §3).
+      expect(slot?.record?.atMs).toBe(Math.min(offset, 0) + 120_000)
+    }
+    if (phase === 'finished') expect(d.state.finishedAt).toBe(deadline)
+  })
+
+  it('only the first of two late SUBMITs within grace scores (test 4)', () => {
+    clock.set(deadline + 500)
+    const first = decide(started(), submit(rank3), clock.now(), GRACE)
+    clock.advance(500)
+    const second = decide(first.state, submit('anything', first.state.current), clock.now(), GRACE)
+    expect(second).toMatchObject({ outcome: 'rejected_late', problem: 'round_expired' })
+    expect(second.state).toBe(first.state)
+  })
+
+  it('SKIP, GOTO and FINISH inside grace expire without scoring → round_expired', () => {
+    for (const req of [{ type: 'SKIP', position: 0 }, { type: 'FINISH' }] as RoundActionRequest[]) {
+      const d = decide(started(), req, deadline + 1, GRACE)
+      expect(d).toMatchObject({ outcome: 'rejected_late', problem: 'round_expired' })
+      expect(d.state).toMatchObject({ phase: 'finished', endReason: 'expired' })
+    }
+  })
+
+  it('EXPIRE: early is a no-op; with a draft in grace scores; empty past grace is 200', () => {
+    const s = started()
+    expect(decide(s, { type: 'EXPIRE', position: 0, draft: rank3 }, deadline - 1, GRACE)).toEqual({ state: s, outcome: 'noop', problem: null })
+    const inGrace = decide(s, { type: 'EXPIRE', position: 0, draft: rank3 }, deadline + 10, GRACE)
+    expect(inGrace).toMatchObject({ outcome: 'grace', problem: null })
+    expect(inGrace.state.slots[0]?.record?.points).toBe(3)
+    const late = decide(s, { type: 'EXPIRE', position: 0 }, deadline + GRACE + 1, GRACE)
+    expect(late).toMatchObject({ outcome: 'applied', problem: null, state: { phase: 'finished', endReason: 'expired' } })
+    // A replayed EXPIRE on the expired round stays 200.
+    expect(decide(late.state, { type: 'EXPIRE', position: 0 }, deadline + 60_000, GRACE)).toMatchObject({ outcome: 'noop', problem: null })
+  })
+
+  it('past grace a stale position is still round_expired, not stale_position', () => {
+    expect(decide(started(), submit(rank3, 4), deadline + GRACE + 1, GRACE).problem).toBe('round_expired')
+  })
+
+  it('isOverdue only after deadline + grace, never for relaxed', () => {
+    expect(isOverdue(started(), deadline + GRACE, GRACE)).toBe(false)
+    expect(isOverdue(started(), deadline + GRACE + 1, GRACE)).toBe(true)
+    expect(isOverdue(started('relaxed'), deadline * 2, GRACE)).toBe(false)
+  })
+})
+
+describe('decide: positions, guards and finished rounds', () => {
+  it('stale position → 409, nothing changes', () => {
+    const s = started()
+    expect(decide(s, submit(rank3, 1), T0 + 1000, GRACE)).toEqual({ state: s, outcome: 'stale', problem: 'stale_position' })
+  })
+
+  it('guarded no-ops return the same state (GOTO to an unanswered slot, empty SUBMIT)', () => {
+    const s = started()
+    expect(decide(s, { type: 'GOTO', position: 0, target: 3 }, T0 + 1, GRACE)).toEqual({ state: s, outcome: 'noop', problem: null })
+    expect(decide(s, submit('   '), T0 + 1, GRACE)).toEqual({ state: s, outcome: 'noop', problem: null })
+  })
+
+  it('answered questions stay locked: GOTO back to an answered slot is a no-op', () => {
+    const answered = decide(started(), submit(rank3), T0 + 1000, GRACE).state
+    expect(decide(answered, { type: 'GOTO', position: 1, target: 0 }, T0 + 2000, GRACE).outcome).toBe('noop')
+  })
+
+  it('relaxed rounds are untimed and end with FINISH', () => {
+    const s = started('relaxed', 'unlimited')
+    const late = decide(s, submit(rank3), T0 + 10 * 86_400_000, GRACE)
+    expect(late.outcome).toBe('applied')
+    const ended = decide(late.state, { type: 'FINISH' }, T0 + 11 * 86_400_000, GRACE)
+    expect(ended).toMatchObject({ outcome: 'applied', state: { phase: 'finished', endReason: 'ended' } })
+    expect(decide(ended.state, submit('x', ended.state.current), T0, GRACE)).toMatchObject({ problem: 'round_finished' })
+  })
+})
+
+// Rows as the service persists them; toState must give back the reducer's state exactly.
+function rowsOf(state: RoundState): { r: RoundRow; answers: AnswerRow[] } {
+  const r: RoundRow = {
+    id: state.config.roundId,
+    playerId: '00000000-0000-7000-8000-0000000000aa',
+    mode: state.config.mode,
+    dailyDate: state.config.dateKey ?? null,
+    difficulty: state.config.difficulty,
+    timing: state.config.timing,
+    categories: null,
+    durationMs: state.endsAt === null ? null : state.endsAt - (state.startedAt ?? 0),
+    startedAt: new Date(state.startedAt ?? 0),
+    endsAt: state.endsAt === null ? null : new Date(state.endsAt),
+    finishedAt: state.finishedAt === null ? null : new Date(state.finishedAt),
+    lastActionAt: new Date(state.startedAt ?? 0),
+    status: state.phase === 'playing' ? 'playing' : 'finished',
+    endReason: state.endReason,
+    currentPosition: state.current,
+    score: null,
+    source: 'live',
+    sourceRoundRef: null,
+    leaderboardEligible: false,
+    startIdempotencyKey: null,
+  }
+  const answers = state.slots.map((s, position) => ({ roundId: r.id, position, ...slotColumns(s, new Date(T0)) }))
+  return { r, answers }
+}
+
+function randomRequest(rand: () => number, s: RoundState): RoundActionRequest {
+  const q = s.config.questions[s.current] as Question
+  const texts = [
+    q.answers[Math.floor(rand() * 10)]?.canonical ?? '',
+    q.answers[Math.floor(rand() * 10)]?.aliases[0] ?? 'zz',
+    q.extraAnswers[0]?.canonical ?? 'nothing',
+    'definitely not an answer',
+    '',
+  ]
+  const position = rand() < 0.1 ? Math.floor(rand() * 6) : s.current
+  const pick = rand()
+  if (pick < 0.5) return { type: 'SUBMIT', position, text: texts[Math.floor(rand() * texts.length)] ?? '' }
+  if (pick < 0.75) return { type: 'SKIP', position }
+  if (pick < 0.92) return { type: 'GOTO', position, target: Math.floor(rand() * 6) }
+  if (pick < 0.97) return { type: 'EXPIRE', position, draft: texts[0] ?? '' }
+  return { type: 'FINISH' }
+}
+
+describe('reducer parity (pure, seeded)', () => {
+  it('for 1000 sequences: within the deadline decide == reducer, and rows round-trip to the same state', () => {
+    for (let seed = 1; seed <= 1000; seed++) {
+      const rand = mulberry32(seed)
+      let state = started(rand() < 0.3 ? 'relaxed' : 'timed', rand() < 0.5 ? 'daily' : 'unlimited')
+      let now = T0
+      for (let step = 0; step < 20 && state.phase === 'playing'; step++) {
+        now += Math.floor(rand() * 15_000)
+        const req = randomRequest(rand, state)
+        const d = decide(state, req, now, GRACE)
+        if (d.problem === null && (state.endsAt === null || now <= state.endsAt)) {
+          const action =
+            req.type === 'GOTO'
+              ? { type: 'GOTO' as const, index: req.target, now }
+              : req.type === 'SUBMIT'
+                ? { type: 'SUBMIT' as const, text: req.text, now }
+                : req.type === 'EXPIRE'
+                  ? { type: 'EXPIRE' as const, now, draft: req.draft ?? '' }
+                  : { type: req.type, now }
+          expect(d.state, `seed ${seed} step ${step}`).toEqual(roundReducer(state, action))
+        }
+        state = d.state
+        const { r, answers } = rowsOf(state)
+        expect(toState(r, QUESTIONS, answers), `seed ${seed} step ${step}`).toEqual({ ...state, draft: '' })
+      }
+    }
+  })
+})
+
+describe('idempotency', () => {
+  it('the request hash ignores key order and changes with the body', () => {
+    const a = requestHash({ type: 'SUBMIT', position: 1, text: 'Brazil' })
+    const reordered = JSON.parse('{"text":"Brazil","position":1,"type":"SUBMIT"}') as RoundActionRequest
+    expect(requestHash(reordered).equals(a)).toBe(true)
+    expect(requestHash({ type: 'SUBMIT', position: 1, text: 'brazil' }).equals(a)).toBe(false)
+    expect(a).toHaveLength(32)
+  })
+
+  it('a replay with the same body returns the stored response; another body → null (422)', () => {
+    const hash = requestHash({ type: 'SKIP', position: 0 })
+    const stored = { requestHash: hash, response: { status: 409, body: { type: 'stale_position' } } }
+    expect(replayOf(stored, requestHash({ type: 'SKIP', position: 0 }))).toEqual(stored.response)
+    expect(replayOf(stored, requestHash({ type: 'SKIP', position: 1 }))).toBeNull()
+  })
+})

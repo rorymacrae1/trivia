@@ -99,6 +99,8 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     clock,
     identity,
     startLimit: createKeyedLimit(app, 'round-start', config.RATE_LIMIT_ROUND_START_PER_MINUTE, 60_000),
+    actionLimit: createKeyedLimit(app, 'round-action', config.RATE_LIMIT_ROUND_ACTION_PER_MINUTE, 60_000),
+    submitGraceMs: config.SUBMIT_GRACE_MS,
   })
 
   await app.register(healthRoutes)

@@ -22,6 +22,9 @@ const ConfigSchema = z
     RATE_LIMIT_GUEST_CREATE_PER_HOUR: z.coerce.number().int().min(1).default(10),
     RATE_LIMIT_PROFILE_UPDATE_PER_HOUR: z.coerce.number().int().min(1).default(20),
     RATE_LIMIT_ROUND_START_PER_MINUTE: z.coerce.number().int().min(1).default(30),
+    RATE_LIMIT_ROUND_ACTION_PER_MINUTE: z.coerce.number().int().min(1).default(60),
+    // ADR-0010 §3: a late SUBMIT/EXPIRE within this many ms of endsAt still scores. Estimate; tune from beta telemetry.
+    SUBMIT_GRACE_MS: z.coerce.number().int().min(0).max(30_000).default(2000),
     // ADR-0009 §7 retention. Sessions: expiry or revocation + 1 day. Guests: 400 days without session use.
     RETENTION_SESSION_GRACE_DAYS: z.coerce.number().int().min(0).max(30).default(1),
     RETENTION_INACTIVE_GUEST_DAYS: z.coerce.number().int().min(400).default(400),

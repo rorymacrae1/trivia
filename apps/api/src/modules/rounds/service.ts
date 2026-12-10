@@ -1,24 +1,53 @@
 import { randomInt } from 'node:crypto'
-import { and, asc, desc, eq, inArray } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import type { Feedback, RoundView, StartRoundRequest } from '@t10/contracts'
+import {
+  ANSWER_MAX_LENGTH,
+  RoundView,
+  type Feedback,
+  type Problem,
+  type RoundActionRequest,
+  type StartRoundRequest,
+} from '@t10/contracts'
 import {
   DIFFICULTIES,
   QUESTIONS_PER_ROUND,
   dailyKeyFromInstant,
   durationFor,
   mulberry32,
+  roundScore,
   selectUnlimited,
   type Difficulty,
+  type RoundState,
 } from '@t10/domain'
 import type { Clock } from '../../platform/clock'
 import { isUniqueViolation, type Database, type Db } from '../../platform/db'
 import { uuidv7 } from '../../platform/ids'
 import { ProblemError } from '../../platform/problem'
 import type { KeyedRateLimitCheck } from '../../platform/rateLimit'
-import { category, dailyChallengeQuestion, question, questionAnswer, questionVersion } from '../content'
+import {
+  category,
+  createQuestionLoader,
+  dailyChallengeQuestion,
+  question,
+  questionAnswer,
+  questionVersion,
+  type LoadPinnedQuestions,
+} from '../content'
 import type { Identity } from '../identity'
-import { dailyAttempt, round, roundAnswer, roundQuestion } from './tables'
+import {
+  decide,
+  expireAtDeadline,
+  isOverdue,
+  replayOf,
+  requestHash,
+  slotColumns,
+  toState,
+  type ActionProblem,
+  type RoundRow,
+  type StoredResponse,
+} from './engine'
+import { dailyAttempt, round, roundAction, roundAnswer, roundQuestion } from './tables'
 
 /** Unlimited avoids questions served in the player's last N rounds (ADR-0010 §2; **estimate**). */
 export const UNLIMITED_NO_REPEAT_ROUNDS = 50
@@ -53,19 +82,64 @@ export interface StartResult {
   view: RoundView
 }
 
+/** A round leaving `playing`, passed to finalisers inside the finishing transaction. */
+export interface FinishedRound {
+  roundId: string
+  playerId: string
+  mode: 'daily' | 'unlimited'
+  dailyDate: string | null
+  difficulty: string
+  status: 'finished' | 'abandoned'
+  endReason: 'completed' | 'expired' | 'ended'
+  score: number
+  finishedAt: Date
+}
+
+/**
+ * EXTENSION POINT (M5e, ADR-0010 §5.2–§5.5): daily_progress upsert, streak recompute and the round_finished job
+ * plug in here. Runs at most once per round, on the playing → finished/abandoned transition, under the row lock.
+ */
+export type RoundFinaliser = (tx: Tx, finished: FinishedRound) => Promise<void>
+
 export interface RoundsDeps {
   database: Database | null
   clock: Clock
   identity: Identity
   /** ADR-0009 §4: POST /rounds per player. */
   startLimit: KeyedRateLimitCheck
+  /** ADR-0009 §4: POST /rounds/:id/actions per player. */
+  actionLimit: KeyedRateLimitCheck
+  /** ADR-0010 §3 SUBMIT_GRACE_MS. */
+  submitGraceMs: number
+  finalisers?: readonly RoundFinaliser[]
+  loadQuestions?: LoadPinnedQuestions
 }
 
 export interface Rounds {
   /** A write (ensurePlayer). Refusals that need no player (not published, pool too small) never create a guest. */
   start(request: FastifyRequest, reply: FastifyReply, body: StartRoundRequest, idempotencyKey: string): Promise<StartResult>
-  /** Owner only; anyone else (or no session) gets 404. Never creates a player. */
+  /** Owner only; anyone else (or no session) gets 404. Never creates a player. Finalises an overdue round first. */
   get(request: FastifyRequest, reply: FastifyReply, roundId: string): Promise<RoundView>
+  /** ADR-0010 §3. Owner only (404 otherwise); never creates a player. 200 → RoundView, 409 → Problem with `round`. */
+  act(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    roundId: string,
+    body: RoundActionRequest,
+    idempotencyKey: string,
+  ): Promise<StoredResponse>
+}
+
+const ACTION_PROBLEMS: Record<ActionProblem, { title: string; detail: string }> = {
+  stale_position: { title: 'Stale position', detail: 'The round has moved on; adopt the returned round.' },
+  round_expired: { title: 'Round expired', detail: 'The deadline has passed; the round is over.' },
+  round_finished: { title: 'Round finished', detail: 'The round is over.' },
+}
+
+/** Rebuilds the ProblemError a stored or fresh 409 stands for; parsing restores the key order jsonb dropped. */
+export function problemOf(response: StoredResponse): ProblemError {
+  const p = response.body as Problem
+  return new ProblemError(response.status, p.type, p.title, p.detail, {}, p.round ? { round: RoundView.parse(p.round) } : {})
 }
 
 const notFound = () => new ProblemError(404, 'round_not_found', 'Round not found')
@@ -176,7 +250,16 @@ async function readView(tx: Reader, roundId: string, playerId: string, serverNow
   }
 }
 
-export function createRounds({ database, clock, identity, startLimit }: RoundsDeps): Rounds {
+export function createRounds({
+  database,
+  clock,
+  identity,
+  startLimit,
+  actionLimit,
+  submitGraceMs,
+  finalisers = [],
+  loadQuestions = createQuestionLoader(),
+}: RoundsDeps): Rounds {
   const db = () => {
     if (!database) throw new ProblemError(503, 'service_unavailable', 'Service unavailable')
     return database.db
@@ -360,13 +443,156 @@ export function createRounds({ database, clock, identity, startLimit }: RoundsDe
   async function get(request: FastifyRequest, reply: FastifyReply, roundId: string): Promise<RoundView> {
     const session = await identity.currentSession(request, reply)
     if (!session) throw notFound()
-    const view = await db().transaction((tx) => readView(tx, roundId, session.playerId, clock.now()), {
-      isolationLevel: 'repeatable read',
-      accessMode: 'read only',
-    })
+    const read = () =>
+      db().transaction((tx) => readView(tx, roundId, session.playerId, clock.now()), {
+        isolationLevel: 'repeatable read',
+        accessMode: 'read only',
+      })
+    const view = await read()
     if (!view) throw notFound()
-    return view
+    const endsAt = view.endsAt === null ? null : Date.parse(view.endsAt)
+    if (!isOverdue({ phase: view.status === 'playing' ? 'playing' : 'finished', endsAt }, clock.now(), submitGraceMs)) {
+      return view
+    }
+    // ADR-0010 §4 lazy expiry, with the sweeper's outcome: Daily finished, Unlimited abandoned (nobody was there).
+    await db().transaction(async (tx) => {
+      const r = await lockRound(tx, roundId, session.playerId)
+      if (!r || r.status !== 'playing') return
+      const before = await loadState(tx, r)
+      if (!isOverdue(before, clock.now(), submitGraceMs)) return
+      await persist(tx, r, before, expireAtDeadline(before), clock.now(), { finishedAs: r.mode === 'daily' ? 'finished' : 'abandoned', touch: false })
+    })
+    const after = await read()
+    if (!after) throw notFound()
+    return after
   }
 
-  return { start, get }
+  async function lockRound(tx: Tx, roundId: string, playerId: string): Promise<RoundRow | undefined> {
+    const [r] = await tx
+      .select()
+      .from(round)
+      .where(and(eq(round.id, roundId), eq(round.playerId, playerId)))
+      .for('update')
+    return r
+  }
+
+  async function loadState(tx: Tx, r: RoundRow): Promise<RoundState> {
+    const pins = await tx
+      .select({ questionId: roundQuestion.questionId, contentVersion: roundQuestion.contentVersion })
+      .from(roundQuestion)
+      .where(eq(roundQuestion.roundId, r.id))
+      .orderBy(asc(roundQuestion.position))
+    const answers = await tx.select().from(roundAnswer).where(eq(roundAnswer.roundId, r.id))
+    return toState(r, await loadQuestions(tx, pins), answers)
+  }
+
+  /** Writes only what the reducer changed (reference-equal state → no writes), then finalises on the transition. */
+  async function persist(
+    tx: Tx,
+    r: RoundRow,
+    before: RoundState,
+    after: RoundState,
+    t: number,
+    { finishedAs, touch }: { finishedAs: FinishedRound['status']; touch: boolean },
+  ): Promise<void> {
+    if (after === before) return
+    const at = new Date(t)
+    for (const [position, slot] of after.slots.entries()) {
+      if (slot === before.slots[position]) continue
+      await tx
+        .update(roundAnswer)
+        .set(slotColumns(slot, at))
+        .where(and(eq(roundAnswer.roundId, r.id), eq(roundAnswer.position, position)))
+    }
+    const score = roundScore(after)
+    const finished = before.phase === 'playing' && after.phase === 'finished' && after.endReason !== null
+    const finishedAt = new Date(after.finishedAt ?? t)
+    await tx
+      .update(round)
+      .set({
+        currentPosition: after.current,
+        score,
+        ...(touch && { lastActionAt: at }),
+        ...(finished && {
+          status: finishedAs,
+          endReason: after.endReason,
+          finishedAt,
+          // ADR-0010 §5.1.
+          leaderboardEligible: r.timing === 'timed' && r.source === 'live',
+        }),
+      })
+      .where(eq(round.id, r.id))
+    if (!finished || after.endReason === null) return
+    const done: FinishedRound = {
+      roundId: r.id,
+      playerId: r.playerId,
+      mode: after.config.mode,
+      dailyDate: r.dailyDate,
+      difficulty: r.difficulty,
+      status: finishedAs,
+      endReason: after.endReason,
+      score,
+      finishedAt,
+    }
+    for (const finalise of finalisers) await finalise(tx, done)
+  }
+
+  async function act(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    roundId: string,
+    body: RoundActionRequest,
+    key: string,
+  ): Promise<StoredResponse> {
+    const session = await identity.currentSession(request, reply)
+    if (!session) throw notFound()
+    await actionLimit(request, `player:${session.playerId}`)
+    const text = body.type === 'SUBMIT' ? body.text : body.type === 'EXPIRE' ? (body.draft ?? '') : ''
+    if (text.trim().length > ANSWER_MAX_LENGTH) {
+      throw new ProblemError(422, 'answer_too_long', 'Answer too long', `Answers are at most ${ANSWER_MAX_LENGTH} characters.`)
+    }
+    const hash = requestHash(body)
+    return db().transaction(async (tx) => {
+      // Lock first: serialises actions on this round and makes the key lookup below safe (ADR-0010 §3 amended).
+      const r = await lockRound(tx, roundId, session.playerId)
+      if (!r) throw notFound()
+      const [prior] = await tx
+        .select({ requestHash: roundAction.requestHash, response: roundAction.response })
+        .from(roundAction)
+        .where(and(eq(roundAction.roundId, r.id), eq(roundAction.idempotencyKey, key), gte(roundAction.receivedAt, r.startedAt)))
+        .limit(1)
+      if (prior) {
+        const replayed = replayOf(prior, hash)
+        if (!replayed) {
+          throw new ProblemError(422, 'idempotency_key_reused', 'Idempotency key reused', 'This key was used for another action.')
+        }
+        return replayed
+      }
+
+      const t = clock.now()
+      const before = await loadState(tx, r)
+      const decision = decide(before, body, t, submitGraceMs)
+      // ADR-0010 §4: past grace the outcome matches lazy expiry (Unlimited abandoned, Daily finished).
+      const finishedAs = isOverdue(before, t, submitGraceMs) && r.mode !== 'daily' ? 'abandoned' : 'finished'
+      await persist(tx, r, before, decision.state, t, { finishedAs, touch: true })
+      const view = await readView(tx, r.id, session.playerId, t)
+      if (!view) throw new Error('round vanished under its own lock')
+      const response: StoredResponse = decision.problem
+        ? { status: 409, body: { type: decision.problem, status: 409, ...ACTION_PROBLEMS[decision.problem], round: view } }
+        : { status: 200, body: view }
+      await tx.insert(roundAction).values({
+        roundId: r.id,
+        idempotencyKey: key,
+        type: body.type,
+        position: body.type === 'FINISH' ? null : body.position,
+        requestHash: hash,
+        receivedAt: new Date(t),
+        outcome: decision.outcome,
+        response,
+      })
+      return response
+    })
+  }
+
+  return { start, get, act }
 }

@@ -1,0 +1,188 @@
+import { createHash } from 'node:crypto'
+import type { RoundActionRequest } from '@t10/contracts'
+import {
+  matchAnswer,
+  roundReducer,
+  type AnswerResult,
+  type MatchVia,
+  type Question,
+  type QuestionSlot,
+  type RoundState,
+} from '@t10/domain'
+import type { round, roundAnswer } from './tables'
+
+// Pure round engine for POST /rounds/:id/actions (ADR-0010 §3): the reducer decides, this module adds the
+// server rules around it (stale position, deadline and grace) and maps RoundState to and from rows.
+
+export type RoundRow = typeof round.$inferSelect
+export type AnswerRow = typeof roundAnswer.$inferSelect
+
+/** round_action.outcome. */
+export type Outcome = 'applied' | 'grace' | 'rejected_late' | 'noop' | 'stale'
+export type ActionProblem = 'stale_position' | 'round_expired' | 'round_finished'
+
+export interface Decision {
+  state: RoundState
+  outcome: Outcome
+  /** Null → 200 with the new view; otherwise 409 with the view in `round`. */
+  problem: ActionProblem | null
+}
+
+const VIA: readonly MatchVia[] = ['exact', 'alias', 'fuzzy']
+const toVia = (v: string | null): MatchVia => VIA.find((x) => x === v) ?? 'exact'
+
+function resultOf(row: AnswerRow, q: Question): AnswerResult {
+  const input = row.input ?? ''
+  switch (row.resultKind) {
+    case 'ranked': {
+      const entry = q.answers.find((a) => a.rank === row.matchedRank)
+      if (!entry) throw new Error(`${q.id}: no ranked answer ${row.matchedRank}`)
+      return { kind: 'ranked', rank: entry.rank, entry, via: toVia(row.via) }
+    }
+    case 'extra': {
+      const entry = q.extraAnswers.find((a) => a.rank === row.matchedRank)
+      if (!entry) throw new Error(`${q.id}: no extra answer ${row.matchedRank}`)
+      return { kind: 'extra', rank: entry.rank, entry, via: toVia(row.via) }
+    }
+    case 'ambiguous': {
+      // Candidates are not stored; matching is deterministic against the pinned version.
+      const again = matchAnswer(input, q)
+      return { kind: 'ambiguous', candidates: again.kind === 'ambiguous' ? again.candidates : [] }
+    }
+    default:
+      return { kind: 'none' }
+  }
+}
+
+/** Rebuilds the reducer state from the persisted round. The server never holds a draft. */
+export function toState(r: RoundRow, questions: readonly Question[], answers: readonly AnswerRow[]): RoundState {
+  const slots = questions.map((q, i): QuestionSlot => {
+    const a = answers.find((x) => x.position === i)
+    if (!a) throw new Error(`round ${r.id}: no answer row ${i}`)
+    const status = a.status === 'answered' || a.status === 'skipped' ? a.status : 'unanswered'
+    return {
+      status,
+      skips: a.skips,
+      lastSkipAtMs: a.lastSkipAtMs,
+      record:
+        status === 'answered'
+          ? { questionId: q.id, input: a.input ?? '', result: resultOf(a, q), points: a.points, atMs: a.atMs ?? 0, skips: a.skips }
+          : null,
+    }
+  })
+  const endReason = r.endReason === 'completed' || r.endReason === 'expired' || r.endReason === 'ended' ? r.endReason : null
+  return {
+    phase: r.status === 'playing' ? 'playing' : 'finished',
+    config: {
+      roundId: r.id,
+      mode: r.mode === 'daily' ? 'daily' : 'unlimited',
+      ...(r.dailyDate !== null && { dateKey: r.dailyDate }),
+      difficulty: r.difficulty === 'easy' || r.difficulty === 'medium' || r.difficulty === 'hard' ? r.difficulty : 'mixed',
+      timing: r.timing === 'relaxed' ? 'relaxed' : 'timed',
+      durationMs: r.durationMs,
+      questions,
+    },
+    startedAt: r.startedAt.getTime(),
+    endsAt: r.endsAt?.getTime() ?? null,
+    finishedAt: r.finishedAt?.getTime() ?? null,
+    endReason,
+    slots,
+    current: r.currentPosition,
+    draft: '',
+  }
+}
+
+/** The round_answer columns that play may change, for one slot. */
+export function slotColumns(slot: QuestionSlot, answeredAt: Date) {
+  const result = slot.record?.result
+  return {
+    status: slot.status,
+    skips: slot.skips,
+    lastSkipAtMs: slot.lastSkipAtMs,
+    input: slot.record?.input ?? null,
+    resultKind: result?.kind ?? null,
+    matchedRank: result?.kind === 'ranked' || result?.kind === 'extra' ? result.rank : null,
+    via: result?.kind === 'ranked' || result?.kind === 'extra' ? result.via : null,
+    points: slot.record?.points ?? 0,
+    atMs: slot.record?.atMs ?? null,
+    answeredAt: slot.record ? answeredAt : null,
+  }
+}
+
+/** Reducer EXPIRE at the deadline: scores `draft` (if any) on the current question and finishes as expired. */
+export function expireAtDeadline(state: RoundState, draft?: string): RoundState {
+  if (state.endsAt === null) return state
+  return roundReducer(state, { type: 'EXPIRE', now: state.endsAt, ...(draft !== undefined && { draft }) })
+}
+
+/** True when a timed, playing round is past its deadline plus grace: nothing it receives can score any more. */
+export function isOverdue(state: Pick<RoundState, 'phase' | 'endsAt'>, t: number, graceMs: number): boolean {
+  return state.phase === 'playing' && state.endsAt !== null && t > state.endsAt + graceMs
+}
+
+const textOf = (req: RoundActionRequest): string =>
+  req.type === 'SUBMIT' ? req.text.trim() : req.type === 'EXPIRE' ? (req.draft ?? '').trim() : ''
+
+/**
+ * ADR-0010 §3 steps 4–5. `t` is the server receive time; the client's clock never matters.
+ * - finished round: EXPIRE on an expired round is 200 (idempotent end), anything else 409;
+ * - past deadline + grace: EXPIRE(deadline) with no draft; 200 for EXPIRE, 409 `round_expired` otherwise;
+ * - position ≠ current: 409 `stale_position`, nothing changes;
+ * - (deadline, deadline + grace]: SUBMIT/EXPIRE with text → EXPIRE(deadline, text), scored once;
+ *   anything else → EXPIRE(deadline) and as past grace;
+ * - otherwise the reducer applies the action at `t` (a guarded no-op returns the same state).
+ */
+export function decide(state: RoundState, req: RoundActionRequest, t: number, graceMs: number): Decision {
+  if (state.phase !== 'playing') {
+    const expired = state.endReason === 'expired'
+    if (req.type === 'EXPIRE' && expired) return { state, outcome: 'noop', problem: null }
+    return { state, outcome: expired ? 'rejected_late' : 'noop', problem: expired ? 'round_expired' : 'round_finished' }
+  }
+  const late = (next: RoundState): Decision =>
+    req.type === 'EXPIRE'
+      ? { state: next, outcome: 'applied', problem: null }
+      : { state: next, outcome: 'rejected_late', problem: 'round_expired' }
+  if (isOverdue(state, t, graceMs)) return late(expireAtDeadline(state))
+  if (req.type !== 'FINISH' && req.position !== state.current) return { state, outcome: 'stale', problem: 'stale_position' }
+  if (state.endsAt !== null && t > state.endsAt) {
+    const text = textOf(req)
+    if ((req.type === 'SUBMIT' || req.type === 'EXPIRE') && text) {
+      return { state: expireAtDeadline(state, text), outcome: 'grace', problem: null }
+    }
+    return late(expireAtDeadline(state))
+  }
+  const next = roundReducer(state, toAction(req, t))
+  return { state: next, outcome: next === state ? 'noop' : 'applied', problem: null }
+}
+
+function toAction(req: RoundActionRequest, now: number) {
+  switch (req.type) {
+    case 'SUBMIT':
+      return { type: 'SUBMIT', text: req.text, now } as const
+    case 'SKIP':
+      return { type: 'SKIP', now } as const
+    case 'GOTO':
+      return { type: 'GOTO', index: req.target, now } as const
+    case 'FINISH':
+      return { type: 'FINISH', now } as const
+    case 'EXPIRE':
+      return { type: 'EXPIRE', now, ...(req.draft !== undefined && { draft: req.draft }) } as const
+  }
+}
+
+/** SHA-256 of the request with sorted keys, so a retry with reordered JSON is the same request. */
+export function requestHash(req: RoundActionRequest): Buffer {
+  const canonical = JSON.stringify(req, Object.keys(req).sort())
+  return createHash('sha256').update(canonical).digest()
+}
+
+export interface StoredResponse {
+  status: number
+  body: unknown
+}
+
+/** Same key and body → the stored response; same key with another body → null (the caller answers 422). */
+export function replayOf(stored: { requestHash: Buffer; response: unknown }, hash: Buffer): StoredResponse | null {
+  if (!stored.requestHash.equals(hash)) return null
+  return stored.response as StoredResponse
+}

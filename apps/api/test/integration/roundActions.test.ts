@@ -1,0 +1,797 @@
+import { randomUUID } from 'node:crypto'
+import pg from 'pg'
+import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest'
+import type { FastifyInstance } from 'fastify'
+import { MeResponse, Problem, RoundView } from '@t10/contracts'
+import {
+  createRound,
+  mulberry32,
+  roundReducer,
+  roundScore,
+  type Question,
+  type RoundAction,
+  type RoundState,
+} from '@t10/domain'
+import { buildApp } from '../../src/app'
+import { loadConfig } from '../../src/platform/config'
+import { createDatabase, type Database } from '../../src/platform/db'
+import { SESSION_COOKIE } from '../../src/modules/identity'
+import { BANK, MAIN, OTHER, seedRoundContent, template } from './fixtures'
+
+const templateUrl = inject('databaseUrl')
+
+const TODAY = '2026-12-09'
+const T0 = Date.parse(`${TODAY}T10:00:00Z`)
+const WEEK = 7 * 86_400_000
+const GRACE = 2000
+const EASY_MS = 120_000
+const PEPPER = 'integration-test-pepper-0123456789abcdef'
+const JSON_SAME_ORIGIN = { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' }
+const PROPERTY_SEQUENCES = 500
+
+const rank = (n: number) => template.answers.find((a) => a.rank === n)?.canonical ?? ''
+const alias = template.answers.flatMap((a) => a.aliases.map((x) => ({ rank: a.rank, text: x })))[0]
+const extra = template.extraAnswers[0]
+
+/** Answer-key strings; a pre-finish response may contain only the player's own matched canonicals. */
+const SECRETS = [
+  ...new Set(
+    BANK.flatMap((q) => [
+      ...[...q.answers, ...q.extraAnswers].flatMap((a) => [a.canonical, ...a.aliases.filter((x) => x.length >= 4), a.value ?? '']),
+      ...q.sources.map((s) => s.url),
+      q.ranking.methodology,
+      q.ranking.metric,
+    ]),
+  ),
+].filter((s) => s.length >= 4)
+
+type Body = Record<string, unknown>
+type Res = Awaited<ReturnType<FastifyInstance['inject']>>
+
+describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', () => {
+  let dbName: string
+  let role: string
+  let owner: pg.Client
+  let ownerDb: Database
+  let appUrl: string
+  let now = T0
+  const apps: FastifyInstance[] = []
+
+  const withDb = (db: string) => {
+    const u = new URL(templateUrl ?? '')
+    u.pathname = `/${db}`
+    return u
+  }
+
+  beforeAll(async () => {
+    const suffix = randomUUID().replaceAll('-', '')
+    dbName = `actions_${suffix}`
+    role = `t10_app_ac_${suffix.slice(0, 12)}`
+    const admin = new pg.Client({ connectionString: withDb('postgres').toString() })
+    await admin.connect()
+    await admin.query(`create database ${dbName} template ${new URL(templateUrl ?? '').pathname.slice(1)}`)
+    await admin.query(`create role ${role} login password 'it-only' in role t10_app`)
+    await admin.end()
+    const ownerUrl = withDb(dbName)
+    owner = new pg.Client({ connectionString: ownerUrl.toString() })
+    await owner.connect()
+    // Partitions around the test clock, whatever the wall clock says.
+    await owner.query('select t10_create_round_action_partitions($1, 4)', [new Date(T0 - WEEK)])
+    ownerDb = createDatabase({ url: ownerUrl.toString(), poolMax: 2 })
+    await seedRoundContent(ownerDb.db, TODAY)
+    ownerUrl.username = role
+    ownerUrl.password = 'it-only'
+    appUrl = ownerUrl.toString()
+  })
+
+  afterEach(async () => {
+    await Promise.all(apps.splice(0).map((a) => a.close()))
+    await owner.query('truncate player cascade')
+    now = T0
+  })
+
+  afterAll(async () => {
+    await ownerDb.pool.end()
+    await owner.end()
+    const admin = new pg.Client({ connectionString: withDb('postgres').toString() })
+    await admin.connect()
+    await admin.query(`drop database ${dbName} with (force)`)
+    await admin.query(`drop role ${role}`)
+    await admin.end()
+  })
+
+  async function make(env: Record<string, string> = {}): Promise<FastifyInstance> {
+    const app = await buildApp({
+      config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: appUrl, SESSION_TOKEN_PEPPER: PEPPER, ...env }),
+      clock: { now: () => now },
+      logger: false,
+    })
+    apps.push(app)
+    return app
+  }
+
+  const cookies = (token?: string) => (token ? { cookies: { [SESSION_COOKIE]: token } } : {})
+  const post = (app: FastifyInstance, url: string, body: Body, token?: string, key: string = randomUUID()) =>
+    app.inject({
+      method: 'POST',
+      url,
+      headers: { ...JSON_SAME_ORIGIN, 'idempotency-key': key },
+      payload: JSON.stringify(body),
+      ...cookies(token),
+    })
+  const act = (app: FastifyInstance, id: string, body: Body, token?: string, key?: string) =>
+    post(app, `/api/v1/rounds/${id}/actions`, body, token, key)
+  const read = (app: FastifyInstance, id: string, token?: string) =>
+    app.inject({ method: 'GET', url: `/api/v1/rounds/${id}`, ...cookies(token) })
+
+  async function guest(app: FastifyInstance): Promise<{ playerId: string; token: string }> {
+    const res = await app.inject({ method: 'PATCH', url: '/api/v1/me/profile', headers: JSON_SAME_ORIGIN, payload: JSON.stringify({ avatarId: 'default' }) })
+    expect(res.statusCode).toBe(200)
+    const token = /^__Host-t10_sid=([A-Za-z0-9_-]{43});/.exec(String(res.headers['set-cookie']))?.[1] ?? ''
+    return { playerId: MeResponse.parse(res.json()).playerId, token }
+  }
+
+  async function startRound(app: FastifyInstance, token: string, body: Body = { mode: 'daily', difficulty: 'easy' }): Promise<RoundView> {
+    const res = await post(app, '/api/v1/rounds', body, token)
+    expect(res.statusCode).toBe(201)
+    return RoundView.parse(res.json())
+  }
+
+  const unlimitedEasy = { mode: 'unlimited', difficulty: 'easy', categories: [MAIN], relaxed: false }
+
+  async function count(table: string, where = 'true', params: unknown[] = []): Promise<number> {
+    const { rows } = await owner.query<{ n: number }>(`select count(*)::int as n from ${table} where ${where}`, params)
+    return rows[0]?.n ?? -1
+  }
+
+  const viewOf = (res: Res) => RoundView.parse(res.json())
+  const problemOf = (res: Res) => Problem.parse(res.json())
+
+  /** Allows only the player's own matched canonicals (and strings inside them, such as an alias "Cali"). */
+  function expectNoLeak(body: string, view: RoundView | undefined) {
+    const own = (view?.slots ?? []).flatMap((s) => (s.feedback?.kind === 'ranked' ? [s.feedback.matched] : []))
+    for (const s of SECRETS) if (!own.some((o) => o.includes(s))) expect(body, `leaked ${s}`).not.toContain(s)
+  }
+
+  describe('a full round through the API', () => {
+    it('SUBMIT, SKIP, GOTO back, wrong answers and completion; persisted and logged; no leakage', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token)
+      const id = v.roundId
+      const step = async (body: Body, status = 200) => {
+        now += 1000
+        const res = await act(app, id, body, token)
+        expect(res.statusCode, res.body).toBe(status)
+        expect(res.headers['cache-control']).toBe('no-store')
+        const view = status === 200 ? viewOf(res) : problemOf(res).round
+        expectNoLeak(res.body, view)
+        return view as RoundView
+      }
+
+      let view = await step({ type: 'SUBMIT', position: 0, text: `  ${rank(3)}  ` })
+      expect(view.slots[0]).toEqual({ position: 0, status: 'answered', skips: 0, feedback: { kind: 'ranked', rank: 3, matched: rank(3), points: 3 } })
+      expect(view).toMatchObject({ current: 1, score: 3, status: 'playing', serverNow: new Date(now).toISOString() })
+
+      view = await step({ type: 'SKIP', position: 1 })
+      expect(view.current).toBe(2)
+      expect(view.slots[1]).toMatchObject({ status: 'skipped', skips: 1 })
+
+      view = await step({ type: 'GOTO', position: 2, target: 1 })
+      expect(view.current).toBe(1)
+      expect(view.slots[2]).toMatchObject({ status: 'skipped', skips: 1 })
+
+      // Answered questions stay locked: GOTO to one is a guarded no-op.
+      const before = view
+      view = await step({ type: 'GOTO', position: 1, target: 0 })
+      expect({ ...view, serverNow: '' }).toEqual({ ...before, serverNow: '' })
+
+      view = await step({ type: 'SUBMIT', position: 1, text: 'definitely not on the list' })
+      expect(view.slots[1]?.feedback).toEqual({ kind: 'none', points: 0 })
+      // nextPending: the frontier (first unanswered) before skipped questions.
+      expect(view.current).toBe(3)
+
+      if (alias) {
+        view = await step({ type: 'SUBMIT', position: 3, text: alias.text })
+        expect(view.slots[3]?.feedback).toMatchObject({ kind: 'ranked', rank: alias.rank })
+      } else {
+        view = await step({ type: 'SUBMIT', position: 3, text: rank(5) })
+      }
+      if (extra) {
+        view = await step({ type: 'SUBMIT', position: 4, text: extra.canonical })
+        expect(view.slots[4]?.feedback).toEqual({ kind: 'extra', rank: extra.rank, points: 0 })
+      } else {
+        view = await step({ type: 'SUBMIT', position: 4, text: 'nope' })
+      }
+      view = await step({ type: 'SUBMIT', position: 5, text: rank(10) })
+      expect(view.current).toBe(2)
+      view = await step({ type: 'SUBMIT', position: 2, text: rank(1) })
+      expect(view).toMatchObject({ status: 'finished', endReason: 'completed' })
+      const finishedAt = now
+
+      // A finished round refuses further play with the final view.
+      const after = await step({ type: 'SUBMIT', position: view.current, text: rank(2) }, 409)
+      expect(after.score).toBe(view.score)
+
+      const { rows } = await owner.query(`select status, end_reason, finished_at, score, leaderboard_eligible from round where id = $1`, [id])
+      expect(rows[0]).toEqual({ status: 'finished', end_reason: 'completed', finished_at: new Date(finishedAt), score: view.score, leaderboard_eligible: true })
+      const outcomes = await owner.query<{ outcome: string }>(`select outcome from round_action where round_id = $1 order by id`, [id])
+      expect(outcomes.rows.map((r) => r.outcome)).toEqual(['applied', 'applied', 'applied', 'noop', 'applied', 'applied', 'applied', 'applied', 'applied', 'noop'])
+      expect(await count('round_answer', `round_id = $1 and status = 'answered'`, [id])).toBe(6)
+    })
+
+    it('relaxed rounds are untimed: an answer days later scores, FINISH ends the round', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token, { ...unlimitedEasy, relaxed: true })
+      now = T0 + 3 * 86_400_000
+      expect(viewOf(await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(4) }, token)).score).toBe(4)
+      // EXPIRE never applies without a deadline.
+      expect(viewOf(await act(app, v.roundId, { type: 'EXPIRE', position: 1 }, token)).status).toBe('playing')
+      const done = viewOf(await act(app, v.roundId, { type: 'FINISH' }, token))
+      expect(done).toMatchObject({ status: 'finished', endReason: 'ended', score: 4 })
+      const { rows } = await owner.query(`select leaderboard_eligible from round where id = $1`, [v.roundId])
+      expect(rows[0]?.leaderboard_eligible).toBe(false)
+    })
+  })
+
+  describe('deadline and grace (ADR-0010 tests 3 and 4)', () => {
+    const deadline = T0 + EASY_MS
+
+    it.each([
+      ['deadline − 1 ms', -1, 200, 'playing', 3],
+      ['exactly at the deadline', 0, 200, 'finished', 3],
+      ['deadline + 1 ms', 1, 200, 'finished', 3],
+      ['deadline + grace', GRACE, 200, 'finished', 3],
+      ['deadline + grace + 1 ms', GRACE + 1, 409, 'abandoned', 0],
+    ] as const)('SUBMIT at %s', async (_name, offset, status, roundStatus, score) => {
+      const app = await make({ SUBMIT_GRACE_MS: String(GRACE) })
+      const { token } = await guest(app)
+      const v = await startRound(app, token, unlimitedEasy)
+      now = deadline + offset
+      const res = await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(3) }, token)
+      expect(res.statusCode).toBe(status)
+      const view = status === 200 ? viewOf(res) : problemOf(res).round
+      if (status === 409) expect(problemOf(res).type).toBe('round_expired')
+      expect(view).toMatchObject({ status: roundStatus, score })
+      if (roundStatus === 'finished') expect(view?.endReason).toBe('expired')
+      const { rows } = await owner.query(`select status, finished_at, score from round where id = $1`, [v.roundId])
+      expect(rows[0]?.status).toBe(roundStatus)
+      if (roundStatus === 'finished') expect(rows[0]?.finished_at).toEqual(new Date(deadline))
+      const answer = await owner.query(`select at_ms from round_answer where round_id = $1 and position = 0`, [v.roundId])
+      expect(answer.rows[0]?.at_ms).toBe(score ? Math.min(EASY_MS + offset, EASY_MS) : null)
+    })
+
+    it('two late SUBMITs within grace: only the first scores', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token, unlimitedEasy)
+      now = deadline + 300
+      expect(viewOf(await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(7) }, token)).score).toBe(7)
+      now = deadline + 600
+      const second = await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(10) }, token)
+      expect(second.statusCode).toBe(409)
+      expect(problemOf(second)).toMatchObject({ type: 'round_expired', round: { score: 7 } })
+      expect(await count('round_answer', `round_id = $1 and status = 'answered'`, [v.roundId])).toBe(1)
+    })
+
+    it('EXPIRE with the draft in grace scores it; SKIP in grace expires without scoring', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const a = await startRound(app, token, unlimitedEasy)
+      const b = await startRound(app, token, unlimitedEasy)
+      now = deadline + 1500
+      const expired = viewOf(await act(app, a.roundId, { type: 'EXPIRE', position: 0, draft: rank(2) }, token))
+      expect(expired).toMatchObject({ status: 'finished', endReason: 'expired', score: 2 })
+      const skipped = await act(app, b.roundId, { type: 'SKIP', position: 0 }, token)
+      expect(problemOf(skipped)).toMatchObject({ type: 'round_expired', round: { status: 'finished', score: 0 } })
+      // EXPIRE on an expired round is 200 with the final view.
+      expect(viewOf(await act(app, b.roundId, { type: 'EXPIRE', position: 0 }, token)).endReason).toBe('expired')
+    })
+
+    it('lazy expiry on read: within grace still playing; after grace Daily → finished, Unlimited → abandoned', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const d = await startRound(app, token)
+      const u = await startRound(app, token, unlimitedEasy)
+      await act(app, d.roundId, { type: 'SUBMIT', position: 0, text: rank(6) }, token)
+      now = deadline + GRACE
+      expect(viewOf(await read(app, d.roundId, token)).status).toBe('playing')
+      now = deadline + GRACE + 1
+      expect(viewOf(await read(app, d.roundId, token))).toMatchObject({ status: 'finished', endReason: 'expired', score: 6 })
+      expect(viewOf(await read(app, u.roundId, token))).toMatchObject({ status: 'abandoned', endReason: 'expired', score: 0 })
+      const { rows } = await owner.query(`select status, finished_at, score from round order by mode`)
+      expect(rows.map((r) => [r.status, r.finished_at, r.score])).toEqual([
+        ['finished', new Date(deadline), 6],
+        ['abandoned', new Date(deadline), 0],
+      ])
+      // Late actions on the lazily finalised round are refused with its final view.
+      const late = await act(app, d.roundId, { type: 'SUBMIT', position: 1, text: rank(1) }, token)
+      expect(problemOf(late)).toMatchObject({ type: 'round_expired', round: { score: 6 } })
+    })
+  })
+
+  describe('idempotency, positions and concurrency (ADR-0010 tests 5 and 6)', () => {
+    it('a replayed key returns the identical response once stored, even a week later; another body → 422', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token, { ...unlimitedEasy, relaxed: true })
+      const key = randomUUID()
+      const body = { type: 'SUBMIT', position: 0, text: rank(5) }
+      now += 1000
+      const first = await act(app, v.roundId, body, token, key)
+      now += 1000
+      const again = await act(app, v.roundId, { text: rank(5), position: 0, type: 'SUBMIT' }, token, key)
+      expect(again.statusCode).toBe(200)
+      expect(again.body).toBe(first.body)
+      // The replay lands in the next weekly round_action partition.
+      now = T0 + WEEK
+      expect((await act(app, v.roundId, body, token, key)).body).toBe(first.body)
+      const reused = await act(app, v.roundId, { ...body, text: rank(6) }, token, key)
+      expect(reused.statusCode).toBe(422)
+      expect(problemOf(reused).type).toBe('idempotency_key_reused')
+      expect(await count('round_action', 'round_id = $1', [v.roundId])).toBe(1)
+      expect(viewOf(await read(app, v.roundId, token)).score).toBe(5)
+    })
+
+    it('a replayed 409 is replayed too', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token)
+      const key = randomUUID()
+      const first = await act(app, v.roundId, { type: 'SKIP', position: 3 }, token, key)
+      expect(first.statusCode).toBe(409)
+      await act(app, v.roundId, { type: 'SKIP', position: 0 }, token)
+      const again = await act(app, v.roundId, { type: 'SKIP', position: 3 }, token, key)
+      expect(again.statusCode).toBe(409)
+      expect(again.body).toBe(first.body)
+    })
+
+    it('stale_position returns the fresh view; the client adopts it and continues', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token)
+      await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(1) }, token)
+      // A second tab still on question 0.
+      const stale = await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(2) }, token)
+      expect(stale.statusCode).toBe(409)
+      const p = problemOf(stale)
+      expect(p).toMatchObject({ type: 'stale_position', round: { current: 1, score: 1 } })
+      const ok = await act(app, v.roundId, { type: 'SUBMIT', position: p.round?.current ?? -1, text: rank(2) }, token)
+      expect(viewOf(ok)).toMatchObject({ current: 2, score: 3 })
+      const { rows } = await owner.query(`select outcome from round_action where round_id = $1 order by id`, [v.roundId])
+      expect(rows.map((r) => r.outcome)).toEqual(['applied', 'stale', 'applied'])
+    })
+
+    it('concurrent SUBMITs on one round serialise: one scores, the rest are stale', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token)
+      const results = await Promise.all(
+        [1, 2, 3, 4, 5, 6].map((r) => act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(r) }, token)),
+      )
+      expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409, 409, 409, 409, 409])
+      for (const r of results.filter((x) => x.statusCode === 409)) expect(problemOf(r).type).toBe('stale_position')
+      expect(await count('round_answer', `round_id = $1 and status = 'answered'`, [v.roundId])).toBe(1)
+      expect(await count('round_action', 'round_id = $1', [v.roundId])).toBe(6)
+    })
+
+    it('concurrent retries with one key: identical responses, one action row, scored once', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token)
+      const key = randomUUID()
+      const results = await Promise.all(
+        Array.from({ length: 6 }, () => act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(8) }, token, key)),
+      )
+      expect(new Set(results.map((r) => `${r.statusCode} ${r.body}`)).size).toBe(1)
+      expect(await count('round_action', 'round_id = $1', [v.roundId])).toBe(1)
+      expect(viewOf(await read(app, v.roundId, token)).score).toBe(8)
+    })
+  })
+
+  describe('locking, GOTO, FINISH, freezing and client time (ADR-0010 §3)', () => {
+    const answerRows = (id: string) =>
+      owner.query(`select * from round_answer where round_id = $1 order by position`, [id]).then((r) => r.rows)
+    const roundRow = (id: string) => owner.query(`select * from round where id = $1`, [id]).then((r) => r.rows[0])
+
+    it('parallel SUBMITs on every question: exactly one wins per question and the score is the sum of the winners', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token)
+      let expected = 0
+      for (let position = 0; position < 6; position++) {
+        const results = await Promise.all(
+          [1, 4, 7, 10].map((r) => act(app, v.roundId, { type: 'SUBMIT', position, text: rank(r) }, token)),
+        )
+        const wins = results.filter((x) => x.statusCode === 200)
+        // The last answer finishes the round, so a loser there is `round_finished`, otherwise `stale_position`.
+        expect(wins, `question ${position}`).toHaveLength(1)
+        const losers = results.filter((x) => x.statusCode === 409).map((x) => problemOf(x).type)
+        expect(new Set(losers)).toEqual(new Set([position === 5 ? 'round_finished' : 'stale_position']))
+        const feedback = viewOf(wins[0] as Res).slots[position]?.feedback
+        expected += feedback?.kind === 'ranked' ? feedback.points : 0
+      }
+      const final = viewOf(await read(app, v.roundId, token))
+      expect(final).toMatchObject({ status: 'finished', endReason: 'completed', score: expected })
+      expect((await roundRow(v.roundId)).score).toBe(expected)
+      expect(await count('round_answer', `round_id = $1 and status = 'answered'`, [v.roundId])).toBe(6)
+      expect(await count('round_action', `round_id = $1 and outcome = 'applied'`, [v.roundId])).toBe(6)
+    })
+
+    it('a replay after the round finished returns the original 200, not a 409, and scores nothing twice', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token)
+      const key = randomUUID()
+      const last = { type: 'SUBMIT', position: 0, text: rank(2) }
+      const first = await act(app, v.roundId, last, token, key)
+      for (let p = 1; p < 6; p++) await act(app, v.roundId, { type: 'SUBMIT', position: p, text: rank(1) }, token)
+      const done = viewOf(await read(app, v.roundId, token))
+      expect(done.status).toBe('finished')
+      const replay = await act(app, v.roundId, last, token, key)
+      expect(replay.statusCode).toBe(200)
+      expect(replay.body).toBe(first.body)
+      expect(viewOf(await read(app, v.roundId, token)).score).toBe(done.score)
+      expect(await count('round_action', 'round_id = $1', [v.roundId])).toBe(6)
+    })
+
+    it('GOTO only reaches skipped questions; unanswered, answered, current and out-of-range targets change nothing', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token)
+      await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(1) }, token)
+      await act(app, v.roundId, { type: 'SKIP', position: 1 }, token)
+      const frozen = await Promise.all([roundRow(v.roundId), answerRows(v.roundId)])
+      for (const target of [0, 2, 5]) {
+        const res = await act(app, v.roundId, { type: 'GOTO', position: 2, target }, token)
+        expect(res.statusCode, `target ${target}`).toBe(200)
+        expect(viewOf(res).current).toBe(2)
+      }
+      for (const target of [6, -1, 1.5]) {
+        expect((await act(app, v.roundId, { type: 'GOTO', position: 2, target }, token)).statusCode, `target ${target}`).toBe(400)
+      }
+      const [r, a] = await Promise.all([roundRow(v.roundId), answerRows(v.roundId)])
+      expect({ ...r, last_action_at: null }).toEqual({ ...frozen[0], last_action_at: null })
+      expect(a).toEqual(frozen[1])
+      const back = viewOf(await act(app, v.roundId, { type: 'GOTO', position: 2, target: 1 }, token))
+      expect(back.current).toBe(1)
+      const { rows } = await owner.query(`select outcome from round_action where round_id = $1 order by id`, [v.roundId])
+      expect(rows.map((x) => x.outcome)).toEqual(['applied', 'applied', 'noop', 'noop', 'noop', 'applied'])
+    })
+
+    it('FINISH ends a timed round early as "ended", keeps the score, leaves the rest unanswered', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token, unlimitedEasy)
+      await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(9) }, token)
+      now += 5000
+      const done = viewOf(await act(app, v.roundId, { type: 'FINISH' }, token))
+      expect(done).toMatchObject({ status: 'finished', endReason: 'ended', score: 9 })
+      expect(done.slots.filter((s) => s.status === 'unanswered')).toHaveLength(5)
+      const r = await roundRow(v.roundId)
+      expect(r).toMatchObject({ status: 'finished', end_reason: 'ended', score: 9, leaderboard_eligible: true })
+      expect(r.finished_at).toEqual(new Date(now))
+      const row = await owner.query(`select position from round_action where round_id = $1 and type = 'FINISH'`, [v.roundId])
+      expect(row.rows[0]?.position).toBeNull()
+    })
+
+    it.each(['expired', 'ended', 'completed'] as const)('a %s round is frozen: every action is refused and no row changes', async (how) => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token, unlimitedEasy)
+      if (how === 'completed') {
+        for (let p = 0; p < 6; p++) await act(app, v.roundId, { type: 'SUBMIT', position: p, text: rank(1) }, token)
+      } else if (how === 'ended') {
+        await act(app, v.roundId, { type: 'FINISH' }, token)
+      } else {
+        now = T0 + EASY_MS + 1
+        await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(3) }, token)
+      }
+      const before = await Promise.all([roundRow(v.roundId), answerRows(v.roundId)])
+      const view = viewOf(await read(app, v.roundId, token))
+      expect(view.status).toBe('finished')
+      for (const t of [T0 + EASY_MS + 1, T0 + 10 * EASY_MS]) {
+        now = t
+        for (const body of [
+          { type: 'SUBMIT', position: view.current, text: rank(5) },
+          { type: 'SKIP', position: view.current },
+          { type: 'GOTO', position: view.current, target: 0 },
+          { type: 'FINISH' },
+          { type: 'EXPIRE', position: view.current, draft: rank(5) },
+        ]) {
+          const res = await act(app, v.roundId, body, token)
+          // EXPIRE on an expired round is the one idempotent 200.
+          const ok = how === 'expired' && body.type === 'EXPIRE'
+          expect(res.statusCode, `${how} ${JSON.stringify(body)}`).toBe(ok ? 200 : 409)
+          if (!ok) expect(problemOf(res).type).toBe(how === 'expired' ? 'round_expired' : 'round_finished')
+          const got = ok ? viewOf(res) : problemOf(res).round
+          expect(got?.score).toBe(view.score)
+        }
+      }
+      const after = await Promise.all([roundRow(v.roundId), answerRows(v.roundId)])
+      expect({ ...after[0], last_action_at: null }).toEqual({ ...before[0], last_action_at: null })
+      expect(after[1]).toEqual(before[1])
+      expect({ ...viewOf(await read(app, v.roundId, token)), serverNow: '' }).toEqual({ ...view, serverNow: '' })
+    })
+
+    it('a client-claimed time is never accepted: time fields → 400, headers ignored, atMs comes from the server clock', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token, unlimitedEasy)
+      for (const extraField of [{ now: 0 }, { atMs: 1 }, { clientTime: T0 + 10 * EASY_MS }, { sentAt: '2020-01-01T00:00:00Z' }]) {
+        const res = await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(1), ...extraField }, token)
+        expect(res.statusCode, JSON.stringify(extraField)).toBe(400)
+      }
+      expect(await count('round_action', 'round_id = $1', [v.roundId])).toBe(0)
+      now = T0 + 7000
+      for (const claimed of [new Date(T0 - 10 * EASY_MS).toUTCString(), new Date(T0 + 10 * EASY_MS).toUTCString()]) {
+        const res = await app.inject({
+          method: 'POST',
+          url: `/api/v1/rounds/${v.roundId}/actions`,
+          headers: { ...JSON_SAME_ORIGIN, 'idempotency-key': randomUUID(), date: claimed, 'x-client-time': claimed },
+          payload: JSON.stringify({ type: 'SKIP', position: v.current }),
+          ...cookies(token),
+        })
+        expect(res.statusCode).toBe(200)
+        v.current = viewOf(res).current
+      }
+      const { rows } = await owner.query(`select last_skip_at_ms from round_answer where round_id = $1 and status = 'skipped' order by position`, [v.roundId])
+      expect(rows.map((r) => r.last_skip_at_ms)).toEqual([7000, 7000])
+      expect(viewOf(await read(app, v.roundId, token)).status).toBe('playing')
+    })
+
+    it('an action past grace leaves an Unlimited round abandoned and a Daily round finished, like lazy expiry on read (ADR-0010 §4)', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const u = await startRound(app, token, unlimitedEasy)
+      const d = await startRound(app, token)
+      now = T0 + EASY_MS + GRACE + 1
+      for (const [v, status] of [[u, 'abandoned'], [d, 'finished']] as const) {
+        const res = await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(3) }, token)
+        expect(problemOf(res).type).toBe('round_expired')
+        expect((await roundRow(v.roundId)).status).toBe(status)
+      }
+    })
+
+    it('another player gets 404 on GET too, before and after the round finishes, with no answer text', async () => {
+      const app = await make()
+      const a = await guest(app)
+      const b = await guest(app)
+      const v = await startRound(app, a.token)
+      for (const finish of [false, true]) {
+        if (finish) await act(app, v.roundId, { type: 'FINISH' }, a.token)
+        const res = await read(app, v.roundId, b.token)
+        expect(res.statusCode).toBe(404)
+        expect(problemOf(res).type).toBe('round_not_found')
+        expectNoLeak(res.body, undefined)
+        expect(res.body).not.toContain(v.questions[0]?.prompt ?? 'x')
+      }
+    })
+
+    it('raw responses of an unfinished round (every read, action, replay, 409 and stored row) carry no answer text, rankings or aliases', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token)
+      const bodies: string[] = []
+      const key = randomUUID()
+      const keep = (res: Res) => {
+        bodies.push(res.body)
+        return res
+      }
+      keep(await read(app, v.roundId, token))
+      keep(await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: alias?.text ?? rank(2) }, token, key))
+      keep(await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: alias?.text ?? rank(2) }, token, key))
+      keep(await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(3) }, token))
+      keep(await act(app, v.roundId, { type: 'SUBMIT', position: 1, text: 'no such answer' }, token))
+      keep(await act(app, v.roundId, { type: 'SUBMIT', position: 2, text: extra?.canonical ?? 'zzz' }, token))
+      keep(await act(app, v.roundId, { type: 'SKIP', position: 3 }, token))
+      keep(await act(app, v.roundId, { type: 'GOTO', position: 4, target: 3 }, token))
+      keep(await act(app, v.roundId, { type: 'EXPIRE', position: 3, draft: rank(1) }, token))
+      keep(await act(app, v.roundId, { type: 'SUBMIT', position: 3, text: 'x'.repeat(201) }, token))
+      const view = viewOf(keep(await read(app, v.roundId, token)))
+      expect(view.status).toBe('playing')
+      const stored = await owner.query<{ response: unknown }>(`select response from round_action where round_id = $1`, [v.roundId])
+      for (const r of stored.rows) bodies.push(JSON.stringify(r.response))
+      const own = view.slots.flatMap((s) => (s.feedback?.kind === 'ranked' ? [s.feedback.matched] : []))
+      for (const body of bodies) {
+        for (const s of SECRETS) if (!own.some((o) => o.includes(s))) expect(body, `leaked ${s}`).not.toContain(s)
+        for (const field of ['aliases', 'ranking', 'methodology', 'extraAnswers', 'sources', 'explanation', '"canonical"', '"value"']) {
+          expect(body, field).not.toContain(field)
+        }
+      }
+    })
+  })
+
+  describe('ownership, limits and input', () => {
+    it('another player, no session or an unknown round → 404; nothing written, no player created', async () => {
+      const app = await make()
+      const a = await guest(app)
+      const b = await guest(app)
+      const v = await startRound(app, a.token)
+      const body = { type: 'SUBMIT', position: 0, text: rank(1) }
+      for (const res of [
+        await act(app, v.roundId, body, b.token),
+        await act(app, v.roundId, body),
+        await act(app, randomUUID(), body, a.token),
+      ]) {
+        expect(res.statusCode).toBe(404)
+        expect(problemOf(res).type).toBe('round_not_found')
+        expectNoLeak(res.body, undefined)
+      }
+      expect(await count('player')).toBe(2)
+      expect(await count('round_action')).toBe(0)
+      expect(await count('round_answer', `status <> 'unanswered'`)).toBe(0)
+    })
+
+    it('an answer over 200 characters → 422 answer_too_long; actions are rate limited per player', async () => {
+      const app = await make({ RATE_LIMIT_ROUND_ACTION_PER_MINUTE: '3' })
+      const { token } = await guest(app)
+      const v = await startRound(app, token)
+      const long = await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: 'x'.repeat(201) }, token)
+      expect(long.statusCode).toBe(422)
+      expect(problemOf(long).type).toBe('answer_too_long')
+      await act(app, v.roundId, { type: 'SKIP', position: 0 }, token)
+      await act(app, v.roundId, { type: 'SKIP', position: 1 }, token)
+      const limited = await act(app, v.roundId, { type: 'SKIP', position: 2 }, token)
+      expect(limited.statusCode).toBe(429)
+      expect(Number(limited.headers['retry-after'])).toBeGreaterThan(0)
+    })
+
+    it('a cross-site action → 403 and writes nothing', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token)
+      const res = await app.inject({
+        method: 'POST',
+        url: `/api/v1/rounds/${v.roundId}/actions`,
+        headers: { ...JSON_SAME_ORIGIN, 'sec-fetch-site': 'cross-site', 'idempotency-key': randomUUID() },
+        payload: JSON.stringify({ type: 'FINISH' }),
+        ...cookies(token),
+      })
+      expect(res.statusCode).toBe(403)
+      expect(await count('round_action')).toBe(0)
+    })
+  })
+
+  describe('property: persisted state equals the pure reducer (ADR-0010, M5d accept)', () => {
+    interface Projection {
+      status: string
+      endReason: string | null
+      current: number
+      finishedAt: number | null
+      slots: unknown[]
+    }
+
+    function project(s: RoundState, abandoned: boolean): Projection {
+      return {
+        status: s.phase === 'playing' ? 'playing' : abandoned ? 'abandoned' : 'finished',
+        endReason: s.endReason,
+        current: s.current,
+        finishedAt: s.finishedAt,
+        slots: s.slots.map((x) => {
+          const r = x.record?.result
+          return {
+            status: x.status,
+            skips: x.skips,
+            lastSkipAtMs: x.lastSkipAtMs,
+            input: x.record?.input ?? null,
+            resultKind: r?.kind ?? null,
+            matchedRank: r?.kind === 'ranked' || r?.kind === 'extra' ? r.rank : null,
+            via: r?.kind === 'ranked' || r?.kind === 'extra' ? r.via : null,
+            points: x.record?.points ?? 0,
+            atMs: x.record?.atMs ?? null,
+          }
+        }),
+      }
+    }
+
+    async function persisted(id: string): Promise<Projection & { score: number | null }> {
+      const r = await owner.query(`select status, end_reason, current_position, finished_at, score from round where id = $1`, [id])
+      const a = await owner.query(
+        `select status, skips, last_skip_at_ms, input, result_kind, matched_rank, via, points, at_ms from round_answer where round_id = $1 order by position`,
+        [id],
+      )
+      const row = r.rows[0]
+      return {
+        status: row.status,
+        endReason: row.end_reason,
+        current: row.current_position,
+        finishedAt: row.finished_at ? row.finished_at.getTime() : null,
+        score: row.score,
+        slots: a.rows.map((x) => ({
+          status: x.status,
+          skips: x.skips,
+          lastSkipAtMs: x.last_skip_at_ms,
+          input: x.input,
+          resultKind: x.result_kind,
+          matchedRank: x.matched_rank,
+          via: x.via,
+          points: x.points,
+          atMs: x.at_ms,
+        })),
+      }
+    }
+
+    it(`${PROPERTY_SEQUENCES} seeded random action sequences`, { timeout: 600_000 }, async () => {
+      const app = await make({
+        RATE_LIMIT_DEFAULT_PER_MINUTE: '1000000',
+        RATE_LIMIT_ROUND_START_PER_MINUTE: '1000000',
+        RATE_LIMIT_ROUND_ACTION_PER_MINUTE: '1000000',
+      })
+      const { token } = await guest(app)
+      const byId = new Map(BANK.map((q) => [q.id, q]))
+      const texts = [rank(1), rank(4), rank(10), alias?.text ?? 'x', extra?.canonical ?? 'y', 'no such answer', '', '   ', rank(4).toUpperCase()]
+      let actions = 0
+
+      for (let seed = 1; seed <= PROPERTY_SEQUENCES; seed++) {
+        const rand = mulberry32(seed)
+        const pick = <T,>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)] as T
+        const relaxed = rand() < 0.25
+        now = T0 + seed * 1000
+        const v = await startRound(app, token, { mode: 'unlimited', difficulty: 'mixed', categories: [MAIN, OTHER], relaxed })
+        const questions = v.questions.map((q) => byId.get(q.questionId) as Question)
+        let oracle = roundReducer(
+          createRound({ roundId: v.roundId, mode: 'unlimited', difficulty: 'mixed', timing: v.timing, durationMs: v.durationMs, questions }),
+          { type: 'START', now: Date.parse(v.startedAt) },
+        )
+        // ADR-0010 §4: an Unlimited round first finalised past grace is abandoned.
+        let abandoned = false
+        for (let step = 0; step < 14 && oracle.phase === 'playing'; step++) {
+          now += Math.floor(rand() * 16_000)
+          const stale = rand() < 0.08
+          const position = stale ? (oracle.current + 1 + Math.floor(rand() * 5)) % 6 : oracle.current
+          const r = rand()
+          const body: Body =
+            r < 0.5
+              ? { type: 'SUBMIT', position, text: pick(texts) }
+              : r < 0.72
+                ? { type: 'SKIP', position }
+                : r < 0.9
+                  ? { type: 'GOTO', position, target: Math.floor(rand() * 6) }
+                  : r < 0.96
+                    ? { type: 'EXPIRE', position, ...(rand() < 0.5 && { draft: pick(texts) }) }
+                    : { type: 'FINISH' }
+
+          // Independent oracle of ADR-0010 §3 on top of the pure reducer.
+          const deadline = oracle.endsAt
+          const text = String(body.type === 'SUBMIT' ? body.text : (body.draft ?? '')).trim()
+          let expected: number
+          if (deadline !== null && now > deadline + GRACE) {
+            abandoned = true
+            oracle = roundReducer(oracle, { type: 'EXPIRE', now: deadline })
+            expected = body.type === 'EXPIRE' ? 200 : 409
+          } else if (body.type !== 'FINISH' && position !== oracle.current) {
+            expected = 409
+          } else if (deadline !== null && now > deadline) {
+            const scored = (body.type === 'SUBMIT' || body.type === 'EXPIRE') && text !== ''
+            oracle = roundReducer(oracle, { type: 'EXPIRE', now: deadline, ...(scored && { draft: text }) })
+            expected = scored || body.type === 'EXPIRE' ? 200 : 409
+          } else {
+            const a: RoundAction =
+              body.type === 'SUBMIT'
+                ? { type: 'SUBMIT', text: String(body.text), now }
+                : body.type === 'GOTO'
+                  ? { type: 'GOTO', index: Number(body.target), now }
+                  : body.type === 'EXPIRE'
+                    ? { type: 'EXPIRE', now, ...(body.draft !== undefined && { draft: String(body.draft) }) }
+                    : { type: body.type === 'SKIP' ? 'SKIP' : 'FINISH', now }
+            oracle = roundReducer(oracle, a)
+            expected = 200
+          }
+
+          const res = await act(app, v.roundId, body, token)
+          actions++
+          expect(res.statusCode, `seed ${seed} step ${step} ${JSON.stringify(body)}: ${res.body}`).toBe(expected)
+          const got = await persisted(v.roundId)
+          const { score, ...rest } = got
+          expect(rest, `seed ${seed} step ${step}`).toEqual(project(oracle, abandoned))
+          if (oracle.phase === 'finished') expect(score).toBe(roundScore(oracle))
+          const view = expected === 200 ? viewOf(res) : problemOf(res).round
+          expect(view?.score, `seed ${seed} step ${step}`).toBe(roundScore(oracle))
+        }
+      }
+      expect(actions).toBeGreaterThan(PROPERTY_SEQUENCES * 3)
+    })
+  })
+})

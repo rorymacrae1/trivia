@@ -1,18 +1,5 @@
 import { z } from 'zod'
 
-/** RFC 9457 problem details. `type` is a stable slug such as `round_expired`. */
-export const Problem = z.object({
-  type: z.string(),
-  title: z.string(),
-  status: z.number().int().min(400).max(599),
-  detail: z.string().optional(),
-  instance: z.string().optional(),
-  errors: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
-  /** `daily_already_played`: the finished round; its results are at /api/v1/rounds/{roundId}/results. */
-  roundId: z.uuid().optional(),
-}).meta({ id: 'Problem' })
-export type Problem = z.infer<typeof Problem>
-
 export const HealthResponse = z.object({ status: z.literal('ok') })
 export type HealthResponse = z.infer<typeof HealthResponse>
 
@@ -155,3 +142,41 @@ export const RoundView = z
   })
   .meta({ id: 'RoundView' })
 export type RoundView = z.infer<typeof RoundView>
+
+const Position = z.number().int().min(0).max(5)
+
+/** Longest answer the server scores, after trimming (ADR-0010 §3); longer is 422 `answer_too_long`. */
+export const ANSWER_MAX_LENGTH = 200
+const AnswerText = z.string().max(1000)
+
+/**
+ * POST /api/v1/rounds/:id/actions (ADR-0010 §3), mirroring the reducer's RoundAction. `position` is the client's
+ * view of `current`; a mismatch is 409 `stale_position`. The server's clock decides every time.
+ */
+export const RoundActionRequest = z
+  .discriminatedUnion('type', [
+    z.strictObject({ type: z.literal('SUBMIT'), position: Position, text: AnswerText }),
+    z.strictObject({ type: z.literal('SKIP'), position: Position }),
+    z.strictObject({ type: z.literal('GOTO'), position: Position, target: Position }),
+    z.strictObject({ type: z.literal('FINISH') }),
+    z.strictObject({ type: z.literal('EXPIRE'), position: Position, draft: AnswerText.optional() }),
+  ])
+  .meta({ id: 'RoundActionRequest' })
+export type RoundActionRequest = z.infer<typeof RoundActionRequest>
+
+/** RFC 9457 problem details. `type` is a stable slug such as `round_expired`. */
+export const Problem = z
+  .object({
+    type: z.string(),
+    title: z.string(),
+    status: z.number().int().min(400).max(599),
+    detail: z.string().optional(),
+    instance: z.string().optional(),
+    errors: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
+    /** `daily_already_played`: the finished round; its results are at /api/v1/rounds/{roundId}/results. */
+    roundId: z.uuid().optional(),
+    /** `stale_position`, `round_expired`, `round_finished`: the round as it is now, for the client to adopt. */
+    round: RoundView.optional(),
+  })
+  .meta({ id: 'Problem' })
+export type Problem = z.infer<typeof Problem>
