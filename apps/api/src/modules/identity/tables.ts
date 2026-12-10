@@ -44,6 +44,8 @@ export const playerSession = pgTable(
     uniqueIndex('player_session_token_hash_key').on(t.tokenHash),
     index('player_session_player_id_idx').on(t.playerId),
     index('player_session_expires_at_idx').on(t.expiresAt),
+    // Retention sweep of revoked sessions (ADR-0009 §7); revocation is rare, so the index stays small.
+    index('player_session_revoked_at_idx').on(t.revokedAt).where(sql`${t.revokedAt} is not null`),
     check('player_session_token_hash_check', sql`octet_length(${t.tokenHash}) = 32`),
     check('player_session_transport_check', sql`${t.transport} in ('cookie','bearer')`),
     check('player_session_client_check', sql`${t.client} in ('web','ios','android')`),

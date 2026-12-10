@@ -1,0 +1,1 @@
+CREATE INDEX "player_session_revoked_at_idx" ON "player_session" USING btree ("revoked_at") WHERE "player_session"."revoked_at" is not null;

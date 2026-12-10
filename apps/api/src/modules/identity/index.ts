@@ -1,2 +1,13 @@
+import { ownedBy, type PlayerOwnedTable } from '../../platform/playerData'
+import { player, playerProfile, playerSession } from './tables'
+
 export { createIdentity, SESSION_COOKIE, type Identity, type SessionContext } from './service'
 export { identityRoutes } from './routes'
+export { deleteExpiredSessions, deleteInactiveGuests, type RetentionPolicy, type RetentionResult } from './retention'
+
+/** Identity's player-owned tables. Token hashes are credentials, not the player's data, so they are not exported. */
+export const identityPlayerData: PlayerOwnedTable[] = [
+  ownedBy(player, player.id),
+  ownedBy(playerProfile, playerProfile.playerId),
+  ownedBy(playerSession, playerSession.playerId, { omit: ['token_hash'] }),
+]

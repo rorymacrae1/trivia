@@ -8,7 +8,7 @@ export const Problem = z.object({
   detail: z.string().optional(),
   instance: z.string().optional(),
   errors: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
-})
+}).meta({ id: 'Problem' })
 export type Problem = z.infer<typeof Problem>
 
 export const HealthResponse = z.object({ status: z.literal('ok') })
@@ -35,6 +35,36 @@ export const MeResponse = z.object({
   streak: z.object({ current: z.number().int().min(0), longest: z.number().int().min(0) }).nullable(),
 })
 export type MeResponse = z.infer<typeof MeResponse>
+
+/** ASCII letters, digits and underscore only, so look-alike characters can't impersonate another player. */
+export const Username = z
+  .string()
+  .min(3)
+  .max(20)
+  .regex(/^[A-Za-z0-9_]+$/, 'letters, digits and underscore only')
+export type Username = z.infer<typeof Username>
+
+/** The avatar catalogue. Additive changes only; the Product Designer owns the list. */
+export const AvatarId = z.enum(['default'])
+export type AvatarId = z.infer<typeof AvatarId>
+
+/** PATCH /api/v1/me/profile (ADR-0009 §1). At least one field. Responds with MeResponse. */
+export const ProfileUpdateRequest = z
+  .strictObject({ username: Username.optional(), avatarId: AvatarId.optional() })
+  .refine((b) => b.username !== undefined || b.avatarId !== undefined, { message: 'nothing to update' })
+export type ProfileUpdateRequest = z.infer<typeof ProfileUpdateRequest>
+
+/**
+ * GET /api/v1/me/export (ADR-0009 §7): every row the player owns, keyed by table name, with SQL column names.
+ * Credential material (session token hashes) is left out.
+ */
+export const PlayerExport = z.object({
+  format: z.literal('t10-export-v1'),
+  exportedAt: z.iso.datetime(),
+  playerId: z.uuid(),
+  tables: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
+})
+export type PlayerExport = z.infer<typeof PlayerExport>
 
 /** Test-only server clock control (ADR-0008 §6). Never registered when NODE_ENV=production. */
 export const TestClockRequest = z.discriminatedUnion('action', [

@@ -13,7 +13,15 @@ describe('loadConfig', () => {
       DATABASE_POOL_MAX: 10,
       RATE_LIMIT_DEFAULT_PER_MINUTE: 300,
       RATE_LIMIT_GUEST_CREATE_PER_HOUR: 10,
+      RATE_LIMIT_PROFILE_UPDATE_PER_HOUR: 20,
+      RETENTION_SESSION_GRACE_DAYS: 1,
+      RETENTION_INACTIVE_GUEST_DAYS: 400,
+      RETENTION_BATCH_SIZE: 1000,
     })
+  })
+
+  it('refuses an inactive-guest retention shorter than the 400-day cookie lifetime', () => {
+    expect(() => loadConfig({ RETENTION_INACTIVE_GUEST_DAYS: '399' })).toThrow(/RETENTION_INACTIVE_GUEST_DAYS/)
   })
 
   const PROD = {

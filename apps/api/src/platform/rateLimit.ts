@@ -28,8 +28,18 @@ export function createLimit(
   timeWindowMs: number,
   key: (request: FastifyRequest) => string,
 ): RateLimitCheck {
-  const check = app.createRateLimit({ max, timeWindow: timeWindowMs, keyGenerator: (request) => `${name}:${key(request)}` })
-  return async (request) => {
+  const check = createKeyedLimit(app, name, max, timeWindowMs)
+  return (request) => check(request, key(request))
+}
+
+/** A limit keyed by a value known only inside the handler (for example the player id). */
+export type KeyedRateLimitCheck = (request: FastifyRequest, key: string) => Promise<void>
+
+export function createKeyedLimit(app: FastifyInstance, name: string, max: number, timeWindowMs: number): KeyedRateLimitCheck {
+  const keys = new WeakMap<FastifyRequest, string>()
+  const check = app.createRateLimit({ max, timeWindow: timeWindowMs, keyGenerator: (request) => `${name}:${keys.get(request)}` })
+  return async (request, key) => {
+    keys.set(request, key)
     const result = await check(request)
     if (result.isAllowed || !result.isExceeded) return
     throw new ProblemError(429, 'rate_limited', 'Too many requests', `Retry after ${result.ttlInSeconds} seconds.`, {

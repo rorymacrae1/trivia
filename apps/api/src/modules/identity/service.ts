@@ -1,13 +1,15 @@
 import { and, eq, gt, isNull } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import type { MeResponse } from '@t10/contracts'
+import type { MeResponse, PlayerExport, ProfileUpdateRequest } from '@t10/contracts'
 import type { Clock } from '../../platform/clock'
 import { hostCookie, readCookie } from '../../platform/cookies'
 import type { Database } from '../../platform/db'
 import { uuidv7 } from '../../platform/ids'
+import type { PlayerOwnedTable } from '../../platform/playerData'
 import { ProblemError } from '../../platform/problem'
-import type { RateLimitCheck } from '../../platform/rateLimit'
+import type { KeyedRateLimitCheck, RateLimitCheck } from '../../platform/rateLimit'
 import { player, playerProfile, playerSession } from './tables'
+import { isUsernameDisallowed } from './usernamePolicy'
 import {
   generatePlayerCode,
   generateUsername,
@@ -33,6 +35,9 @@ export interface IdentityDeps {
   clock: Clock
   pepper: string
   guestCreateLimit: RateLimitCheck
+  profileUpdateLimit: KeyedRateLimitCheck
+  /** Every player-owned table (src/playerData.ts), read by the export. */
+  playerData: readonly PlayerOwnedTable[]
 }
 
 export interface Identity {
@@ -43,6 +48,12 @@ export interface Identity {
   me(playerId: string): Promise<MeResponse | null>
   /** Revokes the current session, if any, and clears the cookie. */
   logout(request: FastifyRequest, reply: FastifyReply): Promise<void>
+  /** A write: creates a guest when there is no session (ADR-0009 §1). */
+  updateProfile(request: FastifyRequest, reply: FastifyReply, update: ProfileUpdateRequest): Promise<MeResponse>
+  /** Every player-owned row, from one snapshot. */
+  exportData(playerId: string): Promise<PlayerExport>
+  /** Hard-deletes the current player (cascading to every owned row) and clears the cookie. Idempotent. */
+  deletePlayer(request: FastifyRequest, reply: FastifyReply): Promise<void>
 }
 
 const UNIQUE_VIOLATION = '23505'
@@ -61,7 +72,14 @@ function clearSessionCookie(reply: FastifyReply): void {
   reply.header('set-cookie', hostCookie(SESSION_COOKIE, '', { maxAgeSeconds: 0 }))
 }
 
-export function createIdentity({ database, clock, pepper, guestCreateLimit }: IdentityDeps): Identity {
+export function createIdentity({
+  database,
+  clock,
+  pepper,
+  guestCreateLimit,
+  profileUpdateLimit,
+  playerData,
+}: IdentityDeps): Identity {
   const resolved = new WeakMap<FastifyRequest, Promise<SessionContext | null>>()
 
   const db = () => {
@@ -195,5 +213,61 @@ export function createIdentity({ database, clock, pepper, guestCreateLimit }: Id
     clearSessionCookie(reply)
   }
 
-  return { currentSession, ensurePlayer, me, logout }
+  async function updateProfile(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    update: ProfileUpdateRequest,
+  ): Promise<MeResponse> {
+    // Checked before ensurePlayer, so a refused name never creates a guest.
+    if (update.username !== undefined && isUsernameDisallowed(update.username)) {
+      throw new ProblemError(422, 'username_not_allowed', 'Username not allowed', 'Choose a different username.')
+    }
+    const session = await ensurePlayer(request, reply)
+    await profileUpdateLimit(request, `player:${session.playerId}`)
+    try {
+      const updated = await db()
+        .update(playerProfile)
+        .set({
+          ...(update.username !== undefined ? { username: update.username } : {}),
+          ...(update.avatarId !== undefined ? { avatarId: update.avatarId } : {}),
+          updatedAt: new Date(clock.now()),
+        })
+        .where(eq(playerProfile.playerId, session.playerId))
+        .returning({ playerId: playerProfile.playerId })
+      if (updated.length === 0) throw new ProblemError(404, 'player_not_found', 'Player not found')
+    } catch (err) {
+      if (isUniqueViolation(err)) {
+        throw new ProblemError(409, 'username_taken', 'Username taken', 'Choose a different username.')
+      }
+      throw err
+    }
+    const result = await me(session.playerId)
+    if (!result) throw new ProblemError(404, 'player_not_found', 'Player not found')
+    return result
+  }
+
+  async function exportData(playerId: string): Promise<PlayerExport> {
+    const tables = await db().transaction(
+      async (tx) => {
+        const entries = []
+        for (const owned of playerData) entries.push([owned.name, await owned.rows(tx, playerId)] as const)
+        return Object.fromEntries(entries)
+      },
+      { isolationLevel: 'repeatable read', accessMode: 'read only' },
+    )
+    return { format: 't10-export-v1', exportedAt: new Date(clock.now()).toISOString(), playerId, tables }
+  }
+
+  async function deletePlayer(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+    const session = await currentSession(request, reply)
+    if (session) {
+      // One statement, one transaction: every owned table cascades from player (fitness-tested).
+      await db().delete(player).where(eq(player.id, session.playerId))
+      request.log.info({ playerId: session.playerId }, 'player deleted')
+    }
+    resolved.set(request, Promise.resolve(null))
+    clearSessionCookie(reply)
+  }
+
+  return { currentSession, ensurePlayer, me, logout, updateProfile, exportData, deletePlayer }
 }

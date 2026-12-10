@@ -20,6 +20,11 @@ const ConfigSchema = z
     // ADR-0009 §4 limits are estimates; tune with beta data.
     RATE_LIMIT_DEFAULT_PER_MINUTE: z.coerce.number().int().min(1).default(300),
     RATE_LIMIT_GUEST_CREATE_PER_HOUR: z.coerce.number().int().min(1).default(10),
+    RATE_LIMIT_PROFILE_UPDATE_PER_HOUR: z.coerce.number().int().min(1).default(20),
+    // ADR-0009 §7 retention. Sessions: expiry or revocation + 1 day. Guests: 400 days without session use.
+    RETENTION_SESSION_GRACE_DAYS: z.coerce.number().int().min(0).max(30).default(1),
+    RETENTION_INACTIVE_GUEST_DAYS: z.coerce.number().int().min(400).default(400),
+    RETENTION_BATCH_SIZE: z.coerce.number().int().min(1).max(10_000).default(1000),
   })
   .refine((c) => c.NODE_ENV !== 'production' || c.DATABASE_URL !== undefined, {
     path: ['DATABASE_URL'],

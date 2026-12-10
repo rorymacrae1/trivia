@@ -43,6 +43,13 @@
       "when": 1796899848727,
       "tag": "0005_identity_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796909102924,
+      "tag": "0006_session_revoked_index",
+      "breakpoints": true
     }
   ]
 }

@@ -23,6 +23,7 @@ Read first: [docs/plan.md](docs/plan.md), [docs/adr/](docs/adr/), [docs/brief-cr
 | `npm run db:migrate` | Apply migrations to `DATABASE_URL` (owner role) |
 | `npm run db:generate` / `db:check` | drizzle-kit: generate a migration from the schema / check migrations are consistent |
 | `npm run content:import [-- --dry-run]` | Idempotent seed → DB import (`CONTENT_DATABASE_URL` or `DATABASE_URL`). Refuses to change a published `(id, contentVersion)`. Only `apps/api/scripts/loadContent.ts` reads `packages/content` |
+| `npm run retention [-- --sessions\|--guests]` | ADR-0009 §7 retention: delete expired/revoked sessions and inactive guests (`DATABASE_URL`, `RETENTION_*`). The M5e job runner will call the same functions |
 | `npm run openapi:generate` / `openapi:check` | Write / drift-check `packages/contracts/openapi.json` |
 | `npm run typecheck` | `tsc -b` |
 | `npm run lint` | ESLint, zero warnings |
@@ -41,6 +42,7 @@ New or changed tests must pass 5 runs in a row (`npx playwright test --repeat-ea
 - Layering: `screens → components / hooks / app`; `hooks → domain + data/repositories`; `domain → nothing`. Enforced by ESLint.
 - Package boundaries (ADR-0008 §1, `eslint.config.js`, proven by `packages/content/test/import-boundaries.test.ts`): `packages/domain` → `zod` only; `apps/web` never imports `apps/api`, and imports `packages/content` only in `src/data`, `src/mocks`, `src/test` (the local data seam, removed in M5f); `apps/api/src` imports `domain` and `contracts`, never `content` or the SPA.
 - Data access goes through `QuestionRepository` / `ProgressRepository` (async). Screens never touch `localStorage` directly.
+- API player-owned tables (anything referencing `player`, directly or via another owned table) cascade from `player` and are registered in `apps/api/src/playerData.ts` (export + delete, ADR-0009 §7). Fitness tests fail otherwise.
 - Timer: derive remaining time from `endsAt`. Never decrement a counter.
 - Every localStorage key is namespaced `t10:v<N>:`, wrapped `{ v, data }`, Zod-validated, with a migration when the shape changes.
 - Question `id`s are immutable and never reused. `daily-schedule.json` is append-only; never edit past dates.

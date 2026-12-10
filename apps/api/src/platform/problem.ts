@@ -1,8 +1,50 @@
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import type { Problem } from '@t10/contracts'
+import { Problem } from '@t10/contracts'
 import { hasZodFastifySchemaValidationErrors, isResponseSerializationError } from 'fastify-type-provider-zod'
 
 export const PROBLEM_CONTENT_TYPE = 'application/problem+json; charset=utf-8'
+
+const PROBLEM_DESCRIPTIONS: Record<string, string> = {
+  400: 'Request validation failed (`validation_failed`)',
+  401: 'No session (`no_session`)',
+  403: 'Cross-site request refused (`cross_site_request`, ADR-0009 §3)',
+  404: 'Not found',
+  409: 'Conflict, for example `username_taken`',
+  415: 'Body is not application/json (`unsupported_media_type`, ADR-0009 §3)',
+  422: 'Request refused by a rule, for example `username_not_allowed`',
+  429: 'Rate limited (`rate_limited`); see Retry-After (ADR-0009 §4)',
+}
+
+/** Response entries for problem statuses; `problemJsonResponses` documents them as application/problem+json. */
+export function problemResponses<S extends number>(statuses: readonly S[]): Record<S, typeof Problem> {
+  return Object.fromEntries(statuses.map((s) => [s, Problem])) as Record<S, typeof Problem>
+}
+
+/** Checks applied to every unsafe /api route: CSRF (403, 415) and the rate limit (429). */
+export const UNSAFE_PROBLEMS = [403, 415, 429] as const
+
+interface OpenApiResponse {
+  description?: string
+  content?: Record<string, unknown>
+  headers?: Record<string, unknown>
+}
+
+/** Swagger transformObject: 4xx bodies are application/problem+json (RFC 9457), and 429 documents Retry-After. */
+export function problemJsonResponses<T extends { paths?: unknown }>(doc: T): T {
+  const paths = (doc.paths ?? {}) as Record<string, Record<string, { responses?: Record<string, OpenApiResponse> }>>
+  for (const operation of Object.values(paths).flatMap((p) => Object.values(p))) {
+    for (const [status, response] of Object.entries(operation.responses ?? {})) {
+      const code = Number(status)
+      if (code < 400 || code > 499 || !response.content?.['application/json']) continue
+      response.description = PROBLEM_DESCRIPTIONS[status] ?? response.description
+      response.content = { 'application/problem+json': response.content['application/json'] }
+      if (status === '429') {
+        response.headers = { 'Retry-After': { description: 'Seconds until a retry may succeed', schema: { type: 'integer' } } }
+      }
+    }
+  }
+  return doc
+}
 
 /** Throw from a route or service to return an RFC 9457 problem with a stable `type` slug. */
 export class ProblemError extends Error {

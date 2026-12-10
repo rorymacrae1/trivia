@@ -3,6 +3,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import swagger from '@fastify/swagger'
 import {
   jsonSchemaTransform,
+  jsonSchemaTransformObject,
   serializerCompiler,
   validatorCompiler,
   type ZodTypeProvider,
@@ -10,13 +11,14 @@ import {
 import { sessionTokenPepper, type Config } from './platform/config'
 import { ControllableClock, systemClock, type Clock } from './platform/clock'
 import { loggerOptions, type LogStream } from './platform/logger'
-import { registerProblemHandlers } from './platform/problem'
+import { problemJsonResponses, registerProblemHandlers } from './platform/problem'
 import { healthRoutes } from './platform/health'
 import { testClockRoutes } from './platform/testClock'
 import { createDatabase, type Database } from './platform/db'
 import { registerCsrfGuard } from './platform/csrf'
-import { createLimit, registerRateLimit } from './platform/rateLimit'
+import { createKeyedLimit, createLimit, registerRateLimit } from './platform/rateLimit'
 import { createIdentity, identityRoutes, type Identity } from './modules/identity'
+import { PLAYER_DATA } from './playerData'
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -75,6 +77,8 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       info: { title: 'Top 10 Trivia API', version: API_VERSION },
     },
     transform: jsonSchemaTransform,
+    transformObject: (doc) =>
+      'openapiObject' in doc ? problemJsonResponses(jsonSchemaTransformObject(doc)) : doc.swaggerObject,
   })
 
   await registerRateLimit(app, { defaultPerMinute: config.RATE_LIMIT_DEFAULT_PER_MINUTE })
@@ -85,6 +89,8 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     clock,
     pepper: sessionTokenPepper(config),
     guestCreateLimit: createLimit(app, 'guest-create', config.RATE_LIMIT_GUEST_CREATE_PER_HOUR, 3_600_000, (r) => r.ip),
+    profileUpdateLimit: createKeyedLimit(app, 'profile-update', config.RATE_LIMIT_PROFILE_UPDATE_PER_HOUR, 3_600_000),
+    playerData: PLAYER_DATA,
   })
   app.decorate('identity', identity)
 
