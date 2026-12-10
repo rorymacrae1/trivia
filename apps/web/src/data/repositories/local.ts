@@ -2,7 +2,8 @@ import {
   daysBetween,
   getDaily,
   isDateKey,
-  shuffled,
+  selectUnlimited,
+  unlimitedPool,
   type Question,
   type RoundResult,
   type VerificationStatus,
@@ -54,27 +55,18 @@ export class LocalQuestionRepository implements QuestionRepository {
     })
   }
 
-  private pool(bank: readonly Question[], filter: UnlimitedFilter) {
-    const categories = new Set(filter.categories)
-    return bank.filter(
-      (q) =>
-        q.verification.approvalStatus !== 'retired' &&
-        categories.has(q.categoryId) &&
-        (filter.difficulty === 'mixed' || q.difficulty === filter.difficulty),
-    )
+  private eligible(bank: readonly Question[]) {
+    return bank.filter((q) => q.verification.approvalStatus !== 'retired')
   }
 
   async countUnlimited(filter: UnlimitedFilter) {
     const { bank } = await this.bankPromise
-    return this.pool(bank, filter).length
+    return unlimitedPool(this.eligible(bank), filter).length
   }
 
   async pickUnlimited(filter: UnlimitedFilter, exclude: ReadonlySet<string>, count: number) {
     const { bank } = await this.bankPromise
-    const pool = shuffled(this.pool(bank, filter), this.rng)
-    const fresh = pool.filter((q) => !exclude.has(q.id))
-    const used = pool.filter((q) => exclude.has(q.id))
-    return [...fresh, ...used].slice(0, count)
+    return selectUnlimited(this.eligible(bank), filter, exclude, count, this.rng)
   }
 }
 

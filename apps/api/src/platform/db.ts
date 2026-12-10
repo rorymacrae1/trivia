@@ -50,6 +50,15 @@ export interface DatabaseCheck {
 
 const UNDEFINED_TABLE = '42P01'
 const INSUFFICIENT_PRIVILEGE = '42501'
+const UNIQUE_VIOLATION = '23505'
+
+/** A unique or primary-key violation, raw from pg or wrapped by drizzle. */
+export function isUniqueViolation(err: unknown): boolean {
+  return (
+    (err as { code?: string }).code === UNIQUE_VIOLATION ||
+    (err as { cause?: { code?: string } }).cause?.code === UNIQUE_VIOLATION
+  )
+}
 
 /** `status` is connectivity only; the caller decides readiness from `migrations`. */
 export async function checkDatabase(pool: pg.Pool, expected: number): Promise<DatabaseCheck> {

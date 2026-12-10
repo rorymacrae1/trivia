@@ -1,5 +1,5 @@
-import { eq, getTableColumns, getTableName, type Column } from 'drizzle-orm'
-import type { PgTable } from 'drizzle-orm/pg-core'
+import { eq, getTableColumns, getTableName, inArray, type Column } from 'drizzle-orm'
+import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import type { Db } from './db'
 
 export type ExportRow = Record<string, unknown>
@@ -26,6 +26,29 @@ function toJson(value: unknown): unknown {
 
 /** A table owned through a column equal to the player id. `omit` lists SQL columns never exported (credentials). */
 export function ownedBy<T extends PgTable>(table: T, column: Column, options: { omit?: string[] } = {}): PlayerOwnedTable {
+  return owned(table, options, (db, playerId) => db.select().from(table as PgTable).where(eq(column, playerId)))
+}
+
+/** A table owned through a parent row: `column` references `parent.key`, and `parent.owner` is the player id. */
+export function ownedVia<T extends PgTable>(
+  table: T,
+  column: Column,
+  parent: { table: PgTable; key: PgColumn; owner: PgColumn },
+  options: { omit?: string[] } = {},
+): PlayerOwnedTable {
+  return owned(table, options, (db, playerId) =>
+    db
+      .select()
+      .from(table as PgTable)
+      .where(inArray(column, db.select({ key: parent.key }).from(parent.table).where(eq(parent.owner, playerId)))),
+  )
+}
+
+function owned(
+  table: PgTable,
+  options: { omit?: string[] },
+  select: (db: DbReader, playerId: string) => Promise<unknown[]>,
+): PlayerOwnedTable {
   const omit = new Set(options.omit ?? [])
   const all = Object.entries(getTableColumns(table) as Record<string, Column>)
   for (const name of omit) {
@@ -35,7 +58,7 @@ export function ownedBy<T extends PgTable>(table: T, column: Column, options: { 
   return {
     name: getTableName(table),
     async rows(db, playerId) {
-      const result = await db.select().from(table as PgTable).where(eq(column, playerId))
+      const result = await select(db, playerId)
       return result.map((row) => {
         const source = row as Record<string, unknown>
         return Object.fromEntries(columns.map(([key, c]) => [c.name, toJson(source[key])]))

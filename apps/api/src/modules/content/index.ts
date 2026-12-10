@@ -1,0 +1,2 @@
+// Public surface of the content module for other modules (ADR-0008 §2).
+export { category, dailyChallenge, dailyChallengeQuestion, question, questionAnswer, questionVersion } from './tables'

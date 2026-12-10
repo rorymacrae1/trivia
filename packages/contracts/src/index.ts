@@ -8,6 +8,8 @@ export const Problem = z.object({
   detail: z.string().optional(),
   instance: z.string().optional(),
   errors: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
+  /** `daily_already_played`: the finished round; its results are at /api/v1/rounds/{roundId}/results. */
+  roundId: z.uuid().optional(),
 }).meta({ id: 'Problem' })
 export type Problem = z.infer<typeof Problem>
 
@@ -79,3 +81,77 @@ export const TestClockResponse = z.object({
   frozen: z.boolean(),
 })
 export type TestClockResponse = z.infer<typeof TestClockResponse>
+
+// Rounds (ADR-0010 §1, §2). One-way door once shipped: additive changes only within /api/v1.
+
+export const Difficulty = z.enum(['easy', 'medium', 'hard'])
+export type Difficulty = z.infer<typeof Difficulty>
+
+const CategoryId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(64)
+
+/** POST /api/v1/rounds. Daily is always timed; its London date comes from the server clock, never the client. */
+export const StartRoundRequest = z
+  .discriminatedUnion('mode', [
+    z.strictObject({ mode: z.literal('daily'), difficulty: Difficulty }),
+    z.strictObject({
+      mode: z.literal('unlimited'),
+      difficulty: z.union([Difficulty, z.literal('mixed')]),
+      categories: z.array(CategoryId).min(1).max(50),
+      relaxed: z.boolean(),
+    }),
+  ])
+  .meta({ id: 'StartRoundRequest' })
+export type StartRoundRequest = z.infer<typeof StartRoundRequest>
+
+/** Every mutating round call carries a client-generated UUID; a retry with the same key replays (ADR-0010 §1). */
+export const IdempotencyHeaders = z.looseObject({ 'idempotency-key': z.uuid() })
+
+export const RoundParams = z.object({ id: z.uuid() })
+
+/** The player's own answer feedback (ADR-0005 chip). Never the other answers. */
+export const Feedback = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('ranked'), rank: z.number().int().min(1).max(10), matched: z.string(), points: z.number().int().min(1).max(10) }),
+  z.object({ kind: z.literal('extra'), rank: z.number().int().min(11), points: z.literal(0) }),
+  z.object({ kind: z.enum(['none', 'ambiguous']), points: z.literal(0) }),
+])
+export type Feedback = z.infer<typeof Feedback>
+
+/**
+ * A round as the player may see it before the end (ADR-0010 §2, §8): prompts, rank hints, categories and the
+ * player's own feedback only. No answers, rankings, aliases or sources; serialisation strips anything else.
+ */
+export const RoundView = z
+  .object({
+    roundId: z.uuid(),
+    mode: z.enum(['daily', 'unlimited']),
+    dateKey: z.iso.date().nullable(),
+    difficulty: z.enum(['easy', 'medium', 'hard', 'mixed']),
+    timing: z.enum(['timed', 'relaxed']),
+    durationMs: z.number().int().positive().nullable(),
+    startedAt: z.iso.datetime(),
+    endsAt: z.iso.datetime().nullable(),
+    serverNow: z.iso.datetime(),
+    status: z.enum(['playing', 'finished', 'abandoned']),
+    endReason: z.enum(['completed', 'expired', 'ended']).nullable(),
+    current: z.number().int().min(0).max(5),
+    questions: z.array(
+      z.object({
+        position: z.number().int().min(0).max(5),
+        questionId: z.string(),
+        prompt: z.string(),
+        rankHint: z.string(),
+        categoryId: z.string(),
+      }),
+    ),
+    slots: z.array(
+      z.object({
+        position: z.number().int().min(0).max(5),
+        status: z.enum(['unanswered', 'skipped', 'answered']),
+        skips: z.number().int().min(0),
+        feedback: Feedback.nullable(),
+      }),
+    ),
+    score: z.number().int().min(0).max(60),
+  })
+  .meta({ id: 'RoundView' })
+export type RoundView = z.infer<typeof RoundView>

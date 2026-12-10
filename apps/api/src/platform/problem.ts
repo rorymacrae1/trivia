@@ -54,6 +54,8 @@ export class ProblemError extends Error {
     readonly title: string,
     readonly detail?: string,
     readonly headers: Record<string, string> = {},
+    /** RFC 9457 extension members declared on the Problem contract. */
+    readonly extensions: Pick<Problem, 'roundId'> = {},
   ) {
     super(detail ?? title)
     this.name = 'ProblemError'
@@ -86,6 +88,7 @@ function toProblem(error: FastifyError | ProblemError): Omit<Problem, 'instance'
       title: error.title,
       status: error.status,
       ...(error.detail ? { detail: error.detail } : {}),
+      ...error.extensions,
     }
   }
   if (hasZodFastifySchemaValidationErrors(error)) {

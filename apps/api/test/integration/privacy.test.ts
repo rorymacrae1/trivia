@@ -9,6 +9,7 @@ import { createDatabase, type Database } from '../../src/platform/db'
 import { runMigrations } from '../../src/platform/migrate'
 import { PLAYER_DATA } from '../../src/playerData'
 import { SESSION_COOKIE, deleteExpiredSessions, deleteInactiveGuests, type RetentionPolicy } from '../../src/modules/identity'
+import { seedRoundContent } from './fixtures'
 
 const templateUrl = inject('databaseUrl')
 
@@ -48,6 +49,9 @@ describe.skipIf(templateUrl === null)('profile, export, deletion and retention (
     await runMigrations(url.toString())
     owner = new pg.Client({ connectionString: url.toString() })
     await owner.connect()
+    const ownerDb = createDatabase({ url: url.toString(), poolMax: 1 })
+    await seedRoundContent(ownerDb.db, '2026-12-09')
+    await ownerDb.pool.end()
     await admin.query(`create role ${role} login password 'it-only' in role t10_app`)
     url.username = role
     url.password = 'it-only'
@@ -108,6 +112,24 @@ describe.skipIf(templateUrl === null)('profile, export, deletion and retention (
     return { playerId: MeResponse.parse(res.json()).playerId, token: tokenOf(res) }
   }
 
+  /** A started Daily (round, its questions and answers, daily_attempt) through the API. */
+  async function dailyRound(app: FastifyInstance, token: string): Promise<void> {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/rounds',
+      headers: { ...JSON_SAME_ORIGIN, 'idempotency-key': randomUUID() },
+      payload: JSON.stringify({ mode: 'daily', difficulty: 'easy' }),
+      ...cookies(token),
+    })
+    expect(res.statusCode).toBe(201)
+    // round_action is written by the action endpoint (M5d part 2); one row proves delete and export cover it.
+    await owner.query(
+      `insert into round_action (round_id, idempotency_key, type, position, request_hash, received_at, outcome)
+       values ($1, $2, 'SKIP', 0, decode(repeat('ab', 32), 'hex'), now(), 'applied')`,
+      [(res.json() as { roundId: string }).roundId, randomUUID()],
+    )
+  }
+
   /** Every FK in the database that points at player(id), from the catalog. */
   async function playerFks(): Promise<PlayerFk[]> {
     const { rows } = await owner.query<PlayerFk>(`
@@ -120,8 +142,11 @@ describe.skipIf(templateUrl === null)('profile, export, deletion and retention (
     return rows
   }
 
-  /** Rows owned by `playerId` per table, counted by the owner role straight from the catalog's FKs. */
-  async function ownedCounts(playerId: string): Promise<Record<string, number>> {
+  /**
+   * Rows owned by `playerId` per table, counted by the owner role: direct FKs from the catalog, and tables owned
+   * through `round` by `roundIds` (pass the ids captured before a deletion; the catalog fitness test keeps this list honest).
+   */
+  async function ownedCounts(playerId: string, roundIds?: string[]): Promise<Record<string, number>> {
     const counts: Record<string, number> = {}
     const { rows } = await owner.query<{ n: number }>('select count(*)::int as n from player where id = $1', [playerId])
     counts.player = rows[0]?.n ?? -1
@@ -129,20 +154,32 @@ describe.skipIf(templateUrl === null)('profile, export, deletion and retention (
       const res = await owner.query<{ n: number }>(`select count(*)::int as n from "${fk.table}" where "${fk.column}" = $1`, [playerId])
       counts[fk.table] = (counts[fk.table] ?? 0) + (res.rows[0]?.n ?? 0)
     }
+    const ids = roundIds ?? (await roundIdsOf(playerId))
+    for (const table of ['round_question', 'round_answer', 'round_action']) {
+      const res = await owner.query<{ n: number }>(`select count(*)::int as n from ${table} where round_id = any($1::uuid[])`, [ids])
+      counts[table] = res.rows[0]?.n ?? -1
+    }
     return counts
+  }
+
+  async function roundIdsOf(playerId: string): Promise<string[]> {
+    const { rows } = await owner.query<{ id: string }>('select id from round where player_id = $1', [playerId])
+    return rows.map((r) => r.id)
   }
 
   describe('registry fitness (catalog)', () => {
     it('every table referencing player, directly or through an owned table, is registered and cascades', async () => {
+      // Partitions (round_action_pYYYYMMDD) inherit their parent's FKs; the parent is what is registered.
       const { rows } = await owner.query<{ table: string; target: string; onDelete: string }>(`
         with recursive owned(rel) as (
           select 'public.player'::regclass
           union
-          select c.conrelid from pg_constraint c join owned o on c.confrelid = o.rel where c.contype = 'f'
+          select c.conrelid from pg_constraint c join owned o on c.confrelid = o.rel
+          join pg_class r on r.oid = c.conrelid where c.contype = 'f' and not r.relispartition
         )
         select c.conrelid::regclass::text as table, c.confrelid::regclass::text as target, c.confdeltype::text as "onDelete"
-        from pg_constraint c join owned o on c.confrelid = o.rel
-        where c.contype = 'f'`)
+        from pg_constraint c join owned o on c.confrelid = o.rel join pg_class r on r.oid = c.conrelid
+        where c.contype = 'f' and not r.relispartition`)
       expect(rows.length).toBeGreaterThan(0)
       for (const r of rows) expect(r.onDelete, `${r.table} → ${r.target}`).toBe('c')
       const owned = new Set(['player', ...rows.map((r) => r.table)])
@@ -252,15 +289,18 @@ describe.skipIf(templateUrl === null)('profile, export, deletion and retention (
         [randomUUID(), me.playerId, new Date(T0), new Date(T0 + DAY)],
       )
       expect(secondBrowser.rows).toHaveLength(1)
+      await dailyRound(app, me.token)
+      await dailyRound(app, other.token)
       const before = await ownedCounts(me.playerId)
       expect(Object.values(before).every((n) => n >= 1)).toBe(true)
+      const myRounds = await roundIdsOf(me.playerId)
       const otherBefore = await ownedCounts(other.playerId)
 
       const res = await deleteMe(app, me.token)
       expect(res.statusCode).toBe(204)
       expect(res.headers['set-cookie']).toBe(CLEARED)
 
-      const after = await ownedCounts(me.playerId)
+      const after = await ownedCounts(me.playerId, myRounds)
       expect(Object.values(after).every((n) => n === 0)).toBe(true)
       expect(Object.keys(after).sort()).toEqual(PLAYER_DATA.map((t) => t.name).sort())
       for (const owned of PLAYER_DATA) expect(await owned.rows(appDb.db, me.playerId), owned.name).toEqual([])

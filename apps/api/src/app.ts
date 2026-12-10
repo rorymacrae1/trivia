@@ -18,6 +18,7 @@ import { createDatabase, type Database } from './platform/db'
 import { registerCsrfGuard } from './platform/csrf'
 import { createKeyedLimit, createLimit, registerRateLimit } from './platform/rateLimit'
 import { createIdentity, identityRoutes, type Identity } from './modules/identity'
+import { createRounds, roundsRoutes } from './modules/rounds'
 import { PLAYER_DATA } from './playerData'
 
 declare module 'fastify' {
@@ -93,9 +94,16 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     playerData: PLAYER_DATA,
   })
   app.decorate('identity', identity)
+  const rounds = createRounds({
+    database,
+    clock,
+    identity,
+    startLimit: createKeyedLimit(app, 'round-start', config.RATE_LIMIT_ROUND_START_PER_MINUTE, 60_000),
+  })
 
   await app.register(healthRoutes)
   await app.register(identityRoutes(identity))
+  await app.register(roundsRoutes(rounds))
   if (clock instanceof ControllableClock) await app.register(testClockRoutes(clock))
 
   return app
