@@ -1,0 +1,73 @@
+import { sql } from 'drizzle-orm'
+import { check, customType, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+
+// ADR-0011 identity tables (+ ADR-0013 §3 session transport columns). Grants are in the custom migration
+// `identity_grants`. Instants come from the injected Clock, so no column defaults to now().
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' })
+const timestamptz = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' })
+
+export const player = pgTable(
+  'player',
+  {
+    id: uuid('id').primaryKey(),
+    kind: text('kind').notNull().default('guest'),
+    // Reserved for account merge (ADR-0009 §5).
+    mergedInto: uuid('merged_into'),
+    createdAt: timestamptz('created_at').notNull(),
+    lastSeenAt: timestamptz('last_seen_at').notNull(),
+  },
+  (t) => [
+    check('player_kind_check', sql`${t.kind} in ('guest','registered')`),
+    index('player_last_seen_at_idx').on(t.lastSeenAt),
+  ],
+)
+
+export const playerSession = pgTable(
+  'player_session',
+  {
+    id: uuid('id').primaryKey(),
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => player.id, { onDelete: 'cascade' }),
+    // HMAC-SHA-256(SESSION_TOKEN_PEPPER, token); the token itself is never stored.
+    tokenHash: bytea('token_hash').notNull(),
+    transport: text('transport').notNull().default('cookie'),
+    client: text('client').notNull().default('web'),
+    appVersion: text('app_version'),
+    createdAt: timestamptz('created_at').notNull(),
+    lastUsedAt: timestamptz('last_used_at').notNull(),
+    expiresAt: timestamptz('expires_at').notNull(),
+    revokedAt: timestamptz('revoked_at'),
+  },
+  (t) => [
+    uniqueIndex('player_session_token_hash_key').on(t.tokenHash),
+    index('player_session_player_id_idx').on(t.playerId),
+    index('player_session_expires_at_idx').on(t.expiresAt),
+    check('player_session_token_hash_check', sql`octet_length(${t.tokenHash}) = 32`),
+    check('player_session_transport_check', sql`${t.transport} in ('cookie','bearer')`),
+    check('player_session_client_check', sql`${t.client} in ('web','ios','android')`),
+    check('player_session_app_version_check', sql`length(${t.appVersion}) <= 32`),
+    check('player_session_expiry_check', sql`${t.expiresAt} > ${t.createdAt}`),
+  ],
+)
+
+export const playerProfile = pgTable(
+  'player_profile',
+  {
+    playerId: uuid('player_id')
+      .primaryKey()
+      .references(() => player.id, { onDelete: 'cascade' }),
+    username: text('username').notNull(),
+    playerCode: text('player_code').notNull(),
+    avatarId: text('avatar_id').notNull().default('default'),
+    updatedAt: timestamptz('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('player_profile_username_lower_key').on(sql`lower(${t.username})`),
+    uniqueIndex('player_profile_player_code_key').on(t.playerCode),
+    check('player_profile_username_length_check', sql`length(${t.username}) between 3 and 20`),
+    // 8 chars of Crockford base32 (no I, L, O, U).
+    check('player_profile_player_code_check', sql`${t.playerCode} ~ '^[0-9A-HJKMNP-TV-Z]{8}$'`),
+  ],
+)

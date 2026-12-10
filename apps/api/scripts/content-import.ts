@@ -3,11 +3,13 @@ import { dailyKeyFromInstant } from '@t10/domain'
 import { createDatabase } from '../src/platform/db'
 import { ContentImportError, importContent } from '../src/modules/content/import'
 import { loadCommittedContent } from './loadContent'
+import { contentDatabaseUrl } from './contentDatabaseUrl'
 
-// Role t10_content (CONTENT_DATABASE_URL); falls back to DATABASE_URL for local dev with the owner role.
-const url = process.env.CONTENT_DATABASE_URL ?? process.env.DATABASE_URL
-if (!url) {
-  console.error('CONTENT_DATABASE_URL (or DATABASE_URL) is required. See apps/api/.env.example.')
+let url: string
+try {
+  url = contentDatabaseUrl(process.env)
+} catch (err) {
+  console.error((err as Error).message)
   process.exit(1)
 }
 const dryRun = process.argv.includes('--dry-run')

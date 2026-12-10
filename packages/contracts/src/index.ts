@@ -14,17 +14,27 @@ export type Problem = z.infer<typeof Problem>
 export const HealthResponse = z.object({ status: z.literal('ok') })
 export type HealthResponse = z.infer<typeof HealthResponse>
 
-// `not_configured` only outside production (DATABASE_URL is optional in dev/test). 503 when not ready.
+// Public readiness is status only; dependency details are logged, never returned. 503 when not ready.
 export const ReadyResponse = z.object({
   status: z.enum(['ready', 'not_ready']),
-  checks: z.object({
-    database: z.object({
-      status: z.enum(['ok', 'down', 'permission_denied', 'not_configured']),
-      migrations: z.object({ applied: z.number().int(), expected: z.number().int() }).optional(),
-    }),
-  }),
 })
 export type ReadyResponse = z.infer<typeof ReadyResponse>
+
+export const PlayerProfile = z.object({
+  username: z.string(),
+  playerCode: z.string(),
+  avatarId: z.string(),
+})
+export type PlayerProfile = z.infer<typeof PlayerProfile>
+
+/** GET /api/v1/me (ADR-0009 §1). `streak` is null until streaks ship (M5e) and for players who never finished a Daily. */
+export const MeResponse = z.object({
+  playerId: z.uuid(),
+  kind: z.enum(['guest', 'registered']),
+  profile: PlayerProfile,
+  streak: z.object({ current: z.number().int().min(0), longest: z.number().int().min(0) }).nullable(),
+})
+export type MeResponse = z.infer<typeof MeResponse>
 
 /** Test-only server clock control (ADR-0008 §6). Never registered when NODE_ENV=production. */
 export const TestClockRequest = z.discriminatedUnion('action', [

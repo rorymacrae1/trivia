@@ -11,6 +11,7 @@ export class ProblemError extends Error {
     readonly type: string,
     readonly title: string,
     readonly detail?: string,
+    readonly headers: Record<string, string> = {},
   ) {
     super(detail ?? title)
     this.name = 'ProblemError'
@@ -67,6 +68,7 @@ function toProblem(error: FastifyError | ProblemError): Omit<Problem, 'instance'
 export function registerProblemHandlers(app: FastifyInstance): void {
   app.setErrorHandler<FastifyError | ProblemError>((error, request, reply) => {
     const problem = toProblem(error)
+    if (error instanceof ProblemError) reply.headers(error.headers)
     if (problem.status >= 500) request.log.error({ err: error }, 'request failed')
     else request.log.info({ problemType: problem.type }, 'request rejected')
     return send(reply, request, problem)

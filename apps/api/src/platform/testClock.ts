@@ -13,7 +13,8 @@ export function testClockRoutes(clock: ControllableClock): FastifyPluginAsyncZod
 
     app.post(
       TEST_CLOCK_PATH,
-      { schema: { hide: true, body: TestClockRequest, response: { 200: TestClockResponse } } },
+      // Driven by test runners (no browser fetch metadata); never registered in production.
+      { config: { csrf: false }, schema: { hide: true, body: TestClockRequest, response: { 200: TestClockResponse } } },
       async (request) => {
         const body = request.body
         if (body.action === 'set') clock.set(Date.parse(body.now))

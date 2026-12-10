@@ -60,58 +60,10 @@
                         "ready",
                         "not_ready"
                       ]
-                    },
-                    "checks": {
-                      "type": "object",
-                      "properties": {
-                        "database": {
-                          "type": "object",
-                          "properties": {
-                            "status": {
-                              "type": "string",
-                              "enum": [
-                                "ok",
-                                "down",
-                                "permission_denied",
-                                "not_configured"
-                              ]
-                            },
-                            "migrations": {
-                              "type": "object",
-                              "properties": {
-                                "applied": {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                "expected": {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                }
-                              },
-                              "required": [
-                                "applied",
-                                "expected"
-                              ],
-                              "additionalProperties": false
-                            }
-                          },
-                          "required": [
-                            "status"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "required": [
-                        "database"
-                      ],
-                      "additionalProperties": false
                     }
                   },
                   "required": [
-                    "status",
-                    "checks"
+                    "status"
                   ],
                   "additionalProperties": false
                 }
@@ -131,63 +83,119 @@
                         "ready",
                         "not_ready"
                       ]
-                    },
-                    "checks": {
-                      "type": "object",
-                      "properties": {
-                        "database": {
-                          "type": "object",
-                          "properties": {
-                            "status": {
-                              "type": "string",
-                              "enum": [
-                                "ok",
-                                "down",
-                                "permission_denied",
-                                "not_configured"
-                              ]
-                            },
-                            "migrations": {
-                              "type": "object",
-                              "properties": {
-                                "applied": {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                "expected": {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                }
-                              },
-                              "required": [
-                                "applied",
-                                "expected"
-                              ],
-                              "additionalProperties": false
-                            }
-                          },
-                          "required": [
-                            "status"
-                          ],
-                          "additionalProperties": false
-                        }
-                      },
-                      "required": [
-                        "database"
-                      ],
-                      "additionalProperties": false
                     }
                   },
                   "required": [
-                    "status",
-                    "checks"
+                    "status"
                   ],
                   "additionalProperties": false
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "summary": "The current player, or 204 when there is no session. Never creates a player.",
+        "tags": [
+          "identity"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "playerId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "guest",
+                        "registered"
+                      ]
+                    },
+                    "profile": {
+                      "type": "object",
+                      "properties": {
+                        "username": {
+                          "type": "string"
+                        },
+                        "playerCode": {
+                          "type": "string"
+                        },
+                        "avatarId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "username",
+                        "playerCode",
+                        "avatarId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "streak": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "current": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "longest": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "current",
+                            "longest"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "playerId",
+                    "kind",
+                    "profile",
+                    "streak"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No session"
+          }
+        }
+      }
+    },
+    "/api/v1/session": {
+      "delete": {
+        "summary": "Log out: revoke the current session and clear the cookie. Idempotent.",
+        "tags": [
+          "identity"
+        ],
+        "responses": {
+          "204": {
+            "description": "Session revoked or absent"
           }
         }
       }

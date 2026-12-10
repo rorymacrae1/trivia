@@ -8,20 +8,31 @@ describe('loadConfig', () => {
       HOST: '127.0.0.1',
       PORT: 5318,
       LOG_LEVEL: 'info',
-      TRUST_PROXY: false,
+      TRUST_PROXY: 0,
       ENABLE_TEST_CLOCK: false,
       DATABASE_POOL_MAX: 10,
+      RATE_LIMIT_DEFAULT_PER_MINUTE: 300,
+      RATE_LIMIT_GUEST_CREATE_PER_HOUR: 10,
     })
   })
 
+  const PROD = {
+    NODE_ENV: 'production',
+    DATABASE_URL: 'postgresql://db/t10',
+    SESSION_TOKEN_PEPPER: 'p'.repeat(32),
+    PUBLIC_ORIGIN: 'https://top10.example',
+  }
+
   it.each([
     [{ PORT: '4318' }, { PORT: 4318 }],
-    [{ TRUST_PROXY: 'true' }, { TRUST_PROXY: true }],
+    [{ TRUST_PROXY: '2' }, { TRUST_PROXY: 2 }],
     [{ ENABLE_TEST_CLOCK: '1', NODE_ENV: 'test' }, { ENABLE_TEST_CLOCK: true, NODE_ENV: 'test' }],
+    [{ ENABLE_TEST_CLOCK: 'true', NODE_ENV: 'development' }, { ENABLE_TEST_CLOCK: true }],
+    [{ RATE_LIMIT_DEFAULT_PER_MINUTE: '5', RATE_LIMIT_GUEST_CREATE_PER_HOUR: '1' }, { RATE_LIMIT_DEFAULT_PER_MINUTE: 5, RATE_LIMIT_GUEST_CREATE_PER_HOUR: 1 }],
     [{ PUBLIC_ORIGIN: 'https://top10.example' }, { PUBLIC_ORIGIN: 'https://top10.example' }],
     [{ DATABASE_URL: 'postgres://t10:t10@127.0.0.1:5319/t10' }, { DATABASE_URL: 'postgres://t10:t10@127.0.0.1:5319/t10' }],
     [{ DATABASE_POOL_MAX: '4' }, { DATABASE_POOL_MAX: 4 }],
-    [{ NODE_ENV: 'production', DATABASE_URL: 'postgresql://db/t10' }, { NODE_ENV: 'production' }],
+    [PROD, { NODE_ENV: 'production' }],
   ])('parses %j', (env, expected) => {
     expect(loadConfig(env)).toMatchObject(expected)
   })
@@ -32,8 +43,18 @@ describe('loadConfig', () => {
     [{ NODE_ENV: 'staging' }, 'NODE_ENV'],
     [{ LOG_LEVEL: 'verbose' }, 'LOG_LEVEL'],
     [{ TRUST_PROXY: 'maybe' }, 'TRUST_PROXY'],
+    // A boolean would trust any client-supplied X-Forwarded-For.
+    [{ TRUST_PROXY: 'true' }, 'TRUST_PROXY'],
+    [{ TRUST_PROXY: '-1' }, 'TRUST_PROXY'],
     [{ PUBLIC_ORIGIN: 'not a url' }, 'PUBLIC_ORIGIN'],
     [{ NODE_ENV: 'production', ENABLE_TEST_CLOCK: 'true' }, 'ENABLE_TEST_CLOCK'],
+    [{ ...PROD, ENABLE_TEST_CLOCK: 'true' }, 'ENABLE_TEST_CLOCK'],
+    // The default NODE_ENV (development) is not explicit enough to enable it.
+    [{ ENABLE_TEST_CLOCK: 'true' }, 'ENABLE_TEST_CLOCK'],
+    [{ ...PROD, SESSION_TOKEN_PEPPER: undefined }, 'SESSION_TOKEN_PEPPER'],
+    [{ SESSION_TOKEN_PEPPER: 'too-short' }, 'SESSION_TOKEN_PEPPER'],
+    [{ ...PROD, PUBLIC_ORIGIN: undefined }, 'PUBLIC_ORIGIN'],
+    [{ RATE_LIMIT_DEFAULT_PER_MINUTE: '0' }, 'RATE_LIMIT_DEFAULT_PER_MINUTE'],
     [{ DATABASE_URL: 'mysql://db/t10' }, 'DATABASE_URL'],
     [{ DATABASE_POOL_MAX: '0' }, 'DATABASE_POOL_MAX'],
     [{ NODE_ENV: 'production' }, 'DATABASE_URL'],

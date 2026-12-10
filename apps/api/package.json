@@ -16,6 +16,7 @@
     "openapi:check": "tsx scripts/openapi.ts --check"
   },
   "dependencies": {
+    "@fastify/rate-limit": "^11.3.0",
     "@fastify/swagger": "^9.9.6",
     "@t10/content": "*",
     "@t10/contracts": "*",

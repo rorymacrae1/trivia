@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
-import { HealthResponse, Problem, ReadyResponse, TestClockResponse } from '@t10/contracts'
+import { HealthResponse, Problem, TestClockResponse } from '@t10/contracts'
 import { buildApp } from '../src/app'
 import { loadConfig, type Config } from '../src/platform/config'
 import { PROBLEM_CONTENT_TYPE, ProblemError } from '../src/platform/problem'
@@ -35,13 +35,10 @@ describe('health', () => {
     expect(HealthResponse.parse(res.json())).toEqual({ status: 'ok' })
   })
 
-  it('GET /readyz reports the database as not configured', async () => {
+  it('GET /readyz without a database → ready, status only', async () => {
     const res = await (await make()).inject({ method: 'GET', url: '/readyz' })
     expect(res.statusCode).toBe(200)
-    expect(ReadyResponse.parse(res.json())).toEqual({
-      status: 'ready',
-      checks: { database: { status: 'not_configured' } },
-    })
+    expect(res.json()).toEqual({ status: 'ready' })
   })
 
   it('GET /readyz → 503 not_ready when the database is unreachable', async () => {
@@ -51,7 +48,7 @@ describe('health', () => {
       url: '/readyz',
     })
     expect(res.statusCode).toBe(503)
-    expect(ReadyResponse.parse(res.json())).toEqual({ status: 'not_ready', checks: { database: { status: 'down' } } })
+    expect(res.json()).toEqual({ status: 'not_ready' })
     expect(res.body).not.toContain('secret')
   })
 
@@ -113,9 +110,20 @@ describe('test clock', () => {
   })
 
   it('is refused in production even if config validation were bypassed', async () => {
-    const config = { ...loadConfig({}), NODE_ENV: 'production' as const, ENABLE_TEST_CLOCK: true }
+    const config = {
+      ...loadConfig({}),
+      NODE_ENV: 'production' as const,
+      ENABLE_TEST_CLOCK: true,
+      SESSION_TOKEN_PEPPER: 'p'.repeat(32),
+    }
     const a = await make({}, config)
-    expectProblem(await a.inject({ method: 'POST', url: TEST_CLOCK_PATH, payload: { action: 'reset' } }), 404, 'not_found')
+    const res = await a.inject({
+      method: 'POST',
+      url: TEST_CLOCK_PATH,
+      headers: { 'sec-fetch-site': 'same-origin' },
+      payload: { action: 'reset' },
+    })
+    expectProblem(res, 404, 'not_found')
     expect(a.clock.now()).toBe(T0)
   })
 

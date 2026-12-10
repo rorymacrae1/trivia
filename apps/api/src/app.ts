@@ -7,19 +7,23 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod'
-import type { Config } from './platform/config'
+import { sessionTokenPepper, type Config } from './platform/config'
 import { ControllableClock, systemClock, type Clock } from './platform/clock'
 import { loggerOptions, type LogStream } from './platform/logger'
 import { registerProblemHandlers } from './platform/problem'
 import { healthRoutes } from './platform/health'
 import { testClockRoutes } from './platform/testClock'
 import { createDatabase, type Database } from './platform/db'
+import { registerCsrfGuard } from './platform/csrf'
+import { createLimit, registerRateLimit } from './platform/rateLimit'
+import { createIdentity, identityRoutes, type Identity } from './modules/identity'
 
 declare module 'fastify' {
   interface FastifyInstance {
     clock: Clock
     /** Null when DATABASE_URL is unset (dev/test only; required in production). */
     database: Database | null
+    identity: Identity
   }
 }
 
@@ -34,13 +38,14 @@ export const API_VERSION = '0.1.0'
 
 export async function buildApp(options: BuildAppOptions): Promise<FastifyInstance> {
   const { config } = options
-  const testClockEnabled = config.ENABLE_TEST_CLOCK && config.NODE_ENV !== 'production'
+  const testClockEnabled = config.ENABLE_TEST_CLOCK && (config.NODE_ENV === 'development' || config.NODE_ENV === 'test')
   const baseClock = options.clock ?? systemClock
   const clock = testClockEnabled ? new ControllableClock(baseClock) : baseClock
 
   const app = Fastify({
     logger: options.logger === false ? false : loggerOptions(config, options.logStream),
-    trustProxy: config.TRUST_PROXY,
+    // Trust exactly TRUST_PROXY hops, so request.ip is the address the outermost trusted proxy saw.
+    trustProxy: config.TRUST_PROXY > 0 ? (_address: string, hop: number) => hop < config.TRUST_PROXY : false,
     bodyLimit: 16 * 1024,
     genReqId: () => randomUUID(),
   }).withTypeProvider<ZodTypeProvider>()
@@ -72,7 +77,19 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     transform: jsonSchemaTransform,
   })
 
+  await registerRateLimit(app, { defaultPerMinute: config.RATE_LIMIT_DEFAULT_PER_MINUTE })
+  registerCsrfGuard(app, config.PUBLIC_ORIGIN)
+
+  const identity = createIdentity({
+    database,
+    clock,
+    pepper: sessionTokenPepper(config),
+    guestCreateLimit: createLimit(app, 'guest-create', config.RATE_LIMIT_GUEST_CREATE_PER_HOUR, 3_600_000, (r) => r.ip),
+  })
+  app.decorate('identity', identity)
+
   await app.register(healthRoutes)
+  await app.register(identityRoutes(identity))
   if (clock instanceof ControllableClock) await app.register(testClockRoutes(clock))
 
   return app

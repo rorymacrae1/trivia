@@ -6,7 +6,8 @@ const ConfigSchema = z
     HOST: z.string().min(1).default('127.0.0.1'),
     PORT: z.coerce.number().int().min(1).max(65535).default(5318),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
-    TRUST_PROXY: z.stringbool().default(false),
+    // Proxy hops in front of the API (0 = none). Never `true`: that trusts a client-supplied X-Forwarded-For.
+    TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
     PUBLIC_ORIGIN: z.url().optional(),
     ENABLE_TEST_CLOCK: z.stringbool().default(false),
     DATABASE_URL: z
@@ -14,17 +15,35 @@ const ConfigSchema = z
       .regex(/^postgres(ql)?:\/\//, 'must be a postgres:// or postgresql:// URL')
       .optional(),
     DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
-  })
-  .refine((c) => !(c.NODE_ENV === 'production' && c.ENABLE_TEST_CLOCK), {
-    path: ['ENABLE_TEST_CLOCK'],
-    message: 'ENABLE_TEST_CLOCK is refused when NODE_ENV=production',
+    // HMAC key for session token hashes (ADR-0009 §2). Changing it logs every player out.
+    SESSION_TOKEN_PEPPER: z.string().min(32).optional(),
+    // ADR-0009 §4 limits are estimates; tune with beta data.
+    RATE_LIMIT_DEFAULT_PER_MINUTE: z.coerce.number().int().min(1).default(300),
+    RATE_LIMIT_GUEST_CREATE_PER_HOUR: z.coerce.number().int().min(1).default(10),
   })
   .refine((c) => c.NODE_ENV !== 'production' || c.DATABASE_URL !== undefined, {
     path: ['DATABASE_URL'],
     message: 'DATABASE_URL is required when NODE_ENV=production',
   })
+  .refine((c) => c.NODE_ENV !== 'production' || c.SESSION_TOKEN_PEPPER !== undefined, {
+    path: ['SESSION_TOKEN_PEPPER'],
+    message: 'SESSION_TOKEN_PEPPER is required when NODE_ENV=production',
+  })
+  .refine((c) => c.NODE_ENV !== 'production' || c.PUBLIC_ORIGIN !== undefined, {
+    path: ['PUBLIC_ORIGIN'],
+    message: 'PUBLIC_ORIGIN is required when NODE_ENV=production',
+  })
 
 export type Config = z.infer<typeof ConfigSchema>
+
+/** Dev/test only: production refuses to boot without SESSION_TOKEN_PEPPER. */
+const DEV_SESSION_TOKEN_PEPPER = 'dev-only-session-token-pepper-not-secret'
+
+export function sessionTokenPepper(config: Config): string {
+  if (config.SESSION_TOKEN_PEPPER) return config.SESSION_TOKEN_PEPPER
+  if (config.NODE_ENV === 'production') throw new ConfigError(['SESSION_TOKEN_PEPPER: required in production'])
+  return DEV_SESSION_TOKEN_PEPPER
+}
 
 export class ConfigError extends Error {
   constructor(readonly issues: string[]) {
@@ -36,8 +55,13 @@ export class ConfigError extends Error {
 /** Parses env once at boot. Throws ConfigError listing every invalid key; values are never echoed. */
 export function loadConfig(env: Record<string, string | undefined>): Config {
   const result = ConfigSchema.safeParse(env)
-  if (!result.success) {
-    throw new ConfigError(result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`))
+  const issues = result.success ? [] : result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`)
+  // The default NODE_ENV must never enable the test clock: it needs an explicit, non-production NODE_ENV.
+  const testClockAllowed = env.NODE_ENV === 'development' || env.NODE_ENV === 'test'
+  const testClockRequested = z.stringbool().safeParse(env.ENABLE_TEST_CLOCK ?? 'false').data === true
+  if (testClockRequested && !testClockAllowed) {
+    issues.push('ENABLE_TEST_CLOCK: requires NODE_ENV explicitly set to development or test')
   }
+  if (!result.success || issues.length > 0) throw new ConfigError(issues)
   return result.data
 }
