@@ -140,7 +140,10 @@ export default defineConfig([
   restrict(
     [`${API}/modules/**`],
     [
-      ban(['../*/*', '!../*/index', '!../*/index.ts'], 'modules import other modules only via their index.ts.'),
+      {
+        regex: '^\\.\\./(?!\\.\\./)[^/]+/(?!index(\\.ts)?$)',
+        message: 'modules import other modules only via their index.ts (../../platform/* is fine).',
+      },
       ...apiBase,
     ],
   ),

@@ -1,0 +1,794 @@
+{
+  "id": "1e47d090-a9d2-4fe0-b54e-4752e8f74011",
+  "prevId": "263ca0f5-65d5-4b7f-9387-f9c211dbbe03",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.category": {
+      "name": "category",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.content_release": {
+      "name": "content_release",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "name": "content_release_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "always"
+          }
+        },
+        "git_sha": {
+          "name": "git_sha",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "summary": {
+          "name": "summary",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.daily_challenge": {
+      "name": "daily_challenge",
+      "schema": "",
+      "columns": {
+        "daily_date": {
+          "name": "daily_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "difficulty": {
+          "name": "difficulty",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "source_release_id": {
+          "name": "source_release_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "daily_challenge_source_release_id_content_release_id_fk": {
+          "name": "daily_challenge_source_release_id_content_release_id_fk",
+          "tableFrom": "daily_challenge",
+          "columnsFrom": [
+            "source_release_id"
+          ],
+          "tableTo": "content_release",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "daily_challenge_daily_date_difficulty_pk": {
+          "name": "daily_challenge_daily_date_difficulty_pk",
+          "columns": [
+            "daily_date",
+            "difficulty"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "daily_challenge_difficulty_check": {
+          "name": "daily_challenge_difficulty_check",
+          "value": "\"daily_challenge\".\"difficulty\" in ('easy','medium','hard')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.daily_challenge_question": {
+      "name": "daily_challenge_question",
+      "schema": "",
+      "columns": {
+        "daily_date": {
+          "name": "daily_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "difficulty": {
+          "name": "difficulty",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "question_id": {
+          "name": "question_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content_version": {
+          "name": "content_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "daily_challenge_question_version_idx": {
+          "name": "daily_challenge_question_version_idx",
+          "columns": [
+            {
+              "expression": "question_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "content_version",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "daily_challenge_question_daily_date_difficulty_daily_challenge_daily_date_difficulty_fk": {
+          "name": "daily_challenge_question_daily_date_difficulty_daily_challenge_daily_date_difficulty_fk",
+          "tableFrom": "daily_challenge_question",
+          "columnsFrom": [
+            "daily_date",
+            "difficulty"
+          ],
+          "tableTo": "daily_challenge",
+          "columnsTo": [
+            "daily_date",
+            "difficulty"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "daily_challenge_question_question_id_content_version_question_version_question_id_content_version_fk": {
+          "name": "daily_challenge_question_question_id_content_version_question_version_question_id_content_version_fk",
+          "tableFrom": "daily_challenge_question",
+          "columnsFrom": [
+            "question_id",
+            "content_version"
+          ],
+          "tableTo": "question_version",
+          "columnsTo": [
+            "question_id",
+            "content_version"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "daily_challenge_question_daily_date_difficulty_position_pk": {
+          "name": "daily_challenge_question_daily_date_difficulty_position_pk",
+          "columns": [
+            "daily_date",
+            "difficulty",
+            "position"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "daily_challenge_question_unique_question": {
+          "name": "daily_challenge_question_unique_question",
+          "columns": [
+            "daily_date",
+            "difficulty",
+            "question_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "daily_challenge_question_position_check": {
+          "name": "daily_challenge_question_position_check",
+          "value": "\"daily_challenge_question\".\"position\" between 0 and 5"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.question": {
+      "name": "question",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "difficulty": {
+          "name": "difficulty",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content_type": {
+          "name": "content_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "current_version": {
+          "name": "current_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "approval_status": {
+          "name": "approval_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_verified_on": {
+          "name": "last_verified_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verified_by": {
+          "name": "verified_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verification_notes": {
+          "name": "verification_notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sources": {
+          "name": "sources",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "explanation": {
+          "name": "explanation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "checklist": {
+          "name": "checklist",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tags": {
+          "name": "tags",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provenance": {
+          "name": "provenance",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "retired_at": {
+          "name": "retired_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "question_category_id_idx": {
+          "name": "question_category_id_idx",
+          "columns": [
+            {
+              "expression": "category_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "question_verified_pool_idx": {
+          "name": "question_verified_pool_idx",
+          "columns": [
+            {
+              "expression": "difficulty",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "category_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "where": "\"question\".\"approval_status\" = 'verified'",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "question_category_id_category_id_fk": {
+          "name": "question_category_id_category_id_fk",
+          "tableFrom": "question",
+          "columnsFrom": [
+            "category_id"
+          ],
+          "tableTo": "category",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "question_difficulty_check": {
+          "name": "question_difficulty_check",
+          "value": "\"question\".\"difficulty\" in ('easy','medium','hard')"
+        },
+        "question_content_type_check": {
+          "name": "question_content_type_check",
+          "value": "\"question\".\"content_type\" in ('objective','data-dependent')"
+        },
+        "question_approval_status_check": {
+          "name": "question_approval_status_check",
+          "value": "\"question\".\"approval_status\" in ('draft','verified','needs-review','retired')"
+        },
+        "question_current_version_check": {
+          "name": "question_current_version_check",
+          "value": "\"question\".\"current_version\" >= 1"
+        },
+        "question_verified_requires_date_check": {
+          "name": "question_verified_requires_date_check",
+          "value": "\"question\".\"approval_status\" <> 'verified' or \"question\".\"last_verified_on\" is not null"
+        },
+        "question_retired_at_check": {
+          "name": "question_retired_at_check",
+          "value": "(\"question\".\"approval_status\" = 'retired') = (\"question\".\"retired_at\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.question_answer": {
+      "name": "question_answer",
+      "schema": "",
+      "columns": {
+        "question_id": {
+          "name": "question_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content_version": {
+          "name": "content_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rank": {
+          "name": "rank",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "canonical": {
+          "name": "canonical",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fuzzy": {
+          "name": "fuzzy",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_extra": {
+          "name": "is_extra",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "generated": {
+            "type": "stored",
+            "as": "rank > 10"
+          }
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "question_answer_question_id_content_version_question_version_question_id_content_version_fk": {
+          "name": "question_answer_question_id_content_version_question_version_question_id_content_version_fk",
+          "tableFrom": "question_answer",
+          "columnsFrom": [
+            "question_id",
+            "content_version"
+          ],
+          "tableTo": "question_version",
+          "columnsTo": [
+            "question_id",
+            "content_version"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "question_answer_question_id_content_version_rank_pk": {
+          "name": "question_answer_question_id_content_version_rank_pk",
+          "columns": [
+            "question_id",
+            "content_version",
+            "rank"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "question_answer_rank_check": {
+          "name": "question_answer_rank_check",
+          "value": "\"question_answer\".\"rank\" >= 1"
+        },
+        "question_answer_fuzzy_check": {
+          "name": "question_answer_fuzzy_check",
+          "value": "\"question_answer\".\"fuzzy\" is null or \"question_answer\".\"fuzzy\" in ('default','off')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.question_answer_alias": {
+      "name": "question_answer_alias",
+      "schema": "",
+      "columns": {
+        "question_id": {
+          "name": "question_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content_version": {
+          "name": "content_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "normalized": {
+          "name": "normalized",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rank": {
+          "name": "rank",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "term": {
+          "name": "term",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_canonical": {
+          "name": "is_canonical",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "question_answer_alias_answer_idx": {
+          "name": "question_answer_alias_answer_idx",
+          "columns": [
+            {
+              "expression": "question_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "content_version",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "rank",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "question_answer_alias_question_id_content_version_rank_question_answer_question_id_content_version_rank_fk": {
+          "name": "question_answer_alias_question_id_content_version_rank_question_answer_question_id_content_version_rank_fk",
+          "tableFrom": "question_answer_alias",
+          "columnsFrom": [
+            "question_id",
+            "content_version",
+            "rank"
+          ],
+          "tableTo": "question_answer",
+          "columnsTo": [
+            "question_id",
+            "content_version",
+            "rank"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "question_answer_alias_question_id_content_version_normalized_pk": {
+          "name": "question_answer_alias_question_id_content_version_normalized_pk",
+          "columns": [
+            "question_id",
+            "content_version",
+            "normalized"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "question_answer_alias_normalized_check": {
+          "name": "question_answer_alias_normalized_check",
+          "value": "length(\"question_answer_alias\".\"normalized\") > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.question_version": {
+      "name": "question_version",
+      "schema": "",
+      "columns": {
+        "question_id": {
+          "name": "question_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content_version": {
+          "name": "content_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prompt": {
+          "name": "prompt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rank_hint": {
+          "name": "rank_hint",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ranking": {
+          "name": "ranking",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content_hash": {
+          "name": "content_hash",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "question_version_question_id_question_id_fk": {
+          "name": "question_version_question_id_question_id_fk",
+          "tableFrom": "question_version",
+          "columnsFrom": [
+            "question_id"
+          ],
+          "tableTo": "question",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "question_version_question_id_content_version_pk": {
+          "name": "question_version_question_id_content_version_pk",
+          "columns": [
+            "question_id",
+            "content_version"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "question_version_content_version_check": {
+          "name": "question_version_content_version_check",
+          "value": "\"question_version\".\"content_version\" >= 1"
+        },
+        "question_version_content_hash_check": {
+          "name": "question_version_content_hash_check",
+          "value": "octet_length(\"question_version\".\"content_hash\") = 32"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -33,6 +33,7 @@ export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
       }
       const database = await checkDatabase(app.database.pool, expectedMigrations)
       if (database.status === 'down') app.log.warn('readyz: database unreachable')
+      if (database.status === 'permission_denied') app.log.error('readyz: database role cannot read the migration journal')
       if (isReady(database)) return { status: 'ready' as const, checks: { database } }
       return reply.code(503).send({ status: 'not_ready' as const, checks: { database } })
     },

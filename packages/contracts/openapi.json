@@ -72,6 +72,7 @@
                               "enum": [
                                 "ok",
                                 "down",
+                                "permission_denied",
                                 "not_configured"
                               ]
                             },
@@ -142,6 +143,7 @@
                               "enum": [
                                 "ok",
                                 "down",
+                                "permission_denied",
                                 "not_configured"
                               ]
                             },

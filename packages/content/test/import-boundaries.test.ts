@@ -28,6 +28,7 @@ describe('import boundaries (ADR-0008 §1)', () => {
     ['apps/api/src/platform/x.ts', `import { categories } from '@t10/content'`],
     ['apps/api/src/x.ts', `import { createRoot } from 'react-dom/client'`],
     ['apps/api/src/modules/play/x.ts', `import { repo } from '../content/repo'`],
+    ['apps/api/src/modules/play/x.ts', `import { x } from '../content/internal/deep'`],
     ['packages/domain/src/x.ts', `import { HealthResponse } from '@t10/contracts'`],
     ['packages/domain/src/x.ts', `import pg from 'pg'`],
     ['packages/contracts/src/x.ts', `import { categories } from '@t10/content'`],
@@ -40,6 +41,9 @@ describe('import boundaries (ADR-0008 §1)', () => {
     ['apps/web/src/data/x.ts', `import { categories } from '@t10/content'`],
     ['apps/api/src/platform/x.ts', `import { HealthResponse } from '@t10/contracts'`],
     ['apps/api/src/modules/play/x.ts', `import { content } from '../content/index'`],
+    ['apps/api/src/modules/play/x.ts', `import { content } from '../content/index.ts'`],
+    ['apps/api/src/modules/play/x.ts', `import { content } from '../content'`],
+    ['apps/api/src/modules/play/x.ts', `import type { Db } from '../../platform/db'`],
     ['packages/domain/src/x.ts', `import { z } from 'zod'`],
   ])('%s: allows %s', async (filePath, code) => {
     expect(await restrictedImports(code, filePath)).toBe(0)

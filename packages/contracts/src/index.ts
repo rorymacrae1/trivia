@@ -19,7 +19,7 @@ export const ReadyResponse = z.object({
   status: z.enum(['ready', 'not_ready']),
   checks: z.object({
     database: z.object({
-      status: z.enum(['ok', 'down', 'not_configured']),
+      status: z.enum(['ok', 'down', 'permission_denied', 'not_configured']),
       migrations: z.object({ applied: z.number().int(), expected: z.number().int() }).optional(),
     }),
   }),

@@ -43,11 +43,13 @@ export function expectedMigrationCount(dir: string = MIGRATIONS_DIR): number {
 }
 
 export interface DatabaseCheck {
-  status: 'ok' | 'down'
+  /** `permission_denied`: reachable, but the role cannot read the migration journal (a grant is missing). */
+  status: 'ok' | 'down' | 'permission_denied'
   migrations?: { applied: number; expected: number }
 }
 
 const UNDEFINED_TABLE = '42P01'
+const INSUFFICIENT_PRIVILEGE = '42501'
 
 /** `status` is connectivity only; the caller decides readiness from `migrations`. */
 export async function checkDatabase(pool: pg.Pool, expected: number): Promise<DatabaseCheck> {
@@ -61,6 +63,7 @@ export async function checkDatabase(pool: pg.Pool, expected: number): Promise<Da
     if ((err as { code?: string }).code === UNDEFINED_TABLE) {
       return { status: 'ok', migrations: { applied: 0, expected } }
     }
+    if ((err as { code?: string }).code === INSUFFICIENT_PRIVILEGE) return { status: 'permission_denied' }
     return { status: 'down' }
   }
 }

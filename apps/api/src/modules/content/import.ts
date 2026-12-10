@@ -1,6 +1,6 @@
 import { eq, gte, sql } from 'drizzle-orm'
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { DIFFICULTIES, normalize, type Difficulty, type Question } from '@t10/domain'
+import type { Db } from '../../platform/db'
 import { canonicalJson, contentHash } from './hash'
 import type { ScheduleFile } from './scheduleFile'
 import {
@@ -59,8 +59,6 @@ class DryRunRollback extends Error {
   }
 }
 
-// The module cannot import platform/db (the `../*/*` lint pattern also matches `../../platform/*`).
-type Db = NodePgDatabase<Record<string, unknown>>
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
 type QuestionRow = typeof question.$inferSelect
 type AnswerInsert = typeof questionAnswer.$inferInsert
@@ -110,11 +108,14 @@ function answerRows(q: Question, problems: string[]): { answers: AnswerInsert[];
   return { answers, aliases }
 }
 
-const editorialOf = (q: Question) => ({
+// Identity columns are not editorial: t10_content has no UPDATE grant on them (ADR-0011).
+const identityOf = (q: Question) => ({
   categoryId: q.categoryId,
   difficulty: q.difficulty,
   contentType: q.contentType,
-  approvalStatus: q.verification.approvalStatus,
+})
+
+const editorialOf = (q: Question) => ({  approvalStatus: q.verification.approvalStatus,
   lastVerifiedOn: q.verification.lastVerifiedOn,
   verifiedBy: q.verification.verifiedBy ?? null,
   verificationNotes: q.verification.notes ?? null,
@@ -124,11 +125,13 @@ const editorialOf = (q: Question) => ({
   tags: q.tags ?? null,
 })
 
-const editorialOfRow = (r: QuestionRow) => ({
+const identityOfRow = (r: QuestionRow) => ({
   categoryId: r.categoryId,
   difficulty: r.difficulty,
   contentType: r.contentType,
-  approvalStatus: r.approvalStatus,
+})
+
+const editorialOfRow = (r: QuestionRow) => ({  approvalStatus: r.approvalStatus,
   lastVerifiedOn: r.lastVerifiedOn,
   verifiedBy: r.verifiedBy,
   verificationNotes: r.verificationNotes,
@@ -216,6 +219,7 @@ async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Dat
   const hashes = new Map(existingVersions.map((v) => [versionKey(v.questionId, v.contentVersion), v.contentHash]))
   const knownVersions = new Set(hashes.keys())
   const statusAfter = new Map([...existingQuestions].map(([id, r]) => [id, r.approvalStatus]))
+  const difficultyOf = new Map(input.questions.map((q) => [q.id, q.difficulty]))
 
   const seedIds = new Set(input.questions.map((q) => q.id))
   for (const id of existingQuestions.keys()) {
@@ -239,6 +243,17 @@ async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Dat
     }
     if (q.contentVersion < row.currentVersion) {
       problems.push(`${q.id}: contentVersion ${q.contentVersion} is older than the published ${row.currentVersion}`)
+      continue
+    }
+    const identityChanged = Object.entries(identityOf(q))
+      .filter(([k, v]) => v !== identityOfRow(row)[k as keyof ReturnType<typeof identityOfRow>])
+      .map(([k]) => k)
+    if (identityChanged.length > 0) {
+      const bumped = q.contentVersion > row.currentVersion
+      problems.push(
+        `${q.id}: ${identityChanged.join(', ')} changed ${bumped ? 'on a version bump' : 'without bumping contentVersion'}; ` +
+          'category, difficulty and content type of a published question are immutable (retire it and add a new question)',
+      )
       continue
     }
     if (q.contentVersion === row.currentVersion) {
@@ -297,6 +312,9 @@ async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Dat
         if (!knownVersions.has(versionKey(r.id, r.contentVersion))) {
           problems.push(`${date} ${difficulty}: pins unknown ${r.id}@${r.contentVersion}`)
           ok = false
+        } else if (difficultyOf.get(r.id) !== difficulty) {
+          problems.push(`${date} ${difficulty}: ${r.id} is ${difficultyOf.get(r.id)}, a ${difficulty} challenge pins only ${difficulty} questions`)
+          ok = false
         } else if (statusAfter.get(r.id) !== 'verified') {
           problems.push(`${date} ${difficulty}: ${r.id} is ${statusAfter.get(r.id)}, only verified questions can be scheduled`)
           ok = false
@@ -321,7 +339,7 @@ async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Dat
   for (const { q, kind, retiredAt } of ops) {
     const editorial = { ...editorialOf(q), retiredAt }
     if (kind === 'create') {
-      await tx.insert(question).values({ id: q.id, currentVersion: q.contentVersion, ...editorial })
+      await tx.insert(question).values({ id: q.id, currentVersion: q.contentVersion, ...identityOf(q), ...editorial })
     } else {
       await tx
         .update(question)

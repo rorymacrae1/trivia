@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest'
-import type { Question } from '@t10/domain'
+import type { Difficulty, Question } from '@t10/domain'
 import { loadCommittedContent } from '../../scripts/loadContent'
 import { ContentImportError, importContent, type ImportInput } from '../../src/modules/content/import'
 import type { ScheduleFile } from '../../src/modules/content/scheduleFile'
 import { createDatabase, type Database } from '../../src/platform/db'
+import { runMigrations } from '../../src/platform/migrate'
 
 const templateUrl = inject('databaseUrl')
 const TODAY = '2026-12-09'
@@ -25,14 +26,18 @@ function verified(id: string, over: Partial<Question> = {}): Question {
   }
 }
 
-const bank = (n = 6) => Array.from({ length: n }, (_, i) => verified(`fixture-${i + 1}`))
+const LEVELS: Difficulty[] = ['easy', 'medium', 'hard']
+/** Six verified questions per difficulty, ids `fixture-<difficulty>-<n>`. */
+const bank = () =>
+  LEVELS.flatMap((d) => Array.from({ length: 6 }, (_, i) => verified(`fixture-${d}-${i + 1}`, { difficulty: d })))
 const refs = (qs: Question[]) => qs.map((q) => ({ id: q.id, contentVersion: q.contentVersion }))
+const of = (qs: Question[], d: Difficulty) => qs.filter((q) => q.difficulty === d)
 const entry = (qs: Question[], prototype = false) => ({
   generatedAt: '2026-12-08T00:00:00.000Z',
   prototype,
-  easy: refs(qs),
-  medium: refs(qs),
-  hard: refs(qs),
+  easy: refs(of(qs, 'easy')),
+  medium: refs(of(qs, 'medium')),
+  hard: refs(of(qs, 'hard')),
 })
 const scheduleOf = (entries: ScheduleFile['entries']): ScheduleFile => ({
   schemaVersion: 1,
@@ -166,6 +171,28 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       expect(row.rows[0]).toEqual({ explanation: 'New explanation', current_version: 1 })
     })
 
+    it.each([
+      ['difficulty', (q: Question): Question => ({ ...q, difficulty: q.difficulty === 'hard' ? 'easy' : 'hard' })],
+      ['categoryId', (q: Question): Question => ({ ...q, categoryId: (committed.categories.find((c) => c.id !== q.categoryId) as { id: string }).id })],
+      ['contentType', (q: Question): Question => ({ ...q, contentType: q.contentType === 'objective' ? 'data-dependent' : 'objective' })],
+    ])('refuses a changed %s without a contentVersion bump, and writes nothing', async (field, change) => {
+      await run()
+      const before = await counts()
+      const changed = committed.questions.map((q, i) => (i === 0 ? change(q) : q))
+      const err = await run({ questions: changed }).catch((e: unknown) => e)
+      expect(err).toBeInstanceOf(ContentImportError)
+      expect((err as ContentImportError).problems.join('\n')).toMatch(new RegExp(`${field} changed without bumping contentVersion`))
+      expect(await counts()).toEqual(before)
+    })
+
+    it('refuses a changed difficulty even with a bump (identity is immutable)', async () => {
+      await run()
+      const changed = committed.questions.map((q, i) =>
+        i === 0 ? { ...q, difficulty: q.difficulty === 'hard' ? ('easy' as const) : ('hard' as const), contentVersion: 2 } : q,
+      )
+      await expect(run({ questions: changed })).rejects.toThrow(/difficulty changed on a version bump/)
+    })
+
     it('refuses to drop a question that is missing from the seed', async () => {
       await run()
       await expect(run({ questions: committed.questions.slice(1) })).rejects.toThrow(/missing from the seed/)
@@ -199,7 +226,92 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
     it('does not allow deleting a question or moving its version backwards', async () => {
       await run()
       await expect(attempt(null, 'delete from question')).rejects.toThrow(/retire the question/)
-      await expect(attempt(null, 'update question set current_version = 0')).rejects.toThrow()
+
+      const first = committed.questions[0] as Question
+      const bumped = committed.questions.map((q, i) =>
+        i === 0 ? { ...q, prompt: `${q.prompt} (edited)`, contentVersion: 2 } : q,
+      )
+      await run({ questions: bumped })
+      await expect(
+        attempt(null, 'update question set current_version = 1 where id = $1', [first.id]),
+      ).rejects.toThrow(/current_version cannot move backwards \(2 -> 1\)/)
+    })
+
+    it('rejects adding an alias to an already published version', async () => {
+      await run()
+      const id = (committed.questions[0] as Question).id
+      await expect(
+        client.query(
+          "insert into question_answer_alias (question_id, content_version, normalized, rank, term, is_canonical) values ($1, 1, 'late alias', 1, 'Late alias', false)",
+          [id],
+        ),
+      ).rejects.toThrow(/cannot add rows to published question_version/)
+    })
+
+    it('cannot be bypassed with a temp table shadowing question_version (trigger search_path is pinned)', async () => {
+      await run()
+      const id = (committed.questions[0] as Question).id
+      await client.query('begin')
+      try {
+        await client.query('create temp table question_version (question_id text, content_version int, created_at timestamptz)')
+        await client.query('insert into pg_temp.question_version values ($1, 1, now())', [id])
+        await expect(
+          client.query("insert into question_answer (question_id, content_version, rank, canonical) values ($1, 1, 11, 'late')", [id]),
+        ).rejects.toThrow(/cannot add rows to published question_version/)
+      } finally {
+        await client.query('rollback')
+      }
+    })
+
+    it('has pinned search_path on every t10_* function', async () => {
+      const res = await client.query(
+        "select proname from pg_proc where pronamespace = 'public'::regnamespace and proname like 't10\\_%' and not coalesce(proconfig @> array['search_path=pg_catalog, public, pg_temp'], false)",
+      )
+      expect(res.rows).toEqual([])
+    })
+
+    it('denies TEMP on a freshly migrated database to PUBLIC, t10_app and t10_content', async () => {
+      const fresh = `temp_${randomUUID().replaceAll('-', '')}`
+      const admin = new pg.Client({ connectionString: withDb('postgres') })
+      await admin.connect()
+      await admin.query(`create database ${fresh}`)
+      try {
+        await runMigrations(withDb(fresh))
+        const c = new pg.Client({ connectionString: withDb(fresh) })
+        await c.connect()
+        try {
+          for (const role of ['t10_app', 't10_content']) {
+            const res = await c.query('select has_database_privilege($1, current_database(), $2) as allowed', [role, 'TEMP'])
+            expect(res.rows[0], role).toEqual({ allowed: false })
+            await c.query('begin')
+            try {
+              await c.query(`set local role ${role}`)
+              await expect(c.query('create temp table t (a int)')).rejects.toThrow(/permission denied to create temporary tables/)
+            } finally {
+              await c.query('rollback')
+            }
+          }
+        } finally {
+          await c.end()
+        }
+      } finally {
+        await admin.query(`drop database ${fresh} with (force)`)
+        await admin.end()
+      }
+    })
+  })
+
+  describe('question identity columns', () => {
+    it.each(['difficulty', 'category_id', 'content_type'])('t10_content cannot update %s', async (column) => {
+      await run()
+      const value = column === 'category_id' ? "'" + (committed.categories[1] as { id: string }).id + "'" : "'hard'"
+      await expect(attempt('t10_content', `update question set ${column} = ${value}`)).rejects.toThrow(/permission denied/)
+    })
+
+    it('t10_content can still update editorial columns', async () => {
+      await run()
+      const res = await attempt('t10_content', "update question set explanation = 'x'")
+      expect(res.rowCount).toBe(18)
     })
   })
 
@@ -259,6 +371,7 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
 
   describe('daily schedule', () => {
     const qs = bank()
+    const easy = of(qs, 'easy')
 
     it('inserts verified future days, skips prototype and past days', async () => {
       const schedule = scheduleOf({
@@ -271,7 +384,7 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       expect(await count('daily_challenge')).toBe(3)
       expect(await count('daily_challenge_question')).toBe(18)
       const pinned = await client.query('select question_id, content_version from daily_challenge_question where daily_date = $1 and difficulty = $2 order by position', [FUTURE, 'easy'])
-      expect(pinned.rows.map((r: { question_id: string }) => r.question_id)).toEqual(qs.map((q) => q.id))
+      expect(pinned.rows.map((r: { question_id: string }) => r.question_id)).toEqual(easy.map((q) => q.id))
     })
 
     it('is a no-op when re-imported and refuses to change a published day', async () => {
@@ -280,19 +393,19 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       const again = await run({ questions: qs, schedule })
       expect(again).toMatchObject({ changed: false, schedule: { challengesInserted: 0, challengesExisting: 3 } })
 
-      const reordered = scheduleOf({ [FUTURE]: entry([...qs].reverse()) })
+      const reordered = scheduleOf({ [FUTURE]: { ...entry(qs), easy: refs([...easy].reverse()) } })
       await expect(run({ questions: qs, schedule: reordered })).rejects.toThrow(/append-only/)
     })
 
     it('refuses to schedule a question that is not verified', async () => {
-      const drafts = [{ ...qs[0], verification: { approvalStatus: 'draft', lastVerifiedOn: null } } as Question, ...qs.slice(1)]
+      const drafts = [{ ...easy[0], verification: { approvalStatus: 'draft', lastVerifiedOn: null } } as Question, ...qs.slice(1)]
       await expect(run({ questions: drafts, schedule: scheduleOf({ [FUTURE]: entry(qs) }) })).rejects.toThrow(/only verified/)
     })
 
     it('refuses an entry that pins an unknown version', async () => {
       const pinned = entry(qs)
       pinned.easy = pinned.easy.map((r, i) => (i === 0 ? { ...r, contentVersion: 9 } : r))
-      await expect(run({ questions: qs, schedule: scheduleOf({ [FUTURE]: pinned }) })).rejects.toThrow(/unknown fixture-1@9/)
+      await expect(run({ questions: qs, schedule: scheduleOf({ [FUTURE]: pinned }) })).rejects.toThrow(/unknown fixture-easy-1@9/)
     })
 
     it('makes published schedule rows append-only for every role', async () => {
@@ -311,20 +424,44 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       }
     })
 
+    it('refuses to pin a question of a different difficulty', async () => {
+      const mismatched = entry(qs)
+      mismatched.easy = refs([...of(qs, 'medium').slice(0, 1), ...easy.slice(1)])
+      await expect(run({ questions: qs, schedule: scheduleOf({ [FUTURE]: mismatched }) })).rejects.toThrow(
+        /fixture-medium-1 is medium, a easy challenge pins only easy questions/,
+      )
+      expect(await count('daily_challenge')).toBe(0)
+    })
+
+    it('rejects, in the database, pinning a question of a different difficulty', async () => {
+      await run({ questions: qs, schedule: scheduleOf({}) })
+      await client.query('begin')
+      try {
+        await client.query("insert into daily_challenge (daily_date, difficulty) values ('2027-01-01', 'easy')")
+        await expect(
+          client.query(
+            "insert into daily_challenge_question (daily_date, difficulty, position, question_id, content_version) values ('2027-01-01', 'easy', 0, 'fixture-hard-1', 1)",
+          ),
+        ).rejects.toThrow(/difficulty must match the challenge/)
+      } finally {
+        await client.query('rollback')
+      }
+    })
+
     it('rejects adding a question to a published day, and a day with fewer than six', async () => {
       await run({ questions: qs, schedule: scheduleOf({ [FUTURE]: entry(qs) }) })
       await expect(
         client.query(
-          "insert into daily_challenge_question (daily_date, difficulty, position, question_id, content_version) values ($1, 'easy', 6, 'fixture-1', 1)",
+          "insert into daily_challenge_question (daily_date, difficulty, position, question_id, content_version) values ($1, 'easy', 6, 'fixture-easy-1', 1)",
           [FUTURE],
         ),
-      ).rejects.toThrow()
+      ).rejects.toThrow(/cannot add questions to published daily_challenge/)
 
       await client.query('begin')
       try {
         await client.query("insert into daily_challenge (daily_date, difficulty) values ('2027-01-01', 'easy')")
         await client.query(
-          "insert into daily_challenge_question (daily_date, difficulty, position, question_id, content_version) values ('2027-01-01', 'easy', 0, 'fixture-1', 1)",
+          "insert into daily_challenge_question (daily_date, difficulty, position, question_id, content_version) values ('2027-01-01', 'easy', 0, 'fixture-easy-1', 1)",
         )
         await expect(client.query('commit')).rejects.toThrow(/exactly six questions/)
       } finally {
