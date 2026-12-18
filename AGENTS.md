@@ -1,7 +1,7 @@
 # AGENTS.md: Top 10 Trivia
 
-Top 10 Trivia: a browser trivia game where players rank factual answers by position in a verified top ten (see [PRD.md](PRD.md)). The SPA (React + TypeScript + Vite) runs on mock data and localStorage. A Fastify + PostgreSQL backend is being built behind it (plan M5); the SPA does not call it yet (M5f).
-Status: M1–M4 (prototype) done. M5a–M5d committed; M5e (jobs, Daily progress, streaks, `/daily/today`, `/categories`, `/me/history`, `/me/stats`, `/me/import`) in the working tree, uncommitted; M5f steps 1–3 (API client, screens through `src/data/views`, rounds through `src/hooks/rounds`) uncommitted; the default data source is still `local`. See the status block in [docs/plan.md](docs/plan.md).
+Top 10 Trivia: a browser trivia game where players rank factual answers by position in a verified top ten (see [PRD.md](PRD.md)). The SPA (React + TypeScript + Vite) runs on bundled questions and localStorage by default; built with `VITE_DATA_SOURCE=api` it plays against the Fastify + PostgreSQL backend (plan M5f).
+Status: M1–M4 (prototype) done. M5a–M5d committed; M5e (jobs, Daily progress, streaks, `/daily/today`, `/categories`, `/me/history`, `/me/stats`, `/me/import`) in the working tree, uncommitted; M5f steps 1–4 uncommitted (API client, screens through `src/data/views`, rounds through `src/hooks/rounds`, history import, API e2e, content kept out of the API bundle); the default data source is still `local`, because no verified content is published yet. See the status block in [docs/plan.md](docs/plan.md).
 Read first: [docs/plan.md](docs/plan.md), [docs/adr/](docs/adr/), [PRD.md](PRD.md).
 
 ## Layout (npm workspaces, ADR-0008 §1)
@@ -35,18 +35,22 @@ Read first: [docs/plan.md](docs/plan.md), [docs/adr/](docs/adr/), [PRD.md](PRD.m
 | `npm run test:unit` | Vitest (unit + component) |
 | `npm run build` | Production build |
 | `npm run e2e` | Playwright (mobile + desktop projects) against `vite preview` on **port 4317** |
+| `npm run check:api-bundle` | Build `apps/web` in API mode to a temp folder and fail if any question prompt or answer is in it (part of `verify`) |
+| `npm run e2e:api` | Playwright in API mode (`playwright.api.config.ts`, `e2e/api/`): web 4317 (`dist-api`) + API 4318 with the test clock on a fresh `t10_e2e` database in the local Postgres (5319, start it first). Loads the seed **promoted to verified (test data only)**. Not part of `verify`; CI job `e2e-api` |
+| `npm run staging [-- --reset]` + `npm run dev:staging` | Local staging: API on **5318** with the real clock on a kept `t10_staging` database in the local Postgres (5319, start it first; `--reset` drops it), and the SPA in API mode on **5317**. Loads the seed **promoted to verified (not for production)**; refuses a non-local database host |
 | `npm run verify:fast` | typecheck + lint + unit. Run this in fix loops |
-| `npm run verify` | verify:fast + build + e2e. **Run this before hand-off** |
+| `npm run verify` | verify:fast + build + check:api-bundle + e2e. **Run this before hand-off** |
 
 New or changed tests must pass 5 runs in a row (`npx playwright test --repeat-each=5`, `npx vitest run` ×5).
 
-**Docker** is required for `test:api:integration` and `db:up`. With colima instead of Docker Desktop, export `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` and `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`. CI jobs: `verify` (OpenAPI drift + `verify`), `integration` (`db:check`, migrate an empty Postgres service, Testcontainers tests), `audit`, `lighthouse` (`apps/web`).
+**Docker** is required for `test:api:integration` and `db:up`. With colima instead of Docker Desktop, export `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` and `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`. CI jobs: `verify` (OpenAPI drift + `verify`), `integration` (`db:check`, migrate an empty Postgres service, Testcontainers tests), `e2e-api` (Postgres service on 5319 + `e2e:api`), `audit`, `lighthouse` (`apps/web`).
 
 ## Architecture rules
 - `packages/domain` is **pure TypeScript**: no React, DOM, `Date.now()`, `Math.random()` or storage. Inject `Clock` and seeded RNG.
 - Layering: `screens → components / hooks / app`; `hooks → domain + data/repositories`; `domain → nothing`. Enforced by ESLint.
 - Package boundaries (ADR-0008 §1, `eslint.config.js`, proven by `packages/content/test/import-boundaries.test.ts`): `packages/domain` → `zod` only; `apps/web` never imports `apps/api`, and imports `packages/content` only in `src/data`, `src/mocks`, `src/test` (the local data seam, removed in M5f); `apps/api/src` imports `domain` and `contracts`, never `content` or the SPA.
 - Data access goes through `QuestionRepository` / `ProgressRepository` (async). Screens never touch `localStorage` directly.
+- Screens read through `PlayerViews` (`src/data/views/`) and play through `RoundGateway` / `RoundSession` (`src/hooks/rounds/`), each with a local and an API implementation chosen by `DATA_SOURCE` (`src/data/source.ts`, a build-time constant so the unused side leaves the bundle). In API mode `app.clock` is the server clock and play URLs carry the server round id.
 - API player-owned tables (anything referencing `player`, directly or via another owned table) cascade from `player` and are registered in `apps/api/src/playerData.ts` (export + delete, ADR-0009 §7). Fitness tests fail otherwise.
 - Timer: derive remaining time from `endsAt`. Never decrement a counter.
 - Every localStorage key is namespaced `t10:v<N>:`, wrapped `{ v, data }`, Zod-validated, with a migration when the shape changes.

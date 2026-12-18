@@ -9,7 +9,8 @@
     "test:unit": "vitest run --passWithNoTests",
     "build": "vite build",
     "preview": "vite preview --port 4317 --strictPort",
-    "lhci": "npx --yes @lhci/cli@0.15.x autorun"
+    "lhci": "npx --yes @lhci/cli@0.15.x autorun",
+    "dev:staging": "VITE_DATA_SOURCE=api vite --port 5317 --strictPort"
   },
   "dependencies": {
     "@t10/content": "*",

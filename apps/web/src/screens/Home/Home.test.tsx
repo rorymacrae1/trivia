@@ -1,9 +1,11 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { LocalProgressRepository, LocalQuestionRepository } from '../../data/repositories/local'
+import { LocalProgressRepository } from '../../data/repositories/local'
+import { LocalQuestionRepository } from '../../data/repositories/localQuestions'
 import { LocalViews } from '../../data/views/local'
 import { LocalRounds } from '../../hooks/rounds/local'
+import { noHistoryImport } from '../../hooks/historyImport'
 import { dailyKeyFromInstant, type Difficulty, type RoundResult } from '@t10/domain'
 import { AppContext, type AppServices } from '../../hooks/useApp'
 import { makeResult } from '../../test/fixtures'
@@ -15,10 +17,10 @@ const TODAY = dailyKeyFromInstant(NOW)
 const progress = new LocalProgressRepository()
 const questions = new LocalQuestionRepository()
 const services: AppServices = {
-  questions,
   progress,
   views: new LocalViews(questions, progress),
   rounds: new LocalRounds({ questions, progress, clock: { now: () => NOW } }),
+  historyImport: noHistoryImport,
   clock: { now: () => NOW },
 }
 

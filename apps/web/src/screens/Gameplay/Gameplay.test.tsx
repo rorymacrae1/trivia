@@ -2,9 +2,11 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { LocalProgressRepository, LocalQuestionRepository } from '../../data/repositories/local'
+import { LocalProgressRepository } from '../../data/repositories/local'
+import { LocalQuestionRepository } from '../../data/repositories/localQuestions'
 import { LocalViews } from '../../data/views/local'
 import { LocalRounds } from '../../hooks/rounds/local'
+import { noHistoryImport } from '../../hooks/historyImport'
 import { seedQuestions } from '../../data/seedQuestions'
 import {
   createRound,
@@ -32,10 +34,10 @@ const ONE = ['Alaska', 'Sun', 'Jimmy Carter', 'Avatar', 'Everest', 'LeBron James
 const progress = new LocalProgressRepository()
 const questions = new LocalQuestionRepository()
 const services: AppServices = {
-  questions,
   progress,
   views: new LocalViews(questions, progress),
   rounds: new LocalRounds({ questions, progress, clock: { now: () => NOW } }),
+  historyImport: noHistoryImport,
   clock: { now: () => NOW },
 }
 

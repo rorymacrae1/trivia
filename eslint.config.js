@@ -44,6 +44,7 @@ const apiBase = [
 export default defineConfig([
   globalIgnores([
     '**/dist',
+    '**/dist-api',
     '**/node_modules',
     'playwright-report',
     'test-results',

@@ -1,74 +1,12 @@
-import {
-  daysBetween,
-  getDaily,
-  isDateKey,
-  selectUnlimited,
-  unlimitedPool,
-  type Question,
-  type RoundResult,
-  type VerificationStatus,
-} from '@t10/domain'
+import { daysBetween, isDateKey, type RoundResult } from '@t10/domain'
 import { readKey, removeKey, writeKey } from '../../storage'
-import type {
-  DailyProgress,
-  ProgressRepository,
-  QuestionRepository,
-  Settings,
-  UnlimitedFilter,
-} from './types'
+import type { DailyProgress, ImportMark, ProgressRepository, Settings } from './types'
 
 const HISTORY_CAP = 500
 const DAILY_RETENTION_DAYS = 400
 
 // zod lives in its own chunk, fetched on first storage read.
 const loadSchemas = () => import('../../storage/schemas')
-
-export class LocalQuestionRepository implements QuestionRepository {
-  private readonly bankPromise: Promise<{
-    bank: readonly Question[]
-    statuses: readonly VerificationStatus[]
-  }>
-
-  constructor(
-    bank?: readonly Question[],
-    private readonly rng: () => number = Math.random,
-  ) {
-    // The seed JSON is a separate chunk, fetched on first use.
-    this.bankPromise = import('../seedQuestions').then((s) => ({
-      bank: bank ?? s.seedQuestions,
-      statuses: s.SEED_DAILY_STATUSES,
-    }))
-  }
-
-  async getDaily(dateKey: string) {
-    const { bank, statuses } = await this.bankPromise
-    const { dailySchedule } = await import('../dailySchedule')
-    return getDaily(dateKey, bank, dailySchedule, { statuses })
-  }
-
-  async getQuestions(ids: readonly string[]) {
-    const { bank } = await this.bankPromise
-    const byId = new Map(bank.map((q) => [q.id, q]))
-    return ids.flatMap((id) => {
-      const q = byId.get(id)
-      return q ? [q] : []
-    })
-  }
-
-  private eligible(bank: readonly Question[]) {
-    return bank.filter((q) => q.verification.approvalStatus !== 'retired')
-  }
-
-  async countUnlimited(filter: UnlimitedFilter) {
-    const { bank } = await this.bankPromise
-    return unlimitedPool(this.eligible(bank), filter).length
-  }
-
-  async pickUnlimited(filter: UnlimitedFilter, exclude: ReadonlySet<string>, count: number) {
-    const { bank } = await this.bankPromise
-    return selectUnlimited(this.eligible(bank), filter, exclude, count, this.rng)
-  }
-}
 
 const defaultSettings: Settings = { hasSeenHowTo: false, lastUnlimited: null }
 
@@ -157,6 +95,25 @@ export class LocalProgressRepository implements ProgressRepository {
 
   async saveSettings(settings: Settings) {
     writeKey('settings', settings)
+  }
+
+  async getLocalResults() {
+    const all = [
+      ...(await this.getHistory()),
+      ...Object.values(await this.getAllDaily()).flatMap((d) => Object.values(d)),
+    ]
+    const byRef = new Map<string, RoundResult>()
+    for (const r of all) if (r) byRef.set(`${r.roundId}@${r.startedAt}`, r)
+    return [...byRef.values()].sort((a, b) => a.startedAt - b.startedAt)
+  }
+
+  async getImportMark() {
+    const { importedSchema } = await loadSchemas()
+    return readKey('imported', importedSchema, null)
+  }
+
+  async saveImportMark(mark: ImportMark) {
+    writeKey('imported', mark)
   }
 
   async resetProgress() {

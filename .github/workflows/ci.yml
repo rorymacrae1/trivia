@@ -88,6 +88,57 @@ jobs:
             - name: API integration tests (Testcontainers)
               run: npm run test:api:integration
 
+    e2e-api:
+        # The SPA in API mode against the real API and Postgres (plan M5f): playwright.api.config.ts.
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        services:
+            # Keep the image in step with docker-compose.yml; same port and dev-only credentials as `npm run db:up`.
+            postgres:
+                image: postgres:17-alpine
+                env:
+                    POSTGRES_USER: t10
+                    POSTGRES_PASSWORD: t10
+                    POSTGRES_DB: t10
+                ports:
+                    - 5319:5432
+                options: >-
+                    --health-cmd "pg_isready -U t10 -d t10"
+                    --health-interval 2s
+                    --health-timeout 3s
+                    --health-retries 15
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+            - run: npm ci
+            - name: Resolve Playwright version
+              id: pw
+              run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+            - name: Cache Playwright browsers
+              id: pw-cache
+              uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+              with:
+                  path: ~/.cache/ms-playwright
+                  key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+            - name: Install Playwright browsers
+              if: steps.pw-cache.outputs.cache-hit != 'true'
+              run: npx playwright install --with-deps chromium
+            - name: Install Playwright system deps
+              if: steps.pw-cache.outputs.cache-hit == 'true'
+              run: npx playwright install-deps chromium
+            - run: npm run e2e:api
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              if: failure()
+              with:
+                  name: playwright-report-api
+                  path: |
+                      playwright-report
+                      test-results
+                  retention-days: 7
+
     audit:
         runs-on: ubuntu-latest
         timeout-minutes: 5

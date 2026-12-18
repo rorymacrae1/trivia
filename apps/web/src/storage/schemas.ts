@@ -88,3 +88,8 @@ export const settingsSchema = z.object({
     .nullable()
     .default(null),
 })
+
+/** ADR-0009 §6: the one-time import of this device's history to the server, done or declined. */
+export const importedSchema = z
+  .object({ at: z.number(), count: z.number(), declined: z.boolean().default(false) })
+  .nullable()

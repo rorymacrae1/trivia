@@ -129,6 +129,7 @@ All values are **estimates** to tune with beta data. The late-answer grace (2 s,
   - *Validation per result.* The body shape is checked with Zod (400 for the whole request). Each result is then checked on its own: 1–6 matching questions, started after 2025-01-01, finished no more than 5 minutes after server time, Daily rounds timed with a valid `dateKey`, answers ≤ `ANSWER_MAX_LENGTH`. A failure rejects only that result, so one bad record can't block an import forever.
   - *Re-scoring.* Each answer is matched with `matchAnswer` against the question's current version. The client's `points`, `score` and `maxScore` are ignored. Imported rounds never run round finalisers, so they never reach `daily_progress`, `player_streak`, `daily_attempt` or the `round_finished` job.
   - Limit: `RATE_LIMIT_IMPORT_PER_DAY` (default 5).
+- **Client (M5f, 2026-12-18):** in API mode Home shows the offer when `t10:v1:history` / `t10:v1:daily` hold finished rounds and `t10:v1:imported` is absent. Results are deduplicated by `roundId@startedAt`, capped at the newest 500 and split into bodies under 1 MB (one Idempotency-Key per body). "Bring them over" writes `t10:v1:imported = { at, count, declined: false }` once every body succeeds; a failure leaves the offer open. "No thanks" writes `{ at, count: 0, declined: true }`, so the offer never returns. The old keys are left in place, as above.
 
 ### 7. Privacy, retention and deletion
 

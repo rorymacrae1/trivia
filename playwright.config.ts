@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: 'e2e',
+  // API mode has its own config and servers: playwright.api.config.ts (`npm run e2e:api`).
+  testIgnore: ['api/**'],
   fullyParallel: true,
   reporter: 'list',
   use: { baseURL: 'http://localhost:4317' },

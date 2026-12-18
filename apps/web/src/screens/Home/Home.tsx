@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Card } from '../../components/Card'
 import { DailyScores } from '../../components/DailyScores'
+import { ImportOffer } from '../../components/ImportOffer'
 import { LinkButton } from '../../components/Button'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -41,6 +42,7 @@ export function Home() {
   const dailyDate = useToday()
   const tick = useStorageTick()
   const data = useAsync(() => app.views.daily(dailyDate), `${dailyDate}|${tick}`).data
+  const offer = useAsync(() => app.historyImport.offer(), 'import-offer').data ?? 0
   const streak = data?.streak.current ?? 0
   const daily = data?.summary ?? summarizeDaily({})
   const isDone = (d: Difficulty) => daily.rounds.some((r) => r.difficulty === d && r.result)
@@ -56,6 +58,14 @@ export function Home() {
   return (
     <div className={styles.home}>
       <div className={styles.left}>
+        {offer > 0 ? (
+          <ImportOffer
+            count={offer}
+            className={styles.offer}
+            onAccept={() => app.historyImport.run()}
+            onDecline={() => app.historyImport.decline()}
+          />
+        ) : null}
         <div className={styles.hero}>
           <h1 className={styles.title}>
             <span>Six questions.</span> <span className={styles.accent}>One clock.</span>

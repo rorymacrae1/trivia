@@ -10,6 +10,13 @@ export interface Settings {
   lastUnlimited: { categories: string[]; difficulty: Difficulty | 'mixed'; relaxed: boolean } | null
 }
 
+/** ADR-0009 §6: this device's history was sent to the server (or the offer was declined). */
+export interface ImportMark {
+  at: number
+  count: number
+  declined: boolean
+}
+
 export type DailyProgress = Partial<Record<Difficulty, RoundResult>>
 
 export interface QuestionRepository {
@@ -43,4 +50,8 @@ export interface ProgressRepository {
   saveSettings(settings: Settings): Promise<void>
   /** Clears history, daily progress and seen ids. Settings and the active round stay. */
   resetProgress(): Promise<void>
+  /** Every finished round on this device, history and Daily, once each, oldest first. */
+  getLocalResults(): Promise<RoundResult[]>
+  getImportMark(): Promise<ImportMark | null>
+  saveImportMark(mark: ImportMark): Promise<void>
 }

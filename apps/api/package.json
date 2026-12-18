@@ -12,9 +12,11 @@
     "db:check": "drizzle-kit check",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "content:import": "tsx --env-file-if-exists=.env scripts/content-import.ts",
+    "e2e:server": "tsx scripts/e2e-server.ts",
     "retention": "tsx --env-file-if-exists=.env scripts/retention.ts",
     "openapi:generate": "tsx scripts/openapi.ts",
-    "openapi:check": "tsx scripts/openapi.ts --check"
+    "openapi:check": "tsx scripts/openapi.ts --check",
+    "staging:server": "tsx scripts/staging-server.ts"
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",

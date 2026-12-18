@@ -14,6 +14,8 @@
   "scripts": {
     "dev": "npm run dev -w @t10/web",
     "dev:api": "npm run dev -w @t10/api",
+    "staging": "npm run staging:server -w @t10/api --",
+    "dev:staging": "npm run dev:staging -w @t10/web",
     "test:api": "npm run test:unit -w @t10/api",
     "test:api:integration": "npm run test:integration -w @t10/api",
     "db:up": "docker compose up -d --wait",
@@ -35,7 +37,9 @@
     "report:questions": "npm run report:questions -w @t10/content --",
     "schedule:daily": "npm run schedule:daily -w @t10/content --",
     "verify:fast": "npm run typecheck && npm run lint && npm run test:unit",
-    "verify": "npm run verify:fast && npm run build && npm run e2e",
+    "e2e:api": "playwright test -c playwright.api.config.ts",
+    "check:api-bundle": "node scripts/check-api-bundle.mjs",
+    "verify": "npm run verify:fast && npm run build && npm run check:api-bundle && npm run e2e",
     "lhci": "npm run lhci -w @t10/web"
   },
   "devDependencies": {

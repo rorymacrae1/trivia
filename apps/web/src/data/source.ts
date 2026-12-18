@@ -9,4 +9,5 @@ export function dataSourceOf(value: string | undefined): DataSource {
   return value === 'api' ? 'api' : 'local'
 }
 
-export const DATA_SOURCE: DataSource = dataSourceOf(import.meta.env.VITE_DATA_SOURCE)
+// Written out (not `dataSourceOf(...)`) so the build folds it to a constant and drops the other side's code.
+export const DATA_SOURCE: DataSource = import.meta.env.VITE_DATA_SOURCE === 'api' ? 'api' : 'local'
