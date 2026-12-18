@@ -218,6 +218,8 @@ describe('round leakage fitness (ADR-0010 §8)', () => {
       durationMs: null,
       startedAt: '2026-12-09T10:00:00.000Z',
       endsAt: null,
+      pausedAt: null,
+      restMaxMs: 15_000,
       serverNow: '2026-12-09T10:00:00.000Z',
       status: 'playing',
       endReason: null,

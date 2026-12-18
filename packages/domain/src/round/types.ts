@@ -9,6 +9,12 @@ export const ROUND_DURATION_MS = {
   hard: 60_000,
   mixed: 90_000,
 } as const
+/**
+ * Longest rest after an answer (ADR-0010 §3a, estimate): the clock stops during the reveal until the player
+ * continues, for at most this long.
+ */
+export const REST_MAX_MS = 15_000
+
 /** Easy + Medium + Hard. */
 export const DAILY_TOTAL_MS = 270_000
 export const durationFor = (difficulty: Difficulty | 'mixed'): number =>
@@ -59,8 +65,12 @@ export interface RoundState {
   phase: 'intro' | 'playing' | 'finished'
   config: RoundConfig
   startedAt: number | null
-  /** Null for relaxed rounds and before START. */
+  /** Null for relaxed rounds and before START. Includes finished rests: startedAt + duration + pausedMs. */
   endsAt: number | null
+  /** Start of the running rest after an answer (ADR-0010 §3a), or null. */
+  pausedAt: number | null
+  /** Rest credited so far, at most REST_MAX_MS per answer. */
+  pausedMs: number
   finishedAt: number | null
   endReason: EndReason | null
   /** Index = question position. */
@@ -76,6 +86,8 @@ export type RoundAction =
   | { type: 'SKIP'; now: number }
   | { type: 'GOTO'; index: number; now: number }
   | { type: 'FINISH'; now: number }
+  /** Ends the rest after an answer (ADR-0010 §3a). Any other timed action ends it too. */
+  | { type: 'CONTINUE'; now: number }
   | { type: 'EXPIRE'; now: number; draft?: string }
   | { type: 'SET_DRAFT'; text: string }
 
@@ -89,6 +101,8 @@ export interface RoundSnapshot {
   questionIds: string[]
   startedAt: number
   endsAt: number | null
+  pausedAt: number | null
+  pausedMs: number
   slots: QuestionSlot[]
   current: number
   draft: string
@@ -103,6 +117,8 @@ export interface RoundResult {
   durationMs: number | null
   startedAt: number
   finishedAt: number
+  /** Rest after answers (ADR-0010 §3a), excluded from time used. Absent in results stored before it: 0. */
+  pausedMs?: number
   endReason: EndReason
   score: number
   maxScore: number

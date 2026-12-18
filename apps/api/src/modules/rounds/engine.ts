@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto'
 import type { RoundActionRequest } from '@t10/contracts'
 import {
+  REST_MAX_MS,
+  deadlineAt,
+  endRest,
   matchAnswer,
   roundReducer,
   type AnswerResult,
@@ -101,6 +104,8 @@ export function toState(
     },
     startedAt: r.startedAt.getTime(),
     endsAt: r.endsAt?.getTime() ?? null,
+    pausedAt: r.pausedAt?.getTime() ?? null,
+    pausedMs: r.pausedMs,
     finishedAt: r.finishedAt?.getTime() ?? null,
     endReason,
     slots,
@@ -126,23 +131,28 @@ export function slotColumns(slot: QuestionSlot, answeredAt: Date) {
   }
 }
 
-/** Reducer EXPIRE at the deadline: scores `draft` (if any) on the current question and finishes as expired. */
+/**
+ * Reducer EXPIRE at the deadline: scores `draft` (if any) on the current question and finishes as expired.
+ * A round can only pass its deadline during a rest once the rest has run its full REST_MAX_MS (ADR-0010 §3a).
+ */
 export function expireAtDeadline(state: RoundState, draft?: string): RoundState {
-  if (state.endsAt === null) return state
-  return roundReducer(state, {
+  const rested = state.pausedAt === null ? state : endRest(state, state.pausedAt + REST_MAX_MS)
+  if (rested.endsAt === null) return state
+  return roundReducer(rested, {
     type: 'EXPIRE',
-    now: state.endsAt,
+    now: rested.endsAt,
     ...(draft !== undefined && { draft }),
   })
 }
 
-/** True when a timed, playing round is past its deadline plus grace: nothing it receives can score any more. */
+/** True when a timed, playing round is past its deadline (rest included) plus grace: nothing can score any more. */
 export function isOverdue(
-  state: Pick<RoundState, 'phase' | 'endsAt'>,
+  state: Pick<RoundState, 'phase' | 'endsAt' | 'pausedAt'>,
   t: number,
   graceMs: number,
 ): boolean {
-  return state.phase === 'playing' && state.endsAt !== null && t > state.endsAt + graceMs
+  const deadline = deadlineAt(state, t)
+  return state.phase === 'playing' && deadline !== null && t > deadline + graceMs
 }
 
 const textOf = (req: RoundActionRequest): string =>
@@ -155,7 +165,8 @@ const textOf = (req: RoundActionRequest): string =>
  * - position ≠ current: 409 `stale_position`, nothing changes;
  * - (deadline, deadline + grace]: SUBMIT/EXPIRE with text → EXPIRE(deadline, text), scored once;
  *   anything else → EXPIRE(deadline) and as past grace;
- * - otherwise the reducer applies the action at `t` (a guarded no-op returns the same state).
+ * - otherwise the reducer applies the action at `t` (a guarded no-op returns the same state). The reducer ends a
+ *   running rest first (ADR-0010 §3a), so CONTINUE on a round that isn't resting is a no-op.
  */
 export function decide(
   state: RoundState,
@@ -179,7 +190,8 @@ export function decide(
   if (isOverdue(state, t, graceMs)) return late(expireAtDeadline(state))
   if (req.type !== 'FINISH' && req.position !== state.current)
     return { state, outcome: 'stale', problem: 'stale_position' }
-  if (state.endsAt !== null && t > state.endsAt) {
+  const deadline = deadlineAt(state, t)
+  if (deadline !== null && t > deadline) {
     const text = textOf(req)
     if ((req.type === 'SUBMIT' || req.type === 'EXPIRE') && text) {
       return { state: expireAtDeadline(state, text), outcome: 'grace', problem: null }
@@ -200,6 +212,8 @@ function toAction(req: RoundActionRequest, now: number) {
       return { type: 'GOTO', index: req.target, now } as const
     case 'FINISH':
       return { type: 'FINISH', now } as const
+    case 'CONTINUE':
+      return { type: 'CONTINUE', now } as const
     case 'EXPIRE':
       return { type: 'EXPIRE', now, ...(req.draft !== undefined && { draft: req.draft }) } as const
   }

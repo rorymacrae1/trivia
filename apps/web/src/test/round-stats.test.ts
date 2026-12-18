@@ -37,8 +37,9 @@ const config = (over: Partial<RoundConfig> = {}): RoundConfig => ({
   ...over,
 })
 const start = (c = config()) => roundReducer(createRound(c), { type: 'START', now: 0 })
+// Ends the rest after the answer at once (0 ms credited); the rest has its own suite (round-rest.test.ts).
 const submit = (s: RoundState, text: string, now: number) =>
-  roundReducer(s, { type: 'SUBMIT', text, now })
+  roundReducer(roundReducer(s, { type: 'SUBMIT', text, now }), { type: 'CONTINUE', now })
 
 describe('round: 6 questions on a difficulty clock', () => {
   it('scores each answer by its position and completes after six', () => {
@@ -87,11 +88,13 @@ describe('round: 6 questions on a difficulty clock', () => {
     expect(roundReducer(s, { type: 'SKIP', now: 9000 })).toBe(s)
   })
 
-  it('does not pause: wall-clock time passing between actions still ends the round at the deadline', () => {
+  it('the rest after an answer is capped: once it runs out the clock ends the round (ADR-0010 §3a)', () => {
     let s = start()
-    s = submit(s, 'Alaska', 10_000)
+    s = roundReducer(s, { type: 'SUBMIT', text: 'Alaska', now: 10_000 })
     s = roundReducer(s, { type: 'SET_DRAFT', text: 'jupiter' })
-    s = roundReducer(s, { type: 'EXPIRE', now: 120_000 })
+    // Never continued: the rest counts REST_MAX_MS, so the deadline is 135 s, not 120 s.
+    expect(roundReducer(s, { type: 'EXPIRE', now: 134_999 }).phase).toBe('playing')
+    s = roundReducer(s, { type: 'EXPIRE', now: 135_000 })
     expect(s.endReason).toBe('expired')
     expect(toFinalRecords(s).map((r) => r.result.kind)).toEqual([
       'ranked',
@@ -102,7 +105,8 @@ describe('round: 6 questions on a difficulty clock', () => {
       'unanswered',
     ])
     expect(roundScore(s)).toBe(3)
-    expect(s.finishedAt).toBe(120_000)
+    expect(s.finishedAt).toBe(135_000)
+    expect(s.pausedMs).toBe(15_000)
   })
 
   it('expires exactly at the deadline, not before', () => {

@@ -9,8 +9,10 @@ import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { TimerRing } from '../../components/TimerRing'
 import {
   QUESTIONS_PER_ROUND,
+  REST_MAX_MS,
   canSkip,
   pendingCount,
+  remainingMs,
   roundDurationMs,
   roundReducer,
   roundScore,
@@ -79,7 +81,6 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
     frozenRemaining: number | null
   } | null>(null)
   const revealingRef = useRef(false)
-  const frozenRef = useRef<number | null>(null)
   const [confirming, setConfirming] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const bannerRef = useRef<HTMLDivElement>(null)
@@ -148,7 +149,7 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
     const now = app.clock.now()
     const previousScore = roundScore(state)
     const questionIndex = state.current
-    const frozenRemaining = state.endsAt === null ? null : Math.max(0, state.endsAt - now)
+    // A scored answer starts a rest: the clock stops during the reveal (ADR-0010 §3a).
     const submitted = roundReducer(latest.current, {
       type: 'SUBMIT',
       text: state.draft,
@@ -156,20 +157,21 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
     })
     if (submitted === latest.current) return
 
-    let adjusted = submitted
-    if (submitted.phase === 'playing' && frozenRemaining !== null) {
-      adjusted = { ...submitted, endsAt: now + frozenRemaining }
-    }
-
-    const record = adjusted.slots[questionIndex]?.record
+    const record = submitted.slots[questionIndex]?.record
     if (!record) return
 
     revealingRef.current = true
-    frozenRef.current = frozenRemaining
-    latest.current = adjusted
-    setState(adjusted)
+    latest.current = submitted
+    setState(submitted)
     setNotice(null)
-    setReveal({ record, previousScore, questionIndex, frozenRemaining })
+    setReveal({
+      record,
+      previousScore,
+      questionIndex,
+      frozenRemaining: remainingMs(submitted, now),
+    })
+    const snapshot = toSnapshot(submitted)
+    if (snapshot) void app.progress.saveActive(snapshot)
   }
 
   const skip = () => {
@@ -225,27 +227,28 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
     setReveal(null)
     queueMicrotask(() => inputRef.current?.focus())
 
-    const finished = latest.current
-    // The reveal took wall time; restart the deadline from the frozen remainder.
-    const next =
-      finished.phase === 'playing' && frozenRef.current !== null
-        ? { ...finished, endsAt: app.clock.now() + frozenRef.current }
-        : finished
-    if (next !== finished) {
-      latest.current = next
-      setState(next)
-    }
-    if (next.phase === 'finished') {
-      void saveFinished(app, next).then(() => {
-        if (next.endReason === 'completed' || next.endReason === 'ended')
+    const current = latest.current
+    if (current.phase === 'finished') {
+      void saveFinished(app, current).then(() => {
+        if (current.endReason === 'completed' || current.endReason === 'ended')
           navigate(`/play/${roundId}/results`, { replace: true })
       })
       return
     }
+    // Ends the rest: the clock runs again, crediting at most REST_MAX_MS.
+    act({ type: 'CONTINUE', now: app.clock.now() })
+  }, [act, app, navigate, roundId])
 
-    const snapshot = toSnapshot(next)
-    if (snapshot) void app.progress.saveActive(snapshot)
-  }, [app, navigate, roundId])
+  // The rest is capped: when it runs out the reveal closes and the clock restarts (ADR-0010 §3a).
+  const pausedAt = state.pausedAt
+  useEffect(() => {
+    if (!revealing || pausedAt === null) return
+    const id = window.setTimeout(
+      revealComplete,
+      Math.max(0, pausedAt + REST_MAX_MS - app.clock.now()),
+    )
+    return () => window.clearTimeout(id)
+  }, [revealing, pausedAt, revealComplete, app.clock])
 
   return (
     <div className={styles.layout}>

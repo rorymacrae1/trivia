@@ -64,6 +64,34 @@
       "when": 1796912061485,
       "tag": "0008_round_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797609529439,
+      "tag": "0009_progress_and_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797609534736,
+      "tag": "0010_progress_jobs_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797614176391,
+      "tag": "0011_round_rest",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797614183474,
+      "tag": "0012_round_rest_grants",
+      "breakpoints": true
     }
   ]
 }

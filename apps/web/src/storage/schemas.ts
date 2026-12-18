@@ -50,6 +50,9 @@ const base = {
 export const snapshotSchema: z.ZodType<RoundSnapshot> = z.object({
   ...base,
   endsAt: z.number().nullable(),
+  // Added with the rest after an answer (ADR-0010 §3a); snapshots saved before it have no rest.
+  pausedAt: z.number().nullable().default(null),
+  pausedMs: z.number().default(0),
   slots: z.array(slot),
   current: z.number(),
   draft: z.string(),
@@ -59,6 +62,7 @@ export const resultSchema: z.ZodType<RoundResult> = z.object({
   ...base,
   records: z.array(record),
   finishedAt: z.number(),
+  pausedMs: z.number().optional(),
   endReason: z.enum(['completed', 'expired', 'ended']),
   score: z.number(),
   maxScore: z.number(),

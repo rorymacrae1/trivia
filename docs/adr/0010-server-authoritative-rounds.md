@@ -4,6 +4,8 @@ Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §3
 
 > **Amendment 2026-12-08 (PRD v1.2).** Grace of 2 s confirmed by the user (still config, §3). For scale (ADR-0012): the Daily attempt is claimed in `daily_attempt` (§2); the round row lock is taken **before** the idempotency lookup because `round_action` is time-partitioned (§3); finalisation enqueues jobs (§5); content and reveal payloads can be served by capability URL from Stage 2 (§8).
 
+> **Amendment 2026-12-18 (rest after an answer, §3a).** The per-answer reveal and Continue dialog stop the clock, as the prototype does, but the server owns the pause and caps it at `REST_MAX_MS = 15 s` per answer. Decided by the user over "clock keeps running, short reveal" (no server change) and "uncapped pause" (lets a player look up skipped questions with the clock stopped).
+
 ## Context
 
 In the prototype the browser owns the clock, the answers and the score. PRD §12.4 moves round start and expiry, answer validation, scoring, daily attempts and streaks to the backend. The round reducer (`packages/domain`, today `src/domain/round/reducer.ts`) is pure and takes `now` as input, so the server can run it unchanged against a persisted state.
@@ -123,6 +125,17 @@ Server algorithm, in one transaction:
 - `atMs` for a record is `min(t, deadline) − startedAt`, as the reducer already clamps.
 - `SKIP`, `GOTO` and `FINISH` follow the ADR-0006 guards exactly; a guarded no-op returns `200` with the unchanged view (reference-equal state → no writes).
 - The response is the new `RoundView`. For `SUBMIT`, the answered slot's `feedback` drives the ADR-0005 chip.
+
+### 3a. Rest after an answer (amendment 2026-12-18)
+
+The reveal after each answer is a rest: the clock stops until the player continues, for at most `REST_MAX_MS = 15_000` (**estimate**; a domain constant, so client and server can't disagree).
+
+- A `SUBMIT` that is scored on a timed round that is still playing starts a rest: `paused_at = t`. `SKIP`, `GOTO`, relaxed rounds and a `SUBMIT` that finishes the round never pause.
+- `CONTINUE { position }` (new action) ends it. **Every** action with a time ends a running rest first, so a lost `CONTINUE` costs nothing: `rest = clamp(t − paused_at, 0, REST_MAX_MS)`, `ends_at += rest`, `paused_ms += rest`, `paused_at = NULL`. A rest past the cap is credited with exactly the cap.
+- While paused the deadline is `ends_at + min(t − paused_at, REST_MAX_MS)`, so the clock shows `ends_at − paused_at` frozen, then runs again once the cap is reached. Overdue (sweeper, lazy expiry, grace) uses this deadline: a paused round is overdue only after `ends_at + REST_MAX_MS + grace`.
+- Columns: `round.paused_at`, `round.paused_ms` (`0 … 6 × REST_MAX_MS`). The invariant becomes `ends_at = started_at + duration_ms + paused_ms`. `t10_app` may update `ends_at`, `paused_at`, `paused_ms`; the CHECKs bound what it can write.
+- Answer times (`at_ms`) and `timeUsedMs` are play time, excluding rests. `RoundResult` gains optional `pausedMs` (absent = 0, so stored prototype results still parse).
+- The client shows the reveal while the `SUBMIT` is in flight ("Checking the rankings…"), auto-continues at the cap, and sends `CONTINUE` when the player taps Continue. Cost: one small action per answer; no change to storage growth or contention (ADR-0012).
 
 ### 4. Expiry and abandoned rounds
 

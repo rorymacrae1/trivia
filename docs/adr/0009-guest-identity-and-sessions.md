@@ -122,6 +122,13 @@ All values are **estimates** to tune with beta data. The late-answer grace (2 s,
 - Imported rounds: `source = 'import'`, `leaderboard_eligible = false`, never count toward streaks, achievements or Daily attempts. Prototype Daily content is not the production schedule (ADR-0007 §5), so imported Daily rounds can't consume a live attempt. Unique `(player_id, source_round_ref)` makes repeats no-ops.
 - On success the client writes `t10:v1:imported = { at, count }` and leaves the old keys in place for two releases, then deletes them. An in-flight `active-round` is not imported.
 - Streak carry-over is **not** offered (two-way door; add later if testers ask).
+- **Implementation notes (M5e, 2026-12-18):**
+  - *Unknown question ids.* `round_question` references `question_version`, so a record for an unknown id cannot be stored. Instead of "kept as unscored records", the whole result is returned in `rejected` with reason `unknown_question`. Question ids are never deleted or reused, so this only happens to tampered or corrupt data.
+  - *Dedupe key.* `source_round_ref = <prototype roundId>@<startedAt ms>`, because the prototype identifies a round by both (`buildRoundHistory`). The same round sent twice in one body, as it is when it sits in both `t10:v1:history` and `t10:v1:daily`, is stored once.
+  - *Idempotency.* The `Idempotency-Key` header is required, but no response is stored. A retry finds every ref already present and returns `alreadyImported` instead of `imported`, and the client treats both as success.
+  - *Validation per result.* The body shape is checked with Zod (400 for the whole request). Each result is then checked on its own: 1–6 matching questions, started after 2025-01-01, finished no more than 5 minutes after server time, Daily rounds timed with a valid `dateKey`, answers ≤ `ANSWER_MAX_LENGTH`. A failure rejects only that result, so one bad record can't block an import forever.
+  - *Re-scoring.* Each answer is matched with `matchAnswer` against the question's current version. The client's `points`, `score` and `maxScore` are ignored. Imported rounds never run round finalisers, so they never reach `daily_progress`, `player_streak`, `daily_attempt` or the `round_finished` job.
+  - Limit: `RATE_LIMIT_IMPORT_PER_DAY` (default 5).
 
 ### 7. Privacy, retention and deletion
 

@@ -217,6 +217,7 @@ describe('round reducer', () => {
     const base = () => {
       let s = start()
       s = roundReducer(s, { type: 'SUBMIT', text: 'Alaska', now: 2000 })
+      s = roundReducer(s, { type: 'CONTINUE', now: 2000 })
       s = roundReducer(s, { type: 'SET_DRAFT', text: 'jupiter' })
       return toSnapshot(s)!
     }

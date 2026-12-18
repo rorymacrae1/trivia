@@ -84,6 +84,9 @@ describe.skipIf(templateUrl === null)(
       const app = await buildApp({
         config: loadConfig({
           NODE_ENV: 'test',
+          // Background tickers off: tests drive sweeps and job passes directly.
+          ROUND_SWEEP_INTERVAL_MS: '0',
+          JOB_POLL_INTERVAL_MS: '0',
           DATABASE_URL: appUrl,
           SESSION_TOKEN_PEPPER: PEPPER,
           ...env,
@@ -133,7 +136,10 @@ describe.skipIf(templateUrl === null)(
       return { playerId: MeResponse.parse(res.json()).playerId, token: tokenOf(res) }
     }
 
-    /** A started Daily (round, its questions and answers, daily_attempt) through the API. */
+    /**
+     * A finished Daily through the API: round, questions, answers, daily_attempt, round_action, and the
+     * daily_progress and player_streak rows its finalisation writes (M5e).
+     */
     async function dailyRound(app: FastifyInstance, token: string): Promise<void> {
       const res = await app.inject({
         method: 'POST',
@@ -143,6 +149,14 @@ describe.skipIf(templateUrl === null)(
         ...cookies(token),
       })
       expect(res.statusCode).toBe(201)
+      const finish = await app.inject({
+        method: 'POST',
+        url: `/api/v1/rounds/${(res.json() as { roundId: string }).roundId}/actions`,
+        headers: { ...JSON_SAME_ORIGIN, 'idempotency-key': randomUUID() },
+        payload: JSON.stringify({ type: 'FINISH' }),
+        ...cookies(token),
+      })
+      expect(finish.statusCode).toBe(200)
       // round_action is written by the action endpoint (M5d part 2); one row proves delete and export cover it.
       await owner.query(
         `insert into round_action (round_id, idempotency_key, type, position, request_hash, received_at, outcome)

@@ -4,7 +4,9 @@ import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vi
 import type { FastifyInstance } from 'fastify'
 import { MeResponse, Problem, RoundResults, RoundView } from '@t10/contracts'
 import {
+  REST_MAX_MS,
   createRound,
+  deadlineAt,
   mulberry32,
   roundReducer,
   roundScore,
@@ -114,6 +116,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         SESSION_TOKEN_PEPPER: PEPPER,
         // The sweeper is driven by the tests through app.rounds.sweep(), never by a timer.
         ROUND_SWEEP_INTERVAL_MS: '0',
+        JOB_POLL_INTERVAL_MS: '0',
         ...env,
       }),
       clock: { now: () => now },
@@ -398,6 +401,8 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const d = await startRound(app, token)
       const u = await startRound(app, token, unlimitedEasy)
       await act(app, d.roundId, { type: 'SUBMIT', position: 0, text: rank(6) }, token)
+      // End the rest after the answer at once (0 ms credited), so the deadline stays T0 + EASY_MS.
+      await act(app, d.roundId, { type: 'CONTINUE', position: 1 }, token)
       now = deadline + GRACE
       expect(viewOf(await read(app, d.roundId, token)).status).toBe('playing')
       now = deadline + GRACE + 1
@@ -915,6 +920,9 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       endReason: string | null
       current: number
       finishedAt: number | null
+      endsAt: number | null
+      pausedAt: number | null
+      pausedMs: number
       slots: unknown[]
     }
 
@@ -924,6 +932,9 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         endReason: s.endReason,
         current: s.current,
         finishedAt: s.finishedAt,
+        endsAt: s.endsAt,
+        pausedAt: s.pausedAt,
+        pausedMs: s.pausedMs,
         slots: s.slots.map((x) => {
           const r = x.record?.result
           return {
@@ -943,7 +954,8 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
 
     async function persisted(id: string): Promise<Projection & { score: number | null }> {
       const r = await owner.query(
-        `select status, end_reason, current_position, finished_at, score from round where id = $1`,
+        `select status, end_reason, current_position, finished_at, ends_at, paused_at, paused_ms, score
+         from round where id = $1`,
         [id],
       )
       const a = await owner.query(
@@ -956,6 +968,9 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         endReason: row.end_reason,
         current: row.current_position,
         finishedAt: row.finished_at ? row.finished_at.getTime() : null,
+        endsAt: row.ends_at ? row.ends_at.getTime() : null,
+        pausedAt: row.paused_at ? row.paused_at.getTime() : null,
+        pausedMs: row.paused_ms,
         score: row.score,
         slots: a.rows.map((x) => ({
           status: x.status,
@@ -1025,18 +1040,20 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
             : oracle.current
           const r = rand()
           const body: Body =
-            r < 0.5
+            r < 0.45
               ? { type: 'SUBMIT', position, text: pick(texts) }
-              : r < 0.72
+              : r < 0.62
                 ? { type: 'SKIP', position }
-                : r < 0.9
+                : r < 0.76
                   ? { type: 'GOTO', position, target: Math.floor(rand() * 6) }
-                  : r < 0.96
-                    ? { type: 'EXPIRE', position, ...(rand() < 0.5 && { draft: pick(texts) }) }
-                    : { type: 'FINISH' }
+                  : r < 0.86
+                    ? { type: 'CONTINUE', position }
+                    : r < 0.94
+                      ? { type: 'EXPIRE', position, ...(rand() < 0.5 && { draft: pick(texts) }) }
+                      : { type: 'FINISH' }
 
-          // Independent oracle of ADR-0010 §3 on top of the pure reducer.
-          const deadline = oracle.endsAt
+          // Independent oracle of ADR-0010 §3 and §3a on top of the pure reducer.
+          const deadline = deadlineAt(oracle, now)
           const text = String(body.type === 'SUBMIT' ? body.text : (body.draft ?? '')).trim()
           let expected: number
           if (deadline !== null && now > deadline + GRACE) {
@@ -1065,7 +1082,9 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
                         now,
                         ...(body.draft !== undefined && { draft: String(body.draft) }),
                       }
-                    : { type: body.type === 'SKIP' ? 'SKIP' : 'FINISH', now }
+                    : body.type === 'CONTINUE'
+                      ? { type: 'CONTINUE', now }
+                      : { type: body.type === 'SKIP' ? 'SKIP' : 'FINISH', now }
             oracle = roundReducer(oracle, a)
             expected = 200
           }
@@ -1088,6 +1107,109 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
     })
   })
 
+  describe('rest after an answer (ADR-0010 §3a)', () => {
+    const deadline = T0 + EASY_MS
+
+    it('SUBMIT starts a rest, CONTINUE credits it (capped), and a replayed CONTINUE is idempotent', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const d = await startRound(app, token)
+      now = T0 + 10_000
+      const answered = viewOf(
+        await act(app, d.roundId, { type: 'SUBMIT', position: 0, text: rank(5) }, token),
+      )
+      expect(answered).toMatchObject({
+        pausedAt: new Date(T0 + 10_000).toISOString(),
+        restMaxMs: REST_MAX_MS,
+        endsAt: new Date(deadline).toISOString(),
+      })
+      now = T0 + 14_000
+      const key = randomUUID()
+      const resumed = viewOf(
+        await act(app, d.roundId, { type: 'CONTINUE', position: 1 }, token, key),
+      )
+      expect(resumed).toMatchObject({
+        pausedAt: null,
+        endsAt: new Date(deadline + 4000).toISOString(),
+      })
+      now = T0 + 40_000
+      const replay = viewOf(
+        await act(app, d.roundId, { type: 'CONTINUE', position: 1 }, token, key),
+      )
+      expect(replay.endsAt).toBe(resumed.endsAt)
+      // Not resting: a no-op.
+      const again = viewOf(await act(app, d.roundId, { type: 'CONTINUE', position: 1 }, token))
+      expect(again.endsAt).toBe(resumed.endsAt)
+      // A second answer rests again; a rest past the cap is credited with the cap only.
+      await act(app, d.roundId, { type: 'SUBMIT', position: 1, text: rank(2) }, token)
+      now = T0 + 100_000
+      const capped = viewOf(await act(app, d.roundId, { type: 'SKIP', position: 2 }, token))
+      expect(capped).toMatchObject({
+        pausedAt: null,
+        endsAt: new Date(deadline + 4000 + REST_MAX_MS).toISOString(),
+      })
+      const { rows } = await owner.query('select paused_ms from round where id = $1', [d.roundId])
+      expect(rows).toEqual([{ paused_ms: 4000 + REST_MAX_MS }])
+    })
+
+    it('a round left resting is overdue only after deadline + REST_MAX_MS + grace, and expires with the cap', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const d = await startRound(app, token)
+      await act(app, d.roundId, { type: 'SUBMIT', position: 0, text: rank(6) }, token)
+      now = deadline + REST_MAX_MS + GRACE
+      expect(await app.rounds.sweep()).toBe(0)
+      expect(viewOf(await read(app, d.roundId, token)).status).toBe('playing')
+      now = deadline + REST_MAX_MS + GRACE + 1
+      expect(await app.rounds.sweep()).toBe(1)
+      const { rows } = await owner.query(
+        'select status, end_reason, score, finished_at, ends_at, paused_at, paused_ms from round where id = $1',
+        [d.roundId],
+      )
+      expect(rows).toEqual([
+        {
+          status: 'finished',
+          end_reason: 'expired',
+          score: 6,
+          finished_at: new Date(deadline + REST_MAX_MS),
+          ends_at: new Date(deadline + REST_MAX_MS),
+          paused_at: null,
+          paused_ms: REST_MAX_MS,
+        },
+      ])
+    })
+
+    it('the CHECKs bound what t10_app may write to the timing columns', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const d = await startRound(app, token)
+      const asApp = async (sql: string) => {
+        await owner.query('begin')
+        try {
+          await owner.query(`set local role ${role}`)
+          await owner.query(sql, [d.roundId])
+        } finally {
+          await owner.query('rollback')
+        }
+      }
+      await expect(
+        asApp(`update round set ends_at = ends_at + interval '1 hour' where id = $1`),
+      ).rejects.toThrow(/round_ends_at_check/)
+      await expect(
+        asApp(
+          `update round set paused_ms = 100000, ends_at = ends_at + interval '100 seconds' where id = $1`,
+        ),
+      ).rejects.toThrow(/round_paused_ms_check/)
+      await expect(
+        asApp(`update round set paused_at = started_at, status = 'abandoned', end_reason = 'ended',
+               finished_at = started_at, score = 0 where id = $1`),
+      ).rejects.toThrow(/round_rest_check/)
+      await expect(asApp(`update round set duration_ms = 1 where id = $1`)).rejects.toThrow(
+        /permission denied/,
+      )
+    })
+  })
+
   describe('sweeper (ADR-0010 §4)', () => {
     const deadline = T0 + EASY_MS
 
@@ -1097,6 +1219,8 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const d = await startRound(app, token)
       await startRound(app, token, unlimitedEasy)
       await act(app, d.roundId, { type: 'SUBMIT', position: 0, text: rank(6) }, token)
+      // End the rest after the answer at once (0 ms credited), so the deadline stays T0 + EASY_MS.
+      await act(app, d.roundId, { type: 'CONTINUE', position: 1 }, token)
       now = deadline + GRACE
       expect(await app.rounds.sweep()).toBe(0)
       now = deadline + GRACE + 1
@@ -1153,7 +1277,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
 
   describe('GET /api/v1/rounds/:id/results (ADR-0010 §8)', () => {
     const deadline = T0 + EASY_MS
-    const results =(app: FastifyInstance, id: string, token?: string) =>
+    const results = (app: FastifyInstance, id: string, token?: string) =>
       app.inject({ method: 'GET', url: `/api/v1/rounds/${id}/results`, ...cookies(token) })
 
     it('409 round_not_finished while the round plays; 404 for another player and without a session', async () => {
@@ -1207,6 +1331,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const { token } = await guest(app)
       const d = await startRound(app, token)
       await act(app, d.roundId, { type: 'SUBMIT', position: 0, text: rank(4) }, token)
+      await act(app, d.roundId, { type: 'CONTINUE', position: 1 }, token)
       now = deadline + GRACE + 1
       const res = await results(app, d.roundId, token)
       expect(res.statusCode).toBe(200)

@@ -44,7 +44,11 @@ export const round = pgTable(
     categories: text('categories').array(),
     durationMs: integer('duration_ms'),
     startedAt: timestamptz('started_at').notNull(),
+    // Includes credited rests: started_at + duration_ms + paused_ms (ADR-0010 §3a).
     endsAt: timestamptz('ends_at'),
+    // The running rest after an answer, if any, and the rest credited so far (ADR-0010 §3a).
+    pausedAt: timestamptz('paused_at'),
+    pausedMs: integer('paused_ms').notNull().default(0),
     finishedAt: timestamptz('finished_at'),
     lastActionAt: timestamptz('last_action_at').notNull(),
     status: text('status').notNull().default('playing'),
@@ -79,7 +83,13 @@ export const round = pgTable(
     check('round_duration_ms_check', sql`${t.durationMs} is null or ${t.durationMs} > 0`),
     check(
       'round_ends_at_check',
-      sql`${t.endsAt} is null or ${t.endsAt} = ${t.startedAt} + ${t.durationMs} * interval '1 millisecond'`,
+      sql`${t.endsAt} is null or ${t.endsAt} = ${t.startedAt} + (${t.durationMs} + ${t.pausedMs}) * interval '1 millisecond'`,
+    ),
+    // At most REST_MAX_MS (15 s) per question, 6 questions; only a playing timed round rests.
+    check('round_paused_ms_check', sql`${t.pausedMs} between 0 and 90000`),
+    check(
+      'round_rest_check',
+      sql`(${t.pausedAt} is null or (${t.status} = 'playing' and ${t.timing} = 'timed')) and (${t.timing} = 'timed' or ${t.pausedMs} = 0)`,
     ),
     check(
       'round_finished_check',
@@ -103,6 +113,10 @@ export const round = pgTable(
     index('round_relaxed_last_action_at_idx')
       .on(t.lastActionAt)
       .where(sql`${t.status} = 'playing' and ${t.timing} = 'relaxed'`),
+    // Watermark for analytics export and aggregation jobs (ADR-0011 amendment, M5e).
+    index('round_finished_at_idx')
+      .on(t.finishedAt)
+      .where(sql`${t.status} <> 'playing'`),
   ],
 )
 
@@ -191,7 +205,7 @@ export const roundAction = pgTable(
     primaryKey({ columns: [t.id, t.receivedAt] }),
     // Not unique: uniqueness is enforced under the round row lock (ADR-0010 §3 amended).
     index('round_action_round_key_idx').on(t.roundId, t.idempotencyKey),
-    check('round_action_type_check', sql`${t.type} in ('SUBMIT','SKIP','GOTO','FINISH','EXPIRE')`),
+    check('round_action_type_check', sql`${t.type} in ('SUBMIT','SKIP','GOTO','FINISH','EXPIRE','CONTINUE')`),
     check(
       'round_action_outcome_check',
       sql`${t.outcome} in ('applied','grace','rejected_late','noop','stale')`,

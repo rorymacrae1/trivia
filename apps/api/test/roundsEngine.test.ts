@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import type { RoundActionRequest } from '@t10/contracts'
-import { createRound, mulberry32, roundReducer, type Question, type RoundState } from '@t10/domain'
+import {
+  REST_MAX_MS,
+  createRound,
+  mulberry32,
+  remainingMs,
+  roundReducer,
+  type Question,
+  type RoundState,
+} from '@t10/domain'
 import { seedQuestions } from '@t10/content'
 import { ControllableClock } from '../src/platform/clock'
 import {
   decide,
+  expireAtDeadline,
   isOverdue,
   replayOf,
   requestHash,
@@ -147,7 +156,8 @@ describe('decide: positions, guards and finished rounds', () => {
   })
 
   it('answered questions stay locked: GOTO back to an answered slot is a no-op', () => {
-    const answered = decide(started(), submit(rank3), T0 + 1000, GRACE).state
+    const submitted = decide(started(), submit(rank3), T0 + 1000, GRACE).state
+    const answered = decide(submitted, { type: 'CONTINUE', position: 1 }, T0 + 1000, GRACE).state
     expect(
       decide(answered, { type: 'GOTO', position: 1, target: 0 }, T0 + 2000, GRACE).outcome,
     ).toBe('noop')
@@ -178,9 +188,12 @@ function rowsOf(state: RoundState): { r: RoundRow; answers: AnswerRow[] } {
     difficulty: state.config.difficulty,
     timing: state.config.timing,
     categories: null,
-    durationMs: state.endsAt === null ? null : state.endsAt - (state.startedAt ?? 0),
+    durationMs:
+      state.endsAt === null ? null : state.endsAt - (state.startedAt ?? 0) - state.pausedMs,
     startedAt: new Date(state.startedAt ?? 0),
     endsAt: state.endsAt === null ? null : new Date(state.endsAt),
+    pausedAt: state.pausedAt === null ? null : new Date(state.pausedAt),
+    pausedMs: state.pausedMs,
     finishedAt: state.finishedAt === null ? null : new Date(state.finishedAt),
     lastActionAt: new Date(state.startedAt ?? 0),
     status: state.phase === 'playing' ? 'playing' : 'finished',
@@ -270,5 +283,75 @@ describe('idempotency', () => {
     }
     expect(replayOf(stored, requestHash({ type: 'SKIP', position: 0 }))).toEqual(stored.response)
     expect(replayOf(stored, requestHash({ type: 'SKIP', position: 1 }))).toBeNull()
+  })
+})
+
+describe('rest after an answer (ADR-0010 §3a)', () => {
+  const deadline = T0 + 120_000
+  const rested = () => decide(started(), submit(rank3), T0 + 10_000, GRACE).state
+
+  it('a scored SUBMIT on a timed round starts a rest; the clock is stopped during it', () => {
+    const s = rested()
+    expect(s).toMatchObject({ pausedAt: T0 + 10_000, pausedMs: 0, endsAt: deadline })
+    expect(remainingMs(s, T0 + 10_000)).toBe(110_000)
+    expect(remainingMs(s, T0 + 10_000 + REST_MAX_MS)).toBe(110_000)
+    expect(remainingMs(s, T0 + 10_000 + REST_MAX_MS + 1000)).toBe(109_000)
+  })
+
+  it.each([
+    ['CONTINUE after 4 s credits 4 s', 4000, 4000],
+    ['CONTINUE at the cap credits the cap', REST_MAX_MS, REST_MAX_MS],
+    ['CONTINUE after 60 s credits only the cap', 60_000, REST_MAX_MS],
+  ])('%s', (_name, after, credited) => {
+    const d = decide(rested(), { type: 'CONTINUE', position: 1 }, T0 + 10_000 + after, GRACE)
+    expect(d.outcome).toBe('applied')
+    expect(d.state).toMatchObject({
+      pausedAt: null,
+      pausedMs: credited,
+      endsAt: deadline + credited,
+    })
+  })
+
+  it('any other action ends the rest, and answer times are play time', () => {
+    const s = rested()
+    const next = decide(s, submit(rank3, 1), T0 + 16_000, GRACE).state
+    // 6 s of rest credited; the second answer was given 10 s into play.
+    expect(next.slots[1]?.record?.atMs).toBe(10_000)
+    expect(next).toMatchObject({ pausedMs: 6000, endsAt: deadline + 6000, pausedAt: T0 + 16_000 })
+    const skipped = decide(s, { type: 'SKIP', position: 1 }, T0 + 12_000, GRACE).state
+    expect(skipped).toMatchObject({ pausedAt: null, pausedMs: 2000 })
+  })
+
+  it('CONTINUE without a rest is a no-op; SKIP, relaxed rounds and a finishing SUBMIT never rest', () => {
+    const plain = started()
+    expect(decide(plain, { type: 'CONTINUE', position: 0 }, T0 + 1000, GRACE).outcome).toBe('noop')
+    expect(decide(plain, { type: 'SKIP', position: 0 }, T0 + 1000, GRACE).state.pausedAt).toBeNull()
+    expect(
+      decide(started('relaxed', 'unlimited'), submit(rank3), T0 + 1000, GRACE).state.pausedAt,
+    ).toBeNull()
+  })
+
+  it('a resting round is overdue only after endsAt + REST_MAX_MS + grace, and expires with the full cap', () => {
+    const s = rested()
+    expect(isOverdue(s, deadline + GRACE + 1, GRACE)).toBe(false)
+    expect(isOverdue(s, deadline + REST_MAX_MS + GRACE, GRACE)).toBe(false)
+    expect(isOverdue(s, deadline + REST_MAX_MS + GRACE + 1, GRACE)).toBe(true)
+    const expired = expireAtDeadline(s)
+    expect(expired).toMatchObject({
+      phase: 'finished',
+      endReason: 'expired',
+      finishedAt: deadline + REST_MAX_MS,
+      pausedAt: null,
+      pausedMs: REST_MAX_MS,
+    })
+    // Late actions on a resting round: grace counts from the deadline with the full rest.
+    const late = decide(s, submit('x', 1), deadline + REST_MAX_MS + 1, GRACE)
+    expect(late).toMatchObject({ outcome: 'grace', state: { finishedAt: deadline + REST_MAX_MS } })
+  })
+
+  it('round-trips through the row columns', () => {
+    const s = rested()
+    const { r, answers } = rowsOf(s)
+    expect(toState(r, QUESTIONS, answers)).toEqual(s)
   })
 })

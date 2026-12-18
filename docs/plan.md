@@ -9,12 +9,12 @@
 | M5b content schema, migrations, import | Done | `8ce7c35`, `cb7fbf3` |
 | M5c guest identity, sessions, CSRF, rate limits, export and delete | Done | `d2b880d`, `9753fe9` |
 | M5d round engine and answer API | Functionally complete after the 2026-12-18 review: the sweeper (ADR-0010 §4) and `GET /api/v1/rounds/:id/results` (§8) are in. Still missing: the 20-player load test with p95 evidence in `docs/evidence/` | `6802f0b`, `9e3bffa`, plus the review commit (uncommitted at time of writing) |
-| M5e daily, streaks, history and stats API | Not started (no `/daily/today`, `/me/history`, `/me/stats` routes) | — |
-| M5f SPA on the API | Not started. The SPA still runs on local data (`VITE_DATA_SOURCE=local` seam) | — |
+| M5e daily, streaks, history and stats API | Done, uncommitted. Part 1: job runner (ADR-0015), `daily_progress` / `player_streak` written by the Daily finaliser, `GET /api/v1/daily/today`, `GET /api/v1/categories`, `round_finished` outbox job, in-process retention and partition jobs. Part 2: `GET /api/v1/me/history` (keyset cursor), `GET /api/v1/me/stats` (`computeStats` over server rounds), `POST /api/v1/me/import` (ADR-0009 §6, re-scored, idempotent) | — |
+| M5f SPA on the API | Prerequisite done, uncommitted: the rest after an answer (ADR-0010 §3a: the reveal stops the clock for at most 15 s, owned by the domain reducer and the server, new `CONTINUE` action, migrations 0011–0012). The SPA still runs on local data (`VITE_DATA_SOURCE=local` seam) | — |
 | M6–M10 editorial, PWA, launch, native | Not started | — |
 
 - Seed content: 126 questions in `packages/content/src/questions.seed.json`, all `draft`. The launch gate needs 1,080 verified (M8).
-- ADRs 0008–0011 are still marked **Proposed** although M5a–M5d implement them. ADRs 0012–0014 are Proposed and not yet implemented. Changing a status is a decision for the owner.
+- ADRs 0008–0011 are still marked **Proposed** although M5a–M5d implement them. ADRs 0012–0014 are Proposed and not yet implemented. ADR-0015 (background jobs) is Proposed and implemented by M5e part 1. Changing a status is a decision for the owner.
 - The working tree has uncommitted changes to about 70 files under `apps/api`, `apps/web` and `.github` (not in any commit above). Check these before relying on the commit list.
 
 ## Scope

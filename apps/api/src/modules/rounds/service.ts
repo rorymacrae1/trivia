@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto'
-import { and, asc, desc, eq, gte, inArray, lt, lte, or } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, or } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
   ANSWER_MAX_LENGTH,
@@ -14,6 +14,7 @@ import {
 import {
   DIFFICULTIES,
   QUESTIONS_PER_ROUND,
+  REST_MAX_MS,
   dailyKeyFromInstant,
   durationFor,
   mulberry32,
@@ -153,6 +154,16 @@ export interface Rounds {
    * Safe to run from several instances at once. Returns the number of rounds it finalised.
    */
   sweep(): Promise<number>
+  /** The player's live Daily attempts on a London date, after finalising any that are overdue (ADR-0010 §4). */
+  dailyAttempts(playerId: string, dateKey: string): Promise<DailyAttempt[]>
+}
+
+/** One claimed Daily difficulty (ADR-0010 §2.2). `score` is null while playing. */
+export interface DailyAttempt {
+  difficulty: Difficulty
+  roundId: string
+  status: 'playing' | 'finished'
+  score: number | null
 }
 
 const ACTION_PROBLEMS: Record<ActionProblem, { title: string; detail: string }> = {
@@ -328,6 +339,8 @@ async function readView(
     durationMs: r.durationMs,
     startedAt: iso(r.startedAt),
     endsAt: r.endsAt ? iso(r.endsAt) : null,
+    pausedAt: r.pausedAt ? iso(r.pausedAt) : null,
+    restMaxMs: REST_MAX_MS,
     serverNow: iso(new Date(serverNow)),
     status: r.status as RoundView['status'],
     endReason: r.endReason as RoundView['endReason'],
@@ -634,9 +647,10 @@ export function createRounds({
     const view = await read()
     if (!view) throw notFound()
     const endsAt = view.endsAt === null ? null : Date.parse(view.endsAt)
+    const pausedAt = view.pausedAt === null ? null : Date.parse(view.pausedAt)
     if (
       !isOverdue(
-        { phase: view.status === 'playing' ? 'playing' : 'finished', endsAt },
+        { phase: view.status === 'playing' ? 'playing' : 'finished', endsAt, pausedAt },
         clock.now(),
         submitGraceMs,
       )
@@ -764,8 +778,13 @@ export function createRounds({
         and(
           eq(round.status, 'playing'),
           or(
-            // Same rule as isOverdue: t > endsAt + grace.
-            lt(round.endsAt, new Date(t - submitGraceMs)),
+            // Same rule as isOverdue: t > deadline + grace, where a resting round's deadline can move by up to
+            // REST_MAX_MS (ADR-0010 §3a). Both branches use the ends_at index.
+            and(isNull(round.pausedAt), lt(round.endsAt, new Date(t - submitGraceMs))),
+            and(
+              isNotNull(round.pausedAt),
+              lt(round.endsAt, new Date(t - submitGraceMs - REST_MAX_MS)),
+            ),
             and(eq(round.timing, 'relaxed'), lte(round.lastActionAt, new Date(t - RELAXED_IDLE_MS))),
           ),
         ),
@@ -830,6 +849,14 @@ export function createRounds({
       .set({
         currentPosition: after.current,
         score,
+        // The rest after an answer moves the deadline (ADR-0010 §3a).
+        ...((after.endsAt !== before.endsAt ||
+          after.pausedAt !== before.pausedAt ||
+          after.pausedMs !== before.pausedMs) && {
+          endsAt: after.endsAt === null ? null : new Date(after.endsAt),
+          pausedAt: after.pausedAt === null ? null : new Date(after.pausedAt),
+          pausedMs: after.pausedMs,
+        }),
         ...(touch && { lastActionAt: at }),
         ...(finished && {
           status: finishedAs,
@@ -938,5 +965,51 @@ export function createRounds({
     })
   }
 
-  return { start, get, act, results, sweep }
+  async function dailyAttempts(playerId: string, dateKey: string): Promise<DailyAttempt[]> {
+    const read = () =>
+      db()
+        .select({
+          difficulty: dailyAttempt.difficulty,
+          roundId: dailyAttempt.roundId,
+          status: round.status,
+          score: round.score,
+          endsAt: round.endsAt,
+          pausedAt: round.pausedAt,
+        })
+        .from(dailyAttempt)
+        .innerJoin(round, eq(round.id, dailyAttempt.roundId))
+        .where(and(eq(dailyAttempt.playerId, playerId), eq(dailyAttempt.dailyDate, dateKey)))
+    let rows = await read()
+    const t = clock.now()
+    const overdue = rows.filter((r) =>
+      isOverdue(
+        {
+          phase: r.status === 'playing' ? 'playing' : 'finished',
+          endsAt: r.endsAt?.getTime() ?? null,
+          pausedAt: r.pausedAt?.getTime() ?? null,
+        },
+        t,
+        submitGraceMs,
+      ),
+    )
+    if (overdue.length > 0) {
+      for (const r of overdue) await settleIfOverdue(r.roundId, playerId)
+      rows = await read()
+    }
+    return rows.flatMap((r) =>
+      isDifficulty(r.difficulty)
+        ? [
+            {
+              difficulty: r.difficulty,
+              roundId: r.roundId,
+              // A Daily round is never abandoned (ADR-0010 §4): it is playing or finished.
+              status: r.status === 'playing' ? ('playing' as const) : ('finished' as const),
+              score: r.status === 'playing' ? null : r.score,
+            },
+          ]
+        : [],
+    )
+  }
+
+  return { start, get, act, results, sweep, dailyAttempts }
 }

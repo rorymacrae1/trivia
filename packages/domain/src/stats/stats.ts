@@ -44,7 +44,9 @@ const ratio = (a: number, b: number) => (b === 0 ? 0 : a / b)
 /** Null for relaxed rounds. */
 export function timeUsedMs(r: RoundResult): number | null {
   if (r.timing !== 'timed' || r.durationMs === null) return null
-  return Math.max(0, Math.min(r.finishedAt, r.startedAt + r.durationMs) - r.startedAt)
+  // Play time: rests after answers (ADR-0010 §3a) are not time used.
+  const played = r.finishedAt - (r.pausedMs ?? 0) - r.startedAt
+  return Math.max(0, Math.min(played, r.durationMs))
 }
 
 function timeLeftMs(r: RoundResult): number {

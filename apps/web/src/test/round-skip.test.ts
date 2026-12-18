@@ -40,8 +40,9 @@ const config = (over: Partial<RoundConfig> = {}): RoundConfig => ({
   ...over,
 })
 const start = (c = config()) => roundReducer(createRound(c), { type: 'START', now: 0 })
+// Ends the rest after the answer at once (0 ms credited); the rest has its own suite (round-rest.test.ts).
 const submit = (s: RoundState, text: string, now = 1000) =>
-  roundReducer(s, { type: 'SUBMIT', text, now })
+  roundReducer(roundReducer(s, { type: 'SUBMIT', text, now }), { type: 'CONTINUE', now })
 const skip = (s: RoundState, now = 1000) => roundReducer(s, { type: 'SKIP', now })
 const statuses = (s: RoundState) => s.slots.map((x) => x.status[0]).join('')
 

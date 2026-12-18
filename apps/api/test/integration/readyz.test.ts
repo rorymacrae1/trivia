@@ -13,7 +13,7 @@ describe.skipIf(databaseUrl === null)('readiness against Testcontainers Postgres
 
   beforeAll(async () => {
     app = await buildApp({
-      config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: databaseUrl ?? undefined }),
+      config: loadConfig({ NODE_ENV: 'test', JOB_POLL_INTERVAL_MS: '0', ROUND_SWEEP_INTERVAL_MS: '0', DATABASE_URL: databaseUrl ?? undefined }),
       logger: false,
     })
   })
@@ -35,7 +35,7 @@ describe.skipIf(databaseUrl === null)('readiness against Testcontainers Postgres
     const url = new URL(databaseUrl ?? '')
     url.pathname = `/${name}`
     const fresh = await buildApp({
-      config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: url.toString() }),
+      config: loadConfig({ NODE_ENV: 'test', JOB_POLL_INTERVAL_MS: '0', ROUND_SWEEP_INTERVAL_MS: '0', DATABASE_URL: url.toString() }),
       logger: false,
     })
     try {
@@ -73,7 +73,7 @@ describe.skipIf(databaseUrl === null)('readiness against Testcontainers Postgres
       url.password = 'it-only'
       appUrl = url.toString()
       leastPrivilege = await buildApp({
-        config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: appUrl }),
+        config: loadConfig({ NODE_ENV: 'test', JOB_POLL_INTERVAL_MS: '0', ROUND_SWEEP_INTERVAL_MS: '0', DATABASE_URL: appUrl }),
         logger: false,
       })
     })

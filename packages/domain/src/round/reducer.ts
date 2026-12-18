@@ -2,6 +2,7 @@ import { matchAnswer } from '../matching/matchAnswer'
 import { pointsForResult } from '../scoring'
 import type { Question } from '../question'
 import {
+  REST_MAX_MS,
   durationFor,
   type AnswerRecord,
   type AnswerResult,
@@ -20,6 +21,8 @@ export function createRound(config: RoundConfig): RoundState {
     config,
     startedAt: null,
     endsAt: null,
+    pausedAt: null,
+    pausedMs: 0,
     finishedAt: null,
     endReason: null,
     slots: config.questions.map(() => ({
@@ -77,9 +80,36 @@ export function canGoto(state: RoundState, index: number): boolean {
   )
 }
 
+const restAt = (state: Pick<RoundState, 'pausedAt'>, now: number) =>
+  state.pausedAt === null ? 0 : Math.min(REST_MAX_MS, Math.max(0, now - state.pausedAt))
+
+/**
+ * The deadline as of `now` (ADR-0010 §3a): `endsAt` plus the running rest, which stops the clock for at most
+ * REST_MAX_MS. Null when the round has no deadline.
+ */
+export function deadlineAt(
+  state: Pick<RoundState, 'endsAt' | 'pausedAt'>,
+  now: number,
+): number | null {
+  return state.endsAt === null ? null : state.endsAt + restAt(state, now)
+}
+
 /** Milliseconds left, derived from the deadline. Null when the round has no deadline. */
 export function remainingMs(state: RoundState, now: number): number | null {
-  return state.endsAt === null ? null : Math.max(0, state.endsAt - now)
+  const deadline = deadlineAt(state, now)
+  return deadline === null ? null : Math.max(0, deadline - now)
+}
+
+/** Ends a running rest at `now`, crediting at most REST_MAX_MS. Same state when there is none. */
+export function endRest(state: RoundState, now: number): RoundState {
+  if (state.pausedAt === null) return state
+  const rest = restAt(state, now)
+  return {
+    ...state,
+    pausedAt: null,
+    pausedMs: state.pausedMs + rest,
+    endsAt: state.endsAt === null ? null : state.endsAt + rest,
+  }
 }
 
 export function roundScore(state: Pick<RoundState, 'slots'>): number {
@@ -126,10 +156,11 @@ export function toFinalRecords(
   })
 }
 
+/** Play time since START, capped at the deadline. Rests are not play time. Call on a state with no running rest. */
 function elapsed(state: RoundState, now: number): number {
   const start = state.startedAt ?? now
   const capped = state.endsAt === null ? now : Math.min(now, state.endsAt)
-  return Math.max(0, capped - start)
+  return Math.max(0, capped - start - state.pausedMs)
 }
 
 function finish(
@@ -187,6 +218,13 @@ function expire(state: RoundState, draft: string, endsAt: number): RoundState {
 }
 
 export function roundReducer(state: RoundState, action: RoundAction): RoundState {
+  if (action.type === 'START' || action.type === 'SET_DRAFT') return apply(state, action)
+  // Every timed action ends a running rest first (ADR-0010 §3a), so a lost CONTINUE costs nothing.
+  const rested = state.phase === 'playing' ? endRest(state, action.now) : state
+  return action.type === 'CONTINUE' ? rested : apply(rested, action)
+}
+
+function apply(state: RoundState, action: Exclude<RoundAction, { type: 'CONTINUE' }>): RoundState {
   switch (action.type) {
     case 'START': {
       if (state.phase !== 'intro') return state
@@ -222,7 +260,11 @@ export function roundReducer(state: RoundState, action: RoundAction): RoundState
         status: 'answered',
         record: rec,
       })
-      return moveOn(state, slots, action.now)
+      const next = moveOn(state, slots, action.now)
+      // The reveal of a scored answer is a rest on a timed round that goes on (ADR-0010 §3a).
+      return next.phase === 'playing' && next.endsAt !== null
+        ? { ...next, pausedAt: action.now }
+        : next
     }
     case 'SKIP': {
       if (state.phase !== 'playing') return state
@@ -265,6 +307,8 @@ export function toSnapshot(state: RoundState): RoundSnapshot | null {
     questionIds: config.questions.map((q) => q.id),
     startedAt: state.startedAt,
     endsAt: state.endsAt,
+    pausedAt: state.pausedAt,
+    pausedMs: state.pausedMs,
     durationMs: roundDurationMs(config),
     slots: [...state.slots],
     current: state.current,
@@ -291,6 +335,7 @@ export function toRoundResult(state: RoundState): RoundResult | null {
     durationMs: roundDurationMs(config),
     startedAt: state.startedAt,
     finishedAt: state.finishedAt,
+    ...(state.pausedMs > 0 && { pausedMs: state.pausedMs }),
     endReason: state.endReason,
     score: roundScore(state),
     maxScore: state.config.questions.length * 10,
@@ -334,6 +379,8 @@ export function resumeRound(
     },
     startedAt: snapshot.startedAt,
     endsAt: snapshot.endsAt,
+    pausedAt: snapshot.pausedAt,
+    pausedMs: snapshot.pausedMs,
     finishedAt: null,
     endReason: null,
     slots: snapshot.slots,
@@ -348,9 +395,11 @@ export function resumeRound(
     }
   }
   if (snapshot.slots[snapshot.current]?.status === 'answered') return { kind: 'invalid' }
-  if (snapshot.endsAt === null || now < snapshot.endsAt) return { kind: 'resumed', state: base }
+  // A reload ends the rest after an answer (ADR-0010 §3a): the reveal is gone.
+  const rested = endRest(base, now)
+  if (rested.endsAt === null || now < rested.endsAt) return { kind: 'resumed', state: rested }
   if (snapshot.mode === 'unlimited') return { kind: 'discarded' }
-  return { kind: 'finalised', state: expire(base, snapshot.draft, snapshot.endsAt) }
+  return { kind: 'finalised', state: expire(rested, snapshot.draft, rested.endsAt) }
 }
 
 /** Invariants 1, 2 and 4 of ADR-0006: record iff answered, matching ids, unanswered is a suffix. */

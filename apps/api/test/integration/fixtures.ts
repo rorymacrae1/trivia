@@ -40,8 +40,20 @@ export const dailyRefs = (d: Difficulty) =>
     contentVersion: q.contentVersion,
   }))
 
-/** Imports BANK and publishes a Daily for `date` (every difficulty). `db` must be the owner. */
-export async function seedRoundContent(db: Db, date: string): Promise<void> {
+/** Imports BANK and publishes a Daily for `date` and any `moreDates` (every difficulty). `db` must be the owner. */
+export async function seedRoundContent(
+  db: Db,
+  date: string,
+  moreDates: readonly string[] = [],
+): Promise<void> {
+  const dates = [date, ...moreDates].sort()
+  const entry = {
+    generatedAt: '2026-12-08T00:00:00.000Z',
+    prototype: false,
+    easy: dailyRefs('easy'),
+    medium: dailyRefs('medium'),
+    hard: dailyRefs('hard'),
+  }
   await importContent(db, {
     questions: BANK,
     categories: committed.categories,
@@ -49,17 +61,10 @@ export async function seedRoundContent(db: Db, date: string): Promise<void> {
       schemaVersion: 1,
       timeZone: 'Europe/London',
       salt: 'test',
-      entries: {
-        [date]: {
-          generatedAt: '2026-12-08T00:00:00.000Z',
-          prototype: false,
-          easy: dailyRefs('easy'),
-          medium: dailyRefs('medium'),
-          hard: dailyRefs('hard'),
-        },
-      },
+      entries: Object.fromEntries(dates.map((d) => [d, entry])),
     },
-    today: date,
+    // Import publishes only dates from `today` on.
+    today: dates[0] ?? date,
     gitSha: 'test-sha',
   })
 }

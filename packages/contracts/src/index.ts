@@ -128,7 +128,14 @@ export const RoundView = z
     timing: z.enum(['timed', 'relaxed']),
     durationMs: z.number().int().positive().nullable(),
     startedAt: z.iso.datetime(),
+    /** Deadline including credited rests. While `pausedAt` is set the clock is stopped (ADR-0010 §3a). */
     endsAt: z.iso.datetime().nullable(),
+    /**
+     * Start of the running rest after an answer, or null. The deadline is `endsAt` plus the rest so far, which
+     * counts for at most `restMaxMs`.
+     */
+    pausedAt: z.iso.datetime().nullable(),
+    restMaxMs: z.number().int().positive(),
     serverNow: z.iso.datetime(),
     status: z.enum(['playing', 'finished', 'abandoned']),
     endReason: z.enum(['completed', 'expired', 'ended']).nullable(),
@@ -171,6 +178,8 @@ export const RoundActionRequest = z
     z.strictObject({ type: z.literal('SKIP'), position: Position }),
     z.strictObject({ type: z.literal('GOTO'), position: Position, target: Position }),
     z.strictObject({ type: z.literal('FINISH') }),
+    /** Ends the rest after an answer (ADR-0010 §3a). Any other action ends it too. */
+    z.strictObject({ type: z.literal('CONTINUE'), position: Position }),
     z.strictObject({ type: z.literal('EXPIRE'), position: Position, draft: AnswerText.optional() }),
   ])
   .meta({ id: 'RoundActionRequest' })
@@ -224,6 +233,210 @@ export const RoundResults = z
   })
   .meta({ id: 'RoundResults' })
 export type RoundResults = z.infer<typeof RoundResults>
+
+/** One Daily difficulty for the player today (ADR-0010 §1). `score` is null unless finished; a finished 0 is 0. */
+export const DailyDifficultyStatus = z.object({
+  /** False when no challenge is published for this difficulty today: starting it would be 409. */
+  published: z.boolean(),
+  status: z.enum(['not-played', 'playing', 'finished']),
+  roundId: z.uuid().nullable(),
+  score: z.number().int().min(0).max(60).nullable(),
+})
+
+/** GET /api/v1/daily/today. Never creates a player; without a session everything is not played. No questions. */
+export const DailyToday = z
+  .object({
+    /** Europe/London date (ADR-0007), from the server clock. */
+    dateKey: z.iso.date(),
+    serverNow: z.iso.datetime(),
+    nextResetAt: z.iso.datetime(),
+    difficulties: z.object({
+      easy: DailyDifficultyStatus,
+      medium: DailyDifficultyStatus,
+      hard: DailyDifficultyStatus,
+    }),
+    /** ADR-0010 §6: `current` is 0 once a whole London day has passed without a finished Daily round. */
+    streak: z.object({
+      current: z.number().int().min(0),
+      longest: z.number().int().min(0),
+    }),
+  })
+  .meta({ id: 'DailyToday' })
+export type DailyToday = z.infer<typeof DailyToday>
+
+/** GET /api/v1/categories: active categories in display order, with verified question counts (ADR-0010 §1). */
+export const CategoriesResponse = z
+  .object({
+    categories: z.array(
+      z.object({
+        id: z.string(),
+        label: z.string(),
+        questions: z.object({
+          easy: z.number().int().min(0),
+          medium: z.number().int().min(0),
+          hard: z.number().int().min(0),
+          total: z.number().int().min(0),
+        }),
+      }),
+    ),
+  })
+  .meta({ id: 'CategoriesResponse' })
+export type CategoriesResponse = z.infer<typeof CategoriesResponse>
+
+const RoundSource = z.enum(['live', 'import'])
+
+/** GET /api/v1/me/history query (ADR-0010 §1). `cursor` is the opaque `nextCursor` of the previous page. */
+export const HistoryQuery = z.object({
+  cursor: z.string().max(200).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+})
+
+/** One finished round in the player's history: what the round list shows, without the reveal. */
+export const HistoryItem = z.object({
+  roundId: z.uuid(),
+  /** `import` for rounds brought over from the prototype's local history (ADR-0009 §6). */
+  source: RoundSource,
+  mode: z.enum(['daily', 'unlimited']),
+  dateKey: z.iso.date().nullable(),
+  difficulty: z.enum(['easy', 'medium', 'hard', 'mixed']),
+  timing: z.enum(['timed', 'relaxed']),
+  durationMs: z.number().int().positive().nullable(),
+  startedAt: z.iso.datetime(),
+  finishedAt: z.iso.datetime(),
+  endReason: z.enum(['completed', 'expired', 'ended']),
+  score: z.number().int().min(0).max(60),
+  maxScore: z.number().int().min(0).max(60),
+  /** As `roundBreakdown` in packages/domain. */
+  breakdown: z.object({
+    correct: z.number().int().min(0),
+    incorrect: z.number().int().min(0),
+    skipped: z.number().int().min(0),
+    elapsedMs: z.number().int().min(0),
+  }),
+})
+export type HistoryItem = z.infer<typeof HistoryItem>
+
+/** Newest first. Keyset-paged, so rounds finishing while paging never shift or repeat a page. */
+export const HistoryPage = z
+  .object({ items: z.array(HistoryItem), nextCursor: z.string().nullable() })
+  .meta({ id: 'HistoryPage' })
+export type HistoryPage = z.infer<typeof HistoryPage>
+
+const Count = z.number().int().min(0)
+const DifficultyStats = z.object({
+  rounds: Count,
+  averageScore: z.number().min(0),
+  bestScore: Count,
+  averageTimeUsedMs: z.number().min(0),
+  averageTimeLeftMs: z.number().min(0),
+})
+
+/** GET /api/v1/me/stats: `computeStats` (packages/domain) over the player's finished rounds (ADR-0010 §1). */
+export const PlayerStats = z
+  .object({
+    /** The Europe/London date the streak fields are relative to. */
+    dateKey: z.iso.date(),
+    rounds: Count,
+    relaxedRounds: Count,
+    totalScore: Count,
+    averageScore: z.number().min(0),
+    bestScore: Count,
+    byDifficulty: z.object({
+      easy: DifficultyStats,
+      medium: DifficultyStats,
+      hard: DifficultyStats,
+    }),
+    byCategory: z.record(
+      z.string(),
+      z.object({
+        questions: Count,
+        scored: Count,
+        points: Count,
+        averagePoints: z.number().min(0),
+      }),
+    ),
+    /** Live Daily rounds only: imported rounds never count towards streaks (ADR-0009 §6). */
+    daily: z.object({
+      daysPlayed: Count,
+      currentStreak: Count,
+      longestStreak: Count,
+      playedToday: z.boolean(),
+      lastPlayedOn: z.iso.date().nullable(),
+    }),
+  })
+  .meta({ id: 'PlayerStats' })
+export type PlayerStats = z.infer<typeof PlayerStats>
+
+/** Most results one import may carry (ADR-0009 §6); the prototype keeps at most 500. */
+export const IMPORT_MAX_RESULTS = 500
+/** ADR-0009 §6 body limit for POST /api/v1/me/import. */
+export const IMPORT_MAX_BYTES = 1_048_576
+
+/**
+ * One prototype `RoundResult` as stored in `t10:v1:history` / `t10:v1:daily`. Only the shape is checked here;
+ * the server re-scores every answer and ignores the client's points and score.
+ */
+export const ImportRoundResult = z.object({
+  roundId: z.string().min(1).max(100),
+  mode: z.enum(['daily', 'unlimited']),
+  dateKey: z.string().max(20).optional(),
+  difficulty: z.enum(['easy', 'medium', 'hard', 'mixed']),
+  timing: z.enum(['timed', 'relaxed']),
+  durationMs: z.number().nullable(),
+  startedAt: z.number(),
+  finishedAt: z.number(),
+  pausedMs: z.number().optional(),
+  endReason: z.enum(['completed', 'expired', 'ended']),
+  score: z.number(),
+  maxScore: z.number(),
+  questionIds: z.array(z.string().max(100)).max(10),
+  records: z
+    .array(
+      z.object({
+        questionId: z.string().max(100),
+        input: z.string().max(1000),
+        result: z.looseObject({
+          kind: z.enum(['ranked', 'extra', 'ambiguous', 'none', 'skipped', 'unanswered']),
+        }),
+        points: z.number(),
+        atMs: z.number(),
+        skips: z.number(),
+      }),
+    )
+    .max(10),
+})
+export type ImportRoundResult = z.infer<typeof ImportRoundResult>
+
+/** POST /api/v1/me/import (ADR-0009 §6): one-time import of the prototype's local history. */
+export const ImportRequest = z
+  .strictObject({
+    format: z.literal('t10-local-v2'),
+    results: z.array(ImportRoundResult).max(IMPORT_MAX_RESULTS),
+  })
+  .meta({ id: 'ImportRequest' })
+export type ImportRequest = z.infer<typeof ImportRequest>
+
+/**
+ * `imported` + `alreadyImported` + `rejected.length` = `received`. A repeat of the same results is a no-op that
+ * reports them as `alreadyImported`, so a retried request is safe.
+ */
+export const ImportResponse = z
+  .object({
+    received: Count,
+    imported: Count,
+    alreadyImported: Count,
+    rejected: z.array(
+      z.object({
+        /** Index into `results`. */
+        index: Count,
+        roundId: z.string(),
+        reason: z.enum(['unknown_question', 'invalid']),
+        detail: z.string(),
+      }),
+    ),
+  })
+  .meta({ id: 'ImportResponse' })
+export type ImportResponse = z.infer<typeof ImportResponse>
 
 /** RFC 9457 problem details. `type` is a stable slug such as `round_expired`. */
 export const Problem = z

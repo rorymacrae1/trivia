@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { sql } from 'drizzle-orm'
 import Fastify, { type FastifyInstance } from 'fastify'
 import swagger from '@fastify/swagger'
 import {
@@ -17,9 +18,26 @@ import { testClockRoutes } from './platform/testClock'
 import { createDatabase, type Database } from './platform/db'
 import { registerCsrfGuard } from './platform/csrf'
 import { createKeyedLimit, createLimit, registerRateLimit } from './platform/rateLimit'
-import { createIdentity, identityRoutes, type Identity } from './modules/identity'
-import { createRounds, roundsRoutes } from './modules/rounds'
-import type { Rounds } from './modules/rounds/service'
+import { startTicker } from './platform/ticker'
+import { contentRoutes, createQuestionLoader } from './modules/content'
+import {
+  createIdentity,
+  deleteExpiredSessions,
+  deleteInactiveGuests,
+  identityRoutes,
+  type Identity,
+  type RetentionPolicy,
+} from './modules/identity'
+import { createJobs, purgeFailedJobs, type Jobs } from './modules/jobs'
+import { createProgress, dailyProgressFinaliser, progressRoutes } from './modules/progress'
+import {
+  createRoundHistory,
+  createRounds,
+  describeFinishedRound,
+  roundHistoryRoutes,
+  roundsRoutes,
+  type Rounds,
+} from './modules/rounds'
 import { PLAYER_DATA } from './playerData'
 
 declare module 'fastify' {
@@ -29,6 +47,7 @@ declare module 'fastify' {
     database: Database | null
     identity: Identity
     rounds: Rounds
+    jobs: Jobs
   }
 }
 
@@ -111,10 +130,65 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     playerData: PLAYER_DATA,
   })
   app.decorate('identity', identity)
-  const rounds = createRounds({
+
+  // ADR-0015 background jobs. Handlers are wired here, so no module imports the queue.
+  const retention: RetentionPolicy = {
+    sessionGraceDays: config.RETENTION_SESSION_GRACE_DAYS,
+    inactiveGuestDays: config.RETENTION_INACTIVE_GUEST_DAYS,
+    batchSize: config.RETENTION_BATCH_SIZE,
+  }
+  const jobs = createJobs({
     database,
     clock,
+    log: app.log,
+    batchSize: config.JOB_BATCH_SIZE,
+    handlers: {
+      round_finished: async (j, { db }) => {
+        const roundId = (j.payload as { roundId?: unknown }).roundId
+        if (typeof roundId !== 'string') throw new Error('round_finished without a roundId')
+        // Logged by the runner until analytics forwarding exists (M8, ADR-0008 §9).
+        return (await describeFinishedRound(db, roundId)) ?? { skipped: 'round not found' }
+      },
+      'retention.sessions': async (_j, { db, now }) => ({
+        sessionsDeleted: (await deleteExpiredSessions(db, now, retention)).deleted,
+      }),
+      'retention.guests': async (_j, { db, now }) => ({
+        guestsDeleted: (await deleteInactiveGuests(db, now, retention)).deleted,
+      }),
+      'round_action.partitions': async (_j, { db, now }) => {
+        const res = await db.execute<{ created: number }>(
+          sql`select t10_create_round_action_partitions(${new Date(now)}, 9) as created`,
+        )
+        return { partitionsCreated: res.rows[0]?.created ?? 0 }
+      },
+      'jobs.purge_failed': purgeFailedJobs,
+    },
+    periodic: [
+      { name: 'retention.sessions', every: 'day' },
+      { name: 'retention.guests', every: 'month' },
+      { name: 'round_action.partitions', every: 'week' },
+      { name: 'jobs.purge_failed', every: 'day' },
+    ],
+  })
+  app.decorate('jobs', jobs)
+
+  // One question cache for play, history and stats.
+  const loadQuestions = createQuestionLoader()
+  const rounds = createRounds({
+    database,
+    loadQuestions,
+    clock,
     identity,
+    // ADR-0010 §5, in the finishing transaction: Daily progress and streak, then the outbox event.
+    finalisers: [
+      dailyProgressFinaliser(clock),
+      (tx, finished) =>
+        jobs.enqueue(tx, {
+          kind: 'round_finished',
+          payload: { roundId: finished.roundId },
+          dedupeKey: `round_finished:${finished.roundId}`,
+        }),
+    ],
     startLimit: createKeyedLimit(
       app,
       'round-start',
@@ -130,33 +204,33 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     submitGraceMs: config.SUBMIT_GRACE_MS,
   })
   app.decorate('rounds', rounds)
-  // ADR-0010 §4 sweeper. One pass at a time per instance; instances coordinate through SKIP LOCKED.
-  if (database && config.ROUND_SWEEP_INTERVAL_MS > 0) {
-    let inFlight: Promise<void> | null = null
-    const timer = setInterval(() => {
-      if (inFlight) return
-      inFlight = rounds
-        .sweep()
-        .then((finalised) => {
-          if (finalised > 0) app.log.info({ finalised }, 'rounds swept')
-        })
-        .catch((err: unknown) => {
-          app.log.error({ err }, 'round sweep failed')
-        })
-        .finally(() => {
-          inFlight = null
-        })
-    }, config.ROUND_SWEEP_INTERVAL_MS)
-    timer.unref()
-    app.addHook('onClose', async () => {
-      clearInterval(timer)
-      await inFlight
+  const history = createRoundHistory({
+    database,
+    clock,
+    identity,
+    loadQuestions,
+    importLimit: createKeyedLimit(app, 'import', config.RATE_LIMIT_IMPORT_PER_DAY, 86_400_000),
+  })
+  const progress = createProgress({ database, clock, identity, rounds, history })
+
+  // Stage 1 (ADR-0012 §6): sweeper and jobs run in this process. Instances coordinate through SKIP LOCKED.
+  if (database) {
+    startTicker(app, 'round sweep', config.ROUND_SWEEP_INTERVAL_MS, async () => {
+      const finalised = await rounds.sweep()
+      if (finalised > 0) app.log.info({ finalised }, 'rounds swept')
+    })
+    startTicker(app, 'jobs', config.JOB_POLL_INTERVAL_MS, async () => {
+      await jobs.schedulePeriodic()
+      await jobs.runDue()
     })
   }
 
   await app.register(healthRoutes)
   await app.register(identityRoutes(identity))
+  await app.register(contentRoutes(database))
   await app.register(roundsRoutes(rounds))
+  await app.register(roundHistoryRoutes(history))
+  await app.register(progressRoutes(progress))
   if (clock instanceof ControllableClock) await app.register(testClockRoutes(clock))
 
   return app

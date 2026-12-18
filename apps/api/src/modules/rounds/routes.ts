@@ -1,6 +1,11 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import {
+  HistoryPage,
+  HistoryQuery,
+  IMPORT_MAX_BYTES,
   IdempotencyHeaders,
+  ImportRequest,
+  ImportResponse,
   RoundActionRequest,
   RoundParams,
   RoundResults,
@@ -8,6 +13,7 @@ import {
   StartRoundRequest,
 } from '@t10/contracts'
 import { UNSAFE_PROBLEMS, problemResponses } from '../../platform/problem'
+import type { RoundHistory } from './history'
 import { problemOf, type Rounds } from './service'
 
 export function roundsRoutes(rounds: Rounds): FastifyPluginAsyncZod {
@@ -106,6 +112,51 @@ export function roundsRoutes(rounds: Rounds): FastifyPluginAsyncZod {
         )
         if (result.status !== 200) throw problemOf(result)
         return RoundView.parse(result.body)
+      },
+    )
+  }
+}
+
+export function roundHistoryRoutes(history: RoundHistory): FastifyPluginAsyncZod {
+  return async (app) => {
+    app.get(
+      '/api/v1/me/history',
+      {
+        schema: {
+          tags: ['rounds'],
+          summary:
+            "The player's finished rounds, newest first, live and imported (ADR-0010 §1). Pass `nextCursor` back " +
+            'as `cursor` for the next page. Never creates a player; without a session the list is empty. ' +
+            '400 invalid_cursor.',
+          querystring: HistoryQuery,
+          response: { 200: HistoryPage, ...problemResponses([400, 429]) },
+        },
+      },
+      async (request, reply) => {
+        reply.header('cache-control', 'no-store')
+        return history.page(request, reply, request.query)
+      },
+    )
+
+    app.post(
+      '/api/v1/me/import',
+      {
+        bodyLimit: IMPORT_MAX_BYTES,
+        schema: {
+          tags: ['rounds'],
+          summary:
+            "One-time import of the prototype's local history (ADR-0009 §6). Every answer is re-scored on the " +
+            'server; imported rounds appear in history and stats but never in streaks, Daily attempts or ' +
+            'leaderboards. Repeating an import is a no-op (`alreadyImported`). Results the server cannot store ' +
+            'are listed in `rejected`.',
+          headers: IdempotencyHeaders,
+          body: ImportRequest,
+          response: { 200: ImportResponse, ...problemResponses([400, 413, ...UNSAFE_PROBLEMS]) },
+        },
+      },
+      async (request, reply) => {
+        reply.header('cache-control', 'no-store')
+        return history.importResults(request, reply, request.body)
       },
     )
   }

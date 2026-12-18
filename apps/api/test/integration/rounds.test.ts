@@ -106,6 +106,7 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
         DATABASE_URL: appUrl,
         SESSION_TOKEN_PEPPER: PEPPER,
         ROUND_SWEEP_INTERVAL_MS: '0',
+        JOB_POLL_INTERVAL_MS: '0',
         ...env,
       }),
       clock: { now: () => now },
@@ -544,13 +545,19 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       ['delete from daily_attempt', /permission denied/],
       ['truncate round cascade', /permission denied/],
       ['update round set player_id = gen_random_uuid()', /permission denied/],
-      ['update round set ends_at = null', /permission denied/],
+      // ends_at is writable since ADR-0010 §3a; its CHECKs are tested in roundActions.test.ts.
+      ['update round set started_at = now()', /permission denied/],
       ['update round_question set question_id = question_id', /permission denied/],
       ['update daily_attempt set round_id = round_id', /permission denied/],
       ['drop table round_action', /must be owner|permission denied/],
-      ['select t10_create_round_action_partitions(now(), 1)', /permission denied/],
+      ['select t10_drop_round_action_partitions(now())', /permission denied/],
+      ['select t10_create_round_action_partitions(now(), 61)', /between 1 and 60/],
     ])('%s → refused', async (sql, error) => {
       await expect(asApp(sql)).rejects.toThrow(error)
+    })
+
+    it('may create (never drop) round_action partitions: the ADR-0015 weekly job runs as t10_app', async () => {
+      await expect(asApp('select t10_create_round_action_partitions(now(), 1)')).resolves.toBeUndefined()
     })
 
     it('an answered slot cannot change, even for the owner', async () => {

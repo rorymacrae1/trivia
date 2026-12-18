@@ -1,8 +1,18 @@
 import { ownedBy, ownedVia, type PlayerOwnedTable } from '../../platform/playerData'
 import { dailyAttempt, round, roundAction, roundAnswer, roundQuestion } from './tables'
 
-export { createRounds, type FinishedRound, type RoundFinaliser, type Rounds } from './service'
-export { roundsRoutes } from './routes'
+export {
+  createRounds,
+  type DailyAttempt,
+  type FinishedRound,
+  type RoundFinaliser,
+  type Rounds,
+} from './service'
+export { roundHistoryRoutes, roundsRoutes } from './routes'
+export { createRoundHistory, type FinishedResults, type RoundHistory } from './history'
+export { describeFinishedRound, type RoundFinishedEvent } from './events'
+// Referenced by other modules' foreign keys (progress).
+export { round } from './tables'
 
 const viaRound = { table: round, key: round.id, owner: round.playerId }
 

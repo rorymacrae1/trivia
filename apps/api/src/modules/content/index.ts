@@ -8,3 +8,4 @@ export {
   questionVersion,
 } from './tables'
 export { createQuestionLoader, type LoadPinnedQuestions, type QuestionPin } from './questions'
+export { contentRoutes, listCategories } from './categories'
