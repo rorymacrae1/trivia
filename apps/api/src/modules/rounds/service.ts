@@ -1,12 +1,14 @@
 import { randomInt } from 'node:crypto'
-import { and, asc, desc, eq, gte, inArray } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, lt, lte, or } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
   ANSWER_MAX_LENGTH,
+  RoundResults,
   RoundView,
   type Feedback,
   type Problem,
   type RoundActionRequest,
+  type RoundResultQuestion,
   type StartRoundRequest,
 } from '@t10/contracts'
 import {
@@ -15,9 +17,11 @@ import {
   dailyKeyFromInstant,
   durationFor,
   mulberry32,
+  roundReducer,
   roundScore,
   selectUnlimited,
   type Difficulty,
+  type Question,
   type RoundState,
 } from '@t10/domain'
 import type { Clock } from '../../platform/clock'
@@ -38,6 +42,7 @@ import type { Identity } from '../identity'
 import {
   decide,
   expireAtDeadline,
+  type AnswerRow,
   isOverdue,
   replayOf,
   requestHash,
@@ -51,6 +56,11 @@ import { dailyAttempt, round, roundAction, roundAnswer, roundQuestion } from './
 
 /** Unlimited avoids questions served in the player's last N rounds (ADR-0010 §2; **estimate**). */
 export const UNLIMITED_NO_REPEAT_ROUNDS = 50
+
+/** ADR-0010 §4: a Relaxed round with no action for this long is abandoned (estimate). */
+export const RELAXED_IDLE_MS = 24 * 3_600_000
+/** ADR-0010 §4: rounds finalised per sweeper pass. */
+export const SWEEP_BATCH = 100
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
 type Reader = Db | Tx
@@ -117,7 +127,12 @@ export interface RoundsDeps {
 
 export interface Rounds {
   /** A write (ensurePlayer). Refusals that need no player (not published, pool too small) never create a guest. */
-  start(request: FastifyRequest, reply: FastifyReply, body: StartRoundRequest, idempotencyKey: string): Promise<StartResult>
+  start(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    body: StartRoundRequest,
+    idempotencyKey: string,
+  ): Promise<StartResult>
   /** Owner only; anyone else (or no session) gets 404. Never creates a player. Finalises an overdue round first. */
   get(request: FastifyRequest, reply: FastifyReply, roundId: string): Promise<RoundView>
   /** ADR-0010 §3. Owner only (404 otherwise); never creates a player. 200 → RoundView, 409 → Problem with `round`. */
@@ -128,10 +143,23 @@ export interface Rounds {
     body: RoundActionRequest,
     idempotencyKey: string,
   ): Promise<StoredResponse>
+  /**
+   * ADR-0010 §8 reveal. Owner only (404 otherwise, and for abandoned rounds). 409 round_not_finished while playing.
+   * Finalises an overdue round first.
+   */
+  results(request: FastifyRequest, reply: FastifyReply, roundId: string): Promise<RoundResults>
+  /**
+   * ADR-0010 §4 sweeper pass: finalises overdue timed rounds and idle Relaxed rounds, at most SWEEP_BATCH.
+   * Safe to run from several instances at once. Returns the number of rounds it finalised.
+   */
+  sweep(): Promise<number>
 }
 
 const ACTION_PROBLEMS: Record<ActionProblem, { title: string; detail: string }> = {
-  stale_position: { title: 'Stale position', detail: 'The round has moved on; adopt the returned round.' },
+  stale_position: {
+    title: 'Stale position',
+    detail: 'The round has moved on; adopt the returned round.',
+  },
   round_expired: { title: 'Round expired', detail: 'The deadline has passed; the round is over.' },
   round_finished: { title: 'Round finished', detail: 'The round is over.' },
 }
@@ -139,7 +167,14 @@ const ACTION_PROBLEMS: Record<ActionProblem, { title: string; detail: string }> 
 /** Rebuilds the ProblemError a stored or fresh 409 stands for; parsing restores the key order jsonb dropped. */
 export function problemOf(response: StoredResponse): ProblemError {
   const p = response.body as Problem
-  return new ProblemError(response.status, p.type, p.title, p.detail, {}, p.round ? { round: RoundView.parse(p.round) } : {})
+  return new ProblemError(
+    response.status,
+    p.type,
+    p.title,
+    p.detail,
+    {},
+    p.round ? { round: RoundView.parse(p.round) } : {},
+  )
 }
 
 const notFound = () => new ProblemError(404, 'round_not_found', 'Round not found')
@@ -158,7 +193,8 @@ function feedbackOf(slot: {
   switch (slot.resultKind) {
     case 'ranked':
       // The player's own matched answer only (ADR-0005, ADR-0010 §8).
-      if (slot.matchedRank === null || slot.matched === null) throw new Error('ranked answer without a matched rank')
+      if (slot.matchedRank === null || slot.matched === null)
+        throw new Error('ranked answer without a matched rank')
       return { kind: 'ranked', rank: slot.matchedRank, matched: slot.matched, points: slot.points }
     case 'extra':
       if (slot.matchedRank === null) throw new Error('extra answer without a matched rank')
@@ -171,8 +207,62 @@ function feedbackOf(slot: {
   }
 }
 
+/** One answer of the reveal. Aliases stay server-side: matching is not part of the reveal. */
+function revealAnswer(a: { rank: number; canonical: string; value?: string }) {
+  return { rank: a.rank, canonical: a.canonical, ...(a.value !== undefined && { value: a.value }) }
+}
+
+/** The reveal of one question for a finished round (ADR-0010 §8). `slot` is the player's row for that position. */
+function revealOf(q: Question, position: number, slot: AnswerRow | undefined): RoundResultQuestion {
+  if (!slot) throw new Error(`${q.id}: no answer row ${position}`)
+  const matched =
+    slot.resultKind === 'ranked' && slot.matchedRank !== null
+      ? (q.answers.find((a) => a.rank === slot.matchedRank)?.canonical ?? null)
+      : null
+  const { ranking } = q
+  return {
+    position,
+    questionId: q.id,
+    prompt: q.prompt,
+    rankHint: q.rankHint,
+    categoryId: q.categoryId,
+    ranking: {
+      metric: ranking.metric,
+      ...(ranking.unit !== undefined && { unit: ranking.unit }),
+      order: ranking.order,
+      rankingEffectiveDate: ranking.rankingEffectiveDate,
+      methodology: ranking.methodology,
+    },
+    answers: [...q.answers].sort((a, b) => a.rank - b.rank).map(revealAnswer),
+    extraAnswers: [...q.extraAnswers].sort((a, b) => a.rank - b.rank).map(revealAnswer),
+    sources: q.sources.map((s) => ({
+      title: s.title,
+      url: s.url,
+      sourceRetrievedOn: s.sourceRetrievedOn,
+    })),
+    ...(q.explanation !== undefined && { explanation: q.explanation }),
+    player: {
+      status: slot.status as RoundResultQuestion['player']['status'],
+      input: slot.input,
+      points: slot.points,
+      feedback: feedbackOf({
+        status: slot.status,
+        resultKind: slot.resultKind,
+        matchedRank: slot.matchedRank,
+        points: slot.points,
+        matched,
+      }),
+    },
+  }
+}
+
 /** The pre-finish view: prompts, rank hints, categories and own feedback. Never reads answers beyond the matched one. */
-async function readView(tx: Reader, roundId: string, playerId: string, serverNow: number): Promise<RoundView | null> {
+async function readView(
+  tx: Reader,
+  roundId: string,
+  playerId: string,
+  serverNow: number,
+): Promise<RoundView | null> {
   const [r] = await tx
     .select()
     .from(round)
@@ -211,7 +301,10 @@ async function readView(tx: Reader, roundId: string, playerId: string, serverNow
     .from(roundAnswer)
     .innerJoin(
       roundQuestion,
-      and(eq(roundQuestion.roundId, roundAnswer.roundId), eq(roundQuestion.position, roundAnswer.position)),
+      and(
+        eq(roundQuestion.roundId, roundAnswer.roundId),
+        eq(roundQuestion.position, roundAnswer.position),
+      ),
     )
     .leftJoin(
       questionAnswer,
@@ -270,12 +363,25 @@ export function createRounds({
     if (body.mode === 'daily') {
       const dateKey = dailyKeyFromInstant(now)
       const pins = await db()
-        .select({ questionId: dailyChallengeQuestion.questionId, contentVersion: dailyChallengeQuestion.contentVersion })
+        .select({
+          questionId: dailyChallengeQuestion.questionId,
+          contentVersion: dailyChallengeQuestion.contentVersion,
+        })
         .from(dailyChallengeQuestion)
-        .where(and(eq(dailyChallengeQuestion.dailyDate, dateKey), eq(dailyChallengeQuestion.difficulty, body.difficulty)))
+        .where(
+          and(
+            eq(dailyChallengeQuestion.dailyDate, dateKey),
+            eq(dailyChallengeQuestion.difficulty, body.difficulty),
+          ),
+        )
         .orderBy(asc(dailyChallengeQuestion.position))
       if (pins.length === 0) {
-        throw new ProblemError(409, 'daily_not_published', 'Daily not published', `No ${body.difficulty} Daily for ${dateKey}.`)
+        throw new ProblemError(
+          409,
+          'daily_not_published',
+          'Daily not published',
+          `No ${body.difficulty} Daily for ${dateKey}.`,
+        )
       }
       return { mode: 'daily', dateKey, difficulty: body.difficulty, pins }
     }
@@ -301,15 +407,37 @@ export function createRounds({
       isDifficulty(q.difficulty) ? [{ ...q, questionId: q.id, difficulty: q.difficulty }] : [],
     )
     if (candidates.length < QUESTIONS_PER_ROUND) {
-      throw new ProblemError(422, 'not_enough_questions', 'Not enough questions', 'Choose more categories or another difficulty.')
+      throw new ProblemError(
+        422,
+        'not_enough_questions',
+        'Not enough questions',
+        'Choose more categories or another difficulty.',
+      )
     }
-    return { mode: 'unlimited', difficulty: body.difficulty, categories, relaxed: body.relaxed, candidates }
+    return {
+      mode: 'unlimited',
+      difficulty: body.difficulty,
+      categories,
+      relaxed: body.relaxed,
+      candidates,
+    }
   }
 
   /** Same key → the same round; same key with another request → 422 (ADR-0010 §2.6). */
-  async function replay(tx: Reader, playerId: string, key: string, body: StartRoundRequest): Promise<StartResult | null> {
+  async function replay(
+    tx: Reader,
+    playerId: string,
+    key: string,
+    body: StartRoundRequest,
+  ): Promise<StartResult | null> {
     const [r] = await tx
-      .select({ id: round.id, mode: round.mode, difficulty: round.difficulty, timing: round.timing, categories: round.categories })
+      .select({
+        id: round.id,
+        mode: round.mode,
+        difficulty: round.difficulty,
+        timing: round.timing,
+        categories: round.categories,
+      })
       .from(round)
       .where(and(eq(round.playerId, playerId), eq(round.startIdempotencyKey, key)))
       .limit(1)
@@ -322,7 +450,12 @@ export function createRounds({
         : r.timing === (body.relaxed ? 'relaxed' : 'timed') &&
           JSON.stringify(r.categories) === JSON.stringify(sortedUnique(body.categories)))
     if (!same) {
-      throw new ProblemError(422, 'idempotency_key_reused', 'Idempotency key reused', 'This key started a different round.')
+      throw new ProblemError(
+        422,
+        'idempotency_key_reused',
+        'Idempotency key reused',
+        'This key started a different round.',
+      )
     }
     const view = await readView(tx, r.id, playerId, clock.now())
     if (!view) throw notFound()
@@ -330,13 +463,22 @@ export function createRounds({
   }
 
   /** The player's attempt at this Daily: resume while playing, else 409 (ADR-0010 §2.2). */
-  async function existingDaily(tx: Tx, playerId: string, dateKey: string, difficulty: Difficulty): Promise<StartResult | null> {
+  async function existingDaily(
+    tx: Tx,
+    playerId: string,
+    dateKey: string,
+    difficulty: Difficulty,
+  ): Promise<StartResult | null> {
     const [attempt] = await tx
       .select({ roundId: dailyAttempt.roundId, status: round.status })
       .from(dailyAttempt)
       .innerJoin(round, eq(round.id, dailyAttempt.roundId))
       .where(
-        and(eq(dailyAttempt.playerId, playerId), eq(dailyAttempt.dailyDate, dateKey), eq(dailyAttempt.difficulty, difficulty)),
+        and(
+          eq(dailyAttempt.playerId, playerId),
+          eq(dailyAttempt.dailyDate, dateKey),
+          eq(dailyAttempt.difficulty, difficulty),
+        ),
       )
       .limit(1)
     if (!attempt) return null
@@ -355,7 +497,13 @@ export function createRounds({
     return { created: false, view }
   }
 
-  async function pickUnlimited(tx: Tx, playerId: string, candidates: readonly Candidate[], difficulty: Difficulty | 'mixed', categories: string[]): Promise<Pin[]> {
+  async function pickUnlimited(
+    tx: Tx,
+    playerId: string,
+    candidates: readonly Candidate[],
+    difficulty: Difficulty | 'mixed',
+    categories: string[],
+  ): Promise<Pin[]> {
     const recent = tx
       .select({ id: round.id })
       .from(round)
@@ -367,10 +515,23 @@ export function createRounds({
       .from(roundQuestion)
       .where(inArray(roundQuestion.roundId, recent))
     const rand = mulberry32(randomInt(2 ** 32))
-    return selectUnlimited(candidates, { categories, difficulty }, new Set(seen.map((s) => s.id)), QUESTIONS_PER_ROUND, rand)
+    return selectUnlimited(
+      candidates,
+      { categories, difficulty },
+      new Set(seen.map((s) => s.id)),
+      QUESTIONS_PER_ROUND,
+      rand,
+    )
   }
 
-  async function insertRound(tx: Tx, playerId: string, key: string, p: Plan, pins: readonly Pin[], now: number): Promise<string> {
+  async function insertRound(
+    tx: Tx,
+    playerId: string,
+    key: string,
+    p: Plan,
+    pins: readonly Pin[],
+    now: number,
+  ): Promise<string> {
     const id = uuidv7(now)
     const startedAt = new Date(now)
     const relaxed = p.mode === 'unlimited' && p.relaxed
@@ -390,11 +551,26 @@ export function createRounds({
       startIdempotencyKey: key,
     })
     if (p.mode === 'daily') {
-      await tx.insert(dailyAttempt).values({ playerId, dailyDate: p.dateKey, difficulty: p.difficulty, roundId: id, claimedAt: startedAt })
+      await tx
+        .insert(dailyAttempt)
+        .values({
+          playerId,
+          dailyDate: p.dateKey,
+          difficulty: p.difficulty,
+          roundId: id,
+          claimedAt: startedAt,
+        })
     }
-    await tx.insert(roundQuestion).values(
-      pins.map((pin, position) => ({ roundId: id, position, questionId: pin.questionId, contentVersion: pin.contentVersion })),
-    )
+    await tx
+      .insert(roundQuestion)
+      .values(
+        pins.map((pin, position) => ({
+          roundId: id,
+          position,
+          questionId: pin.questionId,
+          contentVersion: pin.contentVersion,
+        })),
+      )
     await tx.insert(roundAnswer).values(pins.map((_, position) => ({ roundId: id, position })))
     return id
   }
@@ -408,10 +584,11 @@ export function createRounds({
     const now = clock.now()
     const existing = await identity.currentSession(request, reply)
     if (existing) {
-      await startLimit(request, `player:${existing.playerId}`)
-      // Before planning: a retry after London midnight must still get its original round.
+      // Before planning: a retry after London midnight must still get its original round. Before the limit:
+      // a replay answers from the stored round and must not use up the player's start quota.
       const replayed = await replay(db(), existing.playerId, key, body)
       if (replayed) return replayed
+      await startLimit(request, `player:${existing.playerId}`)
     }
     const p = await plan(body, now)
     const session = existing ?? (await identity.ensurePlayer(request, reply))
@@ -427,7 +604,9 @@ export function createRounds({
             if (prior) return prior
           }
           const pins =
-            p.mode === 'daily' ? p.pins : await pickUnlimited(tx, session.playerId, p.candidates, p.difficulty, p.categories)
+            p.mode === 'daily'
+              ? p.pins
+              : await pickUnlimited(tx, session.playerId, p.candidates, p.difficulty, p.categories)
           const roundId = await insertRound(tx, session.playerId, key, p, pins, now)
           const view = await readView(tx, roundId, session.playerId, clock.now())
           if (!view) throw new Error('round vanished inside its own transaction')
@@ -440,7 +619,11 @@ export function createRounds({
     }
   }
 
-  async function get(request: FastifyRequest, reply: FastifyReply, roundId: string): Promise<RoundView> {
+  async function get(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    roundId: string,
+  ): Promise<RoundView> {
     const session = await identity.currentSession(request, reply)
     if (!session) throw notFound()
     const read = () =>
@@ -451,23 +634,154 @@ export function createRounds({
     const view = await read()
     if (!view) throw notFound()
     const endsAt = view.endsAt === null ? null : Date.parse(view.endsAt)
-    if (!isOverdue({ phase: view.status === 'playing' ? 'playing' : 'finished', endsAt }, clock.now(), submitGraceMs)) {
+    if (
+      !isOverdue(
+        { phase: view.status === 'playing' ? 'playing' : 'finished', endsAt },
+        clock.now(),
+        submitGraceMs,
+      )
+    ) {
       return view
     }
-    // ADR-0010 §4 lazy expiry, with the sweeper's outcome: Daily finished, Unlimited abandoned (nobody was there).
-    await db().transaction(async (tx) => {
-      const r = await lockRound(tx, roundId, session.playerId)
-      if (!r || r.status !== 'playing') return
-      const before = await loadState(tx, r)
-      if (!isOverdue(before, clock.now(), submitGraceMs)) return
-      await persist(tx, r, before, expireAtDeadline(before), clock.now(), { finishedAs: r.mode === 'daily' ? 'finished' : 'abandoned', touch: false })
-    })
+    await settleIfOverdue(roundId, session.playerId)
     const after = await read()
     if (!after) throw notFound()
     return after
   }
 
-  async function lockRound(tx: Tx, roundId: string, playerId: string): Promise<RoundRow | undefined> {
+  /** ADR-0010 §4 lazy expiry for one player's round, with the sweeper's outcome. */
+  async function settleIfOverdue(roundId: string, playerId: string): Promise<void> {
+    await db().transaction(async (tx) => {
+      const r = await lockRound(tx, roundId, playerId)
+      if (!r || r.status !== 'playing') return
+      const before = await loadState(tx, r)
+      const t = clock.now()
+      if (!isOverdue(before, t, submitGraceMs)) return
+      // Daily finishes as expired (the attempt counts); Unlimited is abandoned (nobody was there).
+      await persist(tx, r, before, expireAtDeadline(before), t, {
+        finishedAs: r.mode === 'daily' ? 'finished' : 'abandoned',
+        touch: false,
+      })
+    })
+  }
+
+  async function results(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    roundId: string,
+  ): Promise<RoundResults> {
+    const session = await identity.currentSession(request, reply)
+    if (!session) throw notFound()
+    await settleIfOverdue(roundId, session.playerId)
+    return db().transaction(
+      async (tx) => {
+        const [r] = await tx
+          .select()
+          .from(round)
+          .where(and(eq(round.id, roundId), eq(round.playerId, session.playerId)))
+          .limit(1)
+        // Abandoned rounds were discarded from the player's history, so they have no reveal either.
+        if (!r || r.status === 'abandoned') throw notFound()
+        if (r.status === 'playing') {
+          throw new ProblemError(
+            409,
+            'round_not_finished',
+            'Round not finished',
+            'Results are available once the round has ended.',
+          )
+        }
+        if (r.finishedAt === null || r.score === null || r.endReason === null) {
+          throw new Error(`round ${r.id}: finished without a score, end reason or finish time`)
+        }
+        const pins = await tx
+          .select({
+            questionId: roundQuestion.questionId,
+            contentVersion: roundQuestion.contentVersion,
+          })
+          .from(roundQuestion)
+          .where(eq(roundQuestion.roundId, r.id))
+          .orderBy(asc(roundQuestion.position))
+        const questions = await loadQuestions(tx, pins)
+        const slots = await tx
+          .select()
+          .from(roundAnswer)
+          .where(eq(roundAnswer.roundId, r.id))
+          .orderBy(asc(roundAnswer.position))
+        return {
+          roundId: r.id,
+          mode: r.mode as RoundResults['mode'],
+          dateKey: r.dailyDate,
+          difficulty: r.difficulty as RoundResults['difficulty'],
+          timing: r.timing as RoundResults['timing'],
+          endReason: r.endReason as RoundResults['endReason'],
+          score: r.score,
+          finishedAt: iso(r.finishedAt),
+          questions: questions.map((q, position) => revealOf(q, position, slots[position])),
+        }
+      },
+      { isolationLevel: 'repeatable read', accessMode: 'read only' },
+    )
+  }
+
+  /**
+   * One due round, finalised under its own row lock (`SKIP LOCKED`, so two instances never finalise the same
+   * round). Returns false when the round is not due or another instance holds it.
+   */
+  async function finaliseDue(roundId: string): Promise<boolean> {
+    return db().transaction(async (tx) => {
+      const [r] = await tx
+        .select()
+        .from(round)
+        .where(eq(round.id, roundId))
+        .for('update', { skipLocked: true })
+      if (!r || r.status !== 'playing') return false
+      const t = clock.now()
+      const before = await loadState(tx, r)
+      if (r.timing === 'relaxed') {
+        if (t - r.lastActionAt.getTime() < RELAXED_IDLE_MS) return false
+        // Relaxed rounds have no deadline; an idle one ends as "ended" and is abandoned (ADR-0010 §4).
+        await persist(tx, r, before, roundReducer(before, { type: 'FINISH', now: t }), t, {
+          finishedAs: 'abandoned',
+          touch: false,
+        })
+        return true
+      }
+      if (!isOverdue(before, t, submitGraceMs)) return false
+      await persist(tx, r, before, expireAtDeadline(before), t, {
+        finishedAs: r.mode === 'daily' ? 'finished' : 'abandoned',
+        touch: false,
+      })
+      return true
+    })
+  }
+
+  async function sweep(): Promise<number> {
+    const t = clock.now()
+    const due = await db()
+      .select({ id: round.id })
+      .from(round)
+      .where(
+        and(
+          eq(round.status, 'playing'),
+          or(
+            // Same rule as isOverdue: t > endsAt + grace.
+            lt(round.endsAt, new Date(t - submitGraceMs)),
+            and(eq(round.timing, 'relaxed'), lte(round.lastActionAt, new Date(t - RELAXED_IDLE_MS))),
+          ),
+        ),
+      )
+      .orderBy(asc(round.lastActionAt))
+      .limit(SWEEP_BATCH)
+    let finalised = 0
+    for (const { id } of due) if (await finaliseDue(id)) finalised++
+    return finalised
+  }
+
+  async function lockRound(
+    tx: Tx,
+    roundId: string,
+    playerId: string,
+  ): Promise<RoundRow | undefined> {
     const [r] = await tx
       .select()
       .from(round)
@@ -478,7 +792,10 @@ export function createRounds({
 
   async function loadState(tx: Tx, r: RoundRow): Promise<RoundState> {
     const pins = await tx
-      .select({ questionId: roundQuestion.questionId, contentVersion: roundQuestion.contentVersion })
+      .select({
+        questionId: roundQuestion.questionId,
+        contentVersion: roundQuestion.contentVersion,
+      })
       .from(roundQuestion)
       .where(eq(roundQuestion.roundId, r.id))
       .orderBy(asc(roundQuestion.position))
@@ -505,7 +822,8 @@ export function createRounds({
         .where(and(eq(roundAnswer.roundId, r.id), eq(roundAnswer.position, position)))
     }
     const score = roundScore(after)
-    const finished = before.phase === 'playing' && after.phase === 'finished' && after.endReason !== null
+    const finished =
+      before.phase === 'playing' && after.phase === 'finished' && after.endReason !== null
     const finishedAt = new Date(after.finishedAt ?? t)
     await tx
       .update(round)
@@ -547,9 +865,15 @@ export function createRounds({
     const session = await identity.currentSession(request, reply)
     if (!session) throw notFound()
     await actionLimit(request, `player:${session.playerId}`)
-    const text = body.type === 'SUBMIT' ? body.text : body.type === 'EXPIRE' ? (body.draft ?? '') : ''
+    const text =
+      body.type === 'SUBMIT' ? body.text : body.type === 'EXPIRE' ? (body.draft ?? '') : ''
     if (text.trim().length > ANSWER_MAX_LENGTH) {
-      throw new ProblemError(422, 'answer_too_long', 'Answer too long', `Answers are at most ${ANSWER_MAX_LENGTH} characters.`)
+      throw new ProblemError(
+        422,
+        'answer_too_long',
+        'Answer too long',
+        `Answers are at most ${ANSWER_MAX_LENGTH} characters.`,
+      )
     }
     const hash = requestHash(body)
     return db().transaction(async (tx) => {
@@ -559,12 +883,23 @@ export function createRounds({
       const [prior] = await tx
         .select({ requestHash: roundAction.requestHash, response: roundAction.response })
         .from(roundAction)
-        .where(and(eq(roundAction.roundId, r.id), eq(roundAction.idempotencyKey, key), gte(roundAction.receivedAt, r.startedAt)))
+        .where(
+          and(
+            eq(roundAction.roundId, r.id),
+            eq(roundAction.idempotencyKey, key),
+            gte(roundAction.receivedAt, r.startedAt),
+          ),
+        )
         .limit(1)
       if (prior) {
         const replayed = replayOf(prior, hash)
         if (!replayed) {
-          throw new ProblemError(422, 'idempotency_key_reused', 'Idempotency key reused', 'This key was used for another action.')
+          throw new ProblemError(
+            422,
+            'idempotency_key_reused',
+            'Idempotency key reused',
+            'This key was used for another action.',
+          )
         }
         return replayed
       }
@@ -573,12 +908,21 @@ export function createRounds({
       const before = await loadState(tx, r)
       const decision = decide(before, body, t, submitGraceMs)
       // ADR-0010 §4: past grace the outcome matches lazy expiry (Unlimited abandoned, Daily finished).
-      const finishedAs = isOverdue(before, t, submitGraceMs) && r.mode !== 'daily' ? 'abandoned' : 'finished'
+      const finishedAs =
+        isOverdue(before, t, submitGraceMs) && r.mode !== 'daily' ? 'abandoned' : 'finished'
       await persist(tx, r, before, decision.state, t, { finishedAs, touch: true })
       const view = await readView(tx, r.id, session.playerId, t)
       if (!view) throw new Error('round vanished under its own lock')
       const response: StoredResponse = decision.problem
-        ? { status: 409, body: { type: decision.problem, status: 409, ...ACTION_PROBLEMS[decision.problem], round: view } }
+        ? {
+            status: 409,
+            body: {
+              type: decision.problem,
+              status: 409,
+              ...ACTION_PROBLEMS[decision.problem],
+              round: view,
+            },
+          }
         : { status: 200, body: view }
       await tx.insert(roundAction).values({
         roundId: r.id,
@@ -594,5 +938,5 @@ export function createRounds({
     })
   }
 
-  return { start, get, act }
+  return { start, get, act, results, sweep }
 }

@@ -9,12 +9,19 @@ export function testClockRoutes(clock: ControllableClock): FastifyPluginAsyncZod
   return async (app) => {
     const view = () => ({ now: new Date(clock.now()).toISOString(), frozen: clock.frozen })
 
-    app.get(TEST_CLOCK_PATH, { schema: { hide: true, response: { 200: TestClockResponse } } }, async () => view())
+    app.get(
+      TEST_CLOCK_PATH,
+      { schema: { hide: true, response: { 200: TestClockResponse } } },
+      async () => view(),
+    )
 
     app.post(
       TEST_CLOCK_PATH,
       // Driven by test runners (no browser fetch metadata); never registered in production.
-      { config: { csrf: false }, schema: { hide: true, body: TestClockRequest, response: { 200: TestClockResponse } } },
+      {
+        config: { csrf: false },
+        schema: { hide: true, body: TestClockRequest, response: { 200: TestClockResponse } },
+      },
       async (request) => {
         const body = request.body
         if (body.action === 'set') clock.set(Date.parse(body.now))

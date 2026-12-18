@@ -28,8 +28,17 @@ async function make(): Promise<FastifyInstance> {
   return app
 }
 
-const patch = (a: FastifyInstance, payload: unknown, headers: Record<string, string> = JSON_SAME_ORIGIN) =>
-  a.inject({ method: 'PATCH', url: '/api/v1/me/profile', headers, payload: JSON.stringify(payload) })
+const patch = (
+  a: FastifyInstance,
+  payload: unknown,
+  headers: Record<string, string> = JSON_SAME_ORIGIN,
+) =>
+  a.inject({
+    method: 'PATCH',
+    url: '/api/v1/me/profile',
+    headers,
+    payload: JSON.stringify(payload),
+  })
 
 describe('username policy (ADR-0009 §1)', () => {
   it.each([
@@ -84,8 +93,24 @@ describe('PATCH /api/v1/me/profile checks before any write', () => {
 
   it('CSRF: cross-site → 403, text/plain → 415', async () => {
     const a = await make()
-    expect((await patch(a, { username: 'BraveOtter1' }, { 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' })).statusCode).toBe(403)
-    expect((await patch(a, { username: 'BraveOtter1' }, { 'content-type': 'text/plain', 'sec-fetch-site': 'same-origin' })).statusCode).toBe(415)
+    expect(
+      (
+        await patch(
+          a,
+          { username: 'BraveOtter1' },
+          { 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' },
+        )
+      ).statusCode,
+    ).toBe(403)
+    expect(
+      (
+        await patch(
+          a,
+          { username: 'BraveOtter1' },
+          { 'content-type': 'text/plain', 'sec-fetch-site': 'same-origin' },
+        )
+      ).statusCode,
+    ).toBe(415)
   })
 })
 
@@ -99,10 +124,18 @@ describe('export and delete without a session', () => {
 
   it('DELETE /api/v1/me → 204 and a cleared cookie (idempotent), CSRF-checked', async () => {
     const a = await make()
-    const ok = await a.inject({ method: 'DELETE', url: '/api/v1/me', headers: { 'sec-fetch-site': 'same-origin' } })
+    const ok = await a.inject({
+      method: 'DELETE',
+      url: '/api/v1/me',
+      headers: { 'sec-fetch-site': 'same-origin' },
+    })
     expect(ok.statusCode).toBe(204)
     expect(ok.headers['set-cookie']).toBe(CLEARED)
-    const cross = await a.inject({ method: 'DELETE', url: '/api/v1/me', headers: { 'sec-fetch-site': 'cross-site' } })
+    const cross = await a.inject({
+      method: 'DELETE',
+      url: '/api/v1/me',
+      headers: { 'sec-fetch-site': 'cross-site' },
+    })
     expect(cross.statusCode).toBe(403)
     const form = await a.inject({
       method: 'DELETE',
@@ -116,7 +149,12 @@ describe('export and delete without a session', () => {
 
 describe('OpenAPI problem responses', () => {
   it('every unsafe /api operation documents 403, 415 and 429 as application/problem+json', async () => {
-    type Op = { responses: Record<string, { content?: Record<string, unknown>; headers?: Record<string, unknown> }> }
+    type Op = {
+      responses: Record<
+        string,
+        { content?: Record<string, unknown>; headers?: Record<string, unknown> }
+      >
+    }
     const doc = JSON.parse(await generateOpenApi()) as { paths: Record<string, Record<string, Op>> }
     let checked = 0
     for (const [path, ops] of Object.entries(doc.paths)) {
@@ -124,7 +162,9 @@ describe('OpenAPI problem responses', () => {
       for (const [method, op] of Object.entries(ops)) {
         const statuses = method === 'get' ? ['429'] : ['403', '415', '429']
         for (const s of statuses) {
-          expect(Object.keys(op.responses[s]?.content ?? {}), `${method} ${path} ${s}`).toEqual(['application/problem+json'])
+          expect(Object.keys(op.responses[s]?.content ?? {}), `${method} ${path} ${s}`).toEqual([
+            'application/problem+json',
+          ])
         }
         expect(op.responses['429']?.headers).toHaveProperty('Retry-After')
         checked++
@@ -150,7 +190,7 @@ describe('player-owned table registry (fitness, schema metadata)', () => {
 
   function ownedNames(tables: PgTable[]): string[] {
     const owned = new Set(['player'])
-    for (let grew = true; grew; ) {
+    for (let grew = true; grew;) {
       grew = false
       for (const t of tables) {
         const { name, foreignKeys } = getTableConfig(t)
@@ -175,7 +215,9 @@ describe('player-owned table registry (fitness, schema metadata)', () => {
   it('detects a new unregistered table with a player FK, directly and transitively', async () => {
     const { player } = await import('../src/modules/identity/tables')
     const orphan = pgTable('orphan_x', {
-      playerId: uuid('player_id').primaryKey().references(() => player.id, { onDelete: 'cascade' }),
+      playerId: uuid('player_id')
+        .primaryKey()
+        .references(() => player.id, { onDelete: 'cascade' }),
     })
     const grandchild = pgTable('grandchild_x', {
       orphanId: uuid('orphan_id').references(() => orphan.playerId, { onDelete: 'cascade' }),

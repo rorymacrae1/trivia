@@ -1,5 +1,12 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
-import { IdempotencyHeaders, RoundActionRequest, RoundParams, RoundView, StartRoundRequest } from '@t10/contracts'
+import {
+  IdempotencyHeaders,
+  RoundActionRequest,
+  RoundParams,
+  RoundResults,
+  RoundView,
+  StartRoundRequest,
+} from '@t10/contracts'
 import { UNSAFE_PROBLEMS, problemResponses } from '../../platform/problem'
 import { problemOf, type Rounds } from './service'
 
@@ -24,7 +31,12 @@ export function roundsRoutes(rounds: Rounds): FastifyPluginAsyncZod {
       },
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
-        const { created, view } = await rounds.start(request, reply, request.body, request.headers['idempotency-key'])
+        const { created, view } = await rounds.start(
+          request,
+          reply,
+          request.body,
+          request.headers['idempotency-key'],
+        )
         return reply.code(created ? 201 : 200).send(view)
       },
     )
@@ -34,7 +46,8 @@ export function roundsRoutes(rounds: Rounds): FastifyPluginAsyncZod {
       {
         schema: {
           tags: ['rounds'],
-          summary: "The player's round, without answers before it ends (ADR-0010 §8). 404 for anyone else.",
+          summary:
+            "The player's round, without answers before it ends (ADR-0010 §8). 404 for anyone else.",
           params: RoundParams,
           response: { 200: RoundView, ...problemResponses([400, 404, 429]) },
         },
@@ -42,6 +55,24 @@ export function roundsRoutes(rounds: Rounds): FastifyPluginAsyncZod {
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
         return rounds.get(request, reply, request.params.id)
+      },
+    )
+
+    app.get(
+      '/api/v1/rounds/:id/results',
+      {
+        schema: {
+          tags: ['rounds'],
+          summary:
+            'The reveal of a finished round (ADR-0010 §8): ranking, answers, sources and the player’s own answers. ' +
+            '409 round_not_finished while playing; 404 for anyone but the owner, and for abandoned rounds.',
+          params: RoundParams,
+          response: { 200: RoundResults, ...problemResponses([400, 404, 409, 429]) },
+        },
+      },
+      async (request, reply) => {
+        reply.header('cache-control', 'no-store')
+        return rounds.results(request, reply, request.params.id)
       },
     )
 
@@ -58,12 +89,21 @@ export function roundsRoutes(rounds: Rounds): FastifyPluginAsyncZod {
           headers: IdempotencyHeaders,
           params: RoundParams,
           body: RoundActionRequest,
-          response: { 200: RoundView, ...problemResponses([400, 404, 409, 422, ...UNSAFE_PROBLEMS]) },
+          response: {
+            200: RoundView,
+            ...problemResponses([400, 404, 409, 422, ...UNSAFE_PROBLEMS]),
+          },
         },
       },
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
-        const result = await rounds.act(request, reply, request.params.id, request.body, request.headers['idempotency-key'])
+        const result = await rounds.act(
+          request,
+          reply,
+          request.params.id,
+          request.body,
+          request.headers['idempotency-key'],
+        )
         if (result.status !== 200) throw problemOf(result)
         return RoundView.parse(result.body)
       },

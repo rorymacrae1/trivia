@@ -6,9 +6,13 @@ import { expect, test } from '@playwright/test'
 import { bank } from './fixtures'
 
 const run = (file: string, ...args: string[]) =>
-  spawnSync(process.execPath, ['packages/content/scripts/generate-daily-schedule.mjs', '--file', file, ...args], {
-    encoding: 'utf8',
-  })
+  spawnSync(
+    process.execPath,
+    ['packages/content/scripts/generate-daily-schedule.mjs', '--file', file, ...args],
+    {
+      encoding: 'utf8',
+    },
+  )
 
 const scratch = () => join(mkdtempSync(join(tmpdir(), 'sched-')), 'schedule.json')
 

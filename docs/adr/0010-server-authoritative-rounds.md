@@ -195,6 +195,13 @@ sequenceDiagram
 - **One-way doors:** `RoundView` and action contract once shipped, finalisation semantics (what counts for streaks), Daily attempt uniqueness.
 - **Two-way doors:** grace value, sweeper interval, Unlimited no-repeat window, abandoned-round thresholds.
 
+## Implementation notes (2026-12-18, M5d review)
+
+- **§3 order.** The code checks "past deadline + grace" before "stale position", so a request that arrives after grace gets `round_expired` with the finalised view, not `stale_position`. Both are 409 and carry the view to adopt. The code order is the one to keep.
+- **§4 sweeper.** `sweep()` in the rounds service runs every `ROUND_SWEEP_INTERVAL_MS` (default 60 000; 0 disables) from `buildApp`, one pass at a time per instance. Each round is locked with `FOR UPDATE SKIP LOCKED` and its state re-checked under the lock, so instances never finalise the same round twice. The Relaxed idle cutoff is inclusive: a last action exactly 24 h ago counts as idle.
+- **§8 reveal.** `GET /api/v1/rounds/{id}/results` returns `RoundResults`: prompt, ranking, every ranked and extra answer with its value, sources, explanation, and the player's own answers. Aliases are not revealed. 409 `round_not_finished` while playing; 404 for other players and for abandoned rounds.
+- **Replays first.** A retry of a start key is answered from the stored round before the start rate limit is charged.
+
 ## Tests required (in addition to the ADR-0006 domain suite)
 
 1. Start Daily twice in parallel → one round, the other call returns it.

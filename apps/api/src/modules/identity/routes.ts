@@ -12,7 +12,11 @@ export function identityRoutes(identity: Identity): FastifyPluginAsyncZod {
         schema: {
           tags: ['identity'],
           summary: 'The current player, or 204 when there is no session. Never creates a player.',
-          response: { 200: MeResponse, 204: z.null().describe('No session'), ...problemResponses([429]) },
+          response: {
+            200: MeResponse,
+            204: z.null().describe('No session'),
+            ...problemResponses([429]),
+          },
         },
       },
       async (request, reply) => {
@@ -29,7 +33,8 @@ export function identityRoutes(identity: Identity): FastifyPluginAsyncZod {
       {
         schema: {
           tags: ['identity'],
-          summary: 'Change username and/or avatar. A write: creates a guest when there is no session (ADR-0009 §1).',
+          summary:
+            'Change username and/or avatar. A write: creates a guest when there is no session (ADR-0009 §1).',
           body: ProfileUpdateRequest,
           response: {
             200: MeResponse,
@@ -48,7 +53,8 @@ export function identityRoutes(identity: Identity): FastifyPluginAsyncZod {
       {
         schema: {
           tags: ['identity'],
-          summary: 'Every row the player owns, as JSON (ADR-0009 §7). Needs a session; never creates a player.',
+          summary:
+            'Every row the player owns, as JSON (ADR-0009 §7). Needs a session; never creates a player.',
           response: { 200: PlayerExport, ...problemResponses([401, 429]) },
         },
       },
@@ -66,8 +72,12 @@ export function identityRoutes(identity: Identity): FastifyPluginAsyncZod {
       {
         schema: {
           tags: ['identity'],
-          summary: 'Hard-delete the player and every row they own; clear the cookie. Idempotent; never creates a player.',
-          response: { 204: z.null().describe('Deleted, or no session'), ...problemResponses(UNSAFE_PROBLEMS) },
+          summary:
+            'Hard-delete the player and every row they own; clear the cookie. Idempotent; never creates a player.',
+          response: {
+            204: z.null().describe('Deleted, or no session'),
+            ...problemResponses(UNSAFE_PROBLEMS),
+          },
         },
       },
       async (request, reply) => {
@@ -82,7 +92,10 @@ export function identityRoutes(identity: Identity): FastifyPluginAsyncZod {
         schema: {
           tags: ['identity'],
           summary: 'Log out: revoke the current session and clear the cookie. Idempotent.',
-          response: { 204: z.null().describe('Session revoked or absent'), ...problemResponses(UNSAFE_PROBLEMS) },
+          response: {
+            204: z.null().describe('Session revoked or absent'),
+            ...problemResponses(UNSAFE_PROBLEMS),
+          },
         },
       },
       async (request, reply) => {

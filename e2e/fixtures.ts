@@ -19,7 +19,10 @@ export interface SeedQuestion {
 }
 
 export const bank: SeedQuestion[] = JSON.parse(
-  readFileSync(fileURLToPath(new URL('../packages/content/src/questions.seed.json', import.meta.url)), 'utf8'),
+  readFileSync(
+    fileURLToPath(new URL('../packages/content/src/questions.seed.json', import.meta.url)),
+    'utf8',
+  ),
 )
 
 export const DAY1 = Date.parse('2026-12-08T09:00:00Z')
@@ -80,21 +83,26 @@ export async function answerStep(page: Page, step: Step, viaEnter = false): Prom
     await page.getByRole('button', { name: 'Skip', exact: true }).click()
     return 0
   }
+
+  let rank = 0
   if (typeof step === 'object' && 'wrong' in step) {
     await input(page).fill(step.wrong)
   } else {
     const q = await currentQuestion(page)
-    const rank = typeof step === 'number' ? step : step.rank
+    rank = typeof step === 'number' ? step : step.rank
     const canonical = q.answers.find((a) => a.rank === rank)?.canonical
     if (!canonical) throw new Error(`no rank ${rank} in ${q.id}`)
     await input(page).fill(typeof step === 'number' ? canonical : step.as(canonical))
-    if (viaEnter) await input(page).press('Enter')
-    else await page.getByRole('button', { name: 'Lock in' }).click()
-    return rank
   }
+
   if (viaEnter) await input(page).press('Enter')
   else await page.getByRole('button', { name: 'Lock in' }).click()
-  return 0
+
+  const continueButton = page.getByRole('button', { name: 'Continue', exact: true })
+  await continueButton.waitFor({ state: 'visible' })
+  await continueButton.click()
+
+  return rank
 }
 
 /** Plays every step. The last answer navigates to results. Returns the expected score. */

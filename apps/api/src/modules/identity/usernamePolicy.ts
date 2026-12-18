@@ -1,8 +1,25 @@
 // ADR-0009 §1: edited usernames pass a reserved-word check and a blocklist. Minimal starter lists; the
 // curated lists (staff names, wider profanity coverage) are an editorial follow-up.
 const RESERVED = new Set([
-  'admin', 'administrator', 'mod', 'moderator', 'staff', 'support', 'help', 'official', 'system', 'root',
-  'top10', 'top10trivia', 'toptentrivia', 'toptrivia', 'trivia', 'null', 'undefined', 'anonymous', 'guest',
+  'admin',
+  'administrator',
+  'mod',
+  'moderator',
+  'staff',
+  'support',
+  'help',
+  'official',
+  'system',
+  'root',
+  'top10',
+  'top10trivia',
+  'toptentrivia',
+  'toptrivia',
+  'trivia',
+  'null',
+  'undefined',
+  'anonymous',
+  'guest',
 ])
 // Substring match, so keep entries that rarely occur inside innocent words.
 const BLOCKED_SUBSTRINGS = ['fuck', 'shit', 'cunt', 'bitch', 'wank', 'twat', 'nazi', 'hitler']

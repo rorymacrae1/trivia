@@ -16,7 +16,10 @@ const dryRun = process.argv.includes('--dry-run')
 
 function gitSha(): string | null {
   try {
-    return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    return execFileSync('git', ['rev-parse', 'HEAD'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
   } catch {
     return null
   }
@@ -31,7 +34,9 @@ try {
     gitSha: process.env.GIT_SHA ?? gitSha(),
     dryRun,
   })
-  console.log(`${dryRun ? 'Dry run (rolled back)' : summary.changed ? 'Import applied' : 'No changes (already up to date)'}`)
+  console.log(
+    `${dryRun ? 'Dry run (rolled back)' : summary.changed ? 'Import applied' : 'No changes (already up to date)'}`,
+  )
   console.log(JSON.stringify(summary, null, 2))
 } catch (err) {
   code = 1

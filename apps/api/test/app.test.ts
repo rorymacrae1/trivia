@@ -16,11 +16,19 @@ afterEach(async () => {
 })
 
 async function make(env: Record<string, string> = {}, config?: Config): Promise<FastifyInstance> {
-  app = await buildApp({ config: config ?? loadConfig({ NODE_ENV: 'test', ...env }), clock: fixedClock, logger: false })
+  app = await buildApp({
+    config: config ?? loadConfig({ NODE_ENV: 'test', ...env }),
+    clock: fixedClock,
+    logger: false,
+  })
   return app
 }
 
-function expectProblem(res: { statusCode: number; headers: Record<string, unknown>; json: () => unknown }, status: number, type: string): Problem {
+function expectProblem(
+  res: { statusCode: number; headers: Record<string, unknown>; json: () => unknown },
+  status: number,
+  type: string,
+): Problem {
   expect(res.statusCode).toBe(status)
   expect(res.headers['content-type']).toBe(PROBLEM_CONTENT_TYPE)
   const body = Problem.parse(res.json())
@@ -43,7 +51,9 @@ describe('health', () => {
 
   it('GET /readyz → 503 not_ready when the database is unreachable', async () => {
     // Port 1 on loopback refuses immediately; no credentials or host details reach the response.
-    const res = await (await make({ DATABASE_URL: 'postgres://t10:secret@127.0.0.1:1/t10' })).inject({
+    const res = await (
+      await make({ DATABASE_URL: 'postgres://t10:secret@127.0.0.1:1/t10' })
+    ).inject({
       method: 'GET',
       url: '/readyz',
     })
@@ -73,9 +83,18 @@ describe('problem+json errors (RFC 9457)', () => {
   it('ProblemError keeps its status, slug and detail', async () => {
     const a = await make()
     a.get('/conflict', async () => {
-      throw new ProblemError(409, 'daily_already_played', 'Daily already played', 'Come back tomorrow')
+      throw new ProblemError(
+        409,
+        'daily_already_played',
+        'Daily already played',
+        'Come back tomorrow',
+      )
     })
-    const body = expectProblem(await a.inject({ method: 'GET', url: '/conflict' }), 409, 'daily_already_played')
+    const body = expectProblem(
+      await a.inject({ method: 'GET', url: '/conflict' }),
+      409,
+      'daily_already_played',
+    )
     expect(body).toMatchObject({ title: 'Daily already played', detail: 'Come back tomorrow' })
   })
 
@@ -91,13 +110,20 @@ describe('problem+json errors (RFC 9457)', () => {
 
   it('a response that breaks its schema → 500, not a malformed body', async () => {
     const a = await make()
-    a.get('/bad-shape', { schema: { response: { 200: HealthResponse } } }, async () => ({ status: 'nope' }) as never)
+    a.get(
+      '/bad-shape',
+      { schema: { response: { 200: HealthResponse } } },
+      async () => ({ status: 'nope' }) as never,
+    )
     expectProblem(await a.inject({ method: 'GET', url: '/bad-shape' }), 500, 'internal_error')
   })
 
   it('response schemas strip fields that are not in the contract', async () => {
     const a = await make()
-    a.get('/leaky', { schema: { response: { 200: HealthResponse } } }, async () => ({ status: 'ok' as const, answers: ['Paris'] }))
+    a.get('/leaky', { schema: { response: { 200: HealthResponse } } }, async () => ({
+      status: 'ok' as const,
+      answers: ['Paris'],
+    }))
     const res = await a.inject({ method: 'GET', url: '/leaky' })
     expect(res.json()).toEqual({ status: 'ok' })
   })
@@ -136,7 +162,10 @@ describe('test clock', () => {
     const post = (payload: object) => a.inject({ method: 'POST', url: TEST_CLOCK_PATH, payload })
 
     let res = await a.inject({ method: 'GET', url: TEST_CLOCK_PATH })
-    expect(TestClockResponse.parse(res.json())).toEqual({ now: '2026-12-09T10:00:00.000Z', frozen: false })
+    expect(TestClockResponse.parse(res.json())).toEqual({
+      now: '2026-12-09T10:00:00.000Z',
+      frozen: false,
+    })
 
     res = await post({ action: 'set', now: '2026-12-31T23:59:30+00:00' })
     expect(res.json()).toEqual({ now: '2026-12-31T23:59:30.000Z', frozen: true })
@@ -155,7 +184,11 @@ describe('test clock', () => {
     [{ action: 'rewind' }, 'body'],
   ])('invalid body %j → 400 validation_failed', async (payload, path) => {
     const a = await make({ ENABLE_TEST_CLOCK: 'true' })
-    const body = expectProblem(await a.inject({ method: 'POST', url: TEST_CLOCK_PATH, payload }), 400, 'validation_failed')
+    const body = expectProblem(
+      await a.inject({ method: 'POST', url: TEST_CLOCK_PATH, payload }),
+      400,
+      'validation_failed',
+    )
     expect(body.errors?.some((e) => e.path.startsWith(path))).toBe(true)
   })
 
@@ -172,7 +205,11 @@ describe('test clock', () => {
 
   it('oversized bodies → 413 payload_too_large', async () => {
     const a = await make({ ENABLE_TEST_CLOCK: 'true' })
-    const res = await a.inject({ method: 'POST', url: TEST_CLOCK_PATH, payload: { action: 'reset', pad: 'x'.repeat(20_000) } })
+    const res = await a.inject({
+      method: 'POST',
+      url: TEST_CLOCK_PATH,
+      payload: { action: 'reset', pad: 'x'.repeat(20_000) },
+    })
     expectProblem(res, 413, 'payload_too_large')
   })
 })

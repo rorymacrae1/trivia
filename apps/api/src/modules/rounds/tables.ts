@@ -61,10 +61,16 @@ export const round = pgTable(
     check('round_difficulty_check', sql`${t.difficulty} in ('easy','medium','hard','mixed')`),
     check('round_timing_check', sql`${t.timing} in ('timed','relaxed')`),
     check('round_status_check', sql`${t.status} in ('playing','finished','abandoned')`),
-    check('round_end_reason_check', sql`${t.endReason} is null or ${t.endReason} in ('completed','expired','ended')`),
+    check(
+      'round_end_reason_check',
+      sql`${t.endReason} is null or ${t.endReason} in ('completed','expired','ended')`,
+    ),
     check('round_source_check', sql`${t.source} in ('live','import')`),
     check('round_daily_date_check', sql`(${t.mode} = 'daily') = (${t.dailyDate} is not null)`),
-    check('round_daily_rules_check', sql`${t.mode} <> 'daily' or (${t.timing} = 'timed' and ${t.difficulty} <> 'mixed')`),
+    check(
+      'round_daily_rules_check',
+      sql`${t.mode} <> 'daily' or (${t.timing} = 'timed' and ${t.difficulty} <> 'mixed')`,
+    ),
     check('round_categories_check', sql`(${t.mode} = 'unlimited') = (${t.categories} is not null)`),
     check(
       'round_timing_columns_check',
@@ -86,10 +92,14 @@ export const round = pgTable(
       .on(t.playerId, t.dailyDate, t.difficulty)
       .where(sql`${t.mode} = 'daily' and ${t.source} = 'live'`),
     unique('round_start_idempotency_key').on(t.playerId, t.startIdempotencyKey),
-    uniqueIndex('round_import_ref_key').on(t.playerId, t.sourceRoundRef).where(sql`${t.source} = 'import'`),
+    uniqueIndex('round_import_ref_key')
+      .on(t.playerId, t.sourceRoundRef)
+      .where(sql`${t.source} = 'import'`),
     // Player FK cascade, the Unlimited no-repeat window and history (newest first).
     index('round_player_started_at_idx').on(t.playerId, t.startedAt.desc()),
-    index('round_playing_ends_at_idx').on(t.endsAt).where(sql`${t.status} = 'playing'`),
+    index('round_playing_ends_at_idx')
+      .on(t.endsAt)
+      .where(sql`${t.status} = 'playing'`),
     index('round_relaxed_last_action_at_idx')
       .on(t.lastActionAt)
       .where(sql`${t.status} = 'playing' and ${t.timing} = 'relaxed'`),
@@ -149,8 +159,14 @@ export const roundAnswer = pgTable(
     check('round_answer_skips_check', sql`${t.skips} >= 0`),
     check('round_answer_points_check', sql`${t.points} between 0 and 10`),
     check('round_answer_input_length_check', sql`length(${t.input}) <= 200`),
-    check('round_answer_answered_input_check', sql`(${t.status} = 'answered') = (${t.input} is not null)`),
-    check('round_answer_matched_rank_check', sql`${t.matchedRank} is null or ${t.matchedRank} >= 1`),
+    check(
+      'round_answer_answered_input_check',
+      sql`(${t.status} = 'answered') = (${t.input} is not null)`,
+    ),
+    check(
+      'round_answer_matched_rank_check',
+      sql`${t.matchedRank} is null or ${t.matchedRank} >= 1`,
+    ),
   ],
 )
 
@@ -176,7 +192,10 @@ export const roundAction = pgTable(
     // Not unique: uniqueness is enforced under the round row lock (ADR-0010 §3 amended).
     index('round_action_round_key_idx').on(t.roundId, t.idempotencyKey),
     check('round_action_type_check', sql`${t.type} in ('SUBMIT','SKIP','GOTO','FINISH','EXPIRE')`),
-    check('round_action_outcome_check', sql`${t.outcome} in ('applied','grace','rejected_late','noop','stale')`),
+    check(
+      'round_action_outcome_check',
+      sql`${t.outcome} in ('applied','grace','rejected_late','noop','stale')`,
+    ),
     check('round_action_request_hash_check', sql`octet_length(${t.requestHash}) = 32`),
   ],
 )

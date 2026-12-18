@@ -15,7 +15,9 @@ declare module 'vitest' {
 }
 
 /** One container per run, migrated once (ADR-0008 §6). Set REQUIRE_DOCKER=1 (CI) to fail instead of skip. */
-export default async function setup(project: TestProject): Promise<(() => Promise<void>) | undefined> {
+export default async function setup(
+  project: TestProject,
+): Promise<(() => Promise<void>) | undefined> {
   // Escape hatch for machines without Docker: a throwaway Postgres server (superuser URL). Never used in CI.
   const external = process.env.INTEGRATION_DATABASE_URL
   if (external) {
@@ -46,7 +48,9 @@ export default async function setup(project: TestProject): Promise<(() => Promis
     return undefined
   }
 
-  const container: StartedPostgreSqlContainer = await new PostgreSqlContainer(POSTGRES_IMAGE).start()
+  const container: StartedPostgreSqlContainer = await new PostgreSqlContainer(
+    POSTGRES_IMAGE,
+  ).start()
   const url = container.getConnectionUri()
   await runMigrations(url)
   project.provide('databaseUrl', url)

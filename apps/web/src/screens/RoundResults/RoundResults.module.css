@@ -109,7 +109,26 @@
   background: rgb(255 255 255 / 0.03);
 }
 
-.top10 .mine {
+.reserve {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--s-1);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--border);
+}
+
+.reserve li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  color: var(--text-muted);
+  background: rgb(255 255 255 / 0.018);
+}
+
+.top10 .mine,
+.reserve .mine {
   background: rgb(255 194 51 / 0.14);
   outline: 1.5px solid rgb(255 194 51 / 0.5);
 }

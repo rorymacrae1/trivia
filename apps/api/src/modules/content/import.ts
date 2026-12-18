@@ -67,7 +67,10 @@ type AliasInsert = typeof questionAnswerAlias.$inferInsert
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const versionKey = (id: string, version: number) => `${id}@${version}`
 
-function answerRows(q: Question, problems: string[]): { answers: AnswerInsert[]; aliases: AliasInsert[] } {
+function answerRows(
+  q: Question,
+  problems: string[],
+): { answers: AnswerInsert[]; aliases: AliasInsert[] } {
   const answers: AnswerInsert[] = []
   const aliases: AliasInsert[] = []
   const owner = new Map<string, number>()
@@ -90,7 +93,9 @@ function answerRows(q: Question, problems: string[]): { answers: AnswerInsert[];
       if (own.has(normalized)) continue
       const other = owner.get(normalized)
       if (other !== undefined) {
-        problems.push(`${q.id}: "${term}" (rank ${a.rank}) collides with rank ${other} after normalisation`)
+        problems.push(
+          `${q.id}: "${term}" (rank ${a.rank}) collides with rank ${other} after normalisation`,
+        )
         continue
       }
       own.add(normalized)
@@ -115,7 +120,8 @@ const identityOf = (q: Question) => ({
   contentType: q.contentType,
 })
 
-const editorialOf = (q: Question) => ({  approvalStatus: q.verification.approvalStatus,
+const editorialOf = (q: Question) => ({
+  approvalStatus: q.verification.approvalStatus,
   lastVerifiedOn: q.verification.lastVerifiedOn,
   verifiedBy: q.verification.verifiedBy ?? null,
   verificationNotes: q.verification.notes ?? null,
@@ -131,7 +137,8 @@ const identityOfRow = (r: QuestionRow) => ({
   contentType: r.contentType,
 })
 
-const editorialOfRow = (r: QuestionRow) => ({  approvalStatus: r.approvalStatus,
+const editorialOfRow = (r: QuestionRow) => ({
+  approvalStatus: r.approvalStatus,
   lastVerifiedOn: r.lastVerifiedOn,
   verifiedBy: r.verifiedBy,
   verificationNotes: r.verificationNotes,
@@ -191,14 +198,24 @@ export async function importContent(db: Db, input: ImportInput): Promise<ImportS
   }
 }
 
-async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Date): Promise<ImportSummary> {
+async function apply(
+  tx: Tx,
+  input: ImportInput,
+  startedAt: Date,
+  now: () => Date,
+): Promise<ImportSummary> {
   const problems: string[] = []
   const summary: ImportSummary = {
     dryRun: input.dryRun === true,
     changed: false,
     categories: { created: 0, updated: 0 },
     questions: { created: 0, newVersions: 0, editorialUpdated: 0, unchanged: 0 },
-    schedule: { challengesInserted: 0, challengesExisting: 0, daysSkippedPrototype: 0, daysSkippedPast: 0 },
+    schedule: {
+      challengesInserted: 0,
+      challengesExisting: 0,
+      daysSkippedPrototype: 0,
+      daysSkippedPast: 0,
+    },
   }
 
   // ---- plan (reads only) ----
@@ -208,22 +225,32 @@ async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Dat
   input.categories.forEach((c, sortOrder) => {
     const row = existingCategories.get(c.id)
     if (!row) categoryInserts.push({ id: c.id, label: c.label, sortOrder })
-    else if (row.label !== c.label || row.sortOrder !== sortOrder) categoryUpdates.push({ id: c.id, label: c.label, sortOrder })
+    else if (row.label !== c.label || row.sortOrder !== sortOrder)
+      categoryUpdates.push({ id: c.id, label: c.label, sortOrder })
   })
   summary.categories = { created: categoryInserts.length, updated: categoryUpdates.length }
 
   const existingQuestions = new Map((await tx.select().from(question)).map((q) => [q.id, q]))
   const existingVersions = await tx
-    .select({ questionId: questionVersion.questionId, contentVersion: questionVersion.contentVersion, contentHash: questionVersion.contentHash })
+    .select({
+      questionId: questionVersion.questionId,
+      contentVersion: questionVersion.contentVersion,
+      contentHash: questionVersion.contentHash,
+    })
     .from(questionVersion)
-  const hashes = new Map(existingVersions.map((v) => [versionKey(v.questionId, v.contentVersion), v.contentHash]))
+  const hashes = new Map(
+    existingVersions.map((v) => [versionKey(v.questionId, v.contentVersion), v.contentHash]),
+  )
   const knownVersions = new Set(hashes.keys())
   const statusAfter = new Map([...existingQuestions].map(([id, r]) => [id, r.approvalStatus]))
   const difficultyOf = new Map(input.questions.map((q) => [q.id, q.difficulty]))
 
   const seedIds = new Set(input.questions.map((q) => q.id))
   for (const id of existingQuestions.keys()) {
-    if (!seedIds.has(id)) problems.push(`${id}: present in the database but missing from the seed (set approvalStatus to retired instead)`)
+    if (!seedIds.has(id))
+      problems.push(
+        `${id}: present in the database but missing from the seed (set approvalStatus to retired instead)`,
+      )
   }
 
   interface QuestionOp {
@@ -242,7 +269,9 @@ async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Dat
       continue
     }
     if (q.contentVersion < row.currentVersion) {
-      problems.push(`${q.id}: contentVersion ${q.contentVersion} is older than the published ${row.currentVersion}`)
+      problems.push(
+        `${q.id}: contentVersion ${q.contentVersion} is older than the published ${row.currentVersion}`,
+      )
       continue
     }
     const identityChanged = Object.entries(identityOf(q))
@@ -259,7 +288,9 @@ async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Dat
     if (q.contentVersion === row.currentVersion) {
       const stored = hashes.get(versionKey(q.id, q.contentVersion))
       if (!stored || !stored.equals(contentHash(q))) {
-        problems.push(`${q.id}: content changed without bumping contentVersion (still ${q.contentVersion})`)
+        problems.push(
+          `${q.id}: content changed without bumping contentVersion (still ${q.contentVersion})`,
+        )
         continue
       }
       const stale =
@@ -280,13 +311,20 @@ async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Dat
 
   // Schedule: only verified, non-prototype days from today on; existing days must match exactly.
   const existingPins = new Map<string, string>()
-  for (const r of await tx.select().from(dailyChallengeQuestion).where(gte(dailyChallengeQuestion.dailyDate, input.today))) {
+  for (const r of await tx
+    .select()
+    .from(dailyChallengeQuestion)
+    .where(gte(dailyChallengeQuestion.dailyDate, input.today))) {
     const key = `${r.dailyDate}|${r.difficulty}`
     const pins = existingPins.get(key)?.split(',') ?? []
     pins[r.position] = versionKey(r.questionId, r.contentVersion)
     existingPins.set(key, pins.join(','))
   }
-  const challenges: { date: string; difficulty: Difficulty; refs: { id: string; contentVersion: number }[] }[] = []
+  const challenges: {
+    date: string
+    difficulty: Difficulty
+    refs: { id: string; contentVersion: number }[]
+  }[] = []
   for (const date of Object.keys(input.schedule.entries).sort()) {
     const entry = input.schedule.entries[date]
     if (!entry) continue
@@ -304,7 +342,10 @@ async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Dat
       const existing = existingPins.get(`${date}|${difficulty}`)
       if (existing !== undefined) {
         if (existing === pinned) summary.schedule.challengesExisting++
-        else problems.push(`${date} ${difficulty}: schedule already published with different questions (append-only)`)
+        else
+          problems.push(
+            `${date} ${difficulty}: schedule already published with different questions (append-only)`,
+          )
         continue
       }
       let ok = true
@@ -313,10 +354,14 @@ async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Dat
           problems.push(`${date} ${difficulty}: pins unknown ${r.id}@${r.contentVersion}`)
           ok = false
         } else if (difficultyOf.get(r.id) !== difficulty) {
-          problems.push(`${date} ${difficulty}: ${r.id} is ${difficultyOf.get(r.id)}, a ${difficulty} challenge pins only ${difficulty} questions`)
+          problems.push(
+            `${date} ${difficulty}: ${r.id} is ${difficultyOf.get(r.id)}, a ${difficulty} challenge pins only ${difficulty} questions`,
+          )
           ok = false
         } else if (statusAfter.get(r.id) !== 'verified') {
-          problems.push(`${date} ${difficulty}: ${r.id} is ${statusAfter.get(r.id)}, only verified questions can be scheduled`)
+          problems.push(
+            `${date} ${difficulty}: ${r.id} is ${statusAfter.get(r.id)}, only verified questions can be scheduled`,
+          )
           ok = false
         }
       }
@@ -333,17 +378,26 @@ async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Dat
   // ---- write ----
   if (categoryInserts.length > 0) await tx.insert(category).values(categoryInserts)
   for (const c of categoryUpdates) {
-    await tx.update(category).set({ label: c.label, sortOrder: c.sortOrder }).where(eq(category.id, c.id))
+    await tx
+      .update(category)
+      .set({ label: c.label, sortOrder: c.sortOrder })
+      .where(eq(category.id, c.id))
   }
 
   for (const { q, kind, retiredAt } of ops) {
     const editorial = { ...editorialOf(q), retiredAt }
     if (kind === 'create') {
-      await tx.insert(question).values({ id: q.id, currentVersion: q.contentVersion, ...identityOf(q), ...editorial })
+      await tx
+        .insert(question)
+        .values({ id: q.id, currentVersion: q.contentVersion, ...identityOf(q), ...editorial })
     } else {
       await tx
         .update(question)
-        .set({ ...editorial, ...(kind === 'newVersion' ? { currentVersion: q.contentVersion } : {}), updatedAt: sql`now()` })
+        .set({
+          ...editorial,
+          ...(kind === 'newVersion' ? { currentVersion: q.contentVersion } : {}),
+          updatedAt: sql`now()`,
+        })
         .where(eq(question.id, q.id))
     }
     if (kind === 'editorial') continue
@@ -365,7 +419,9 @@ async function apply(tx: Tx, input: ImportInput, startedAt: Date, now: () => Dat
     .values({ gitSha: input.gitSha ?? null, startedAt, finishedAt: now(), summary })
     .returning({ id: contentRelease.id })
   for (const c of challenges) {
-    await tx.insert(dailyChallenge).values({ dailyDate: c.date, difficulty: c.difficulty, sourceReleaseId: release?.id ?? null })
+    await tx
+      .insert(dailyChallenge)
+      .values({ dailyDate: c.date, difficulty: c.difficulty, sourceReleaseId: release?.id ?? null })
     await tx.insert(dailyChallengeQuestion).values(
       c.refs.map((r, position) => ({
         dailyDate: c.date,

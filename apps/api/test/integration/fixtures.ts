@@ -15,7 +15,9 @@ function verified(id: string, over: Partial<Question> = {}): Question {
     id,
     prompt: `Prompt for ${id}?`,
     verification: { approvalStatus: 'verified', lastVerifiedOn: '2026-12-01', verifiedBy: 'test' },
-    sources: [{ title: 'Source', url: `https://example.com/source/${id}`, sourceRetrievedOn: '2026-12-01' }],
+    sources: [
+      { title: 'Source', url: `https://example.com/source/${id}`, sourceRetrievedOn: '2026-12-01' },
+    ],
     checklist: { ...template.checklist, answersVerified: true },
     ...over,
   }
@@ -23,13 +25,20 @@ function verified(id: string, over: Partial<Question> = {}): Question {
 
 /** Six verified questions per difficulty in MAIN, plus six easy ones in OTHER. */
 export const BANK: Question[] = [
-  ...LEVELS.flatMap((d) => Array.from({ length: 6 }, (_, i) => verified(`round-${d}-${i + 1}`, { difficulty: d }))),
-  ...Array.from({ length: 6 }, (_, i) => verified(`round-other-${i + 1}`, { difficulty: 'easy', categoryId: OTHER })),
+  ...LEVELS.flatMap((d) =>
+    Array.from({ length: 6 }, (_, i) => verified(`round-${d}-${i + 1}`, { difficulty: d })),
+  ),
+  ...Array.from({ length: 6 }, (_, i) =>
+    verified(`round-other-${i + 1}`, { difficulty: 'easy', categoryId: OTHER }),
+  ),
 ]
 
 /** The MAIN questions of one difficulty, in the order the Daily pins them. */
 export const dailyRefs = (d: Difficulty) =>
-  BANK.filter((q) => q.categoryId === MAIN && q.difficulty === d).map((q) => ({ id: q.id, contentVersion: q.contentVersion }))
+  BANK.filter((q) => q.categoryId === MAIN && q.difficulty === d).map((q) => ({
+    id: q.id,
+    contentVersion: q.contentVersion,
+  }))
 
 /** Imports BANK and publishes a Daily for `date` (every difficulty). `db` must be the owner. */
 export async function seedRoundContent(db: Db, date: string): Promise<void> {

@@ -22,4 +22,5 @@ export const categories: readonly Category[] = [
   { id: 'nature', label: 'Nature', perDifficulty: 2 },
   { id: 'art', label: 'Art', perDifficulty: 2 },
   { id: 'technology', label: 'Technology', perDifficulty: 2 },
+  { id: 'business-economics', label: 'Business and economics', perDifficulty: 2 },
 ]

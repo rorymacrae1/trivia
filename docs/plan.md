@@ -1,4 +1,21 @@
-# Top 10 Trivia — Delivery Plan (front-end prototype)
+# Top 10 Trivia — Delivery Plan (front-end prototype, then backend)
+
+## Status (2026-12-18)
+
+| Milestone | State | Evidence (commit) |
+|---|---|---|
+| M1–M4 prototype (SPA, local data, Daily, Unlimited, timers, skip-return, results, history, share) | Done | `3fa2b22` and earlier |
+| M5a repo split, API skeleton, CI | Done | `1765090`, `60ce08c`, `616a144` |
+| M5b content schema, migrations, import | Done | `8ce7c35`, `cb7fbf3` |
+| M5c guest identity, sessions, CSRF, rate limits, export and delete | Done | `d2b880d`, `9753fe9` |
+| M5d round engine and answer API | Functionally complete after the 2026-12-18 review: the sweeper (ADR-0010 §4) and `GET /api/v1/rounds/:id/results` (§8) are in. Still missing: the 20-player load test with p95 evidence in `docs/evidence/` | `6802f0b`, `9e3bffa`, plus the review commit (uncommitted at time of writing) |
+| M5e daily, streaks, history and stats API | Not started (no `/daily/today`, `/me/history`, `/me/stats` routes) | — |
+| M5f SPA on the API | Not started. The SPA still runs on local data (`VITE_DATA_SOURCE=local` seam) | — |
+| M6–M10 editorial, PWA, launch, native | Not started | — |
+
+- Seed content: 126 questions in `packages/content/src/questions.seed.json`, all `draft`. The launch gate needs 1,080 verified (M8).
+- ADRs 0008–0011 are still marked **Proposed** although M5a–M5d implement them. ADRs 0012–0014 are Proposed and not yet implemented. Changing a status is a decision for the owner.
+- The working tree has uncommitted changes to about 70 files under `apps/api`, `apps/web` and `.github` (not in any commit above). Check these before relying on the commit list.
 
 ## Scope
 
@@ -43,6 +60,24 @@ Choose the latest stable versions at scaffold time and check each package's `eng
 No other runtime dependencies without an ADR.
 
 ## Folder structure
+
+Current layout (after the M5a workspace split). `apps/web` is the SPA, `apps/api` the backend.
+
+```
+apps/web/src/     # app/, screens/ (one folder per screen), components/, hooks/, lib/, storage/, styles/, data/ (local seam), mocks/, test/
+apps/api/src/     # app.ts, server.ts, platform/ (config, db, logging, rate limits, CSRF), modules/{identity,content,rounds}
+apps/api/migrations/  # drizzle-kit output and custom SQL, committed, never edited once applied
+packages/domain/src/  # pure TypeScript: round/ (reducer), matching/, daily/, stats/, scoring, share, quality
+packages/content/src/ # questions.seed.json, categories.ts, daily-schedule.json, dailySchedule.ts
+packages/contracts/   # Zod API contract, openapi.json
+e2e/              # Playwright specs
+scripts/          # screenshots.mjs
+docs/             # plan, ADRs, PRD companion docs
+```
+
+### Prototype layout (M1–M4, historical)
+
+Kept for reference. Paths were relative to the pre-split `src/`.
 
 ```
 src/
@@ -197,7 +232,7 @@ Every new or changed test must pass 5 consecutive runs (`--repeat-each=5` for Pl
 
 ## Delivery order after M4 (risk-ordered)
 
-The launch critical path is **content volume**, not code: production needs ≥ 1,080 human-verified questions and all 18 seed questions are drafts (ADR-0011, ADR-0014 §8). So the editorial track starts now, in parallel with the backend. PWA work waits for the API (M5f) except its riskiest unknown, the iOS installed-app cookie test, which runs inside M5c.
+The launch critical path is **content volume**, not code: production needs ≥ 1,080 human-verified questions and all 126 seed questions are drafts (ADR-0011, ADR-0014 §8). So the editorial track starts now, in parallel with the backend. PWA work waits for the API (M5f) except its riskiest unknown, the iOS installed-app cookie test, which runs inside M5c.
 
 | Order | Milestone | Track | Depends on | Risk retired |
 |---|---|---|---|---|

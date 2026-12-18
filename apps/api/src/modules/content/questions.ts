@@ -27,12 +27,20 @@ export function createQuestionLoader(): LoadPinnedQuestions {
 
   async function fetch(db: Db | Tx, pins: readonly QuestionPin[]): Promise<void> {
     const match = (t: { questionId: AnyPgColumn; contentVersion: AnyPgColumn }) =>
-      or(...pins.map((p) => and(eq(t.questionId, p.questionId), eq(t.contentVersion, p.contentVersion))))
+      or(
+        ...pins.map((p) =>
+          and(eq(t.questionId, p.questionId), eq(t.contentVersion, p.contentVersion)),
+        ),
+      )
     const ids = [...new Set(pins.map((p) => p.questionId))]
     // Sequential: a transaction is one connection.
     const versions = await db.select().from(questionVersion).where(match(questionVersion))
     const rows = await db.select().from(question).where(inArray(question.id, ids))
-    const answers = await db.select().from(questionAnswer).where(match(questionAnswer)).orderBy(asc(questionAnswer.rank))
+    const answers = await db
+      .select()
+      .from(questionAnswer)
+      .where(match(questionAnswer))
+      .orderBy(asc(questionAnswer.rank))
     const aliases = await db
       .select({
         questionId: questionAnswerAlias.questionId,

@@ -32,5 +32,7 @@ export function versionedFields(q: Question) {
 }
 
 export function contentHash(q: Question): Buffer {
-  return createHash('sha256').update(canonicalJson(versionedFields(q))).digest()
+  return createHash('sha256')
+    .update(canonicalJson(versionedFields(q)))
+    .digest()
 }

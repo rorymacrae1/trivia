@@ -26,6 +26,8 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { feedbackFor, type FeedbackVM } from '../../lib/feedback'
 import { parseRoundId } from '../../lib/roundId'
 import { AnswerFeedback } from '../AnswerFeedback/AnswerFeedback'
+import { AnswerReveal } from '../../components/AnswerReveal'
+import type { AnswerRecord } from '@t10/domain'
 import styles from './Gameplay.module.css'
 
 const TOTAL = QUESTIONS_PER_ROUND
@@ -70,13 +72,22 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
   const latest = useRef(initial)
   const [notice, setNotice] = useState<FeedbackVM | null>(null)
   const [noticeSeq, setNoticeSeq] = useState(0)
+  const [reveal, setReveal] = useState<{
+    record: AnswerRecord
+    previousScore: number
+    questionIndex: number
+    frozenRemaining: number | null
+  } | null>(null)
+  const revealingRef = useRef(false)
+  const frozenRef = useRef<number | null>(null)
   const [confirming, setConfirming] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const bannerRef = useRef<HTMLDivElement>(null)
 
   const playing = state.phase === 'playing'
   const relaxed = state.config.timing === 'relaxed'
-  const remaining = useCountdown(playing ? state.endsAt : null)
+  const revealing = reveal !== null
+  const remaining = useCountdown(playing && !revealing ? state.endsAt : null)
 
   const act = useCallback(
     (action: RoundAction) => {
@@ -98,22 +109,22 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
     [app, navigate, roundId],
   )
 
-  const expireIfDue = useCallback(
-    () => act({ type: 'EXPIRE', now: app.clock.now() }),
-    [act, app.clock],
-  )
+  const expireIfDue = useCallback(() => {
+    if (revealingRef.current) return
+    act({ type: 'EXPIRE', now: app.clock.now() })
+  }, [act, app.clock])
 
   useEffect(() => {
-    if (!playing || state.endsAt === null) return
+    if (!playing || revealing || state.endsAt === null) return
     const id = window.setTimeout(expireIfDue, Math.max(0, state.endsAt - app.clock.now()))
     return () => window.clearTimeout(id)
-  }, [playing, state.endsAt, expireIfDue, app.clock])
+  }, [playing, revealing, state.endsAt, expireIfDue, app.clock])
 
   useEffect(() => {
-    if (remaining === 0) expireIfDue()
+    if (remaining === 0 && !revealingRef.current) expireIfDue()
   }, [remaining, expireIfDue])
 
-  const index = state.current
+  const index = reveal ? reveal.questionIndex : state.current
   const duration = roundDurationMs(state.config)
   const expired = state.phase === 'finished' && state.endReason === 'expired'
   const score = roundScore(state)
@@ -127,14 +138,38 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
 
   const lockIn = (e: FormEvent) => {
     e.preventDefault()
+    if (revealingRef.current) return
     if (!state.draft.trim()) {
       setNotice({ kind: 'empty' })
       setNoticeSeq((n) => n + 1)
       return
     }
+
+    const now = app.clock.now()
+    const previousScore = roundScore(state)
+    const questionIndex = state.current
+    const frozenRemaining = state.endsAt === null ? null : Math.max(0, state.endsAt - now)
+    const submitted = roundReducer(latest.current, {
+      type: 'SUBMIT',
+      text: state.draft,
+      now,
+    })
+    if (submitted === latest.current) return
+
+    let adjusted = submitted
+    if (submitted.phase === 'playing' && frozenRemaining !== null) {
+      adjusted = { ...submitted, endsAt: now + frozenRemaining }
+    }
+
+    const record = adjusted.slots[questionIndex]?.record
+    if (!record) return
+
+    revealingRef.current = true
+    frozenRef.current = frozenRemaining
+    latest.current = adjusted
+    setState(adjusted)
     setNotice(null)
-    act({ type: 'SUBMIT', text: state.draft, now: app.clock.now() })
-    inputRef.current?.focus()
+    setReveal({ record, previousScore, questionIndex, frozenRemaining })
   }
 
   const skip = () => {
@@ -170,7 +205,7 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
 
   const statuses: DotStatus[] = Array.from({ length: TOTAL }, (_, i) => {
     const slot = state.slots[i]
-    if (i === index && playing) return 'current'
+    if (i === index && (playing || reveal)) return 'current'
     if (slot?.record) return slot.record.points > 0 ? 'hit' : 'miss'
     return slot?.status === 'skipped' ? 'skipped' : 'todo'
   })
@@ -183,6 +218,34 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
   const revisit = playing && (state.slots[index]?.skips ?? 0) > 0
   const mayUseSkip = canSkip(state)
   const lastOne = 'Last one: answer it or end the round.'
+
+  const revealComplete = useCallback(() => {
+    if (!revealingRef.current) return
+    revealingRef.current = false
+    setReveal(null)
+    queueMicrotask(() => inputRef.current?.focus())
+
+    const finished = latest.current
+    // The reveal took wall time; restart the deadline from the frozen remainder.
+    const next =
+      finished.phase === 'playing' && frozenRef.current !== null
+        ? { ...finished, endsAt: app.clock.now() + frozenRef.current }
+        : finished
+    if (next !== finished) {
+      latest.current = next
+      setState(next)
+    }
+    if (next.phase === 'finished') {
+      void saveFinished(app, next).then(() => {
+        if (next.endReason === 'completed' || next.endReason === 'ended')
+          navigate(`/play/${roundId}/results`, { replace: true })
+      })
+      return
+    }
+
+    const snapshot = toSnapshot(next)
+    if (snapshot) void app.progress.saveActive(snapshot)
+  }, [app, navigate, roundId])
 
   return (
     <div className={styles.layout}>
@@ -209,7 +272,8 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
               onSelect={playing ? goBack : undefined}
             />
             <p className={styles.score}>
-              <span className={styles.scoreNum}>{score}</span> points
+              <span className={styles.scoreNum}>{reveal ? reveal.previousScore : score}</span>{' '}
+              points
             </p>
           </div>
           {relaxed ? (
@@ -217,7 +281,10 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
               No clock
             </Chip>
           ) : (
-            <TimerRing remainingMs={playing ? (remaining ?? 0) : 0} totalMs={duration ?? 0} />
+            <TimerRing
+              remainingMs={playing ? ((reveal ? reveal.frozenRemaining : remaining) ?? 0) : 0}
+              totalMs={duration ?? 0}
+            />
           )}
         </div>
         <ol className={styles.qlist} aria-hidden="true">
@@ -228,7 +295,19 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
               <li key={i} className={s === 'current' ? styles.qNow : undefined}>
                 <span>Q{i + 1}</span>
                 <span className={rec && rec.points > 0 ? styles.qHit : styles.qDim}>
-                  {rec ? (rec.points > 0 ? `+${rec.points}` : '0') : skipped ? 'Skipped' : ''}
+                  {reveal?.questionIndex === i ? (
+                    <span className={styles.spinner} />
+                  ) : rec ? (
+                    rec.points > 0 ? (
+                      `+${rec.points}`
+                    ) : (
+                      '0'
+                    )
+                  ) : skipped ? (
+                    'Skipped'
+                  ) : (
+                    ''
+                  )}
                 </span>
               </li>
             )
@@ -251,6 +330,8 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
               See results
             </LinkButton>
           </div>
+        ) : reveal ? (
+          <AnswerReveal record={reveal.record} onComplete={revealComplete} />
         ) : (
           <form className={styles.form} onSubmit={lockIn} noValidate>
             <AnswerFeedback feedback={feedback} token={noticeSeq + index} />

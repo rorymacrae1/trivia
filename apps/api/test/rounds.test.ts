@@ -35,10 +35,22 @@ describe('POST /api/v1/rounds checks before any write', () => {
     ['daily mixed', { mode: 'daily', difficulty: 'mixed' }],
     ['daily with a client date', { ...DAILY, dateKey: '2026-12-09' }],
     ['unknown mode', { mode: 'versus', difficulty: 'easy' }],
-    ['unlimited without categories', { mode: 'unlimited', difficulty: 'easy', categories: [], relaxed: false }],
-    ['unlimited bad category id', { mode: 'unlimited', difficulty: 'easy', categories: ['Geo Graphy'], relaxed: false }],
-    ['unlimited without relaxed', { mode: 'unlimited', difficulty: 'easy', categories: ['geography'] }],
-    ['unlimited unknown difficulty', { mode: 'unlimited', difficulty: 'expert', categories: ['geography'], relaxed: true }],
+    [
+      'unlimited without categories',
+      { mode: 'unlimited', difficulty: 'easy', categories: [], relaxed: false },
+    ],
+    [
+      'unlimited bad category id',
+      { mode: 'unlimited', difficulty: 'easy', categories: ['Geo Graphy'], relaxed: false },
+    ],
+    [
+      'unlimited without relaxed',
+      { mode: 'unlimited', difficulty: 'easy', categories: ['geography'] },
+    ],
+    [
+      'unlimited unknown difficulty',
+      { mode: 'unlimited', difficulty: 'expert', categories: ['geography'], relaxed: true },
+    ],
     ['empty body', {}],
   ])('%s → 400 validation_failed, no cookie', async (_name, body) => {
     const res = await start(await make(), body)
@@ -82,7 +94,9 @@ describe('GET /api/v1/rounds/:id', () => {
   })
 
   it('no session → 404 round_not_found, never a cookie', async () => {
-    const res = await (await make()).inject({ method: 'GET', url: `/api/v1/rounds/${randomUUID()}` })
+    const res = await (
+      await make()
+    ).inject({ method: 'GET', url: `/api/v1/rounds/${randomUUID()}` })
     expect(res.statusCode).toBe(404)
     expect(Problem.parse(res.json()).type).toBe('round_not_found')
     expect(res.headers['set-cookie']).toBeUndefined()
@@ -91,7 +105,12 @@ describe('GET /api/v1/rounds/:id', () => {
 })
 
 describe('POST /api/v1/rounds/:id/actions checks before any write', () => {
-  const act = (a: FastifyInstance, body: unknown, headers: Record<string, string> = {}, id: string = randomUUID()) =>
+  const act = (
+    a: FastifyInstance,
+    body: unknown,
+    headers: Record<string, string> = {},
+    id: string = randomUUID(),
+  ) =>
     a.inject({
       method: 'POST',
       url: `/api/v1/rounds/${id}/actions`,
@@ -105,7 +124,10 @@ describe('POST /api/v1/rounds/:id/actions checks before any write', () => {
     ['SUBMIT without text', { type: 'SUBMIT', position: 0 }],
     ['position out of range', { type: 'SKIP', position: 6 }],
     ['GOTO without target', { type: 'GOTO', position: 0 }],
-    ['client time is not accepted', { type: 'SUBMIT', position: 0, text: 'x', sentAt: '2026-12-09T10:00:00Z' }],
+    [
+      'client time is not accepted',
+      { type: 'SUBMIT', position: 0, text: 'x', sentAt: '2026-12-09T10:00:00Z' },
+    ],
     ['huge text', { type: 'SUBMIT', position: 0, text: 'x'.repeat(1001) }],
   ])('%s → 400 validation_failed', async (_name, body) => {
     const res = await act(await make(), body)
@@ -116,13 +138,19 @@ describe('POST /api/v1/rounds/:id/actions checks before any write', () => {
   it('non-UUID round id or Idempotency-Key → 400', async () => {
     const a = await make()
     expect((await act(a, { type: 'FINISH' }, {}, 'abc')).statusCode).toBe(400)
-    expect((await act(a, { type: 'FINISH' }, { 'idempotency-key': 'retry-1' })).statusCode).toBe(400)
+    expect((await act(a, { type: 'FINISH' }, { 'idempotency-key': 'retry-1' })).statusCode).toBe(
+      400,
+    )
   })
 
   it('CSRF: cross-site → 403, text/plain → 415', async () => {
     const a = await make()
-    expect((await act(a, { type: 'FINISH' }, { 'sec-fetch-site': 'cross-site' })).statusCode).toBe(403)
-    expect((await act(a, { type: 'FINISH' }, { 'content-type': 'text/plain' })).statusCode).toBe(415)
+    expect((await act(a, { type: 'FINISH' }, { 'sec-fetch-site': 'cross-site' })).statusCode).toBe(
+      403,
+    )
+    expect((await act(a, { type: 'FINISH' }, { 'content-type': 'text/plain' })).statusCode).toBe(
+      415,
+    )
   })
 
   it('no session → 404 round_not_found, never a cookie', async () => {
@@ -135,7 +163,8 @@ describe('POST /api/v1/rounds/:id/actions checks before any write', () => {
 
 describe('round leakage fitness (ADR-0010 §8)', () => {
   // Names that would carry the answer key, rankings or provenance. The pre-finish view must never declare them.
-  const FORBIDDEN = /^(answers?|extraAnswers|canonical|aliases?|alias|sources?|url|value|ranking|rankings|methodology|metric|unit|order|verification|provenance)$/i
+  const FORBIDDEN =
+    /^(answers?|extraAnswers|canonical|aliases?|alias|sources?|url|value|ranking|rankings|methodology|metric|unit|order|verification|provenance)$/i
 
   function propertyNames(schema: unknown, out: string[] = []): string[] {
     if (Array.isArray(schema)) {
@@ -155,16 +184,23 @@ describe('round leakage fitness (ADR-0010 §8)', () => {
     expect(names.filter((n) => FORBIDDEN.test(n))).toEqual([])
   })
 
-  it('every round response in the OpenAPI document is RoundView or a Problem', async () => {
-    type Op = { responses: Record<string, { content?: Record<string, { schema?: { $ref?: string } }> }> }
+  it('every round response in the OpenAPI document is RoundView or a Problem, except the reveal', async () => {
+    type Op = {
+      responses: Record<string, { content?: Record<string, { schema?: { $ref?: string } }> }>
+    }
     const doc = JSON.parse(await generateOpenApi()) as { paths: Record<string, Record<string, Op>> }
     const ops = Object.entries(doc.paths).filter(([p]) => p.startsWith('/api/v1/rounds'))
     expect(ops.length).toBeGreaterThanOrEqual(2)
     for (const [path, methods] of ops) {
+      // The reveal (ADR-0010 §8) is the only round response that may carry answers, and only after the end.
+      const allowed =
+        path === '/api/v1/rounds/{id}/results'
+          ? /#\/components\/schemas\/(RoundResults|Problem)$/
+          : /#\/components\/schemas\/(RoundView|Problem)$/
       for (const [method, op] of Object.entries(methods)) {
         for (const [status, res] of Object.entries(op.responses)) {
           for (const media of Object.values(res.content ?? {})) {
-            expect(media.schema?.$ref, `${method} ${path} ${status}`).toMatch(/#\/components\/schemas\/(RoundView|Problem)$/)
+            expect(media.schema?.$ref, `${method} ${path} ${status}`).toMatch(allowed)
           }
         }
       }
@@ -186,7 +222,16 @@ describe('round leakage fitness (ADR-0010 §8)', () => {
       status: 'playing',
       endReason: null,
       current: 0,
-      questions: [{ position: 0, questionId: 'q', prompt: 'p', rankHint: 'h', categoryId: 'c', canonical: 'Alaska' } as RoundView['questions'][number]],
+      questions: [
+        {
+          position: 0,
+          questionId: 'q',
+          prompt: 'p',
+          rankHint: 'h',
+          categoryId: 'c',
+          canonical: 'Alaska',
+        } as RoundView['questions'][number],
+      ],
       slots: [],
       score: 0,
       answers: ['Alaska'],

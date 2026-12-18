@@ -3,7 +3,11 @@ import pg from 'pg'
 import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest'
 import type { Difficulty, Question } from '@t10/domain'
 import { loadCommittedContent } from '../../scripts/loadContent'
-import { ContentImportError, importContent, type ImportInput } from '../../src/modules/content/import'
+import {
+  ContentImportError,
+  importContent,
+  type ImportInput,
+} from '../../src/modules/content/import'
 import type { ScheduleFile } from '../../src/modules/content/scheduleFile'
 import { createDatabase, type Database } from '../../src/platform/db'
 import { runMigrations } from '../../src/platform/migrate'
@@ -20,7 +24,9 @@ function verified(id: string, over: Partial<Question> = {}): Question {
     ...structuredClone(template),
     id,
     verification: { approvalStatus: 'verified', lastVerifiedOn: '2026-12-01', verifiedBy: 'test' },
-    sources: [{ title: 'Source', url: 'https://example.com/source', sourceRetrievedOn: '2026-12-01' }],
+    sources: [
+      { title: 'Source', url: 'https://example.com/source', sourceRetrievedOn: '2026-12-01' },
+    ],
     checklist: { ...template.checklist, answersVerified: true },
     ...over,
   }
@@ -29,7 +35,9 @@ function verified(id: string, over: Partial<Question> = {}): Question {
 const LEVELS: Difficulty[] = ['easy', 'medium', 'hard']
 /** Six verified questions per difficulty, ids `fixture-<difficulty>-<n>`. */
 const bank = () =>
-  LEVELS.flatMap((d) => Array.from({ length: 6 }, (_, i) => verified(`fixture-${d}-${i + 1}`, { difficulty: d })))
+  LEVELS.flatMap((d) =>
+    Array.from({ length: 6 }, (_, i) => verified(`fixture-${d}-${i + 1}`, { difficulty: d })),
+  )
 const refs = (qs: Question[]) => qs.map((q) => ({ id: q.id, contentVersion: q.contentVersion }))
 const of = (qs: Question[], d: Difficulty) => qs.filter((q) => q.difficulty === d)
 const entry = (qs: Question[], prototype = false) => ({
@@ -62,7 +70,9 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
     const admin = new pg.Client({ connectionString: withDb('postgres') })
     await admin.connect()
     name = `content_${randomUUID().replaceAll('-', '')}`
-    await admin.query(`create database ${name} template ${new URL(templateUrl ?? '').pathname.slice(1)}`)
+    await admin.query(
+      `create database ${name} template ${new URL(templateUrl ?? '').pathname.slice(1)}`,
+    )
     await admin.end()
     url = withDb(name)
     database = createDatabase({ url, poolMax: 2 })
@@ -105,21 +115,27 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
   }
 
   describe('import', () => {
-    it('imports the committed seed (18 questions, 30 prototype schedule days skipped)', async () => {
+    it('imports the committed seed (126 questions, 30 prototype schedule days skipped)', async () => {
       expect(Object.keys(committed.schedule.entries)).toHaveLength(30)
       const summary = await run()
       expect(summary).toMatchObject({
         changed: true,
-        categories: { created: 12, updated: 0 },
-        questions: { created: 18, newVersions: 0, editorialUpdated: 0, unchanged: 0 },
+        categories: { created: 13, updated: 0 },
+        questions: { created: 126, newVersions: 0, editorialUpdated: 0, unchanged: 0 },
         schedule: { challengesInserted: 0, daysSkippedPrototype: 30, daysSkippedPast: 0 },
       })
-      expect(await counts()).toMatchObject({ category: 12, question: 18, version: 18, challenge: 0, release: 1 })
-      expect(await count('question_answer where rank <= 10')).toBe(180)
+      expect(await counts()).toMatchObject({
+        category: 13,
+        question: 126,
+        version: 126,
+        challenge: 0,
+        release: 1,
+      })
+      expect(await count('question_answer where rank <= 10')).toBe(1260)
       expect(await count('question_answer')).toBe(
         committed.questions.reduce((n, q) => n + q.answers.length + q.extraAnswers.length, 0),
       )
-      expect(await count('question_answer_alias')).toBeGreaterThanOrEqual(180)
+      expect(await count('question_answer_alias')).toBeGreaterThanOrEqual(1260)
     })
 
     it('is idempotent: the second run is a no-op and writes nothing', async () => {
@@ -127,23 +143,40 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       const before = await counts()
       const second = await run()
       expect(second.changed).toBe(false)
-      expect(second.questions).toEqual({ created: 0, newVersions: 0, editorialUpdated: 0, unchanged: 18 })
+      expect(second.questions).toEqual({
+        created: 0,
+        newVersions: 0,
+        editorialUpdated: 0,
+        unchanged: 126,
+      })
       expect(await counts()).toEqual(before)
     })
 
     it('--dry-run reports the plan and leaves the database untouched', async () => {
       const summary = await run({ dryRun: true })
-      expect(summary).toMatchObject({ dryRun: true, changed: true, questions: { created: 18 } })
-      expect(await counts()).toEqual({ category: 0, question: 0, version: 0, answer: 0, alias: 0, challenge: 0, release: 0 })
+      expect(summary).toMatchObject({ dryRun: true, changed: true, questions: { created: 126 } })
+      expect(await counts()).toEqual({
+        category: 0,
+        question: 0,
+        version: 0,
+        answer: 0,
+        alias: 0,
+        challenge: 0,
+        release: 0,
+      })
     })
 
     it('refuses a changed prompt without a contentVersion bump, and writes nothing', async () => {
       await run()
       const before = await counts()
-      const changed = committed.questions.map((q, i) => (i === 0 ? { ...q, prompt: `${q.prompt} (edited)` } : q))
+      const changed = committed.questions.map((q, i) =>
+        i === 0 ? { ...q, prompt: `${q.prompt} (edited)` } : q,
+      )
       const err = await run({ questions: changed }).catch((e: unknown) => e)
       expect(err).toBeInstanceOf(ContentImportError)
-      expect((err as ContentImportError).problems.join('\n')).toMatch(/changed without bumping contentVersion/)
+      expect((err as ContentImportError).problems.join('\n')).toMatch(
+        /changed without bumping contentVersion/,
+      )
       expect(await counts()).toEqual(before)
     })
 
@@ -155,47 +188,100 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       )
       const summary = await run({ questions: bumped })
       expect(summary.questions).toMatchObject({ newVersions: 1, created: 0 })
-      const rows = (await client.query('select content_version from question_version where question_id = $1 order by 1', [first.id])).rows
+      const rows = (
+        await client.query(
+          'select content_version from question_version where question_id = $1 order by 1',
+          [first.id],
+        )
+      ).rows
       expect(rows.map((r: { content_version: number }) => r.content_version)).toEqual([1, 2])
-      const current = await client.query('select current_version from question where id = $1', [first.id])
+      const current = await client.query('select current_version from question where id = $1', [
+        first.id,
+      ])
       expect(current.rows[0]).toEqual({ current_version: 2 })
-      await expect(run({ questions: committed.questions })).rejects.toThrow(/older than the published 2/)
+      await expect(run({ questions: committed.questions })).rejects.toThrow(
+        /older than the published 2/,
+      )
     })
 
     it('updates editorial fields without a version bump', async () => {
       await run()
-      const edited = committed.questions.map((q, i) => (i === 0 ? { ...q, explanation: 'New explanation' } : q))
+      const edited = committed.questions.map((q, i) =>
+        i === 0 ? { ...q, explanation: 'New explanation' } : q,
+      )
       const summary = await run({ questions: edited })
-      expect(summary.questions).toMatchObject({ editorialUpdated: 1, newVersions: 0, unchanged: 17 })
-      const row = await client.query('select explanation, current_version from question where id = $1', [(committed.questions[0] as Question).id])
+      expect(summary.questions).toMatchObject({
+        editorialUpdated: 1,
+        newVersions: 0,
+        // Every other question in the committed bank is unchanged (the bank grows; do not hard-code its size).
+        unchanged: committed.questions.length - 1,
+      })
+      const row = await client.query(
+        'select explanation, current_version from question where id = $1',
+        [(committed.questions[0] as Question).id],
+      )
       expect(row.rows[0]).toEqual({ explanation: 'New explanation', current_version: 1 })
     })
 
     it.each([
-      ['difficulty', (q: Question): Question => ({ ...q, difficulty: q.difficulty === 'hard' ? 'easy' : 'hard' })],
-      ['categoryId', (q: Question): Question => ({ ...q, categoryId: (committed.categories.find((c) => c.id !== q.categoryId) as { id: string }).id })],
-      ['contentType', (q: Question): Question => ({ ...q, contentType: q.contentType === 'objective' ? 'data-dependent' : 'objective' })],
-    ])('refuses a changed %s without a contentVersion bump, and writes nothing', async (field, change) => {
-      await run()
-      const before = await counts()
-      const changed = committed.questions.map((q, i) => (i === 0 ? change(q) : q))
-      const err = await run({ questions: changed }).catch((e: unknown) => e)
-      expect(err).toBeInstanceOf(ContentImportError)
-      expect((err as ContentImportError).problems.join('\n')).toMatch(new RegExp(`${field} changed without bumping contentVersion`))
-      expect(await counts()).toEqual(before)
-    })
+      [
+        'difficulty',
+        (q: Question): Question => ({
+          ...q,
+          difficulty: q.difficulty === 'hard' ? 'easy' : 'hard',
+        }),
+      ],
+      [
+        'categoryId',
+        (q: Question): Question => ({
+          ...q,
+          categoryId: (committed.categories.find((c) => c.id !== q.categoryId) as { id: string })
+            .id,
+        }),
+      ],
+      [
+        'contentType',
+        (q: Question): Question => ({
+          ...q,
+          contentType: q.contentType === 'objective' ? 'data-dependent' : 'objective',
+        }),
+      ],
+    ])(
+      'refuses a changed %s without a contentVersion bump, and writes nothing',
+      async (field, change) => {
+        await run()
+        const before = await counts()
+        const changed = committed.questions.map((q, i) => (i === 0 ? change(q) : q))
+        const err = await run({ questions: changed }).catch((e: unknown) => e)
+        expect(err).toBeInstanceOf(ContentImportError)
+        expect((err as ContentImportError).problems.join('\n')).toMatch(
+          new RegExp(`${field} changed without bumping contentVersion`),
+        )
+        expect(await counts()).toEqual(before)
+      },
+    )
 
     it('refuses a changed difficulty even with a bump (identity is immutable)', async () => {
       await run()
       const changed = committed.questions.map((q, i) =>
-        i === 0 ? { ...q, difficulty: q.difficulty === 'hard' ? ('easy' as const) : ('hard' as const), contentVersion: 2 } : q,
+        i === 0
+          ? {
+              ...q,
+              difficulty: q.difficulty === 'hard' ? ('easy' as const) : ('hard' as const),
+              contentVersion: 2,
+            }
+          : q,
       )
-      await expect(run({ questions: changed })).rejects.toThrow(/difficulty changed on a version bump/)
+      await expect(run({ questions: changed })).rejects.toThrow(
+        /difficulty changed on a version bump/,
+      )
     })
 
     it('refuses to drop a question that is missing from the seed', async () => {
       await run()
-      await expect(run({ questions: committed.questions.slice(1) })).rejects.toThrow(/missing from the seed/)
+      await expect(run({ questions: committed.questions.slice(1) })).rejects.toThrow(
+        /missing from the seed/,
+      )
     })
   })
 
@@ -219,7 +305,10 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       await run()
       const id = (committed.questions[0] as Question).id
       await expect(
-        client.query("insert into question_answer (question_id, content_version, rank, canonical) values ($1, 1, 11, 'late')", [id]),
+        client.query(
+          "insert into question_answer (question_id, content_version, rank, canonical) values ($1, 1, 11, 'late')",
+          [id],
+        ),
       ).rejects.toThrow(/published question_version/)
     })
 
@@ -253,10 +342,15 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       const id = (committed.questions[0] as Question).id
       await client.query('begin')
       try {
-        await client.query('create temp table question_version (question_id text, content_version int, created_at timestamptz)')
+        await client.query(
+          'create temp table question_version (question_id text, content_version int, created_at timestamptz)',
+        )
         await client.query('insert into pg_temp.question_version values ($1, 1, now())', [id])
         await expect(
-          client.query("insert into question_answer (question_id, content_version, rank, canonical) values ($1, 1, 11, 'late')", [id]),
+          client.query(
+            "insert into question_answer (question_id, content_version, rank, canonical) values ($1, 1, 11, 'late')",
+            [id],
+          ),
         ).rejects.toThrow(/cannot add rows to published question_version/)
       } finally {
         await client.query('rollback')
@@ -281,12 +375,17 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
         await c.connect()
         try {
           for (const role of ['t10_app', 't10_content']) {
-            const res = await c.query('select has_database_privilege($1, current_database(), $2) as allowed', [role, 'TEMP'])
+            const res = await c.query(
+              'select has_database_privilege($1, current_database(), $2) as allowed',
+              [role, 'TEMP'],
+            )
             expect(res.rows[0], role).toEqual({ allowed: false })
             await c.query('begin')
             try {
               await c.query(`set local role ${role}`)
-              await expect(c.query('create temp table t (a int)')).rejects.toThrow(/permission denied to create temporary tables/)
+              await expect(c.query('create temp table t (a int)')).rejects.toThrow(
+                /permission denied to create temporary tables/,
+              )
             } finally {
               await c.query('rollback')
             }
@@ -302,22 +401,32 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
   })
 
   describe('question identity columns', () => {
-    it.each(['difficulty', 'category_id', 'content_type'])('t10_content cannot update %s', async (column) => {
-      await run()
-      const value = column === 'category_id' ? "'" + (committed.categories[1] as { id: string }).id + "'" : "'hard'"
-      await expect(attempt('t10_content', `update question set ${column} = ${value}`)).rejects.toThrow(/permission denied/)
-    })
+    it.each(['difficulty', 'category_id', 'content_type'])(
+      't10_content cannot update %s',
+      async (column) => {
+        await run()
+        const value =
+          column === 'category_id'
+            ? "'" + (committed.categories[1] as { id: string }).id + "'"
+            : "'hard'"
+        await expect(
+          attempt('t10_content', `update question set ${column} = ${value}`),
+        ).rejects.toThrow(/permission denied/)
+      },
+    )
 
     it('t10_content can still update editorial columns', async () => {
       await run()
       const res = await attempt('t10_content', "update question set explanation = 'x'")
-      expect(res.rowCount).toBe(18)
+      expect(res.rowCount).toBe(126)
     })
   })
 
   describe('ten ranked answers', () => {
     async function insertVersion(id: string, ranks: number[], opts: { aliases?: boolean } = {}) {
-      await client.query("insert into category (id, label, sort_order) values ('c', 'C', 0) on conflict do nothing")
+      await client.query(
+        "insert into category (id, label, sort_order) values ('c', 'C', 0) on conflict do nothing",
+      )
       await client.query('begin')
       try {
         await client.query(
@@ -331,7 +440,10 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
           [id],
         )
         for (const rank of ranks) {
-          await client.query("insert into question_answer (question_id, content_version, rank, canonical) values ($1, 1, $2, $3)", [id, rank, `a${rank}`])
+          await client.query(
+            'insert into question_answer (question_id, content_version, rank, canonical) values ($1, 1, $2, $3)',
+            [id, rank, `a${rank}`],
+          )
           if (opts.aliases !== false) {
             await client.query(
               'insert into question_answer_alias (question_id, content_version, normalized, rank, term, is_canonical) values ($1, 1, $2, $3, $2, true)',
@@ -361,7 +473,9 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
     })
 
     it('rejects an answer without a canonical alias row', async () => {
-      await expect(insertVersion('bad', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], { aliases: false })).rejects.toThrow(/canonical alias/)
+      await expect(
+        insertVersion('bad', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], { aliases: false }),
+      ).rejects.toThrow(/canonical alias/)
     })
 
     it('rejects a duplicate rank per version', async () => {
@@ -380,32 +494,52 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
         '2026-12-21': entry(qs, true),
       })
       const summary = await run({ questions: qs, schedule })
-      expect(summary.schedule).toEqual({ challengesInserted: 3, challengesExisting: 0, daysSkippedPrototype: 1, daysSkippedPast: 1 })
+      expect(summary.schedule).toEqual({
+        challengesInserted: 3,
+        challengesExisting: 0,
+        daysSkippedPrototype: 1,
+        daysSkippedPast: 1,
+      })
       expect(await count('daily_challenge')).toBe(3)
       expect(await count('daily_challenge_question')).toBe(18)
-      const pinned = await client.query('select question_id, content_version from daily_challenge_question where daily_date = $1 and difficulty = $2 order by position', [FUTURE, 'easy'])
-      expect(pinned.rows.map((r: { question_id: string }) => r.question_id)).toEqual(easy.map((q) => q.id))
+      const pinned = await client.query(
+        'select question_id, content_version from daily_challenge_question where daily_date = $1 and difficulty = $2 order by position',
+        [FUTURE, 'easy'],
+      )
+      expect(pinned.rows.map((r: { question_id: string }) => r.question_id)).toEqual(
+        easy.map((q) => q.id),
+      )
     })
 
     it('is a no-op when re-imported and refuses to change a published day', async () => {
       const schedule = scheduleOf({ [FUTURE]: entry(qs) })
       await run({ questions: qs, schedule })
       const again = await run({ questions: qs, schedule })
-      expect(again).toMatchObject({ changed: false, schedule: { challengesInserted: 0, challengesExisting: 3 } })
+      expect(again).toMatchObject({
+        changed: false,
+        schedule: { challengesInserted: 0, challengesExisting: 3 },
+      })
 
       const reordered = scheduleOf({ [FUTURE]: { ...entry(qs), easy: refs([...easy].reverse()) } })
       await expect(run({ questions: qs, schedule: reordered })).rejects.toThrow(/append-only/)
     })
 
     it('refuses to schedule a question that is not verified', async () => {
-      const drafts = [{ ...easy[0], verification: { approvalStatus: 'draft', lastVerifiedOn: null } } as Question, ...qs.slice(1)]
-      await expect(run({ questions: drafts, schedule: scheduleOf({ [FUTURE]: entry(qs) }) })).rejects.toThrow(/only verified/)
+      const drafts = [
+        { ...easy[0], verification: { approvalStatus: 'draft', lastVerifiedOn: null } } as Question,
+        ...qs.slice(1),
+      ]
+      await expect(
+        run({ questions: drafts, schedule: scheduleOf({ [FUTURE]: entry(qs) }) }),
+      ).rejects.toThrow(/only verified/)
     })
 
     it('refuses an entry that pins an unknown version', async () => {
       const pinned = entry(qs)
       pinned.easy = pinned.easy.map((r, i) => (i === 0 ? { ...r, contentVersion: 9 } : r))
-      await expect(run({ questions: qs, schedule: scheduleOf({ [FUTURE]: pinned }) })).rejects.toThrow(/unknown fixture-easy-1@9/)
+      await expect(
+        run({ questions: qs, schedule: scheduleOf({ [FUTURE]: pinned }) }),
+      ).rejects.toThrow(/unknown fixture-easy-1@9/)
     })
 
     it('makes published schedule rows append-only for every role', async () => {
@@ -419,7 +553,9 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
         'truncate daily_challenge cascade',
       ]) {
         await expect(attempt(null, sql), sql).rejects.toThrow(/insert-only/)
-        await expect(attempt('t10_content', sql), sql).rejects.toThrow(/insert-only|permission denied/)
+        await expect(attempt('t10_content', sql), sql).rejects.toThrow(
+          /insert-only|permission denied/,
+        )
         await expect(attempt('t10_app', sql), sql).rejects.toThrow(/permission denied/)
       }
     })
@@ -427,9 +563,9 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
     it('refuses to pin a question of a different difficulty', async () => {
       const mismatched = entry(qs)
       mismatched.easy = refs([...of(qs, 'medium').slice(0, 1), ...easy.slice(1)])
-      await expect(run({ questions: qs, schedule: scheduleOf({ [FUTURE]: mismatched }) })).rejects.toThrow(
-        /fixture-medium-1 is medium, a easy challenge pins only easy questions/,
-      )
+      await expect(
+        run({ questions: qs, schedule: scheduleOf({ [FUTURE]: mismatched }) }),
+      ).rejects.toThrow(/fixture-medium-1 is medium, a easy challenge pins only easy questions/)
       expect(await count('daily_challenge')).toBe(0)
     })
 
@@ -437,7 +573,9 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       await run({ questions: qs, schedule: scheduleOf({}) })
       await client.query('begin')
       try {
-        await client.query("insert into daily_challenge (daily_date, difficulty) values ('2027-01-01', 'easy')")
+        await client.query(
+          "insert into daily_challenge (daily_date, difficulty) values ('2027-01-01', 'easy')",
+        )
         await expect(
           client.query(
             "insert into daily_challenge_question (daily_date, difficulty, position, question_id, content_version) values ('2027-01-01', 'easy', 0, 'fixture-hard-1', 1)",
@@ -459,7 +597,9 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
 
       await client.query('begin')
       try {
-        await client.query("insert into daily_challenge (daily_date, difficulty) values ('2027-01-01', 'easy')")
+        await client.query(
+          "insert into daily_challenge (daily_date, difficulty) values ('2027-01-01', 'easy')",
+        )
         await client.query(
           "insert into daily_challenge_question (daily_date, difficulty, position, question_id, content_version) values ('2027-01-01', 'easy', 0, 'fixture-easy-1', 1)",
         )

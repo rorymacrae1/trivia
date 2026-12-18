@@ -49,7 +49,11 @@ export interface Identity {
   /** Revokes the current session, if any, and clears the cookie. */
   logout(request: FastifyRequest, reply: FastifyReply): Promise<void>
   /** A write: creates a guest when there is no session (ADR-0009 §1). */
-  updateProfile(request: FastifyRequest, reply: FastifyReply, update: ProfileUpdateRequest): Promise<MeResponse>
+  updateProfile(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    update: ProfileUpdateRequest,
+  ): Promise<MeResponse>
   /** Every player-owned row, from one snapshot. */
   exportData(playerId: string): Promise<PlayerExport>
   /** Hard-deletes the current player (cascading to every owned row) and clears the cookie. Idempotent. */
@@ -64,7 +68,10 @@ const isUniqueViolation = (err: unknown): boolean =>
 // The session cookie is the only cookie, so the last decision (clear, then a new guest) replaces earlier ones.
 function setSessionCookie(reply: FastifyReply, token: string): void {
   reply.removeHeader('set-cookie')
-  reply.header('set-cookie', hostCookie(SESSION_COOKIE, token, { maxAgeSeconds: SESSION_IDLE_MS / 1000 }))
+  reply.header(
+    'set-cookie',
+    hostCookie(SESSION_COOKIE, token, { maxAgeSeconds: SESSION_IDLE_MS / 1000 }),
+  )
 }
 
 function clearSessionCookie(reply: FastifyReply): void {
@@ -87,7 +94,10 @@ export function createIdentity({
     return database.db
   }
 
-  async function lookup(request: FastifyRequest, reply: FastifyReply): Promise<SessionContext | null> {
+  async function lookup(
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<SessionContext | null> {
     const token = readCookie(request.headers.cookie, SESSION_COOKIE)
     if (token === undefined) return null
     if (!isWellFormedToken(token)) {
@@ -96,7 +106,11 @@ export function createIdentity({
     }
     const now = new Date(clock.now())
     const [row] = await db()
-      .select({ id: playerSession.id, playerId: playerSession.playerId, lastUsedAt: playerSession.lastUsedAt })
+      .select({
+        id: playerSession.id,
+        playerId: playerSession.playerId,
+        lastUsedAt: playerSession.lastUsedAt,
+      })
       .from(playerSession)
       .where(
         and(
@@ -125,7 +139,10 @@ export function createIdentity({
     return { playerId: row.playerId, sessionId: row.id }
   }
 
-  function currentSession(request: FastifyRequest, reply: FastifyReply): Promise<SessionContext | null> {
+  function currentSession(
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<SessionContext | null> {
     let pending = resolved.get(request)
     if (!pending) {
       pending = lookup(request, reply)
@@ -142,7 +159,9 @@ export function createIdentity({
       const token = newSessionToken()
       try {
         await db().transaction(async (tx) => {
-          await tx.insert(player).values({ id: playerId, kind: 'guest', createdAt: now, lastSeenAt: now })
+          await tx
+            .insert(player)
+            .values({ id: playerId, kind: 'guest', createdAt: now, lastSeenAt: now })
           await tx.insert(playerProfile).values({
             playerId,
             username: generateUsername(),
@@ -168,7 +187,10 @@ export function createIdentity({
     }
   }
 
-  async function ensurePlayer(request: FastifyRequest, reply: FastifyReply): Promise<SessionContext> {
+  async function ensurePlayer(
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<SessionContext> {
     const existing = await currentSession(request, reply)
     if (existing) return existing
     await guestCreateLimit(request)
@@ -207,7 +229,12 @@ export function createIdentity({
       await db()
         .update(playerSession)
         .set({ revokedAt: new Date(clock.now()) })
-        .where(and(eq(playerSession.tokenHash, hashSessionToken(pepper, token)), isNull(playerSession.revokedAt)))
+        .where(
+          and(
+            eq(playerSession.tokenHash, hashSessionToken(pepper, token)),
+            isNull(playerSession.revokedAt),
+          ),
+        )
     }
     resolved.set(request, Promise.resolve(null))
     clearSessionCookie(reply)
@@ -220,7 +247,12 @@ export function createIdentity({
   ): Promise<MeResponse> {
     // Checked before ensurePlayer, so a refused name never creates a guest.
     if (update.username !== undefined && isUsernameDisallowed(update.username)) {
-      throw new ProblemError(422, 'username_not_allowed', 'Username not allowed', 'Choose a different username.')
+      throw new ProblemError(
+        422,
+        'username_not_allowed',
+        'Username not allowed',
+        'Choose a different username.',
+      )
     }
     const session = await ensurePlayer(request, reply)
     await profileUpdateLimit(request, `player:${session.playerId}`)
@@ -237,7 +269,12 @@ export function createIdentity({
       if (updated.length === 0) throw new ProblemError(404, 'player_not_found', 'Player not found')
     } catch (err) {
       if (isUniqueViolation(err)) {
-        throw new ProblemError(409, 'username_taken', 'Username taken', 'Choose a different username.')
+        throw new ProblemError(
+          409,
+          'username_taken',
+          'Username taken',
+          'Choose a different username.',
+        )
       }
       throw err
     }
@@ -250,12 +287,18 @@ export function createIdentity({
     const tables = await db().transaction(
       async (tx) => {
         const entries = []
-        for (const owned of playerData) entries.push([owned.name, await owned.rows(tx, playerId)] as const)
+        for (const owned of playerData)
+          entries.push([owned.name, await owned.rows(tx, playerId)] as const)
         return Object.fromEntries(entries)
       },
       { isolationLevel: 'repeatable read', accessMode: 'read only' },
     )
-    return { format: 't10-export-v1', exportedAt: new Date(clock.now()).toISOString(), playerId, tables }
+    return {
+      format: 't10-export-v1',
+      exportedAt: new Date(clock.now()).toISOString(),
+      playerId,
+      tables,
+    }
   }
 
   async function deletePlayer(request: FastifyRequest, reply: FastifyReply): Promise<void> {

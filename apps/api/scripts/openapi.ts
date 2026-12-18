@@ -7,7 +7,9 @@ const generated = await generateOpenApi()
 if (check) {
   const committed = await readFile(OPENAPI_PATH, 'utf8').catch(() => '')
   if (committed !== generated) {
-    console.error(`OpenAPI drift: ${OPENAPI_PATH} is out of date. Run \`npm run openapi:generate\` and commit the result.`)
+    console.error(
+      `OpenAPI drift: ${OPENAPI_PATH} is out of date. Run \`npm run openapi:generate\` and commit the result.`,
+    )
     process.exit(1)
   }
   console.log('OpenAPI contract is up to date.')

@@ -140,7 +140,9 @@ test.describe('axe', () => {
     await scan(page, 'gameplay')
     await input(page).fill('zzzz nothing')
     await page.getByRole('button', { name: 'Lock in' }).click()
-    await expect(page.getByText('Not in the Top 10 · 0')).toBeVisible()
+    const continueButton = page.getByRole('button', { name: 'Continue', exact: true })
+    await continueButton.waitFor({ state: 'visible' })
+    await continueButton.click()
     await scan(page, 'gameplay with feedback')
     await page.clock.runFor(90_000)
     await expect(page.getByRole('heading', { name: "Time's up." })).toBeVisible()
@@ -181,6 +183,12 @@ test.describe('axe', () => {
     for (let i = 0; i < 6; i++) {
       await page.keyboard.type('zzzz')
       await page.keyboard.press('Enter')
+
+      const continueButton = page.getByRole('button', { name: 'Continue', exact: true })
+      await continueButton.waitFor({ state: 'visible' })
+      await continueButton.focus()
+      await page.keyboard.press('Enter')
+
       if (i < 5) {
         await expect(page.getByText(`Question ${i + 2} of 6`, { exact: true })).toBeVisible()
         await expect(input(page)).toBeFocused()

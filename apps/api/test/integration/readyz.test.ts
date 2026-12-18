@@ -34,7 +34,10 @@ describe.skipIf(databaseUrl === null)('readiness against Testcontainers Postgres
     await admin.query(`create database ${name}`)
     const url = new URL(databaseUrl ?? '')
     url.pathname = `/${name}`
-    const fresh = await buildApp({ config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: url.toString() }), logger: false })
+    const fresh = await buildApp({
+      config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: url.toString() }),
+      logger: false,
+    })
     try {
       const res = await fresh.inject({ method: 'GET', url: '/readyz' })
       expect(res.statusCode).toBe(503)
@@ -69,7 +72,10 @@ describe.skipIf(databaseUrl === null)('readiness against Testcontainers Postgres
       url.username = role
       url.password = 'it-only'
       appUrl = url.toString()
-      leastPrivilege = await buildApp({ config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: appUrl }), logger: false })
+      leastPrivilege = await buildApp({
+        config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: appUrl }),
+        logger: false,
+      })
     })
     afterAll(async () => {
       await leastPrivilege.close()

@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { mulberry32, selectUnlimited, unlimitedPool, type UnlimitedCandidate } from '@t10/domain'
 
-const c = (id: string, categoryId: string, difficulty: UnlimitedCandidate['difficulty']): UnlimitedCandidate => ({
+const c = (
+  id: string,
+  categoryId: string,
+  difficulty: UnlimitedCandidate['difficulty'],
+): UnlimitedCandidate => ({
   id,
   categoryId,
   difficulty,
@@ -48,6 +52,14 @@ describe('selectUnlimited', () => {
   })
 
   it('returns fewer than count when the pool is small', () => {
-    expect(selectUnlimited(bank, { categories: ['film'], difficulty: 'mixed' }, new Set(), 6, mulberry32(1))).toHaveLength(2)
+    expect(
+      selectUnlimited(
+        bank,
+        { categories: ['film'], difficulty: 'mixed' },
+        new Set(),
+        6,
+        mulberry32(1),
+      ),
+    ).toHaveLength(2)
   })
 })

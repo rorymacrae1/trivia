@@ -25,8 +25,17 @@ function toJson(value: unknown): unknown {
 }
 
 /** A table owned through a column equal to the player id. `omit` lists SQL columns never exported (credentials). */
-export function ownedBy<T extends PgTable>(table: T, column: Column, options: { omit?: string[] } = {}): PlayerOwnedTable {
-  return owned(table, options, (db, playerId) => db.select().from(table as PgTable).where(eq(column, playerId)))
+export function ownedBy<T extends PgTable>(
+  table: T,
+  column: Column,
+  options: { omit?: string[] } = {},
+): PlayerOwnedTable {
+  return owned(table, options, (db, playerId) =>
+    db
+      .select()
+      .from(table as PgTable)
+      .where(eq(column, playerId)),
+  )
 }
 
 /** A table owned through a parent row: `column` references `parent.key`, and `parent.owner` is the player id. */
@@ -40,7 +49,12 @@ export function ownedVia<T extends PgTable>(
     db
       .select()
       .from(table as PgTable)
-      .where(inArray(column, db.select({ key: parent.key }).from(parent.table).where(eq(parent.owner, playerId)))),
+      .where(
+        inArray(
+          column,
+          db.select({ key: parent.key }).from(parent.table).where(eq(parent.owner, playerId)),
+        ),
+      ),
   )
 }
 
@@ -52,7 +66,8 @@ function owned(
   const omit = new Set(options.omit ?? [])
   const all = Object.entries(getTableColumns(table) as Record<string, Column>)
   for (const name of omit) {
-    if (!all.some(([, c]) => c.name === name)) throw new Error(`${getTableName(table)} has no column ${name} to omit`)
+    if (!all.some(([, c]) => c.name === name))
+      throw new Error(`${getTableName(table)} has no column ${name} to omit`)
   }
   const columns = all.filter(([, c]) => !omit.has(c.name))
   return {

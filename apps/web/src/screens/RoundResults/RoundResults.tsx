@@ -143,7 +143,8 @@ export function RoundResults() {
           const q = byId.get(rec.questionId)
           if (!q) return null
           const out = outcome(rec)
-          const mineRank = rec.result.kind === 'ranked' ? rec.result.rank : null
+          const mineRank =
+            rec.result.kind === 'ranked' || rec.result.kind === 'extra' ? rec.result.rank : null
           const unit = q.ranking.unit
           return (
             <li key={rec.questionId}>
@@ -163,7 +164,7 @@ export function RoundResults() {
                     <span className={styles.label}>Result:</span> {out.long}
                   </p>
                   <h2 className={styles.reveal}>The Top 10</h2>
-                  <ol className={styles.top10}>
+                  <ol className={styles.top10} aria-label="Top 10 rankings">
                     {q.answers
                       .toSorted((a, b) => a.rank - b.rank)
                       .map((a) => {
@@ -180,6 +181,28 @@ export function RoundResults() {
                         )
                       })}
                   </ol>
+                  {q.extraAnswers.length > 0 ? (
+                    <>
+                      <h3 className={styles.reveal}>Just missed the Top 10</h3>
+                      <ol className={styles.reserve} aria-label="Reserve answers">
+                        {q.extraAnswers
+                          .toSorted((a, b) => a.rank - b.rank)
+                          .map((a) => {
+                            const mine = rec.result.kind === 'extra' && mineRank === a.rank
+                            return (
+                              <li key={a.rank} className={mine ? styles.mine : undefined}>
+                                <RankBadge rank={a.rank} highlight={mine} />
+                                <span className={styles.name}>{a.canonical}</span>
+                                <span className={styles.value}>
+                                  {a.value ?? ''}
+                                  {a.value && unit && !a.value.includes(unit) ? ` ${unit}` : ''}
+                                </span>
+                              </li>
+                            )
+                          })}
+                      </ol>
+                    </>
+                  ) : null}
                   {q.explanation ? (
                     <>
                       <h3 className={styles.reveal}>Worth knowing</h3>

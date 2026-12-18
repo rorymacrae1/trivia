@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
-import { MeResponse, Problem, RoundView } from '@t10/contracts'
+import { MeResponse, Problem, RoundResults, RoundView } from '@t10/contracts'
 import {
   createRound,
   mulberry32,
@@ -37,7 +37,11 @@ const extra = template.extraAnswers[0]
 const SECRETS = [
   ...new Set(
     BANK.flatMap((q) => [
-      ...[...q.answers, ...q.extraAnswers].flatMap((a) => [a.canonical, ...a.aliases.filter((x) => x.length >= 4), a.value ?? '']),
+      ...[...q.answers, ...q.extraAnswers].flatMap((a) => [
+        a.canonical,
+        ...a.aliases.filter((x) => x.length >= 4),
+        a.value ?? '',
+      ]),
       ...q.sources.map((s) => s.url),
       q.ranking.methodology,
       q.ranking.metric,
@@ -69,7 +73,9 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
     role = `t10_app_ac_${suffix.slice(0, 12)}`
     const admin = new pg.Client({ connectionString: withDb('postgres').toString() })
     await admin.connect()
-    await admin.query(`create database ${dbName} template ${new URL(templateUrl ?? '').pathname.slice(1)}`)
+    await admin.query(
+      `create database ${dbName} template ${new URL(templateUrl ?? '').pathname.slice(1)}`,
+    )
     await admin.query(`create role ${role} login password 'it-only' in role t10_app`)
     await admin.end()
     const ownerUrl = withDb(dbName)
@@ -102,7 +108,14 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
 
   async function make(env: Record<string, string> = {}): Promise<FastifyInstance> {
     const app = await buildApp({
-      config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: appUrl, SESSION_TOKEN_PEPPER: PEPPER, ...env }),
+      config: loadConfig({
+        NODE_ENV: 'test',
+        DATABASE_URL: appUrl,
+        SESSION_TOKEN_PEPPER: PEPPER,
+        // The sweeper is driven by the tests through app.rounds.sweep(), never by a timer.
+        ROUND_SWEEP_INTERVAL_MS: '0',
+        ...env,
+      }),
       clock: { now: () => now },
       logger: false,
     })
@@ -111,7 +124,13 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
   }
 
   const cookies = (token?: string) => (token ? { cookies: { [SESSION_COOKIE]: token } } : {})
-  const post = (app: FastifyInstance, url: string, body: Body, token?: string, key: string = randomUUID()) =>
+  const post = (
+    app: FastifyInstance,
+    url: string,
+    body: Body,
+    token?: string,
+    key: string = randomUUID(),
+  ) =>
     app.inject({
       method: 'POST',
       url,
@@ -125,22 +144,40 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
     app.inject({ method: 'GET', url: `/api/v1/rounds/${id}`, ...cookies(token) })
 
   async function guest(app: FastifyInstance): Promise<{ playerId: string; token: string }> {
-    const res = await app.inject({ method: 'PATCH', url: '/api/v1/me/profile', headers: JSON_SAME_ORIGIN, payload: JSON.stringify({ avatarId: 'default' }) })
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/api/v1/me/profile',
+      headers: JSON_SAME_ORIGIN,
+      payload: JSON.stringify({ avatarId: 'default' }),
+    })
     expect(res.statusCode).toBe(200)
-    const token = /^__Host-t10_sid=([A-Za-z0-9_-]{43});/.exec(String(res.headers['set-cookie']))?.[1] ?? ''
+    const token =
+      /^__Host-t10_sid=([A-Za-z0-9_-]{43});/.exec(String(res.headers['set-cookie']))?.[1] ?? ''
     return { playerId: MeResponse.parse(res.json()).playerId, token }
   }
 
-  async function startRound(app: FastifyInstance, token: string, body: Body = { mode: 'daily', difficulty: 'easy' }): Promise<RoundView> {
+  async function startRound(
+    app: FastifyInstance,
+    token: string,
+    body: Body = { mode: 'daily', difficulty: 'easy' },
+  ): Promise<RoundView> {
     const res = await post(app, '/api/v1/rounds', body, token)
     expect(res.statusCode).toBe(201)
     return RoundView.parse(res.json())
   }
 
-  const unlimitedEasy = { mode: 'unlimited', difficulty: 'easy', categories: [MAIN], relaxed: false }
+  const unlimitedEasy = {
+    mode: 'unlimited',
+    difficulty: 'easy',
+    categories: [MAIN],
+    relaxed: false,
+  }
 
   async function count(table: string, where = 'true', params: unknown[] = []): Promise<number> {
-    const { rows } = await owner.query<{ n: number }>(`select count(*)::int as n from ${table} where ${where}`, params)
+    const { rows } = await owner.query<{ n: number }>(
+      `select count(*)::int as n from ${table} where ${where}`,
+      params,
+    )
     return rows[0]?.n ?? -1
   }
 
@@ -149,8 +186,11 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
 
   /** Allows only the player's own matched canonicals (and strings inside them, such as an alias "Cali"). */
   function expectNoLeak(body: string, view: RoundView | undefined) {
-    const own = (view?.slots ?? []).flatMap((s) => (s.feedback?.kind === 'ranked' ? [s.feedback.matched] : []))
-    for (const s of SECRETS) if (!own.some((o) => o.includes(s))) expect(body, `leaked ${s}`).not.toContain(s)
+    const own = (view?.slots ?? []).flatMap((s) =>
+      s.feedback?.kind === 'ranked' ? [s.feedback.matched] : [],
+    )
+    for (const s of SECRETS)
+      if (!own.some((o) => o.includes(s))) expect(body, `leaked ${s}`).not.toContain(s)
   }
 
   describe('a full round through the API', () => {
@@ -170,8 +210,18 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       }
 
       let view = await step({ type: 'SUBMIT', position: 0, text: `  ${rank(3)}  ` })
-      expect(view.slots[0]).toEqual({ position: 0, status: 'answered', skips: 0, feedback: { kind: 'ranked', rank: 3, matched: rank(3), points: 3 } })
-      expect(view).toMatchObject({ current: 1, score: 3, status: 'playing', serverNow: new Date(now).toISOString() })
+      expect(view.slots[0]).toEqual({
+        position: 0,
+        status: 'answered',
+        skips: 0,
+        feedback: { kind: 'ranked', rank: 3, matched: rank(3), points: 3 },
+      })
+      expect(view).toMatchObject({
+        current: 1,
+        score: 3,
+        status: 'playing',
+        serverNow: new Date(now).toISOString(),
+      })
 
       view = await step({ type: 'SKIP', position: 1 })
       expect(view.current).toBe(2)
@@ -213,10 +263,33 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const after = await step({ type: 'SUBMIT', position: view.current, text: rank(2) }, 409)
       expect(after.score).toBe(view.score)
 
-      const { rows } = await owner.query(`select status, end_reason, finished_at, score, leaderboard_eligible from round where id = $1`, [id])
-      expect(rows[0]).toEqual({ status: 'finished', end_reason: 'completed', finished_at: new Date(finishedAt), score: view.score, leaderboard_eligible: true })
-      const outcomes = await owner.query<{ outcome: string }>(`select outcome from round_action where round_id = $1 order by id`, [id])
-      expect(outcomes.rows.map((r) => r.outcome)).toEqual(['applied', 'applied', 'applied', 'noop', 'applied', 'applied', 'applied', 'applied', 'applied', 'noop'])
+      const { rows } = await owner.query(
+        `select status, end_reason, finished_at, score, leaderboard_eligible from round where id = $1`,
+        [id],
+      )
+      expect(rows[0]).toEqual({
+        status: 'finished',
+        end_reason: 'completed',
+        finished_at: new Date(finishedAt),
+        score: view.score,
+        leaderboard_eligible: true,
+      })
+      const outcomes = await owner.query<{ outcome: string }>(
+        `select outcome from round_action where round_id = $1 order by id`,
+        [id],
+      )
+      expect(outcomes.rows.map((r) => r.outcome)).toEqual([
+        'applied',
+        'applied',
+        'applied',
+        'noop',
+        'applied',
+        'applied',
+        'applied',
+        'applied',
+        'applied',
+        'noop',
+      ])
       expect(await count('round_answer', `round_id = $1 and status = 'answered'`, [id])).toBe(6)
     })
 
@@ -225,12 +298,19 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const { token } = await guest(app)
       const v = await startRound(app, token, { ...unlimitedEasy, relaxed: true })
       now = T0 + 3 * 86_400_000
-      expect(viewOf(await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(4) }, token)).score).toBe(4)
+      expect(
+        viewOf(await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(4) }, token))
+          .score,
+      ).toBe(4)
       // EXPIRE never applies without a deadline.
-      expect(viewOf(await act(app, v.roundId, { type: 'EXPIRE', position: 1 }, token)).status).toBe('playing')
+      expect(viewOf(await act(app, v.roundId, { type: 'EXPIRE', position: 1 }, token)).status).toBe(
+        'playing',
+      )
       const done = viewOf(await act(app, v.roundId, { type: 'FINISH' }, token))
       expect(done).toMatchObject({ status: 'finished', endReason: 'ended', score: 4 })
-      const { rows } = await owner.query(`select leaderboard_eligible from round where id = $1`, [v.roundId])
+      const { rows } = await owner.query(`select leaderboard_eligible from round where id = $1`, [
+        v.roundId,
+      ])
       expect(rows[0]?.leaderboard_eligible).toBe(false)
     })
   })
@@ -255,10 +335,16 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       if (status === 409) expect(problemOf(res).type).toBe('round_expired')
       expect(view).toMatchObject({ status: roundStatus, score })
       if (roundStatus === 'finished') expect(view?.endReason).toBe('expired')
-      const { rows } = await owner.query(`select status, finished_at, score from round where id = $1`, [v.roundId])
+      const { rows } = await owner.query(
+        `select status, finished_at, score from round where id = $1`,
+        [v.roundId],
+      )
       expect(rows[0]?.status).toBe(roundStatus)
       if (roundStatus === 'finished') expect(rows[0]?.finished_at).toEqual(new Date(deadline))
-      const answer = await owner.query(`select at_ms from round_answer where round_id = $1 and position = 0`, [v.roundId])
+      const answer = await owner.query(
+        `select at_ms from round_answer where round_id = $1 and position = 0`,
+        [v.roundId],
+      )
       expect(answer.rows[0]?.at_ms).toBe(score ? Math.min(EASY_MS + offset, EASY_MS) : null)
     })
 
@@ -267,12 +353,22 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const { token } = await guest(app)
       const v = await startRound(app, token, unlimitedEasy)
       now = deadline + 300
-      expect(viewOf(await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(7) }, token)).score).toBe(7)
+      expect(
+        viewOf(await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(7) }, token))
+          .score,
+      ).toBe(7)
       now = deadline + 600
-      const second = await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(10) }, token)
+      const second = await act(
+        app,
+        v.roundId,
+        { type: 'SUBMIT', position: 0, text: rank(10) },
+        token,
+      )
       expect(second.statusCode).toBe(409)
       expect(problemOf(second)).toMatchObject({ type: 'round_expired', round: { score: 7 } })
-      expect(await count('round_answer', `round_id = $1 and status = 'answered'`, [v.roundId])).toBe(1)
+      expect(
+        await count('round_answer', `round_id = $1 and status = 'answered'`, [v.roundId]),
+      ).toBe(1)
     })
 
     it('EXPIRE with the draft in grace scores it; SKIP in grace expires without scoring', async () => {
@@ -281,12 +377,19 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const a = await startRound(app, token, unlimitedEasy)
       const b = await startRound(app, token, unlimitedEasy)
       now = deadline + 1500
-      const expired = viewOf(await act(app, a.roundId, { type: 'EXPIRE', position: 0, draft: rank(2) }, token))
+      const expired = viewOf(
+        await act(app, a.roundId, { type: 'EXPIRE', position: 0, draft: rank(2) }, token),
+      )
       expect(expired).toMatchObject({ status: 'finished', endReason: 'expired', score: 2 })
       const skipped = await act(app, b.roundId, { type: 'SKIP', position: 0 }, token)
-      expect(problemOf(skipped)).toMatchObject({ type: 'round_expired', round: { status: 'finished', score: 0 } })
+      expect(problemOf(skipped)).toMatchObject({
+        type: 'round_expired',
+        round: { status: 'finished', score: 0 },
+      })
       // EXPIRE on an expired round is 200 with the final view.
-      expect(viewOf(await act(app, b.roundId, { type: 'EXPIRE', position: 0 }, token)).endReason).toBe('expired')
+      expect(
+        viewOf(await act(app, b.roundId, { type: 'EXPIRE', position: 0 }, token)).endReason,
+      ).toBe('expired')
     })
 
     it('lazy expiry on read: within grace still playing; after grace Daily → finished, Unlimited → abandoned', async () => {
@@ -298,9 +401,19 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       now = deadline + GRACE
       expect(viewOf(await read(app, d.roundId, token)).status).toBe('playing')
       now = deadline + GRACE + 1
-      expect(viewOf(await read(app, d.roundId, token))).toMatchObject({ status: 'finished', endReason: 'expired', score: 6 })
-      expect(viewOf(await read(app, u.roundId, token))).toMatchObject({ status: 'abandoned', endReason: 'expired', score: 0 })
-      const { rows } = await owner.query(`select status, finished_at, score from round order by mode`)
+      expect(viewOf(await read(app, d.roundId, token))).toMatchObject({
+        status: 'finished',
+        endReason: 'expired',
+        score: 6,
+      })
+      expect(viewOf(await read(app, u.roundId, token))).toMatchObject({
+        status: 'abandoned',
+        endReason: 'expired',
+        score: 0,
+      })
+      const { rows } = await owner.query(
+        `select status, finished_at, score from round order by mode`,
+      )
       expect(rows.map((r) => [r.status, r.finished_at, r.score])).toEqual([
         ['finished', new Date(deadline), 6],
         ['abandoned', new Date(deadline), 0],
@@ -321,7 +434,13 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       now += 1000
       const first = await act(app, v.roundId, body, token, key)
       now += 1000
-      const again = await act(app, v.roundId, { text: rank(5), position: 0, type: 'SUBMIT' }, token, key)
+      const again = await act(
+        app,
+        v.roundId,
+        { text: rank(5), position: 0, type: 'SUBMIT' },
+        token,
+        key,
+      )
       expect(again.statusCode).toBe(200)
       expect(again.body).toBe(first.body)
       // The replay lands in the next weekly round_action partition.
@@ -357,9 +476,17 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       expect(stale.statusCode).toBe(409)
       const p = problemOf(stale)
       expect(p).toMatchObject({ type: 'stale_position', round: { current: 1, score: 1 } })
-      const ok = await act(app, v.roundId, { type: 'SUBMIT', position: p.round?.current ?? -1, text: rank(2) }, token)
+      const ok = await act(
+        app,
+        v.roundId,
+        { type: 'SUBMIT', position: p.round?.current ?? -1, text: rank(2) },
+        token,
+      )
       expect(viewOf(ok)).toMatchObject({ current: 2, score: 3 })
-      const { rows } = await owner.query(`select outcome from round_action where round_id = $1 order by id`, [v.roundId])
+      const { rows } = await owner.query(
+        `select outcome from round_action where round_id = $1 order by id`,
+        [v.roundId],
+      )
       expect(rows.map((r) => r.outcome)).toEqual(['applied', 'stale', 'applied'])
     })
 
@@ -368,11 +495,16 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const { token } = await guest(app)
       const v = await startRound(app, token)
       const results = await Promise.all(
-        [1, 2, 3, 4, 5, 6].map((r) => act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(r) }, token)),
+        [1, 2, 3, 4, 5, 6].map((r) =>
+          act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(r) }, token),
+        ),
       )
       expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409, 409, 409, 409, 409])
-      for (const r of results.filter((x) => x.statusCode === 409)) expect(problemOf(r).type).toBe('stale_position')
-      expect(await count('round_answer', `round_id = $1 and status = 'answered'`, [v.roundId])).toBe(1)
+      for (const r of results.filter((x) => x.statusCode === 409))
+        expect(problemOf(r).type).toBe('stale_position')
+      expect(
+        await count('round_answer', `round_id = $1 and status = 'answered'`, [v.roundId]),
+      ).toBe(1)
       expect(await count('round_action', 'round_id = $1', [v.roundId])).toBe(6)
     })
 
@@ -382,7 +514,9 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const v = await startRound(app, token)
       const key = randomUUID()
       const results = await Promise.all(
-        Array.from({ length: 6 }, () => act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(8) }, token, key)),
+        Array.from({ length: 6 }, () =>
+          act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(8) }, token, key),
+        ),
       )
       expect(new Set(results.map((r) => `${r.statusCode} ${r.body}`)).size).toBe(1)
       expect(await count('round_action', 'round_id = $1', [v.roundId])).toBe(1)
@@ -392,8 +526,11 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
 
   describe('locking, GOTO, FINISH, freezing and client time (ADR-0010 §3)', () => {
     const answerRows = (id: string) =>
-      owner.query(`select * from round_answer where round_id = $1 order by position`, [id]).then((r) => r.rows)
-    const roundRow = (id: string) => owner.query(`select * from round where id = $1`, [id]).then((r) => r.rows[0])
+      owner
+        .query(`select * from round_answer where round_id = $1 order by position`, [id])
+        .then((r) => r.rows)
+    const roundRow = (id: string) =>
+      owner.query(`select * from round where id = $1`, [id]).then((r) => r.rows[0])
 
     it('parallel SUBMITs on every question: exactly one wins per question and the score is the sum of the winners', async () => {
       const app = await make()
@@ -402,21 +539,29 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       let expected = 0
       for (let position = 0; position < 6; position++) {
         const results = await Promise.all(
-          [1, 4, 7, 10].map((r) => act(app, v.roundId, { type: 'SUBMIT', position, text: rank(r) }, token)),
+          [1, 4, 7, 10].map((r) =>
+            act(app, v.roundId, { type: 'SUBMIT', position, text: rank(r) }, token),
+          ),
         )
         const wins = results.filter((x) => x.statusCode === 200)
         // The last answer finishes the round, so a loser there is `round_finished`, otherwise `stale_position`.
         expect(wins, `question ${position}`).toHaveLength(1)
         const losers = results.filter((x) => x.statusCode === 409).map((x) => problemOf(x).type)
-        expect(new Set(losers)).toEqual(new Set([position === 5 ? 'round_finished' : 'stale_position']))
+        expect(new Set(losers)).toEqual(
+          new Set([position === 5 ? 'round_finished' : 'stale_position']),
+        )
         const feedback = viewOf(wins[0] as Res).slots[position]?.feedback
         expected += feedback?.kind === 'ranked' ? feedback.points : 0
       }
       const final = viewOf(await read(app, v.roundId, token))
       expect(final).toMatchObject({ status: 'finished', endReason: 'completed', score: expected })
       expect((await roundRow(v.roundId)).score).toBe(expected)
-      expect(await count('round_answer', `round_id = $1 and status = 'answered'`, [v.roundId])).toBe(6)
-      expect(await count('round_action', `round_id = $1 and outcome = 'applied'`, [v.roundId])).toBe(6)
+      expect(
+        await count('round_answer', `round_id = $1 and status = 'answered'`, [v.roundId]),
+      ).toBe(6)
+      expect(
+        await count('round_action', `round_id = $1 and outcome = 'applied'`, [v.roundId]),
+      ).toBe(6)
     })
 
     it('a replay after the round finished returns the original 200, not a 409, and scores nothing twice', async () => {
@@ -426,7 +571,8 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const key = randomUUID()
       const last = { type: 'SUBMIT', position: 0, text: rank(2) }
       const first = await act(app, v.roundId, last, token, key)
-      for (let p = 1; p < 6; p++) await act(app, v.roundId, { type: 'SUBMIT', position: p, text: rank(1) }, token)
+      for (let p = 1; p < 6; p++)
+        await act(app, v.roundId, { type: 'SUBMIT', position: p, text: rank(1) }, token)
       const done = viewOf(await read(app, v.roundId, token))
       expect(done.status).toBe('finished')
       const replay = await act(app, v.roundId, last, token, key)
@@ -449,15 +595,30 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         expect(viewOf(res).current).toBe(2)
       }
       for (const target of [6, -1, 1.5]) {
-        expect((await act(app, v.roundId, { type: 'GOTO', position: 2, target }, token)).statusCode, `target ${target}`).toBe(400)
+        expect(
+          (await act(app, v.roundId, { type: 'GOTO', position: 2, target }, token)).statusCode,
+          `target ${target}`,
+        ).toBe(400)
       }
       const [r, a] = await Promise.all([roundRow(v.roundId), answerRows(v.roundId)])
       expect({ ...r, last_action_at: null }).toEqual({ ...frozen[0], last_action_at: null })
       expect(a).toEqual(frozen[1])
-      const back = viewOf(await act(app, v.roundId, { type: 'GOTO', position: 2, target: 1 }, token))
+      const back = viewOf(
+        await act(app, v.roundId, { type: 'GOTO', position: 2, target: 1 }, token),
+      )
       expect(back.current).toBe(1)
-      const { rows } = await owner.query(`select outcome from round_action where round_id = $1 order by id`, [v.roundId])
-      expect(rows.map((x) => x.outcome)).toEqual(['applied', 'applied', 'noop', 'noop', 'noop', 'applied'])
+      const { rows } = await owner.query(
+        `select outcome from round_action where round_id = $1 order by id`,
+        [v.roundId],
+      )
+      expect(rows.map((x) => x.outcome)).toEqual([
+        'applied',
+        'applied',
+        'noop',
+        'noop',
+        'noop',
+        'applied',
+      ])
     })
 
     it('FINISH ends a timed round early as "ended", keeps the score, leaves the rest unanswered', async () => {
@@ -470,73 +631,115 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       expect(done).toMatchObject({ status: 'finished', endReason: 'ended', score: 9 })
       expect(done.slots.filter((s) => s.status === 'unanswered')).toHaveLength(5)
       const r = await roundRow(v.roundId)
-      expect(r).toMatchObject({ status: 'finished', end_reason: 'ended', score: 9, leaderboard_eligible: true })
+      expect(r).toMatchObject({
+        status: 'finished',
+        end_reason: 'ended',
+        score: 9,
+        leaderboard_eligible: true,
+      })
       expect(r.finished_at).toEqual(new Date(now))
-      const row = await owner.query(`select position from round_action where round_id = $1 and type = 'FINISH'`, [v.roundId])
+      const row = await owner.query(
+        `select position from round_action where round_id = $1 and type = 'FINISH'`,
+        [v.roundId],
+      )
       expect(row.rows[0]?.position).toBeNull()
     })
 
-    it.each(['expired', 'ended', 'completed'] as const)('a %s round is frozen: every action is refused and no row changes', async (how) => {
-      const app = await make()
-      const { token } = await guest(app)
-      const v = await startRound(app, token, unlimitedEasy)
-      if (how === 'completed') {
-        for (let p = 0; p < 6; p++) await act(app, v.roundId, { type: 'SUBMIT', position: p, text: rank(1) }, token)
-      } else if (how === 'ended') {
-        await act(app, v.roundId, { type: 'FINISH' }, token)
-      } else {
-        now = T0 + EASY_MS + 1
-        await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(3) }, token)
-      }
-      const before = await Promise.all([roundRow(v.roundId), answerRows(v.roundId)])
-      const view = viewOf(await read(app, v.roundId, token))
-      expect(view.status).toBe('finished')
-      for (const t of [T0 + EASY_MS + 1, T0 + 10 * EASY_MS]) {
-        now = t
-        for (const body of [
-          { type: 'SUBMIT', position: view.current, text: rank(5) },
-          { type: 'SKIP', position: view.current },
-          { type: 'GOTO', position: view.current, target: 0 },
-          { type: 'FINISH' },
-          { type: 'EXPIRE', position: view.current, draft: rank(5) },
-        ]) {
-          const res = await act(app, v.roundId, body, token)
-          // EXPIRE on an expired round is the one idempotent 200.
-          const ok = how === 'expired' && body.type === 'EXPIRE'
-          expect(res.statusCode, `${how} ${JSON.stringify(body)}`).toBe(ok ? 200 : 409)
-          if (!ok) expect(problemOf(res).type).toBe(how === 'expired' ? 'round_expired' : 'round_finished')
-          const got = ok ? viewOf(res) : problemOf(res).round
-          expect(got?.score).toBe(view.score)
+    it.each(['expired', 'ended', 'completed'] as const)(
+      'a %s round is frozen: every action is refused and no row changes',
+      async (how) => {
+        const app = await make()
+        const { token } = await guest(app)
+        const v = await startRound(app, token, unlimitedEasy)
+        if (how === 'completed') {
+          for (let p = 0; p < 6; p++)
+            await act(app, v.roundId, { type: 'SUBMIT', position: p, text: rank(1) }, token)
+        } else if (how === 'ended') {
+          await act(app, v.roundId, { type: 'FINISH' }, token)
+        } else {
+          now = T0 + EASY_MS + 1
+          await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(3) }, token)
         }
-      }
-      const after = await Promise.all([roundRow(v.roundId), answerRows(v.roundId)])
-      expect({ ...after[0], last_action_at: null }).toEqual({ ...before[0], last_action_at: null })
-      expect(after[1]).toEqual(before[1])
-      expect({ ...viewOf(await read(app, v.roundId, token)), serverNow: '' }).toEqual({ ...view, serverNow: '' })
-    })
+        const before = await Promise.all([roundRow(v.roundId), answerRows(v.roundId)])
+        const view = viewOf(await read(app, v.roundId, token))
+        expect(view.status).toBe('finished')
+        for (const t of [T0 + EASY_MS + 1, T0 + 10 * EASY_MS]) {
+          now = t
+          for (const body of [
+            { type: 'SUBMIT', position: view.current, text: rank(5) },
+            { type: 'SKIP', position: view.current },
+            { type: 'GOTO', position: view.current, target: 0 },
+            { type: 'FINISH' },
+            { type: 'EXPIRE', position: view.current, draft: rank(5) },
+          ]) {
+            const res = await act(app, v.roundId, body, token)
+            // EXPIRE on an expired round is the one idempotent 200.
+            const ok = how === 'expired' && body.type === 'EXPIRE'
+            expect(res.statusCode, `${how} ${JSON.stringify(body)}`).toBe(ok ? 200 : 409)
+            if (!ok)
+              expect(problemOf(res).type).toBe(
+                how === 'expired' ? 'round_expired' : 'round_finished',
+              )
+            const got = ok ? viewOf(res) : problemOf(res).round
+            expect(got?.score).toBe(view.score)
+          }
+        }
+        const after = await Promise.all([roundRow(v.roundId), answerRows(v.roundId)])
+        expect({ ...after[0], last_action_at: null }).toEqual({
+          ...before[0],
+          last_action_at: null,
+        })
+        expect(after[1]).toEqual(before[1])
+        expect({ ...viewOf(await read(app, v.roundId, token)), serverNow: '' }).toEqual({
+          ...view,
+          serverNow: '',
+        })
+      },
+    )
 
     it('a client-claimed time is never accepted: time fields → 400, headers ignored, atMs comes from the server clock', async () => {
       const app = await make()
       const { token } = await guest(app)
       const v = await startRound(app, token, unlimitedEasy)
-      for (const extraField of [{ now: 0 }, { atMs: 1 }, { clientTime: T0 + 10 * EASY_MS }, { sentAt: '2020-01-01T00:00:00Z' }]) {
-        const res = await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(1), ...extraField }, token)
+      for (const extraField of [
+        { now: 0 },
+        { atMs: 1 },
+        { clientTime: T0 + 10 * EASY_MS },
+        { sentAt: '2020-01-01T00:00:00Z' },
+      ]) {
+        const res = await act(
+          app,
+          v.roundId,
+          { type: 'SUBMIT', position: 0, text: rank(1), ...extraField },
+          token,
+        )
         expect(res.statusCode, JSON.stringify(extraField)).toBe(400)
       }
       expect(await count('round_action', 'round_id = $1', [v.roundId])).toBe(0)
       now = T0 + 7000
-      for (const claimed of [new Date(T0 - 10 * EASY_MS).toUTCString(), new Date(T0 + 10 * EASY_MS).toUTCString()]) {
+      for (const claimed of [
+        new Date(T0 - 10 * EASY_MS).toUTCString(),
+        new Date(T0 + 10 * EASY_MS).toUTCString(),
+      ]) {
         const res = await app.inject({
           method: 'POST',
           url: `/api/v1/rounds/${v.roundId}/actions`,
-          headers: { ...JSON_SAME_ORIGIN, 'idempotency-key': randomUUID(), date: claimed, 'x-client-time': claimed },
+          headers: {
+            ...JSON_SAME_ORIGIN,
+            'idempotency-key': randomUUID(),
+            date: claimed,
+            'x-client-time': claimed,
+          },
           payload: JSON.stringify({ type: 'SKIP', position: v.current }),
           ...cookies(token),
         })
         expect(res.statusCode).toBe(200)
         v.current = viewOf(res).current
       }
-      const { rows } = await owner.query(`select last_skip_at_ms from round_answer where round_id = $1 and status = 'skipped' order by position`, [v.roundId])
+      const { rows } = await owner.query(
+        `select last_skip_at_ms from round_answer where round_id = $1 and status = 'skipped' order by position`,
+        [v.roundId],
+      )
       expect(rows.map((r) => r.last_skip_at_ms)).toEqual([7000, 7000])
       expect(viewOf(await read(app, v.roundId, token)).status).toBe('playing')
     })
@@ -547,7 +750,10 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const u = await startRound(app, token, unlimitedEasy)
       const d = await startRound(app, token)
       now = T0 + EASY_MS + GRACE + 1
-      for (const [v, status] of [[u, 'abandoned'], [d, 'finished']] as const) {
+      for (const [v, status] of [
+        [u, 'abandoned'],
+        [d, 'finished'],
+      ] as const) {
         const res = await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(3) }, token)
         expect(problemOf(res).type).toBe('round_expired')
         expect((await roundRow(v.roundId)).status).toBe(status)
@@ -580,23 +786,63 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         return res
       }
       keep(await read(app, v.roundId, token))
-      keep(await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: alias?.text ?? rank(2) }, token, key))
-      keep(await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: alias?.text ?? rank(2) }, token, key))
+      keep(
+        await act(
+          app,
+          v.roundId,
+          { type: 'SUBMIT', position: 0, text: alias?.text ?? rank(2) },
+          token,
+          key,
+        ),
+      )
+      keep(
+        await act(
+          app,
+          v.roundId,
+          { type: 'SUBMIT', position: 0, text: alias?.text ?? rank(2) },
+          token,
+          key,
+        ),
+      )
       keep(await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(3) }, token))
-      keep(await act(app, v.roundId, { type: 'SUBMIT', position: 1, text: 'no such answer' }, token))
-      keep(await act(app, v.roundId, { type: 'SUBMIT', position: 2, text: extra?.canonical ?? 'zzz' }, token))
+      keep(
+        await act(app, v.roundId, { type: 'SUBMIT', position: 1, text: 'no such answer' }, token),
+      )
+      keep(
+        await act(
+          app,
+          v.roundId,
+          { type: 'SUBMIT', position: 2, text: extra?.canonical ?? 'zzz' },
+          token,
+        ),
+      )
       keep(await act(app, v.roundId, { type: 'SKIP', position: 3 }, token))
       keep(await act(app, v.roundId, { type: 'GOTO', position: 4, target: 3 }, token))
       keep(await act(app, v.roundId, { type: 'EXPIRE', position: 3, draft: rank(1) }, token))
       keep(await act(app, v.roundId, { type: 'SUBMIT', position: 3, text: 'x'.repeat(201) }, token))
       const view = viewOf(keep(await read(app, v.roundId, token)))
       expect(view.status).toBe('playing')
-      const stored = await owner.query<{ response: unknown }>(`select response from round_action where round_id = $1`, [v.roundId])
+      const stored = await owner.query<{ response: unknown }>(
+        `select response from round_action where round_id = $1`,
+        [v.roundId],
+      )
       for (const r of stored.rows) bodies.push(JSON.stringify(r.response))
-      const own = view.slots.flatMap((s) => (s.feedback?.kind === 'ranked' ? [s.feedback.matched] : []))
+      const own = view.slots.flatMap((s) =>
+        s.feedback?.kind === 'ranked' ? [s.feedback.matched] : [],
+      )
       for (const body of bodies) {
-        for (const s of SECRETS) if (!own.some((o) => o.includes(s))) expect(body, `leaked ${s}`).not.toContain(s)
-        for (const field of ['aliases', 'ranking', 'methodology', 'extraAnswers', 'sources', 'explanation', '"canonical"', '"value"']) {
+        for (const s of SECRETS)
+          if (!own.some((o) => o.includes(s))) expect(body, `leaked ${s}`).not.toContain(s)
+        for (const field of [
+          'aliases',
+          'ranking',
+          'methodology',
+          'extraAnswers',
+          'sources',
+          'explanation',
+          '"canonical"',
+          '"value"',
+        ]) {
           expect(body, field).not.toContain(field)
         }
       }
@@ -628,7 +874,12 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const app = await make({ RATE_LIMIT_ROUND_ACTION_PER_MINUTE: '3' })
       const { token } = await guest(app)
       const v = await startRound(app, token)
-      const long = await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: 'x'.repeat(201) }, token)
+      const long = await act(
+        app,
+        v.roundId,
+        { type: 'SUBMIT', position: 0, text: 'x'.repeat(201) },
+        token,
+      )
       expect(long.statusCode).toBe(422)
       expect(problemOf(long).type).toBe('answer_too_long')
       await act(app, v.roundId, { type: 'SKIP', position: 0 }, token)
@@ -645,7 +896,11 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const res = await app.inject({
         method: 'POST',
         url: `/api/v1/rounds/${v.roundId}/actions`,
-        headers: { ...JSON_SAME_ORIGIN, 'sec-fetch-site': 'cross-site', 'idempotency-key': randomUUID() },
+        headers: {
+          ...JSON_SAME_ORIGIN,
+          'sec-fetch-site': 'cross-site',
+          'idempotency-key': randomUUID(),
+        },
         payload: JSON.stringify({ type: 'FINISH' }),
         ...cookies(token),
       })
@@ -687,7 +942,10 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
     }
 
     async function persisted(id: string): Promise<Projection & { score: number | null }> {
-      const r = await owner.query(`select status, end_reason, current_position, finished_at, score from round where id = $1`, [id])
+      const r = await owner.query(
+        `select status, end_reason, current_position, finished_at, score from round where id = $1`,
+        [id],
+      )
       const a = await owner.query(
         `select status, skips, last_skip_at_ms, input, result_kind, matched_rank, via, points, at_ms from round_answer where round_id = $1 order by position`,
         [id],
@@ -721,18 +979,40 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       })
       const { token } = await guest(app)
       const byId = new Map(BANK.map((q) => [q.id, q]))
-      const texts = [rank(1), rank(4), rank(10), alias?.text ?? 'x', extra?.canonical ?? 'y', 'no such answer', '', '   ', rank(4).toUpperCase()]
+      const texts = [
+        rank(1),
+        rank(4),
+        rank(10),
+        alias?.text ?? 'x',
+        extra?.canonical ?? 'y',
+        'no such answer',
+        '',
+        '   ',
+        rank(4).toUpperCase(),
+      ]
       let actions = 0
 
       for (let seed = 1; seed <= PROPERTY_SEQUENCES; seed++) {
         const rand = mulberry32(seed)
-        const pick = <T,>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)] as T
+        const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)] as T
         const relaxed = rand() < 0.25
         now = T0 + seed * 1000
-        const v = await startRound(app, token, { mode: 'unlimited', difficulty: 'mixed', categories: [MAIN, OTHER], relaxed })
+        const v = await startRound(app, token, {
+          mode: 'unlimited',
+          difficulty: 'mixed',
+          categories: [MAIN, OTHER],
+          relaxed,
+        })
         const questions = v.questions.map((q) => byId.get(q.questionId) as Question)
         let oracle = roundReducer(
-          createRound({ roundId: v.roundId, mode: 'unlimited', difficulty: 'mixed', timing: v.timing, durationMs: v.durationMs, questions }),
+          createRound({
+            roundId: v.roundId,
+            mode: 'unlimited',
+            difficulty: 'mixed',
+            timing: v.timing,
+            durationMs: v.durationMs,
+            questions,
+          }),
           { type: 'START', now: Date.parse(v.startedAt) },
         )
         // ADR-0010 §4: an Unlimited round first finalised past grace is abandoned.
@@ -740,7 +1020,9 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         for (let step = 0; step < 14 && oracle.phase === 'playing'; step++) {
           now += Math.floor(rand() * 16_000)
           const stale = rand() < 0.08
-          const position = stale ? (oracle.current + 1 + Math.floor(rand() * 5)) % 6 : oracle.current
+          const position = stale
+            ? (oracle.current + 1 + Math.floor(rand() * 5)) % 6
+            : oracle.current
           const r = rand()
           const body: Body =
             r < 0.5
@@ -765,7 +1047,11 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
             expected = 409
           } else if (deadline !== null && now > deadline) {
             const scored = (body.type === 'SUBMIT' || body.type === 'EXPIRE') && text !== ''
-            oracle = roundReducer(oracle, { type: 'EXPIRE', now: deadline, ...(scored && { draft: text }) })
+            oracle = roundReducer(oracle, {
+              type: 'EXPIRE',
+              now: deadline,
+              ...(scored && { draft: text }),
+            })
             expected = scored || body.type === 'EXPIRE' ? 200 : 409
           } else {
             const a: RoundAction =
@@ -774,7 +1060,11 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
                 : body.type === 'GOTO'
                   ? { type: 'GOTO', index: Number(body.target), now }
                   : body.type === 'EXPIRE'
-                    ? { type: 'EXPIRE', now, ...(body.draft !== undefined && { draft: String(body.draft) }) }
+                    ? {
+                        type: 'EXPIRE',
+                        now,
+                        ...(body.draft !== undefined && { draft: String(body.draft) }),
+                      }
                     : { type: body.type === 'SKIP' ? 'SKIP' : 'FINISH', now }
             oracle = roundReducer(oracle, a)
             expected = 200
@@ -782,7 +1072,10 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
 
           const res = await act(app, v.roundId, body, token)
           actions++
-          expect(res.statusCode, `seed ${seed} step ${step} ${JSON.stringify(body)}: ${res.body}`).toBe(expected)
+          expect(
+            res.statusCode,
+            `seed ${seed} step ${step} ${JSON.stringify(body)}: ${res.body}`,
+          ).toBe(expected)
           const got = await persisted(v.roundId)
           const { score, ...rest } = got
           expect(rest, `seed ${seed} step ${step}`).toEqual(project(oracle, abandoned))
@@ -792,6 +1085,141 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         }
       }
       expect(actions).toBeGreaterThan(PROPERTY_SEQUENCES * 3)
+    })
+  })
+
+  describe('sweeper (ADR-0010 §4)', () => {
+    const deadline = T0 + EASY_MS
+
+    it('finalises overdue timed rounds once past grace: Daily expired and counted, Unlimited abandoned', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const d = await startRound(app, token)
+      await startRound(app, token, unlimitedEasy)
+      await act(app, d.roundId, { type: 'SUBMIT', position: 0, text: rank(6) }, token)
+      now = deadline + GRACE
+      expect(await app.rounds.sweep()).toBe(0)
+      now = deadline + GRACE + 1
+      expect(await app.rounds.sweep()).toBe(2)
+      expect(await app.rounds.sweep()).toBe(0)
+      const { rows } = await owner.query(
+        'select mode, status, end_reason, score from round order by mode',
+      )
+      expect(rows).toEqual([
+        { mode: 'daily', status: 'finished', end_reason: 'expired', score: 6 },
+        { mode: 'unlimited', status: 'abandoned', end_reason: 'expired', score: 0 },
+      ])
+      expect(viewOf(await read(app, d.roundId, token))).toMatchObject({
+        status: 'finished',
+        score: 6,
+      })
+    })
+
+    it('a Daily the sweeper finished cannot be started again: 409 daily_already_played', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      await startRound(app, token)
+      now = deadline + GRACE + 1
+      expect(await app.rounds.sweep()).toBe(1)
+      const res = await post(app, '/api/v1/rounds', { mode: 'daily', difficulty: 'easy' }, token)
+      expect(res.statusCode).toBe(409)
+      expect(problemOf(res).type).toBe('daily_already_played')
+    })
+
+    it('an idle Relaxed round is abandoned 24 h after its last action; an action restarts that clock', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const r = await startRound(app, token, { ...unlimitedEasy, relaxed: true })
+      now = T0 + 3_600_000
+      await act(app, r.roundId, { type: 'SUBMIT', position: 0, text: rank(2) }, token)
+      now = T0 + 25 * 3_600_000 - 1
+      expect(await app.rounds.sweep()).toBe(0)
+      now = T0 + 25 * 3_600_000
+      expect(await app.rounds.sweep()).toBe(1)
+      const { rows } = await owner.query('select status, end_reason, score from round')
+      expect(rows).toEqual([{ status: 'abandoned', end_reason: 'ended', score: 2 }])
+    })
+
+    it('concurrent sweeps finalise each overdue round exactly once', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      for (let i = 0; i < 3; i++) await startRound(app, token, unlimitedEasy)
+      now = deadline + GRACE + 1
+      const counts = await Promise.all([app.rounds.sweep(), app.rounds.sweep(), app.rounds.sweep()])
+      expect(counts.reduce((sum, n) => sum + n, 0)).toBe(3)
+      expect(await count('round', "status = 'abandoned' and end_reason = 'expired'")).toBe(3)
+    })
+  })
+
+  describe('GET /api/v1/rounds/:id/results (ADR-0010 §8)', () => {
+    const deadline = T0 + EASY_MS
+    const results =(app: FastifyInstance, id: string, token?: string) =>
+      app.inject({ method: 'GET', url: `/api/v1/rounds/${id}/results`, ...cookies(token) })
+
+    it('409 round_not_finished while the round plays; 404 for another player and without a session', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const other = await guest(app)
+      const d = await startRound(app, token)
+      const playing = await results(app, d.roundId, token)
+      expect(playing.statusCode).toBe(409)
+      expect(problemOf(playing).type).toBe('round_not_finished')
+      expect((await results(app, d.roundId, other.token)).statusCode).toBe(404)
+      expect((await results(app, d.roundId)).statusCode).toBe(404)
+    })
+
+    it('a finished round reveals the key (ranking, every answer, sources) beside the player’s own answers', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const d = await startRound(app, token)
+      await act(app, d.roundId, { type: 'SUBMIT', position: 0, text: rank(3) }, token)
+      await act(app, d.roundId, { type: 'SKIP', position: 1 }, token)
+      await act(app, d.roundId, { type: 'FINISH' }, token)
+      const res = await results(app, d.roundId, token)
+      expect(res.statusCode).toBe(200)
+      expect(res.headers['cache-control']).toBe('no-store')
+      const body = RoundResults.parse(res.json())
+      expect(body).toMatchObject({
+        mode: 'daily',
+        difficulty: 'easy',
+        timing: 'timed',
+        endReason: 'ended',
+        score: 3,
+      })
+      expect(body.questions).toHaveLength(6)
+      const [first, second, third] = body.questions
+      expect(first?.answers.map((a) => a.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+      expect(first?.answers.find((a) => a.rank === 3)?.canonical).toBe(rank(3))
+      expect(first?.ranking.methodology).toBeTruthy()
+      expect(first?.sources.length).toBeGreaterThan(0)
+      expect(first?.player).toEqual({
+        status: 'answered',
+        input: rank(3),
+        points: 3,
+        feedback: { kind: 'ranked', rank: 3, matched: rank(3), points: 3 },
+      })
+      expect(second?.player).toEqual({ status: 'skipped', input: null, points: 0, feedback: null })
+      expect(third?.player.status).toBe('unanswered')
+    })
+
+    it('an overdue round is finalised by the read: its reveal is ready once the grace window has passed', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const d = await startRound(app, token)
+      await act(app, d.roundId, { type: 'SUBMIT', position: 0, text: rank(4) }, token)
+      now = deadline + GRACE + 1
+      const res = await results(app, d.roundId, token)
+      expect(res.statusCode).toBe(200)
+      expect(RoundResults.parse(res.json())).toMatchObject({ endReason: 'expired', score: 4 })
+    })
+
+    it('an abandoned Unlimited round has no reveal: 404', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const u = await startRound(app, token, unlimitedEasy)
+      now = deadline + GRACE + 1
+      expect(await app.rounds.sweep()).toBe(1)
+      expect((await results(app, u.roundId, token)).statusCode).toBe(404)
     })
   })
 })

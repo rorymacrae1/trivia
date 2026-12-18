@@ -61,7 +61,12 @@ describe.skipIf(templateUrl === null)('guest identity and sessions (Postgres, as
 
   async function make(env: Record<string, string> = {}): Promise<FastifyInstance> {
     const app = await buildApp({
-      config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: appUrl, SESSION_TOKEN_PEPPER: PEPPER, ...env }),
+      config: loadConfig({
+        NODE_ENV: 'test',
+        DATABASE_URL: appUrl,
+        SESSION_TOKEN_PEPPER: PEPPER,
+        ...env,
+      }),
       clock: { now: () => now },
       logger: false,
     })
@@ -71,7 +76,11 @@ describe.skipIf(templateUrl === null)('guest identity and sessions (Postgres, as
     return app
   }
 
-  const write = (app: FastifyInstance, token?: string, headers: Record<string, string> = JSON_SAME_ORIGIN) =>
+  const write = (
+    app: FastifyInstance,
+    token?: string,
+    headers: Record<string, string> = JSON_SAME_ORIGIN,
+  ) =>
     app.inject({
       method: 'POST',
       url: '/api/v1/__write',
@@ -80,9 +89,17 @@ describe.skipIf(templateUrl === null)('guest identity and sessions (Postgres, as
       ...(token ? { cookies: { [SESSION_COOKIE]: token } } : {}),
     })
   const me = (app: FastifyInstance, token?: string) =>
-    app.inject({ method: 'GET', url: '/api/v1/me', ...(token ? { cookies: { [SESSION_COOKIE]: token } } : {}) })
+    app.inject({
+      method: 'GET',
+      url: '/api/v1/me',
+      ...(token ? { cookies: { [SESSION_COOKIE]: token } } : {}),
+    })
 
-  function sessionCookie(res: { headers: Record<string, unknown> }): { value: string; maxAge: number; raw: string } {
+  function sessionCookie(res: { headers: Record<string, unknown> }): {
+    value: string
+    maxAge: number
+    raw: string
+  } {
     const raw = res.headers['set-cookie']
     expect(typeof raw).toBe('string')
     const match = /^__Host-t10_sid=([^;]*); Max-Age=(\d+); (.*)$/.exec(String(raw))
@@ -100,7 +117,14 @@ describe.skipIf(templateUrl === null)('guest identity and sessions (Postgres, as
   }
 
   async function sessionRow(playerId: string) {
-    const { rows } = await owner.query<{ last_used_at: Date; expires_at: Date; revoked_at: Date | null; transport: string; client: string; app_version: string | null }>(
+    const { rows } = await owner.query<{
+      last_used_at: Date
+      expires_at: Date
+      revoked_at: Date | null
+      transport: string
+      client: string
+      app_version: string | null
+    }>(
       'select last_used_at, expires_at, revoked_at, transport, client, app_version from player_session where player_id = $1',
       [playerId],
     )
@@ -137,17 +161,29 @@ describe.skipIf(templateUrl === null)('guest identity and sessions (Postgres, as
     const res = await me(app, cookie.value)
     expect(res.statusCode).toBe(200)
     const body = MeResponse.parse(res.json())
-    expect(body).toMatchObject({ playerId, kind: 'guest', streak: null, profile: { avatarId: 'default' } })
+    expect(body).toMatchObject({
+      playerId,
+      kind: 'guest',
+      streak: null,
+      profile: { avatarId: 'default' },
+    })
     expect(body.profile.username).toMatch(/^[A-Za-z]+\d{2,4}$/)
     expect(body.profile.playerCode).toMatch(/^[0-9A-HJKMNP-TV-Z]{8}$/)
 
     const row = await sessionRow(playerId)
-    expect(row).toMatchObject({ transport: 'cookie', client: 'web', app_version: null, revoked_at: null })
+    expect(row).toMatchObject({
+      transport: 'cookie',
+      client: 'web',
+      app_version: null,
+      revoked_at: null,
+    })
   })
 
   it('the session cookie is __Host-, HttpOnly, Secure, SameSite=Lax, Path=/, no Domain, 400 days', async () => {
     const cookie = sessionCookie(await write(await make()))
-    expect(cookie.raw).toBe(`__Host-t10_sid=${cookie.value}; Max-Age=${MAX_AGE_400_DAYS}; ${COOKIE_ATTRS}`)
+    expect(cookie.raw).toBe(
+      `__Host-t10_sid=${cookie.value}; Max-Age=${MAX_AGE_400_DAYS}; ${COOKIE_ATTRS}`,
+    )
     expect(cookie.raw).not.toMatch(/domain=/i)
     expect(cookie.value).toMatch(/^[A-Za-z0-9_-]{43}$/)
   })
@@ -156,7 +192,11 @@ describe.skipIf(templateUrl === null)('guest identity and sessions (Postgres, as
     ['cross-site', { 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' }, 403],
     ['no fetch metadata or Origin', { 'content-type': 'application/json' }, 403],
     ['text/plain', { 'content-type': 'text/plain', 'sec-fetch-site': 'same-origin' }, 415],
-    ['form-encoded', { 'content-type': 'application/x-www-form-urlencoded', 'sec-fetch-site': 'same-origin' }, 415],
+    [
+      'form-encoded',
+      { 'content-type': 'application/x-www-form-urlencoded', 'sec-fetch-site': 'same-origin' },
+      415,
+    ],
   ])('%s POSTs are rejected and create nothing', async (_name, headers, status) => {
     const res = await write(await make(), undefined, headers)
     expect(res.statusCode).toBe(status)
@@ -197,7 +237,13 @@ describe.skipIf(templateUrl === null)('guest identity and sessions (Postgres, as
     // An existing session is not subject to the guest-creation limit.
     expect((await write(app, sessionCookie(a).value)).statusCode).toBe(200)
     // Nor is another client IP.
-    const other = await app.inject({ method: 'POST', url: '/api/v1/__write', headers: JSON_SAME_ORIGIN, payload: '{}', remoteAddress: '10.9.9.9' })
+    const other = await app.inject({
+      method: 'POST',
+      url: '/api/v1/__write',
+      headers: JSON_SAME_ORIGIN,
+      payload: '{}',
+      remoteAddress: '10.9.9.9',
+    })
     expect(other.statusCode).toBe(200)
   })
 
@@ -224,7 +270,10 @@ describe.skipIf(templateUrl === null)('guest identity and sessions (Postgres, as
     const row = await sessionRow(playerId)
     expect(row?.last_used_at.getTime()).toBe(now)
     expect(row?.expires_at.getTime()).toBe(now + 400 * DAY)
-    const { rows } = await owner.query<{ last_seen_at: Date }>('select last_seen_at from player where id = $1', [playerId])
+    const { rows } = await owner.query<{ last_seen_at: Date }>(
+      'select last_seen_at from player where id = $1',
+      [playerId],
+    )
     expect(rows[0]?.last_seen_at.getTime()).toBe(now)
 
     // Kept alive past the first 400 days by use.

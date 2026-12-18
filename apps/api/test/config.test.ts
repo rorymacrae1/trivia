@@ -17,6 +17,7 @@ describe('loadConfig', () => {
       RATE_LIMIT_ROUND_START_PER_MINUTE: 30,
       RATE_LIMIT_ROUND_ACTION_PER_MINUTE: 60,
       SUBMIT_GRACE_MS: 2000,
+      ROUND_SWEEP_INTERVAL_MS: 60000,
       RETENTION_SESSION_GRACE_DAYS: 1,
       RETENTION_INACTIVE_GUEST_DAYS: 400,
       RETENTION_BATCH_SIZE: 1000,
@@ -24,7 +25,9 @@ describe('loadConfig', () => {
   })
 
   it('refuses an inactive-guest retention shorter than the 400-day cookie lifetime', () => {
-    expect(() => loadConfig({ RETENTION_INACTIVE_GUEST_DAYS: '399' })).toThrow(/RETENTION_INACTIVE_GUEST_DAYS/)
+    expect(() => loadConfig({ RETENTION_INACTIVE_GUEST_DAYS: '399' })).toThrow(
+      /RETENTION_INACTIVE_GUEST_DAYS/,
+    )
   })
 
   const PROD = {
@@ -37,11 +40,20 @@ describe('loadConfig', () => {
   it.each([
     [{ PORT: '4318' }, { PORT: 4318 }],
     [{ TRUST_PROXY: '2' }, { TRUST_PROXY: 2 }],
-    [{ ENABLE_TEST_CLOCK: '1', NODE_ENV: 'test' }, { ENABLE_TEST_CLOCK: true, NODE_ENV: 'test' }],
+    [
+      { ENABLE_TEST_CLOCK: '1', NODE_ENV: 'test' },
+      { ENABLE_TEST_CLOCK: true, NODE_ENV: 'test' },
+    ],
     [{ ENABLE_TEST_CLOCK: 'true', NODE_ENV: 'development' }, { ENABLE_TEST_CLOCK: true }],
-    [{ RATE_LIMIT_DEFAULT_PER_MINUTE: '5', RATE_LIMIT_GUEST_CREATE_PER_HOUR: '1' }, { RATE_LIMIT_DEFAULT_PER_MINUTE: 5, RATE_LIMIT_GUEST_CREATE_PER_HOUR: 1 }],
+    [
+      { RATE_LIMIT_DEFAULT_PER_MINUTE: '5', RATE_LIMIT_GUEST_CREATE_PER_HOUR: '1' },
+      { RATE_LIMIT_DEFAULT_PER_MINUTE: 5, RATE_LIMIT_GUEST_CREATE_PER_HOUR: 1 },
+    ],
     [{ PUBLIC_ORIGIN: 'https://top10.example' }, { PUBLIC_ORIGIN: 'https://top10.example' }],
-    [{ DATABASE_URL: 'postgres://t10:t10@127.0.0.1:5319/t10' }, { DATABASE_URL: 'postgres://t10:t10@127.0.0.1:5319/t10' }],
+    [
+      { DATABASE_URL: 'postgres://t10:t10@127.0.0.1:5319/t10' },
+      { DATABASE_URL: 'postgres://t10:t10@127.0.0.1:5319/t10' },
+    ],
     [{ DATABASE_POOL_MAX: '4' }, { DATABASE_POOL_MAX: 4 }],
     [PROD, { NODE_ENV: 'production' }],
   ])('parses %j', (env, expected) => {

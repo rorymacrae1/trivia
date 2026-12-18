@@ -1,6 +1,9 @@
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Problem } from '@t10/contracts'
-import { hasZodFastifySchemaValidationErrors, isResponseSerializationError } from 'fastify-type-provider-zod'
+import {
+  hasZodFastifySchemaValidationErrors,
+  isResponseSerializationError,
+} from 'fastify-type-provider-zod'
 
 export const PROBLEM_CONTENT_TYPE = 'application/problem+json; charset=utf-8'
 
@@ -16,7 +19,9 @@ const PROBLEM_DESCRIPTIONS: Record<string, string> = {
 }
 
 /** Response entries for problem statuses; `problemJsonResponses` documents them as application/problem+json. */
-export function problemResponses<S extends number>(statuses: readonly S[]): Record<S, typeof Problem> {
+export function problemResponses<S extends number>(
+  statuses: readonly S[],
+): Record<S, typeof Problem> {
   return Object.fromEntries(statuses.map((s) => [s, Problem])) as Record<S, typeof Problem>
 }
 
@@ -31,7 +36,10 @@ interface OpenApiResponse {
 
 /** Swagger transformObject: 4xx bodies are application/problem+json (RFC 9457), and 429 documents Retry-After. */
 export function problemJsonResponses<T extends { paths?: unknown }>(doc: T): T {
-  const paths = (doc.paths ?? {}) as Record<string, Record<string, { responses?: Record<string, OpenApiResponse> }>>
+  const paths = (doc.paths ?? {}) as Record<
+    string,
+    Record<string, { responses?: Record<string, OpenApiResponse> }>
+  >
   for (const operation of Object.values(paths).flatMap((p) => Object.values(p))) {
     for (const [status, response] of Object.entries(operation.responses ?? {})) {
       const code = Number(status)
@@ -39,7 +47,12 @@ export function problemJsonResponses<T extends { paths?: unknown }>(doc: T): T {
       response.description = PROBLEM_DESCRIPTIONS[status] ?? response.description
       response.content = { 'application/problem+json': response.content['application/json'] }
       if (status === '429') {
-        response.headers = { 'Retry-After': { description: 'Seconds until a retry may succeed', schema: { type: 'integer' } } }
+        response.headers = {
+          'Retry-After': {
+            description: 'Seconds until a retry may succeed',
+            schema: { type: 'integer' },
+          },
+        }
       }
     }
   }
@@ -75,7 +88,11 @@ const SLUG_BY_STATUS: Record<number, [type: string, title: string]> = {
   429: ['rate_limited', 'Too many requests'],
 }
 
-function send(reply: FastifyReply, request: FastifyRequest, problem: Omit<Problem, 'instance'>): FastifyReply {
+function send(
+  reply: FastifyReply,
+  request: FastifyRequest,
+  problem: Omit<Problem, 'instance'>,
+): FastifyReply {
   const body: Problem = { ...problem, instance: request.url.split('?', 1)[0] ?? request.url }
   // Serialised here so route response schemas never apply to error bodies.
   return reply.code(problem.status).type(PROBLEM_CONTENT_TYPE).send(JSON.stringify(body))

@@ -13,10 +13,15 @@ export interface UnlimitedCandidate {
 }
 
 /** Candidates matching the filter. Eligibility by approval status is the caller's (it differs per data source). */
-export function unlimitedPool<T extends UnlimitedCandidate>(candidates: readonly T[], filter: UnlimitedFilter): T[] {
+export function unlimitedPool<T extends UnlimitedCandidate>(
+  candidates: readonly T[],
+  filter: UnlimitedFilter,
+): T[] {
   const categories = new Set(filter.categories)
   return candidates.filter(
-    (q) => categories.has(q.categoryId) && (filter.difficulty === 'mixed' || q.difficulty === filter.difficulty),
+    (q) =>
+      categories.has(q.categoryId) &&
+      (filter.difficulty === 'mixed' || q.difficulty === filter.difficulty),
   )
 }
 

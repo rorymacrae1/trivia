@@ -4,7 +4,10 @@ import { loadConfig } from '../src/platform/config'
 
 function capture() {
   const lines: Record<string, unknown>[] = []
-  return { lines, stream: { write: (msg: string) => void lines.push(JSON.parse(msg) as Record<string, unknown>) } }
+  return {
+    lines,
+    stream: { write: (msg: string) => void lines.push(JSON.parse(msg) as Record<string, unknown>) },
+  }
 }
 
 describe('logging', () => {
@@ -13,7 +16,12 @@ describe('logging', () => {
     const app = await buildApp({ config: loadConfig({ NODE_ENV: 'test' }), logStream: stream })
     app.log.info(
       {
-        headers: { cookie: 'sid=abc', authorization: 'Bearer xyz', 'set-cookie': 'sid=abc', 'user-agent': 'vitest' },
+        headers: {
+          cookie: 'sid=abc',
+          authorization: 'Bearer xyz',
+          'set-cookie': 'sid=abc',
+          'user-agent': 'vitest',
+        },
         body: { type: 'SUBMIT', text: 'Paris' },
       },
       'probe',
@@ -24,7 +32,12 @@ describe('logging', () => {
     const raw = JSON.stringify(probe)
     expect(raw).not.toMatch(/sid=abc|Bearer xyz|Paris/)
     expect(probe).toMatchObject({
-      headers: { cookie: '[redacted]', authorization: '[redacted]', 'set-cookie': '[redacted]', 'user-agent': 'vitest' },
+      headers: {
+        cookie: '[redacted]',
+        authorization: '[redacted]',
+        'set-cookie': '[redacted]',
+        'user-agent': 'vitest',
+      },
       body: { type: 'SUBMIT', text: '[redacted]' },
     })
   })
@@ -36,6 +49,9 @@ describe('logging', () => {
     await app.close()
 
     const completed = lines.find((l) => l.msg === 'request completed')
-    expect(completed).toMatchObject({ reqId: res.headers['x-request-id'], res: { statusCode: 404 } })
+    expect(completed).toMatchObject({
+      reqId: res.headers['x-request-id'],
+      res: { statusCode: 404 },
+    })
   })
 })

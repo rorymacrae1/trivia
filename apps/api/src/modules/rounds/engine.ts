@@ -55,7 +55,11 @@ function resultOf(row: AnswerRow, q: Question): AnswerResult {
 }
 
 /** Rebuilds the reducer state from the persisted round. The server never holds a draft. */
-export function toState(r: RoundRow, questions: readonly Question[], answers: readonly AnswerRow[]): RoundState {
+export function toState(
+  r: RoundRow,
+  questions: readonly Question[],
+  answers: readonly AnswerRow[],
+): RoundState {
   const slots = questions.map((q, i): QuestionSlot => {
     const a = answers.find((x) => x.position === i)
     if (!a) throw new Error(`round ${r.id}: no answer row ${i}`)
@@ -66,18 +70,31 @@ export function toState(r: RoundRow, questions: readonly Question[], answers: re
       lastSkipAtMs: a.lastSkipAtMs,
       record:
         status === 'answered'
-          ? { questionId: q.id, input: a.input ?? '', result: resultOf(a, q), points: a.points, atMs: a.atMs ?? 0, skips: a.skips }
+          ? {
+              questionId: q.id,
+              input: a.input ?? '',
+              result: resultOf(a, q),
+              points: a.points,
+              atMs: a.atMs ?? 0,
+              skips: a.skips,
+            }
           : null,
     }
   })
-  const endReason = r.endReason === 'completed' || r.endReason === 'expired' || r.endReason === 'ended' ? r.endReason : null
+  const endReason =
+    r.endReason === 'completed' || r.endReason === 'expired' || r.endReason === 'ended'
+      ? r.endReason
+      : null
   return {
     phase: r.status === 'playing' ? 'playing' : 'finished',
     config: {
       roundId: r.id,
       mode: r.mode === 'daily' ? 'daily' : 'unlimited',
       ...(r.dailyDate !== null && { dateKey: r.dailyDate }),
-      difficulty: r.difficulty === 'easy' || r.difficulty === 'medium' || r.difficulty === 'hard' ? r.difficulty : 'mixed',
+      difficulty:
+        r.difficulty === 'easy' || r.difficulty === 'medium' || r.difficulty === 'hard'
+          ? r.difficulty
+          : 'mixed',
       timing: r.timing === 'relaxed' ? 'relaxed' : 'timed',
       durationMs: r.durationMs,
       questions,
@@ -112,11 +129,19 @@ export function slotColumns(slot: QuestionSlot, answeredAt: Date) {
 /** Reducer EXPIRE at the deadline: scores `draft` (if any) on the current question and finishes as expired. */
 export function expireAtDeadline(state: RoundState, draft?: string): RoundState {
   if (state.endsAt === null) return state
-  return roundReducer(state, { type: 'EXPIRE', now: state.endsAt, ...(draft !== undefined && { draft }) })
+  return roundReducer(state, {
+    type: 'EXPIRE',
+    now: state.endsAt,
+    ...(draft !== undefined && { draft }),
+  })
 }
 
 /** True when a timed, playing round is past its deadline plus grace: nothing it receives can score any more. */
-export function isOverdue(state: Pick<RoundState, 'phase' | 'endsAt'>, t: number, graceMs: number): boolean {
+export function isOverdue(
+  state: Pick<RoundState, 'phase' | 'endsAt'>,
+  t: number,
+  graceMs: number,
+): boolean {
   return state.phase === 'playing' && state.endsAt !== null && t > state.endsAt + graceMs
 }
 
@@ -132,18 +157,28 @@ const textOf = (req: RoundActionRequest): string =>
  *   anything else → EXPIRE(deadline) and as past grace;
  * - otherwise the reducer applies the action at `t` (a guarded no-op returns the same state).
  */
-export function decide(state: RoundState, req: RoundActionRequest, t: number, graceMs: number): Decision {
+export function decide(
+  state: RoundState,
+  req: RoundActionRequest,
+  t: number,
+  graceMs: number,
+): Decision {
   if (state.phase !== 'playing') {
     const expired = state.endReason === 'expired'
     if (req.type === 'EXPIRE' && expired) return { state, outcome: 'noop', problem: null }
-    return { state, outcome: expired ? 'rejected_late' : 'noop', problem: expired ? 'round_expired' : 'round_finished' }
+    return {
+      state,
+      outcome: expired ? 'rejected_late' : 'noop',
+      problem: expired ? 'round_expired' : 'round_finished',
+    }
   }
   const late = (next: RoundState): Decision =>
     req.type === 'EXPIRE'
       ? { state: next, outcome: 'applied', problem: null }
       : { state: next, outcome: 'rejected_late', problem: 'round_expired' }
   if (isOverdue(state, t, graceMs)) return late(expireAtDeadline(state))
-  if (req.type !== 'FINISH' && req.position !== state.current) return { state, outcome: 'stale', problem: 'stale_position' }
+  if (req.type !== 'FINISH' && req.position !== state.current)
+    return { state, outcome: 'stale', problem: 'stale_position' }
   if (state.endsAt !== null && t > state.endsAt) {
     const text = textOf(req)
     if ((req.type === 'SUBMIT' || req.type === 'EXPIRE') && text) {
@@ -182,7 +217,10 @@ export interface StoredResponse {
 }
 
 /** Same key and body → the stored response; same key with another body → null (the caller answers 422). */
-export function replayOf(stored: { requestHash: Buffer; response: unknown }, hash: Buffer): StoredResponse | null {
+export function replayOf(
+  stored: { requestHash: Buffer; response: unknown },
+  hash: Buffer,
+): StoredResponse | null {
   if (!stored.requestHash.equals(hash)) return null
   return stored.response as StoredResponse
 }

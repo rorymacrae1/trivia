@@ -8,11 +8,11 @@ services:
       POSTGRES_PASSWORD: t10
       POSTGRES_DB: t10
     ports:
-      - '127.0.0.1:5319:5432'
+      - "127.0.0.1:5319:5432"
     volumes:
       - t10-pg:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U t10 -d t10']
+      test: ["CMD-SHELL", "pg_isready -U t10 -d t10"]
       interval: 2s
       timeout: 3s
       retries: 15

@@ -17,12 +17,18 @@ const restrict = (files, patterns, ignores = []) => ({
 })
 const ban = (group, message) => ({ group, message })
 
-const noApps = ban(['@t10/web', '@t10/web/*', '@t10/api', '@t10/api/*', '**/apps/**'], 'packages never import apps.')
+const noApps = ban(
+  ['@t10/web', '@t10/web/*', '@t10/api', '@t10/api/*', '**/apps/**'],
+  'packages never import apps.',
+)
 const noContentInWeb = ban(
   ['@t10/content', '@t10/content/*', '**/packages/content/**'],
   'apps/web imports packages/content only in src/data and src/mocks (the local data seam). Answers must not ship in the API-mode bundle (ADR-0008 §1, ADR-0010).',
 )
-const noApiInWeb = ban(['@t10/api', '@t10/api/*', '**/apps/api/**'], 'apps/web never imports apps/api.')
+const noApiInWeb = ban(
+  ['@t10/api', '@t10/api/*', '**/apps/api/**'],
+  'apps/web never imports apps/api.',
+)
 const webBase = [noContentInWeb, noApiInWeb]
 const apiBase = [
   ban(
@@ -98,7 +104,10 @@ export default defineConfig([
         regex: '^(?!zod$|@t10/domain(/|$)|\\.)',
         message: 'packages/contracts imports only zod and @t10/domain types.',
       },
-      { ...ban(['@t10/domain', '@t10/domain/*'], 'contracts import domain types only.'), allowTypeImports: true },
+      {
+        ...ban(['@t10/domain', '@t10/domain/*'], 'contracts import domain types only.'),
+        allowTypeImports: true,
+      },
       noApps,
     ],
   ),
@@ -106,7 +115,10 @@ export default defineConfig([
   restrict(
     ['packages/content/src/**', 'packages/content/test/**'],
     [
-      ban(['@t10/contracts', '@t10/contracts/*', 'react', 'react-dom'], 'packages/content imports only domain.'),
+      ban(
+        ['@t10/contracts', '@t10/contracts/*', 'react', 'react-dom'],
+        'packages/content imports only domain.',
+      ),
       noApps,
     ],
   ),
@@ -123,7 +135,10 @@ export default defineConfig([
   restrict([`${WEB}/data/**`, `${WEB}/mocks/**`, `${WEB}/test/**`], [noApiInWeb]),
   restrict(
     [`${WEB}/hooks/**`],
-    [ban(['**/screens/**', '**/components/**', '**/app/**'], 'hooks must not import UI layers.'), ...webBase],
+    [
+      ban(['**/screens/**', '**/components/**', '**/app/**'], 'hooks must not import UI layers.'),
+      ...webBase,
+    ],
   ),
   restrict(
     [`${WEB}/components/**`],
@@ -136,7 +151,10 @@ export default defineConfig([
 
   // apps/api: domain + contracts; modules talk only through each other's index.ts (ADR-0008 §2).
   restrict([`${API}/**`], apiBase, [`${API}/modules/**`, `${API}/platform/**`]),
-  restrict([`${API}/platform/**`], [ban(['**/modules/**'], 'platform must not depend on modules.'), ...apiBase]),
+  restrict(
+    [`${API}/platform/**`],
+    [ban(['**/modules/**'], 'platform must not depend on modules.'), ...apiBase],
+  ),
   restrict(
     [`${API}/modules/**`],
     [

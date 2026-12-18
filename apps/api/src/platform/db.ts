@@ -38,7 +38,9 @@ export function createDatabase({ url, poolMax, onPoolError }: DatabaseOptions): 
 
 /** Number of migrations in the committed drizzle-kit journal. */
 export function expectedMigrationCount(dir: string = MIGRATIONS_DIR): number {
-  const journal = JSON.parse(readFileSync(`${dir}/meta/_journal.json`, 'utf8')) as { entries: unknown[] }
+  const journal = JSON.parse(readFileSync(`${dir}/meta/_journal.json`, 'utf8')) as {
+    entries: unknown[]
+  }
   return journal.entries.length
 }
 
@@ -72,12 +74,17 @@ export async function checkDatabase(pool: pg.Pool, expected: number): Promise<Da
     if ((err as { code?: string }).code === UNDEFINED_TABLE) {
       return { status: 'ok', migrations: { applied: 0, expected } }
     }
-    if ((err as { code?: string }).code === INSUFFICIENT_PRIVILEGE) return { status: 'permission_denied' }
+    if ((err as { code?: string }).code === INSUFFICIENT_PRIVILEGE)
+      return { status: 'permission_denied' }
     return { status: 'down' }
   }
 }
 
 /** Ready when reachable and at or ahead of this build's migrations (expand → contract rollouts). */
 export function isReady(check: DatabaseCheck): boolean {
-  return check.status === 'ok' && check.migrations !== undefined && check.migrations.applied >= check.migrations.expected
+  return (
+    check.status === 'ok' &&
+    check.migrations !== undefined &&
+    check.migrations.applied >= check.migrations.expected
+  )
 }

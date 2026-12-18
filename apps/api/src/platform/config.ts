@@ -5,7 +5,9 @@ const ConfigSchema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     HOST: z.string().min(1).default('127.0.0.1'),
     PORT: z.coerce.number().int().min(1).max(65535).default(5318),
-    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
     // Proxy hops in front of the API (0 = none). Never `true`: that trusts a client-supplied X-Forwarded-For.
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
     PUBLIC_ORIGIN: z.url().optional(),
@@ -25,6 +27,8 @@ const ConfigSchema = z
     RATE_LIMIT_ROUND_ACTION_PER_MINUTE: z.coerce.number().int().min(1).default(60),
     // ADR-0010 §3: a late SUBMIT/EXPIRE within this many ms of endsAt still scores. Estimate; tune from beta telemetry.
     SUBMIT_GRACE_MS: z.coerce.number().int().min(0).max(30_000).default(2000),
+    // ADR-0010 §4 sweeper period. 0 disables it (integration tests drive sweep() directly).
+    ROUND_SWEEP_INTERVAL_MS: z.coerce.number().int().min(0).max(3_600_000).default(60_000),
     // ADR-0009 §7 retention. Sessions: expiry or revocation + 1 day. Guests: 400 days without session use.
     RETENTION_SESSION_GRACE_DAYS: z.coerce.number().int().min(0).max(30).default(1),
     RETENTION_INACTIVE_GUEST_DAYS: z.coerce.number().int().min(400).default(400),
@@ -50,7 +54,8 @@ const DEV_SESSION_TOKEN_PEPPER = 'dev-only-session-token-pepper-not-secret'
 
 export function sessionTokenPepper(config: Config): string {
   if (config.SESSION_TOKEN_PEPPER) return config.SESSION_TOKEN_PEPPER
-  if (config.NODE_ENV === 'production') throw new ConfigError(['SESSION_TOKEN_PEPPER: required in production'])
+  if (config.NODE_ENV === 'production')
+    throw new ConfigError(['SESSION_TOKEN_PEPPER: required in production'])
   return DEV_SESSION_TOKEN_PEPPER
 }
 
@@ -64,10 +69,13 @@ export class ConfigError extends Error {
 /** Parses env once at boot. Throws ConfigError listing every invalid key; values are never echoed. */
 export function loadConfig(env: Record<string, string | undefined>): Config {
   const result = ConfigSchema.safeParse(env)
-  const issues = result.success ? [] : result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`)
+  const issues = result.success
+    ? []
+    : result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`)
   // The default NODE_ENV must never enable the test clock: it needs an explicit, non-production NODE_ENV.
   const testClockAllowed = env.NODE_ENV === 'development' || env.NODE_ENV === 'test'
-  const testClockRequested = z.stringbool().safeParse(env.ENABLE_TEST_CLOCK ?? 'false').data === true
+  const testClockRequested =
+    z.stringbool().safeParse(env.ENABLE_TEST_CLOCK ?? 'false').data === true
   if (testClockRequested && !testClockAllowed) {
     issues.push('ENABLE_TEST_CLOCK: requires NODE_ENV explicitly set to development or test')
   }

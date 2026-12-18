@@ -44,7 +44,9 @@ export const question = pgTable(
     lastVerifiedOn: date('last_verified_on', { mode: 'string' }),
     verifiedBy: text('verified_by'),
     verificationNotes: text('verification_notes'),
-    sources: jsonb('sources').notNull().default(sql`'[]'::jsonb`),
+    sources: jsonb('sources')
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     explanation: text('explanation'),
     checklist: jsonb('checklist').notNull(),
     tags: text('tags').array(),
@@ -116,7 +118,10 @@ export const questionAnswer = pgTable(
       foreignColumns: [questionVersion.questionId, questionVersion.contentVersion],
     }),
     check('question_answer_rank_check', sql`${t.rank} >= 1`),
-    check('question_answer_fuzzy_check', sql`${t.fuzzy} is null or ${t.fuzzy} in ('default','off')`),
+    check(
+      'question_answer_fuzzy_check',
+      sql`${t.fuzzy} is null or ${t.fuzzy} in ('default','off')`,
+    ),
   ],
 )
 
@@ -136,7 +141,11 @@ export const questionAnswerAlias = pgTable(
     primaryKey({ columns: [t.questionId, t.contentVersion, t.normalized] }),
     foreignKey({
       columns: [t.questionId, t.contentVersion, t.rank],
-      foreignColumns: [questionAnswer.questionId, questionAnswer.contentVersion, questionAnswer.rank],
+      foreignColumns: [
+        questionAnswer.questionId,
+        questionAnswer.contentVersion,
+        questionAnswer.rank,
+      ],
     }),
     check('question_answer_alias_normalized_check', sql`length(${t.normalized}) > 0`),
     index('question_answer_alias_answer_idx').on(t.questionId, t.contentVersion, t.rank),

@@ -1,0 +1,110 @@
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { AnswerRecord, Question } from '@t10/domain'
+import { seedQuestions } from '../data/seedQuestions'
+import { AnswerReveal } from './AnswerReveal'
+
+const question = seedQuestions.find((q) => q.id === 'geo-us-states-by-total-area') as Question
+
+const record = (rank: number | null, input = 'Texas'): AnswerRecord => {
+  if (rank === null) {
+    return {
+      questionId: question.id,
+      input,
+      result: { kind: 'none' },
+      points: 0,
+      atMs: 1000,
+      skips: 0,
+    }
+  }
+  if (rank <= 10) {
+    const entry = question.answers.find((a) => a.rank === rank)
+    if (!entry) throw new Error('missing rank')
+    return {
+      questionId: question.id,
+      input,
+      result: { kind: 'ranked', rank, entry, via: 'exact' },
+      points: rank,
+      atMs: 1000,
+      skips: 0,
+    }
+  }
+  const entry = question.extraAnswers.find((a) => a.rank === rank)
+  if (!entry) throw new Error('missing extra rank')
+  return {
+    questionId: question.id,
+    input,
+    result: { kind: 'extra', rank, entry, via: 'exact' },
+    points: 0,
+    atMs: 1000,
+    skips: 0,
+  }
+}
+
+beforeEach(() => {
+  vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
+  // jsdom has no modal dialog support.
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute('open', '')
+  }
+  HTMLDialogElement.prototype.close = function close() {
+    this.removeAttribute('open')
+    this.dispatchEvent(new Event('close'))
+  }
+})
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+describe('AnswerReveal', () => {
+  it('shows the popup with rank and points, then completes on Continue', async () => {
+    const user = userEvent.setup()
+    const onComplete = vi.fn()
+    render(<AnswerReveal record={record(2)} onComplete={onComplete} />)
+
+    expect(screen.getByRole('heading', { name: 'Texas was ranked #2 in the list' })).toBeVisible()
+    expect(screen.getByText('2 points')).toBeInTheDocument()
+    expect(screen.queryByText('Alaska')).not.toBeInTheDocument()
+    expect(onComplete).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(onComplete).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('Alaska')).not.toBeInTheDocument()
+  })
+
+  it('reports a reserve rank with zero points', async () => {
+    const user = userEvent.setup()
+    const onComplete = vi.fn()
+    render(<AnswerReveal record={record(11, 'Michigan')} onComplete={onComplete} />)
+
+    expect(
+      screen.getByRole('heading', { name: 'Michigan was ranked #11 in the list' }),
+    ).toBeVisible()
+    expect(screen.getByText('0 points')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(onComplete).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports an answer outside the Top 15', async () => {
+    const user = userEvent.setup()
+    const onComplete = vi.fn()
+    render(<AnswerReveal record={record(null, 'Atlantis')} onComplete={onComplete} />)
+
+    expect(screen.getByRole('heading', { name: 'Atlantis is not in the Top 15' })).toBeVisible()
+    expect(screen.getByText('0 points')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(onComplete).toHaveBeenCalledTimes(1)
+  })
+
+  it('completes only once when Continue is pressed repeatedly', async () => {
+    const user = userEvent.setup()
+    const onComplete = vi.fn()
+    render(<AnswerReveal record={record(1)} onComplete={onComplete} />)
+
+    const button = screen.getByRole('button', { name: 'Continue' })
+    await user.dblClick(button)
+    expect(onComplete).toHaveBeenCalledTimes(1)
+  })
+})

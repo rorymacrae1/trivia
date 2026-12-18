@@ -460,6 +460,334 @@
           }
         ]
       },
+      "RoundResultsInput": {
+        "type": "object",
+        "properties": {
+          "roundId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "unlimited"
+            ]
+          },
+          "dateKey": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard",
+              "mixed"
+            ]
+          },
+          "timing": {
+            "type": "string",
+            "enum": [
+              "timed",
+              "relaxed"
+            ]
+          },
+          "endReason": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "expired",
+              "ended"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "questions": {
+            "minItems": 6,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "questionId": {
+                  "type": "string"
+                },
+                "prompt": {
+                  "type": "string"
+                },
+                "rankHint": {
+                  "type": "string"
+                },
+                "categoryId": {
+                  "type": "string"
+                },
+                "ranking": {
+                  "type": "object",
+                  "properties": {
+                    "metric": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "order": {
+                      "type": "string",
+                      "enum": [
+                        "desc",
+                        "asc"
+                      ]
+                    },
+                    "rankingEffectiveDate": {
+                      "type": "string"
+                    },
+                    "methodology": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "metric",
+                    "order",
+                    "rankingEffectiveDate",
+                    "methodology"
+                  ]
+                },
+                "answers": {
+                  "minItems": 10,
+                  "maxItems": 10,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "rank": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 20
+                      },
+                      "canonical": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "rank",
+                      "canonical"
+                    ]
+                  }
+                },
+                "extraAnswers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "rank": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 20
+                      },
+                      "canonical": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "rank",
+                      "canonical"
+                    ]
+                  }
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "sourceRetrievedOn": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "url",
+                      "sourceRetrievedOn"
+                    ]
+                  }
+                },
+                "explanation": {
+                  "type": "string"
+                },
+                "player": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "unanswered",
+                        "skipped",
+                        "answered"
+                      ]
+                    },
+                    "input": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "points": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "feedback": {
+                      "anyOf": [
+                        {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "ranked"
+                                },
+                                "rank": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                },
+                                "matched": {
+                                  "type": "string"
+                                },
+                                "points": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "rank",
+                                "matched",
+                                "points"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "extra"
+                                },
+                                "rank": {
+                                  "type": "integer",
+                                  "minimum": 11,
+                                  "maximum": 9007199254740991
+                                },
+                                "points": {
+                                  "type": "number",
+                                  "const": 0
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "rank",
+                                "points"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "ambiguous"
+                                  ]
+                                },
+                                "points": {
+                                  "type": "number",
+                                  "const": 0
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "points"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "input",
+                    "points",
+                    "feedback"
+                  ]
+                }
+              },
+              "required": [
+                "position",
+                "questionId",
+                "prompt",
+                "rankHint",
+                "categoryId",
+                "ranking",
+                "answers",
+                "extraAnswers",
+                "sources",
+                "player"
+              ]
+            }
+          }
+        },
+        "required": [
+          "roundId",
+          "mode",
+          "dateKey",
+          "difficulty",
+          "timing",
+          "endReason",
+          "score",
+          "finishedAt",
+          "questions"
+        ]
+      },
       "ProblemInput": {
         "type": "object",
         "properties": {
@@ -972,6 +1300,344 @@
             "additionalProperties": false
           }
         ]
+      },
+      "RoundResults": {
+        "type": "object",
+        "properties": {
+          "roundId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "unlimited"
+            ]
+          },
+          "dateKey": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard",
+              "mixed"
+            ]
+          },
+          "timing": {
+            "type": "string",
+            "enum": [
+              "timed",
+              "relaxed"
+            ]
+          },
+          "endReason": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "expired",
+              "ended"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "questions": {
+            "minItems": 6,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "questionId": {
+                  "type": "string"
+                },
+                "prompt": {
+                  "type": "string"
+                },
+                "rankHint": {
+                  "type": "string"
+                },
+                "categoryId": {
+                  "type": "string"
+                },
+                "ranking": {
+                  "type": "object",
+                  "properties": {
+                    "metric": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "order": {
+                      "type": "string",
+                      "enum": [
+                        "desc",
+                        "asc"
+                      ]
+                    },
+                    "rankingEffectiveDate": {
+                      "type": "string"
+                    },
+                    "methodology": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "metric",
+                    "order",
+                    "rankingEffectiveDate",
+                    "methodology"
+                  ],
+                  "additionalProperties": false
+                },
+                "answers": {
+                  "minItems": 10,
+                  "maxItems": 10,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "rank": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 20
+                      },
+                      "canonical": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "rank",
+                      "canonical"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "extraAnswers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "rank": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 20
+                      },
+                      "canonical": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "rank",
+                      "canonical"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "sourceRetrievedOn": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "url",
+                      "sourceRetrievedOn"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "explanation": {
+                  "type": "string"
+                },
+                "player": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "unanswered",
+                        "skipped",
+                        "answered"
+                      ]
+                    },
+                    "input": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "points": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "feedback": {
+                      "anyOf": [
+                        {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "ranked"
+                                },
+                                "rank": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                },
+                                "matched": {
+                                  "type": "string"
+                                },
+                                "points": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "rank",
+                                "matched",
+                                "points"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "const": "extra"
+                                },
+                                "rank": {
+                                  "type": "integer",
+                                  "minimum": 11,
+                                  "maximum": 9007199254740991
+                                },
+                                "points": {
+                                  "type": "number",
+                                  "const": 0
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "rank",
+                                "points"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "ambiguous"
+                                  ]
+                                },
+                                "points": {
+                                  "type": "number",
+                                  "const": 0
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "points"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "input",
+                    "points",
+                    "feedback"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "position",
+                "questionId",
+                "prompt",
+                "rankHint",
+                "categoryId",
+                "ranking",
+                "answers",
+                "extraAnswers",
+                "sources",
+                "player"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "roundId",
+          "mode",
+          "dateKey",
+          "difficulty",
+          "timing",
+          "endReason",
+          "score",
+          "finishedAt",
+          "questions"
+        ],
+        "additionalProperties": false
       },
       "Problem": {
         "type": "object",
@@ -1759,6 +2425,86 @@
           },
           "404": {
             "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (`rate_limited`); see Retry-After (ADR-0009 §4)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a retry may succeed",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rounds/{id}/results": {
+      "get": {
+        "summary": "The reveal of a finished round (ADR-0010 §8): ranking, answers, sources and the player’s own answers. 409 round_not_finished while playing; 404 for anyone but the owner, and for abandoned rounds.",
+        "tags": [
+          "rounds"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundResults"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request validation failed (`validation_failed`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, for example `username_taken`",
             "content": {
               "application/problem+json": {
                 "schema": {

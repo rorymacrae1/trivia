@@ -33,7 +33,7 @@ const bodies = q('sci-largest-solar-system-bodies-by-diameter')
 describe('seed loader', () => {
   it('loads the seed without errors', () => {
     expect(seedErrors).toEqual([])
-    expect(seedQuestions).toHaveLength(18)
+    expect(seedQuestions).toHaveLength(126)
   })
   it('reports bad items individually', () => {
     const r = parseQuestions([{ id: 'x' }, states, states])
@@ -253,15 +253,16 @@ describe('daily selection', () => {
     expect(selectDailyIds('2026-12-09', seedQuestions, opts)).not.toEqual(a)
   })
 
-  it('fills 6 per round from the 6 questions of each difficulty without reuse', () => {
+  it('fills 6 per round from the questions of each difficulty without reuse', () => {
     const ids = selectDailyIds('2026-12-08', seedQuestions, opts)
     for (const d of ['easy', 'medium', 'hard'] as const) {
       expect(ids[d]).toHaveLength(6)
       expect(new Set(ids[d]).size).toBe(6)
     }
-    const own = (d: string) => seedQuestions.filter((x) => x.difficulty === d).map((x) => x.id)
+    const own = (d: string) =>
+      new Set(seedQuestions.filter((x) => x.difficulty === d).map((x) => x.id))
     for (const d of ['easy', 'medium', 'hard'] as const) {
-      expect(own(d).every((id) => ids[d].includes(id))).toBe(true)
+      expect(ids[d].every((id) => own(d).has(id))).toBe(true)
     }
     expect(new Set([...ids.easy, ...ids.medium, ...ids.hard]).size).toBe(18)
   })

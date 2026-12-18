@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocalProgressRepository, LocalQuestionRepository } from '../../data/repositories/local'
 import { seedQuestions } from '../../data/seedQuestions'
 import {
@@ -67,6 +67,12 @@ async function open(state: RoundState) {
 
 beforeEach(() => {
   window.localStorage.clear()
+  vi.stubGlobal(
+    'matchMedia',
+    vi
+      .fn()
+      .mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }),
+  )
   // jsdom has no modal dialog support.
   HTMLDialogElement.prototype.showModal = function showModal() {
     this.setAttribute('open', '')
@@ -76,7 +82,10 @@ beforeEach(() => {
     this.dispatchEvent(new Event('close'))
   }
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 const skipButton = () => screen.getByRole('button', { name: /^Skip$/ })
 const endButtons = () => screen.getAllByRole('button', { name: 'End round', hidden: true })

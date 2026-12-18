@@ -26,7 +26,11 @@ async function inBatches(run: () => Promise<number>, batchSize: number): Promise
 }
 
 /** Deletes sessions that expired or were revoked more than `sessionGraceDays` ago. Safe to run concurrently. */
-export async function deleteExpiredSessions(db: Db, now: number, policy: RetentionPolicy): Promise<RetentionResult> {
+export async function deleteExpiredSessions(
+  db: Db,
+  now: number,
+  policy: RetentionPolicy,
+): Promise<RetentionResult> {
   const cutoff = new Date(now - policy.sessionGraceDays * DAY_MS)
   const deleted = await inBatches(async () => {
     const res = await db.execute(sql`
@@ -44,7 +48,11 @@ export async function deleteExpiredSessions(db: Db, now: number, policy: Retenti
  * Deletes guests whose last session use is older than `inactiveGuestDays` and who hold no live session; every
  * player-owned row goes with them by ON DELETE CASCADE. Registered players are never deleted here.
  */
-export async function deleteInactiveGuests(db: Db, now: number, policy: RetentionPolicy): Promise<RetentionResult> {
+export async function deleteInactiveGuests(
+  db: Db,
+  now: number,
+  policy: RetentionPolicy,
+): Promise<RetentionResult> {
   const cutoff = new Date(now - policy.inactiveGuestDays * DAY_MS)
   const at = new Date(now)
   const deleted = await inBatches(async () => {

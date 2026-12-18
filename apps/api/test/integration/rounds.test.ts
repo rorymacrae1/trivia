@@ -25,7 +25,11 @@ const ROUND_TABLES = ['round', 'round_question', 'round_answer', 'round_action',
 const SECRETS = [
   ...new Set(
     BANK.flatMap((q) => [
-      ...[...q.answers, ...q.extraAnswers].flatMap((a) => [a.canonical, ...a.aliases.filter((x) => x.length >= 4), a.value ?? '']),
+      ...[...q.answers, ...q.extraAnswers].flatMap((a) => [
+        a.canonical,
+        ...a.aliases.filter((x) => x.length >= 4),
+        a.value ?? '',
+      ]),
       ...q.sources.map((s) => s.url),
       q.ranking.methodology,
       q.ranking.metric,
@@ -35,7 +39,13 @@ const SECRETS = [
 
 type Body = Record<string, unknown>
 const daily = (difficulty: Difficulty = 'easy'): Body => ({ mode: 'daily', difficulty })
-const unlimited = (over: Body = {}): Body => ({ mode: 'unlimited', difficulty: 'mixed', categories: [MAIN], relaxed: false, ...over })
+const unlimited = (over: Body = {}): Body => ({
+  mode: 'unlimited',
+  difficulty: 'mixed',
+  categories: [MAIN],
+  relaxed: false,
+  ...over,
+})
 
 describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_app)', () => {
   let dbName: string
@@ -58,7 +68,9 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
     role = `t10_app_rd_${suffix.slice(0, 12)}`
     const admin = new pg.Client({ connectionString: withDb('postgres').toString() })
     await admin.connect()
-    await admin.query(`create database ${dbName} template ${new URL(templateUrl ?? '').pathname.slice(1)}`)
+    await admin.query(
+      `create database ${dbName} template ${new URL(templateUrl ?? '').pathname.slice(1)}`,
+    )
     await admin.query(`create role ${role} login password 'it-only' in role t10_app`)
     await admin.end()
     const ownerUrl = withDb(dbName)
@@ -89,7 +101,13 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
 
   async function make(env: Record<string, string> = {}): Promise<FastifyInstance> {
     const app = await buildApp({
-      config: loadConfig({ NODE_ENV: 'test', DATABASE_URL: appUrl, SESSION_TOKEN_PEPPER: PEPPER, ...env }),
+      config: loadConfig({
+        NODE_ENV: 'test',
+        DATABASE_URL: appUrl,
+        SESSION_TOKEN_PEPPER: PEPPER,
+        ROUND_SWEEP_INTERVAL_MS: '0',
+        ...env,
+      }),
       clock: { now: () => now },
       logger: false,
     })
@@ -127,7 +145,10 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
   }
 
   async function count(table: string, where = 'true', params: unknown[] = []): Promise<number> {
-    const { rows } = await owner.query<{ n: number }>(`select count(*)::int as n from ${table} where ${where}`, params)
+    const { rows } = await owner.query<{ n: number }>(
+      `select count(*)::int as n from ${table} where ${where}`,
+      params,
+    )
     return rows[0]?.n ?? -1
   }
 
@@ -160,10 +181,21 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       expect(view.questions.map((q) => q.position)).toEqual([0, 1, 2, 3, 4, 5])
       expect(new Set(view.questions.map((q) => q.questionId)).size).toBe(6)
       for (const q of view.questions) {
-        expect(q).toMatchObject({ categoryId: MAIN, prompt: `Prompt for ${q.questionId}?`, rankHint: template.rankHint })
+        expect(q).toMatchObject({
+          categoryId: MAIN,
+          prompt: `Prompt for ${q.questionId}?`,
+          rankHint: template.rankHint,
+        })
         expect(q.questionId).toMatch(/^round-easy-/)
       }
-      expect(view.slots).toEqual([0, 1, 2, 3, 4, 5].map((position) => ({ position, status: 'unanswered', skips: 0, feedback: null })))
+      expect(view.slots).toEqual(
+        [0, 1, 2, 3, 4, 5].map((position) => ({
+          position,
+          status: 'unanswered',
+          skips: 0,
+          feedback: null,
+        })),
+      )
       expectNoLeak(res.body)
       expect(await count('player')).toBe(1)
       expect(await count('round_question', 'round_id = $1', [view.roundId])).toBe(6)
@@ -173,7 +205,10 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
 
     it('relaxed has no deadline; categories filter the pool', async () => {
       const app = await make()
-      const res = await start(app, unlimited({ difficulty: 'easy', categories: [OTHER], relaxed: true }))
+      const res = await start(
+        app,
+        unlimited({ difficulty: 'easy', categories: [OTHER], relaxed: true }),
+      )
       expect(res.statusCode).toBe(201)
       const view = RoundView.parse(res.json())
       expect(view).toMatchObject({ timing: 'relaxed', durationMs: null, endsAt: null })
@@ -223,7 +258,9 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       const app = await make()
       const { token } = await guest(app)
       const key = randomUUID()
-      const results = await Promise.all(Array.from({ length: 6 }, () => start(app, unlimited(), token, key)))
+      const results = await Promise.all(
+        Array.from({ length: 6 }, () => start(app, unlimited(), token, key)),
+      )
       expect(results.map((r) => r.statusCode).sort()).toEqual([200, 200, 200, 200, 200, 201])
       expect(new Set(results.map((r) => RoundView.parse(r.json()).roundId)).size).toBe(1)
       expect(await count('round')).toBe(1)
@@ -236,10 +273,18 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       const res = await start(app, daily('medium'))
       expect(res.statusCode).toBe(201)
       const view = RoundView.parse(res.json())
-      expect(view).toMatchObject({ mode: 'daily', dateKey: TODAY, difficulty: 'medium', timing: 'timed', durationMs: durationFor('medium') })
+      expect(view).toMatchObject({
+        mode: 'daily',
+        dateKey: TODAY,
+        difficulty: 'medium',
+        timing: 'timed',
+        durationMs: durationFor('medium'),
+      })
       expect(view.questions.map((q) => q.questionId)).toEqual(refs('medium').map((r) => r.id))
       expectNoLeak(res.body)
-      expect(await count('daily_attempt', 'round_id = $1 and daily_date = $2', [view.roundId, TODAY])).toBe(1)
+      expect(
+        await count('daily_attempt', 'round_id = $1 and daily_date = $2', [view.roundId, TODAY]),
+      ).toBe(1)
     })
 
     it('a second start resumes the unfinished round (200), whatever the key', async () => {
@@ -279,11 +324,10 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       const { playerId, token } = await guest(app)
       const id = RoundView.parse((await start(app, daily(), token)).json()).roundId
       await expect(
-        owner.query(`insert into daily_attempt (player_id, daily_date, difficulty, round_id, claimed_at) values ($1, $2, 'easy', $3, now())`, [
-          playerId,
-          TODAY,
-          id,
-        ]),
+        owner.query(
+          `insert into daily_attempt (player_id, daily_date, difficulty, round_id, claimed_at) values ($1, $2, 'easy', $3, now())`,
+          [playerId, TODAY, id],
+        ),
       ).rejects.toThrow(/duplicate key/)
     })
 
@@ -315,7 +359,10 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       now = T0 + DAY
       const again = await start(app, daily(), token, key)
       expect(again.statusCode).toBe(200)
-      expect(RoundView.parse(again.json())).toMatchObject({ roundId: RoundView.parse(first.json()).roundId, dateKey: TODAY })
+      expect(RoundView.parse(again.json())).toMatchObject({
+        roundId: RoundView.parse(first.json()).roundId,
+        dateKey: TODAY,
+      })
     })
   })
 
@@ -340,7 +387,11 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       const res = await app.inject({
         method: 'POST',
         url: '/api/v1/rounds',
-        headers: { ...JSON_SAME_ORIGIN, 'sec-fetch-site': 'cross-site', 'idempotency-key': randomUUID() },
+        headers: {
+          ...JSON_SAME_ORIGIN,
+          'sec-fetch-site': 'cross-site',
+          'idempotency-key': randomUUID(),
+        },
         payload: JSON.stringify(daily()),
         ...cookies(token),
       })
@@ -359,7 +410,10 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       const res = await read(app, view.roundId, token)
       expect(res.statusCode).toBe(200)
       expect(res.headers['cache-control']).toBe('no-store')
-      expect(RoundView.parse(res.json())).toEqual({ ...view, serverNow: new Date(now).toISOString() })
+      expect(RoundView.parse(res.json())).toEqual({
+        ...view,
+        serverNow: new Date(now).toISOString(),
+      })
       expectNoLeak(res.body)
     })
 
@@ -379,9 +433,15 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       )
       const res = await read(app, view.roundId, token)
       const after = RoundView.parse(res.json())
-      expect(after.slots[0]?.feedback).toEqual({ kind: 'ranked', rank: 2, matched: rank2?.canonical, points: 2 })
+      expect(after.slots[0]?.feedback).toEqual({
+        kind: 'ranked',
+        rank: 2,
+        matched: rank2?.canonical,
+        points: 2,
+      })
       expect(after.score).toBe(2)
-      for (const s of SECRETS.filter((x) => x !== rank2?.canonical)) expect(res.body, `leaked ${s}`).not.toContain(s)
+      for (const s of SECRETS.filter((x) => x !== rank2?.canonical))
+        expect(res.body, `leaked ${s}`).not.toContain(s)
     })
 
     it('another player, no session or an unknown id → 404, and a read never creates a player', async () => {
@@ -389,7 +449,11 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       const started = await start(app, unlimited())
       const id = RoundView.parse(started.json()).roundId
       const other = await guest(app)
-      for (const res of [await read(app, id, other.token), await read(app, id), await read(app, randomUUID(), tokenOf(started))]) {
+      for (const res of [
+        await read(app, id, other.token),
+        await read(app, id),
+        await read(app, randomUUID(), tokenOf(started)),
+      ]) {
         expect(res.statusCode).toBe(404)
         expect(Problem.parse(res.json()).type).toBe('round_not_found')
         expectNoLeak(res.body)
@@ -415,7 +479,11 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
         )
       }
 
-      const exported = await app.inject({ method: 'GET', url: '/api/v1/me/export', ...cookies(me.token) })
+      const exported = await app.inject({
+        method: 'GET',
+        url: '/api/v1/me/export',
+        ...cookies(me.token),
+      })
       expect(exported.statusCode).toBe(200)
       const body = PlayerExport.parse(exported.json())
       expect(Object.keys(body.tables).sort()).toEqual(PLAYER_DATA.map((t) => t.name).sort())
@@ -432,9 +500,30 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
         for (const t of ROUND_TABLES) out[t] = await count(t)
         return out
       }
-      expect(await counts()).toEqual({ round: 3, round_question: 18, round_answer: 18, round_action: 2, daily_attempt: 2 })
-      expect((await app.inject({ method: 'DELETE', url: '/api/v1/me', headers: { 'sec-fetch-site': 'same-origin' }, ...cookies(me.token) })).statusCode).toBe(204)
-      expect(await counts()).toEqual({ round: 1, round_question: 6, round_answer: 6, round_action: 1, daily_attempt: 1 })
+      expect(await counts()).toEqual({
+        round: 3,
+        round_question: 18,
+        round_answer: 18,
+        round_action: 2,
+        daily_attempt: 2,
+      })
+      expect(
+        (
+          await app.inject({
+            method: 'DELETE',
+            url: '/api/v1/me',
+            headers: { 'sec-fetch-site': 'same-origin' },
+            ...cookies(me.token),
+          })
+        ).statusCode,
+      ).toBe(204)
+      expect(await counts()).toEqual({
+        round: 1,
+        round_question: 6,
+        round_answer: 6,
+        round_action: 1,
+        daily_attempt: 1,
+      })
       expect((await read(app, other.id, other.token)).statusCode).toBe(200)
     })
   })
@@ -459,7 +548,7 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       ['update round_question set question_id = question_id', /permission denied/],
       ['update daily_attempt set round_id = round_id', /permission denied/],
       ['drop table round_action', /must be owner|permission denied/],
-      ["select t10_create_round_action_partitions(now(), 1)", /permission denied/],
+      ['select t10_create_round_action_partitions(now(), 1)', /permission denied/],
     ])('%s → refused', async (sql, error) => {
       await expect(asApp(sql)).rejects.toThrow(error)
     })
@@ -471,9 +560,11 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
         `update round_answer set status = 'answered', input = 'x', result_kind = 'none', at_ms = 1 where round_id = $1 and position = 0`,
         [view.roundId],
       )
-      await expect(owner.query(`update round_answer set points = 5 where round_id = $1 and position = 0`, [view.roundId])).rejects.toThrow(
-        /answered and cannot change/,
-      )
+      await expect(
+        owner.query(`update round_answer set points = 5 where round_id = $1 and position = 0`, [
+          view.roundId,
+        ]),
+      ).rejects.toThrow(/answered and cannot change/)
     })
   })
 })

@@ -19,6 +19,7 @@ import { registerCsrfGuard } from './platform/csrf'
 import { createKeyedLimit, createLimit, registerRateLimit } from './platform/rateLimit'
 import { createIdentity, identityRoutes, type Identity } from './modules/identity'
 import { createRounds, roundsRoutes } from './modules/rounds'
+import type { Rounds } from './modules/rounds/service'
 import { PLAYER_DATA } from './playerData'
 
 declare module 'fastify' {
@@ -27,6 +28,7 @@ declare module 'fastify' {
     /** Null when DATABASE_URL is unset (dev/test only; required in production). */
     database: Database | null
     identity: Identity
+    rounds: Rounds
   }
 }
 
@@ -41,14 +43,16 @@ export const API_VERSION = '0.1.0'
 
 export async function buildApp(options: BuildAppOptions): Promise<FastifyInstance> {
   const { config } = options
-  const testClockEnabled = config.ENABLE_TEST_CLOCK && (config.NODE_ENV === 'development' || config.NODE_ENV === 'test')
+  const testClockEnabled =
+    config.ENABLE_TEST_CLOCK && (config.NODE_ENV === 'development' || config.NODE_ENV === 'test')
   const baseClock = options.clock ?? systemClock
   const clock = testClockEnabled ? new ControllableClock(baseClock) : baseClock
 
   const app = Fastify({
     logger: options.logger === false ? false : loggerOptions(config, options.logStream),
     // Trust exactly TRUST_PROXY hops, so request.ip is the address the outermost trusted proxy saw.
-    trustProxy: config.TRUST_PROXY > 0 ? (_address: string, hop: number) => hop < config.TRUST_PROXY : false,
+    trustProxy:
+      config.TRUST_PROXY > 0 ? (_address: string, hop: number) => hop < config.TRUST_PROXY : false,
     bodyLimit: 16 * 1024,
     genReqId: () => randomUUID(),
   }).withTypeProvider<ZodTypeProvider>()
@@ -79,7 +83,9 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     },
     transform: jsonSchemaTransform,
     transformObject: (doc) =>
-      'openapiObject' in doc ? problemJsonResponses(jsonSchemaTransformObject(doc)) : doc.swaggerObject,
+      'openapiObject' in doc
+        ? problemJsonResponses(jsonSchemaTransformObject(doc))
+        : doc.swaggerObject,
   })
 
   await registerRateLimit(app, { defaultPerMinute: config.RATE_LIMIT_DEFAULT_PER_MINUTE })
@@ -89,8 +95,19 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     database,
     clock,
     pepper: sessionTokenPepper(config),
-    guestCreateLimit: createLimit(app, 'guest-create', config.RATE_LIMIT_GUEST_CREATE_PER_HOUR, 3_600_000, (r) => r.ip),
-    profileUpdateLimit: createKeyedLimit(app, 'profile-update', config.RATE_LIMIT_PROFILE_UPDATE_PER_HOUR, 3_600_000),
+    guestCreateLimit: createLimit(
+      app,
+      'guest-create',
+      config.RATE_LIMIT_GUEST_CREATE_PER_HOUR,
+      3_600_000,
+      (r) => r.ip,
+    ),
+    profileUpdateLimit: createKeyedLimit(
+      app,
+      'profile-update',
+      config.RATE_LIMIT_PROFILE_UPDATE_PER_HOUR,
+      3_600_000,
+    ),
     playerData: PLAYER_DATA,
   })
   app.decorate('identity', identity)
@@ -98,10 +115,44 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     database,
     clock,
     identity,
-    startLimit: createKeyedLimit(app, 'round-start', config.RATE_LIMIT_ROUND_START_PER_MINUTE, 60_000),
-    actionLimit: createKeyedLimit(app, 'round-action', config.RATE_LIMIT_ROUND_ACTION_PER_MINUTE, 60_000),
+    startLimit: createKeyedLimit(
+      app,
+      'round-start',
+      config.RATE_LIMIT_ROUND_START_PER_MINUTE,
+      60_000,
+    ),
+    actionLimit: createKeyedLimit(
+      app,
+      'round-action',
+      config.RATE_LIMIT_ROUND_ACTION_PER_MINUTE,
+      60_000,
+    ),
     submitGraceMs: config.SUBMIT_GRACE_MS,
   })
+  app.decorate('rounds', rounds)
+  // ADR-0010 §4 sweeper. One pass at a time per instance; instances coordinate through SKIP LOCKED.
+  if (database && config.ROUND_SWEEP_INTERVAL_MS > 0) {
+    let inFlight: Promise<void> | null = null
+    const timer = setInterval(() => {
+      if (inFlight) return
+      inFlight = rounds
+        .sweep()
+        .then((finalised) => {
+          if (finalised > 0) app.log.info({ finalised }, 'rounds swept')
+        })
+        .catch((err: unknown) => {
+          app.log.error({ err }, 'round sweep failed')
+        })
+        .finally(() => {
+          inFlight = null
+        })
+    }, config.ROUND_SWEEP_INTERVAL_MS)
+    timer.unref()
+    app.addHook('onClose', async () => {
+      clearInterval(timer)
+      await inFlight
+    })
+  }
 
   await app.register(healthRoutes)
   await app.register(identityRoutes(identity))

@@ -10,10 +10,7 @@ const value = (name, fallback) => {
   const i = args.indexOf(name)
   return i >= 0 ? args[i + 1] : fallback
 }
-const file = value(
-  '--file',
-  fileURLToPath(new URL('../src/daily-schedule.json', import.meta.url)),
-)
+const file = value('--file', fileURLToPath(new URL('../src/daily-schedule.json', import.meta.url)))
 const days = Number(value('--days', '30'))
 const allowDraft = flag('--allow-draft')
 if (!Number.isInteger(days) || days < 1) {
@@ -30,9 +27,7 @@ const server = await createServer({
 })
 try {
   const { seedQuestions, seedErrors } = await server.ssrLoadModule('/src/seedQuestions.ts')
-  const { emptySchedule, extendSchedule } = await server.ssrLoadModule(
-    '@t10/domain/daily/schedule',
-  )
+  const { emptySchedule, extendSchedule } = await server.ssrLoadModule('@t10/domain/daily/schedule')
   const { dailyKeyFromInstant } = await server.ssrLoadModule('@t10/domain/dateKey')
   if (seedErrors.length > 0) throw new Error(JSON.stringify(seedErrors, null, 2))
 

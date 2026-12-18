@@ -201,28 +201,28 @@ describe('daily determinism', () => {
     expect(selectDailyIds('2026-12-08', seedQuestions, { statuses })).toMatchInlineSnapshot(`
       {
         "easy": [
-          "geo-largest-countries-by-area",
-          "film-highest-grossing-films-worldwide",
-          "sport-paris-2024-total-medals-by-country",
+          "art-most-popular-baby-boy-names-england-wales-2024",
+          "tech-largest-technology-companies-revenue",
+          "lit-most-translated-authors",
+          "geo-countries-crude-oil-production-2024",
           "sci-largest-solar-system-bodies-by-diameter",
-          "hist-longest-lived-us-presidents",
-          "geo-us-states-by-total-area",
+          "nature-rivers-by-average-discharge",
         ],
         "hard": [
+          "tech-largest-software-companies-market-cap",
+          "nature-tallest-tree-species-by-height",
           "geo-largest-islands-by-area",
-          "sport-mlb-career-home-run-leaders",
-          "nature-longest-rivers-by-length",
-          "sci-largest-moons-by-diameter",
-          "geo-longest-coastlines-by-country",
-          "nature-largest-lakes-by-surface-area",
+          "sport-nba-career-steals-leaders",
+          "food-coconut-producing-countries",
+          "hist-most-populous-us-states-in-1900",
         ],
         "medium": [
-          "film-pixar-highest-grossing-films-worldwide",
+          "nature-longest-caves-by-surveyed-length",
+          "music-highest-grossing-concert-tours",
           "sci-most-abundant-elements-in-earths-crust",
-          "hist-largest-us-cities-by-population-1900",
-          "sport-nba-career-points-leaders",
+          "tech-tallest-dams",
+          "lit-shakespeare-plays-by-speeches",
           "geo-highest-mountains-by-elevation",
-          "geo-most-populous-countries",
         ],
       }
     `)

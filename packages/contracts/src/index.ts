@@ -21,7 +21,9 @@ export const MeResponse = z.object({
   playerId: z.uuid(),
   kind: z.enum(['guest', 'registered']),
   profile: PlayerProfile,
-  streak: z.object({ current: z.number().int().min(0), longest: z.number().int().min(0) }).nullable(),
+  streak: z
+    .object({ current: z.number().int().min(0), longest: z.number().int().min(0) })
+    .nullable(),
 })
 export type MeResponse = z.infer<typeof MeResponse>
 
@@ -40,7 +42,9 @@ export type AvatarId = z.infer<typeof AvatarId>
 /** PATCH /api/v1/me/profile (ADR-0009 §1). At least one field. Responds with MeResponse. */
 export const ProfileUpdateRequest = z
   .strictObject({ username: Username.optional(), avatarId: AvatarId.optional() })
-  .refine((b) => b.username !== undefined || b.avatarId !== undefined, { message: 'nothing to update' })
+  .refine((b) => b.username !== undefined || b.avatarId !== undefined, {
+    message: 'nothing to update',
+  })
 export type ProfileUpdateRequest = z.infer<typeof ProfileUpdateRequest>
 
 /**
@@ -74,7 +78,10 @@ export type TestClockResponse = z.infer<typeof TestClockResponse>
 export const Difficulty = z.enum(['easy', 'medium', 'hard'])
 export type Difficulty = z.infer<typeof Difficulty>
 
-const CategoryId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(64)
+const CategoryId = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .max(64)
 
 /** POST /api/v1/rounds. Daily is always timed; its London date comes from the server clock, never the client. */
 export const StartRoundRequest = z
@@ -97,7 +104,12 @@ export const RoundParams = z.object({ id: z.uuid() })
 
 /** The player's own answer feedback (ADR-0005 chip). Never the other answers. */
 export const Feedback = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('ranked'), rank: z.number().int().min(1).max(10), matched: z.string(), points: z.number().int().min(1).max(10) }),
+  z.object({
+    kind: z.literal('ranked'),
+    rank: z.number().int().min(1).max(10),
+    matched: z.string(),
+    points: z.number().int().min(1).max(10),
+  }),
   z.object({ kind: z.literal('extra'), rank: z.number().int().min(11), points: z.literal(0) }),
   z.object({ kind: z.enum(['none', 'ambiguous']), points: z.literal(0) }),
 ])
@@ -163,6 +175,55 @@ export const RoundActionRequest = z
   ])
   .meta({ id: 'RoundActionRequest' })
 export type RoundActionRequest = z.infer<typeof RoundActionRequest>
+
+const RevealAnswer = z.object({
+  rank: z.number().int().min(1).max(20),
+  canonical: z.string(),
+  value: z.string().optional(),
+})
+
+/** One question of a finished round, revealed (ADR-0010 §8). The player's own answer sits beside the key. */
+export const RoundResultQuestion = z.object({
+  position: z.number().int().min(0).max(5),
+  questionId: z.string(),
+  prompt: z.string(),
+  rankHint: z.string(),
+  categoryId: z.string(),
+  ranking: z.object({
+    metric: z.string(),
+    unit: z.string().optional(),
+    order: z.enum(['desc', 'asc']),
+    rankingEffectiveDate: z.string(),
+    methodology: z.string(),
+  }),
+  answers: z.array(RevealAnswer).length(10),
+  extraAnswers: z.array(RevealAnswer),
+  sources: z.array(z.object({ title: z.string(), url: z.string(), sourceRetrievedOn: z.string() })),
+  explanation: z.string().optional(),
+  player: z.object({
+    status: z.enum(['unanswered', 'skipped', 'answered']),
+    input: z.string().nullable(),
+    points: z.number().int().min(0).max(10),
+    feedback: Feedback.nullable(),
+  }),
+})
+export type RoundResultQuestion = z.infer<typeof RoundResultQuestion>
+
+/** GET /api/v1/rounds/:id/results: the full reveal of a finished round (ADR-0010 §8). */
+export const RoundResults = z
+  .object({
+    roundId: z.uuid(),
+    mode: z.enum(['daily', 'unlimited']),
+    dateKey: z.iso.date().nullable(),
+    difficulty: z.enum(['easy', 'medium', 'hard', 'mixed']),
+    timing: z.enum(['timed', 'relaxed']),
+    endReason: z.enum(['completed', 'expired', 'ended']),
+    score: z.number().int().min(0).max(60),
+    finishedAt: z.iso.datetime(),
+    questions: z.array(RoundResultQuestion).length(6),
+  })
+  .meta({ id: 'RoundResults' })
+export type RoundResults = z.infer<typeof RoundResults>
 
 /** RFC 9457 problem details. `type` is a stable slug such as `round_expired`. */
 export const Problem = z

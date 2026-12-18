@@ -16,7 +16,9 @@ function isJson(contentType: string | undefined): boolean {
 
 function hasBody(request: FastifyRequest): boolean {
   const length = request.headers['content-length']
-  return request.headers['transfer-encoding'] !== undefined || (length !== undefined && length !== '0')
+  return (
+    request.headers['transfer-encoding'] !== undefined || (length !== undefined && length !== '0')
+  )
 }
 
 /**
@@ -42,13 +44,23 @@ export function registerCsrfGuard(app: FastifyInstance, publicOrigin: string | u
     if (SAFE_METHODS.has(request.method) || request.routeOptions.config.csrf === false) return
 
     const contentType = request.headers['content-type']
-    if ((request.method === 'POST' || hasBody(request) || contentType !== undefined) && !isJson(contentType)) {
-      throw new ProblemError(415, 'unsupported_media_type', 'Unsupported media type', 'Send application/json.')
+    if (
+      (request.method === 'POST' || hasBody(request) || contentType !== undefined) &&
+      !isJson(contentType)
+    ) {
+      throw new ProblemError(
+        415,
+        'unsupported_media_type',
+        'Unsupported media type',
+        'Send application/json.',
+      )
     }
 
     const site = request.headers['sec-fetch-site']
     const sameOrigin =
-      site !== undefined ? site === 'same-origin' : expectedOrigin !== undefined && request.headers.origin === expectedOrigin
+      site !== undefined
+        ? site === 'same-origin'
+        : expectedOrigin !== undefined && request.headers.origin === expectedOrigin
     if (!sameOrigin) {
       throw new ProblemError(403, 'cross_site_request', 'Cross-site request refused')
     }
