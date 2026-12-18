@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocalProgressRepository, LocalQuestionRepository } from '../../data/repositories/local'
+import { LocalViews } from '../../data/views/local'
+import { LocalRounds } from '../../hooks/rounds/local'
 import { seedQuestions } from '../../data/seedQuestions'
 import {
   createRound,
@@ -28,9 +30,12 @@ const six = [
 const ONE = ['Alaska', 'Sun', 'Jimmy Carter', 'Avatar', 'Everest', 'LeBron James']
 
 const progress = new LocalProgressRepository()
+const questions = new LocalQuestionRepository()
 const services: AppServices = {
-  questions: new LocalQuestionRepository(),
+  questions,
   progress,
+  views: new LocalViews(questions, progress),
+  rounds: new LocalRounds({ questions, progress, clock: { now: () => NOW } }),
   clock: { now: () => NOW },
 }
 

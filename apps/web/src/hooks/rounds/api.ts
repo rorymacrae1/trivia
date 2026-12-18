@@ -1,0 +1,458 @@
+import type { RoundActionRequest, RoundView, StartRoundRequest } from '@t10/contracts'
+import {
+  remainingMs,
+  roundReducer,
+  type AnswerRecord,
+  type AnswerResult,
+  type Difficulty,
+  type Question,
+  type QuestionSlot,
+  type RoundAction,
+  type RoundState,
+} from '@t10/domain'
+import { ApiError } from '../../data/api/client'
+import { createRoundQueue, roundToAdopt, type Api } from '../../data/api/endpoints'
+import type { ActionOutcome } from '../../data/api/actionQueue'
+import { routeIdOf } from '../../data/views/api'
+import { parseRoundId } from '../../lib/roundId'
+import type {
+  OpenedRound,
+  RoundGateway,
+  RoundInspection,
+  RoundSession,
+  SessionStatus,
+  StartOptions,
+  StartOutcome,
+} from './types'
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const ms = (iso: string) => Date.parse(iso)
+/** Wait before re-sending a stalled action (the transport has already retried with backoff). */
+const STALL_RETRY_MS = 2000
+/** An EXPIRE the server found early (client clock ahead) is sent again after this. */
+const EXPIRE_RETRY_MS = 750
+const EXPIRE_RETRIES = 8
+
+/**
+ * A question as the server shows it during play: prompt and rank hint, no answers (ADR-0010 §8). The reducer
+ * only reads `id` for the actions the client applies itself; SUBMIT never runs here, so nothing is matched
+ * against the empty answer lists.
+ */
+function promptOnly(
+  q: RoundView['questions'][number],
+  difficulty: RoundView['difficulty'],
+): Question {
+  return {
+    schemaVersion: 2,
+    contentVersion: 1,
+    id: q.questionId,
+    prompt: q.prompt,
+    rankHint: q.rankHint,
+    categoryId: q.categoryId,
+    difficulty: difficulty === 'mixed' ? 'medium' : difficulty,
+    contentType: 'objective',
+    ranking: { metric: '', order: 'desc', rankingEffectiveDate: '', methodology: '' },
+    answers: [],
+    extraAnswers: [],
+    sources: [],
+    verification: { approvalStatus: 'verified', lastVerifiedOn: null },
+    checklist: {
+      clearAndUnambiguous: false,
+      answersVerified: false,
+      difficultyAppropriate: false,
+      interestingReveal: false,
+      reviewerNote: '',
+    },
+  }
+}
+
+/** What the browser remembers that the server's view leaves out: what was typed, and when. */
+interface Memo {
+  inputs: Map<number, string>
+  /** Milliseconds since the start of the player's last action on each question: orders the feedback chip. */
+  at: Map<number, number>
+}
+
+function resultOf(slot: RoundView['slots'][number], input: string): AnswerResult {
+  const f = slot.feedback
+  switch (f?.kind) {
+    case 'ranked':
+      return {
+        kind: 'ranked',
+        rank: f.rank,
+        entry: { rank: f.rank, canonical: f.matched, aliases: [] },
+        via: 'exact',
+      }
+    case 'extra':
+      // The server keeps the reserve answer's name back until the end; the player's own words stand in.
+      return {
+        kind: 'extra',
+        rank: f.rank,
+        entry: { rank: f.rank, canonical: input, aliases: [] },
+        via: 'exact',
+      }
+    case 'ambiguous':
+      return { kind: 'ambiguous', candidates: [] }
+    default:
+      return { kind: 'none' }
+  }
+}
+
+/** The server's round as a domain RoundState, so Gameplay renders it like a local one. */
+export function stateOf(view: RoundView, memo: Memo): RoundState {
+  const slots: QuestionSlot[] = view.slots.map((slot, i) => {
+    const at = memo.at.get(i) ?? 0
+    if (slot.status !== 'answered') {
+      return {
+        status: slot.status,
+        skips: slot.skips,
+        lastSkipAtMs: slot.status === 'skipped' ? at : null,
+        record: null,
+      }
+    }
+    const input =
+      memo.inputs.get(i) ?? (slot.feedback?.kind === 'ranked' ? slot.feedback.matched : '')
+    const record: AnswerRecord = {
+      questionId: view.questions[i]?.questionId ?? '',
+      input,
+      result: resultOf(slot, input),
+      points: slot.feedback?.points ?? 0,
+      atMs: at,
+      skips: slot.skips,
+    }
+    return { status: 'answered', skips: slot.skips, lastSkipAtMs: null, record }
+  })
+  const finished = view.status !== 'playing'
+  return {
+    phase: finished ? 'finished' : 'playing',
+    config: {
+      roundId: routeIdOf(view),
+      mode: view.mode,
+      ...(view.dateKey !== null && { dateKey: view.dateKey }),
+      difficulty: view.difficulty,
+      timing: view.timing,
+      durationMs: view.durationMs,
+      questions: view.questions.map((q) => promptOnly(q, view.difficulty)),
+    },
+    startedAt: ms(view.startedAt),
+    endsAt: view.endsAt === null ? null : ms(view.endsAt),
+    pausedAt: view.pausedAt === null ? null : ms(view.pausedAt),
+    // Already inside `endsAt`; only `atMs` of the client's own guesses would use it.
+    pausedMs: 0,
+    finishedAt: finished ? ms(view.serverNow) : null,
+    endReason: view.endReason,
+    slots,
+    current: view.current,
+    draft: '',
+  }
+}
+
+type Local = Exclude<RoundAction, { type: 'SUBMIT' }>
+
+function requestOf(action: Local, position: number, draft: string): RoundActionRequest | null {
+  switch (action.type) {
+    case 'SKIP':
+      return { type: 'SKIP', position }
+    case 'GOTO':
+      return { type: 'GOTO', position, target: action.index }
+    case 'FINISH':
+      return { type: 'FINISH' }
+    case 'CONTINUE':
+      return { type: 'CONTINUE', position }
+    case 'EXPIRE':
+      return draft.trim()
+        ? { type: 'EXPIRE', position, draft: action.draft ?? draft }
+        : { type: 'EXPIRE', position }
+    default:
+      return null
+  }
+}
+
+/**
+ * A round the server runs (ADR-0010 §7). Shown state = the last state the server confirmed, with the actions
+ * still on their way applied on top by the same reducer (skip, go to, continue, finish: none of them scores).
+ * Answers wait for the server's feedback ("Checking…"). Actions go one at a time, in order, each with its own
+ * Idempotency-Key kept through retries. A 409 carries the round as it really is, and the client adopts it.
+ */
+export class ApiRoundSession implements RoundSession {
+  readonly routeId: string
+  readonly resultsPath: string
+  private readonly roundId: string
+  private confirmed: RoundState
+  private pending: Local[] = []
+  private draft = ''
+  private checking = 0
+  private offline = false
+  private expireRetries = 0
+  private readonly memo: Memo = { inputs: new Map(), at: new Map() }
+  private readonly queue
+  private readonly listeners = new Set<() => void>()
+  private readonly timers = new Set<number>()
+  private snapshot: SessionStatus
+  /** Off screen: timers stop and new actions are ignored until `connect`. */
+  private disposed = true
+  private readonly onOnline = () => this.queue.resume()
+
+  constructor(
+    private readonly api: Api,
+    view: RoundView,
+  ) {
+    this.routeId = routeIdOf(view)
+    this.roundId = view.roundId
+    this.resultsPath = `/play/${view.roundId}/results`
+    this.confirmed = stateOf(view, this.memo)
+    this.queue = createRoundQueue(api, view.roundId)
+    this.queue.subscribe(({ stalled }) => {
+      const offline = stalled !== null && stalled !== undefined
+      if (offline && !this.offline) this.later(() => this.queue.resume(), STALL_RETRY_MS)
+      if (offline !== this.offline) {
+        this.offline = offline
+        this.emit()
+      }
+    })
+    this.snapshot = this.compute()
+  }
+
+  private get startedAt() {
+    return this.confirmed.startedAt ?? 0
+  }
+
+  private later(run: () => void, delay: number) {
+    const id = window.setTimeout(() => {
+      this.timers.delete(id)
+      if (!this.disposed) run()
+    }, delay)
+    this.timers.add(id)
+  }
+
+  /** Confirmed state with the in-flight actions applied. */
+  private shown(): RoundState {
+    return this.pending.reduce((s, a) => roundReducer(s, a), this.confirmed)
+  }
+
+  private compute(): SessionStatus {
+    const state = this.shown()
+    return {
+      state: state.phase === 'playing' ? { ...state, draft: this.draft } : state,
+      checking: this.checking > 0,
+      offline: this.offline,
+      settled: this.confirmed.phase === 'finished',
+    }
+  }
+
+  private emit() {
+    this.snapshot = this.compute()
+    for (const l of this.listeners) l()
+  }
+
+  status() {
+    return this.snapshot
+  }
+
+  subscribe(listener: () => void) {
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+
+  private adopt(view: RoundView) {
+    this.confirmed = stateOf(view, this.memo)
+  }
+
+  /** Reads the round again after an answer the client can't use: the server's word is final. */
+  private async refresh() {
+    try {
+      this.adopt(await this.api.round(this.roundId))
+    } catch {
+      // Offline or gone: the next action or reload tries again.
+    }
+    this.emit()
+  }
+
+  private async send(
+    request: RoundActionRequest,
+    optimistic: Local | null,
+  ): Promise<ActionOutcome<RoundView>> {
+    if (optimistic) this.pending.push(optimistic)
+    const outcome = await this.queue.enqueue(request)
+    if (optimistic) this.pending = this.pending.filter((a) => a !== optimistic)
+    if (outcome.kind === 'ok') this.adopt(outcome.result)
+    else if (outcome.kind === 'failed') {
+      this.pending = []
+      const view = roundToAdopt(outcome.error)
+      if (view) this.adopt(view)
+      else await this.refresh()
+    }
+    return outcome
+  }
+
+  act(action: Local) {
+    if (this.disposed) return
+    if (action.type === 'SET_DRAFT') {
+      if (this.shown().phase === 'playing') {
+        this.draft = action.text
+        this.emit()
+      }
+      return
+    }
+    // An answer is with the server: it decides what happens next, including at the deadline.
+    if (this.checking > 0) return
+    const before = this.shown()
+    const step: Local = action.type === 'EXPIRE' ? { type: 'EXPIRE', now: action.now } : action
+    if (roundReducer(before, step) === before) return
+    const draft = this.draft
+    const request = requestOf(action, before.current, draft)
+    if (!request) return
+    const position = before.current
+    if (action.type === 'SKIP' || action.type === 'GOTO') {
+      this.memo.at.set(position, action.now - this.startedAt)
+    }
+    const scoresDraft = request.type === 'EXPIRE' && request.draft !== undefined
+    if (scoresDraft) {
+      this.memo.inputs.set(position, draft.trim())
+      this.memo.at.set(position, this.confirmed.config.durationMs ?? 0)
+      this.checking++
+    }
+    if (action.type !== 'CONTINUE') this.draft = ''
+    const sent = this.send(request, step)
+    this.emit()
+    void sent.then((outcome) => {
+      if (scoresDraft) this.checking--
+      // EXPIRE before the server's deadline is a no-op (our clock ran ahead): ask again shortly.
+      if (
+        action.type === 'EXPIRE' &&
+        outcome.kind === 'ok' &&
+        outcome.result.status === 'playing' &&
+        this.expireRetries < EXPIRE_RETRIES
+      ) {
+        this.expireRetries++
+        this.draft = draft
+        this.pending.push(step)
+        this.later(() => {
+          this.pending = this.pending.filter((a) => a !== step)
+          this.act({ type: 'EXPIRE', now: action.now, ...(draft && { draft }) })
+        }, EXPIRE_RETRY_MS)
+      }
+      this.emit()
+    })
+  }
+
+  async submit(text: string, now: number): Promise<AnswerRecord | null> {
+    const before = this.shown()
+    const trimmed = text.trim()
+    if (this.disposed || this.checking > 0 || before.phase !== 'playing' || !trimmed) return null
+    const position = before.current
+    this.memo.inputs.set(position, trimmed)
+    this.memo.at.set(position, now - this.startedAt)
+    this.draft = ''
+    this.checking++
+    this.emit()
+    const outcome = await this.send({ type: 'SUBMIT', position, text }, null)
+    this.checking--
+    this.emit()
+    if (outcome.kind === 'dropped') return null
+    return this.confirmed.slots[position]?.record ?? null
+  }
+
+  connect() {
+    this.disposed = false
+    window.addEventListener('online', this.onOnline)
+    this.queue.resume()
+    return () => {
+      this.disposed = true
+      for (const id of this.timers) window.clearTimeout(id)
+      this.timers.clear()
+      window.removeEventListener('online', this.onOnline)
+    }
+  }
+}
+
+/** The server's remaining time for a round view, as Gameplay would show it. */
+function remainingOf(api: Api, view: RoundView): number | null {
+  const state = stateOf(view, { inputs: new Map(), at: new Map() })
+  if (state.endsAt === null) return null
+  return Math.max(0, remainingMs(state, api.clock.now()) ?? 0)
+}
+
+const problemType = (error: unknown) => (error instanceof ApiError ? error.type : null)
+
+/** Rounds on the server (plan M5f). Play URLs carry the server's round id, so a reload resumes the round. */
+export class ApiRounds implements RoundGateway {
+  constructor(private readonly api: Api) {}
+
+  async inspect(routeId: string): Promise<RoundInspection> {
+    const meta = parseRoundId(routeId)
+    if (!meta.valid || !meta.difficulty) return { kind: 'invalid' }
+    if (meta.mode === 'unlimited') return { kind: 'ready' }
+    const today = await this.api.dailyToday()
+    const s = today.difficulties[meta.difficulty as Difficulty]
+    if (s.status === 'finished') {
+      return { kind: 'played', score: s.score ?? 0, maxScore: 60, dateKey: today.dateKey }
+    }
+    if (s.status === 'playing' && s.roundId) {
+      return { kind: 'resume', remainingMs: remainingOf(this.api, await this.api.round(s.roundId)) }
+    }
+    return s.published ? { kind: 'ready' } : { kind: 'unavailable' }
+  }
+
+  async start(routeId: string, options: StartOptions): Promise<StartOutcome> {
+    const meta = parseRoundId(routeId)
+    if (!meta.valid || !meta.difficulty) return { kind: 'failed', reason: 'error' }
+    const body: StartRoundRequest =
+      meta.mode === 'daily'
+        ? { mode: 'daily', difficulty: meta.difficulty as Difficulty }
+        : {
+            mode: 'unlimited',
+            difficulty: meta.difficulty,
+            categories: [...options.categories],
+            relaxed: options.relaxed,
+          }
+    try {
+      const view = await this.api.startRound(body, crypto.randomUUID())
+      return view.status === 'playing'
+        ? { kind: 'started', playPath: `/play/${view.roundId}` }
+        : { kind: 'failed', reason: 'played' }
+    } catch (error) {
+      switch (problemType(error)) {
+        case 'not_enough_questions':
+        case 'validation_failed':
+          return { kind: 'failed', reason: 'pool' }
+        case 'daily_already_played':
+          return { kind: 'failed', reason: 'played' }
+        case 'daily_not_published':
+          return { kind: 'failed', reason: 'unavailable' }
+        default:
+          return { kind: 'failed', reason: 'error' }
+      }
+    }
+  }
+
+  async open(playId: string): Promise<OpenedRound> {
+    if (!UUID.test(playId)) {
+      return parseRoundId(playId).valid
+        ? { kind: 'none', introPath: `/play/${playId}/intro` }
+        : { kind: 'invalid' }
+    }
+    let view: RoundView
+    try {
+      view = await this.api.round(playId)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return { kind: 'invalid' }
+      throw error
+    }
+    if (view.status === 'finished')
+      return { kind: 'finished', resultsPath: `/play/${playId}/results` }
+    if (view.status === 'abandoned')
+      return { kind: 'none', introPath: `/play/${routeIdOf(view)}/intro` }
+    return { kind: 'playing', session: new ApiRoundSession(this.api, view) }
+  }
+
+  /** The server finalises overdue rounds itself; a running Daily shows in `/daily/today`. */
+  async settle() {
+    return null
+  }
+
+  /** Unlimited rounds left running end on the server (abandoned at their deadline). */
+  async discardUnlimited() {}
+}

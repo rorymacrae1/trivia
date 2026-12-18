@@ -1,0 +1,274 @@
+import type { HistoryItem, RoundResultQuestion, RoundResults } from '@t10/contracts'
+import {
+  dailyKeyFromInstant,
+  DIFFICULTIES,
+  summarizeDaily,
+  type AnswerRecord,
+  type AnswerResult,
+  type Difficulty,
+  type RoundResult,
+  type ScoredRound,
+  type Stats,
+} from '@t10/domain'
+import { ApiError } from '../api/client'
+import type { Api } from '../api/endpoints'
+import type { UnlimitedFilter } from '../repositories/types'
+import type { DailyView, HistoryRow, PlayerViews, RoundReveal } from './types'
+
+/** First page of the Stats history list; the rest comes in MORE_PAGE pages. */
+export const HISTORY_FIRST_PAGE = 10
+export const HISTORY_MORE_PAGE = 100
+/** How far a scan of the history goes looking for one round or one Daily date. */
+const SCAN_PAGES = 5
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const ms = (iso: string) => Date.parse(iso)
+
+/** The route round id the SPA uses for a round's mode and difficulty (lib/roundId). */
+export const routeIdOf = (r: { mode: 'daily' | 'unlimited'; difficulty: string }) =>
+  r.mode === 'daily' ? `daily-${r.difficulty}` : `unl-${r.difficulty}`
+
+const notFound = (error: unknown) => error instanceof ApiError && error.status === 404
+
+export function historyRowOfItem(item: HistoryItem): HistoryRow {
+  return {
+    key: item.roundId,
+    mode: item.mode,
+    difficulty: item.difficulty,
+    timing: item.timing,
+    score: item.score,
+    maxScore: item.maxScore,
+    dateKey: item.dateKey ?? dailyKeyFromInstant(ms(item.finishedAt)),
+    elapsedMs: item.breakdown.elapsedMs,
+    href: `/play/${item.roundId}/results`,
+  }
+}
+
+function answerResultOf(q: RoundResultQuestion): AnswerResult {
+  const { status, feedback } = q.player
+  if (status === 'skipped') return { kind: 'skipped' }
+  if (status === 'unanswered') return { kind: 'unanswered' }
+  switch (feedback?.kind) {
+    case 'ranked': {
+      const a = q.answers.find((x) => x.rank === feedback.rank)
+      const entry = {
+        rank: feedback.rank,
+        canonical: a?.canonical ?? feedback.matched,
+        aliases: [],
+      }
+      return { kind: 'ranked', rank: feedback.rank, entry, via: 'exact' }
+    }
+    case 'extra': {
+      const a = q.extraAnswers.find((x) => x.rank === feedback.rank)
+      const entry = { rank: feedback.rank, canonical: a?.canonical ?? '', aliases: [] }
+      return { kind: 'extra', rank: feedback.rank, entry, via: 'exact' }
+    }
+    case 'ambiguous':
+      return { kind: 'ambiguous', candidates: [] }
+    default:
+      return { kind: 'none' }
+  }
+}
+
+/**
+ * The server's reveal as the prototype's RoundResult, so the results page and share text work unchanged. The
+ * server keeps no per-answer times or skip counts for the reveal: `atMs` and `skips` are 0.
+ */
+export function roundResultOf(r: RoundResults): RoundResult {
+  const records: AnswerRecord[] = r.questions.map((q) => ({
+    questionId: q.questionId,
+    input: q.player.input ?? '',
+    result: answerResultOf(q),
+    points: q.player.points,
+    atMs: 0,
+    skips: 0,
+  }))
+  return {
+    roundId: routeIdOf(r),
+    mode: r.mode,
+    ...(r.dateKey !== null && { dateKey: r.dateKey }),
+    difficulty: r.difficulty,
+    timing: r.timing,
+    durationMs: r.durationMs,
+    startedAt: ms(r.startedAt),
+    finishedAt: ms(r.finishedAt),
+    ...(r.pausedMs > 0 && { pausedMs: r.pausedMs }),
+    endReason: r.endReason,
+    score: r.score,
+    maxScore: r.questions.length * 10,
+    questionIds: r.questions.map((q) => q.questionId),
+    records,
+  }
+}
+
+const scoredOf = (r: RoundResults): ScoredRound => ({
+  score: r.score,
+  maxScore: r.questions.length * 10,
+  records: r.questions.map((q) => ({ points: q.player.points })),
+})
+
+/** The /api/v1 backend (plan M5f). Finished results never change, so they are cached for the session. */
+export class ApiViews implements PlayerViews {
+  private readonly resultsCache = new Map<string, Promise<RoundResults>>()
+  private categoriesCache: ReturnType<Api['categories']> | null = null
+
+  constructor(private readonly api: Api) {}
+
+  private results(roundId: string): Promise<RoundResults> {
+    let hit = this.resultsCache.get(roundId)
+    if (!hit) {
+      hit = this.api.results(roundId)
+      hit.catch(() => this.resultsCache.delete(roundId))
+      this.resultsCache.set(roundId, hit)
+    }
+    return hit
+  }
+
+  private cats() {
+    if (!this.categoriesCache) {
+      const p = this.api.categories()
+      p.catch(() => {
+        this.categoriesCache = null
+      })
+      this.categoriesCache = p
+    }
+    return this.categoriesCache
+  }
+
+  /** The newest finished round matching `match`, from the first few history pages. */
+  private async findInHistory(match: (item: HistoryItem) => boolean): Promise<HistoryItem | null> {
+    let cursor: string | undefined
+    for (let page = 0; page < SCAN_PAGES; page++) {
+      const { items, nextCursor } = await this.api.history(cursor, HISTORY_MORE_PAGE)
+      const hit = items.find(match)
+      if (hit) return hit
+      if (nextCursor === null) return null
+      cursor = nextCursor
+    }
+    return null
+  }
+
+  async categories() {
+    return (await this.cats()).categories.map(({ id, label }) => ({ id, label }))
+  }
+
+  async countUnlimited({ categories, difficulty }: UnlimitedFilter) {
+    const chosen = new Set(categories)
+    return (await this.cats()).categories
+      .filter((c) => chosen.has(c.id))
+      .reduce(
+        (n, c) => n + (difficulty === 'mixed' ? c.questions.total : c.questions[difficulty]),
+        0,
+      )
+  }
+
+  async daily(dateKey: string): Promise<DailyView> {
+    const today = await this.api.dailyToday()
+    const streak = today.streak
+    const done: Partial<Record<Difficulty, ScoredRound>> = {}
+    if (today.dateKey === dateKey) {
+      const playing = DIFFICULTIES.filter((d) => today.difficulties[d].status === 'playing')
+      await Promise.all(
+        DIFFICULTIES.map(async (d) => {
+          const s = today.difficulties[d]
+          if (s.status === 'finished' && s.roundId)
+            done[d] = scoredOf(await this.results(s.roundId))
+        }),
+      )
+      return { dateKey, summary: summarizeDaily(done), playing, streak }
+    }
+    // Another day: its Daily rounds from the history. The streak shown is today's.
+    const found = new Map<Difficulty, HistoryItem>()
+    let cursor: string | undefined
+    for (let page = 0; page < SCAN_PAGES; page++) {
+      const { items, nextCursor } = await this.api.history(cursor, HISTORY_MORE_PAGE)
+      for (const item of items) {
+        const d = item.difficulty
+        if (item.mode === 'daily' && item.dateKey === dateKey && d !== 'mixed' && !found.has(d)) {
+          found.set(d, item)
+        }
+      }
+      const oldest = items.at(-1)
+      // Newest first by start time; a Daily for `dateKey` can't start before that London day.
+      if (nextCursor === null || !oldest || dailyKeyFromInstant(ms(oldest.startedAt)) < dateKey)
+        break
+      cursor = nextCursor
+    }
+    await Promise.all(
+      [...found].map(async ([d, item]) => {
+        done[d] = scoredOf(await this.results(item.roundId))
+      }),
+    )
+    return { dateKey, summary: summarizeDaily(done), playing: [], streak }
+  }
+
+  async stats() {
+    const [s, page] = await Promise.all([
+      this.api.stats(),
+      this.api.history(undefined, HISTORY_FIRST_PAGE),
+    ])
+    const { rounds, relaxedRounds, totalScore, averageScore, bestScore, byDifficulty } = s
+    const stats: Stats = {
+      rounds,
+      relaxedRounds,
+      totalScore,
+      averageScore,
+      bestScore,
+      byDifficulty,
+      byCategory: s.byCategory,
+      daily: s.daily,
+    }
+    return {
+      stats,
+      dailiesCompleted: s.dailiesCompleted,
+      history: page.items.map(historyRowOfItem),
+      historyTotal: Math.max(stats.rounds, page.items.length),
+      historyCursor: page.nextCursor,
+      scope: 'account' as const,
+    }
+  }
+
+  async moreHistory(cursor: string) {
+    const page = await this.api.history(cursor, HISTORY_MORE_PAGE)
+    return { rows: page.items.map(historyRowOfItem), cursor: page.nextCursor }
+  }
+
+  async reveal(routeId: string, startedAt: number | null): Promise<RoundReveal | null> {
+    try {
+      const roundId = await this.roundIdFor(routeId, startedAt)
+      if (!roundId) return null
+      const r = await this.results(roundId)
+      let nextDaily: Difficulty | null = null
+      if (r.mode === 'daily') {
+        const today = await this.api.dailyToday()
+        if (today.dateKey === r.dateKey) {
+          nextDaily = DIFFICULTIES.find((d) => today.difficulties[d].status !== 'finished') ?? null
+        }
+      }
+      const questions = r.questions.map((q) => ({ ...q, id: q.questionId }))
+      return { result: roundResultOf(r), questions, nextDaily }
+    } catch (error) {
+      if (notFound(error)) return null
+      throw error
+    }
+  }
+
+  private async roundIdFor(routeId: string, startedAt: number | null): Promise<string | null> {
+    if (UUID.test(routeId)) return routeId
+    const daily = /^daily-(easy|medium|hard)$/.exec(routeId)?.[1] as Difficulty | undefined
+    if (daily && startedAt === null) {
+      const s = (await this.api.dailyToday()).difficulties[daily]
+      if (s.status === 'finished' && s.roundId) return s.roundId
+    }
+    if (!daily && !/^unl-(easy|medium|hard|mixed)$/.test(routeId)) return null
+    const item = await this.findInHistory(
+      (i) => routeIdOf(i) === routeId && (startedAt === null || ms(i.startedAt) === startedAt),
+    )
+    return item?.roundId ?? null
+  }
+
+  async resetProgress() {
+    await this.api.deleteMe()
+    this.resultsCache.clear()
+  }
+}

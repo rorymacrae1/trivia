@@ -1,0 +1,208 @@
+import type { z } from 'zod'
+import { Problem } from '@t10/contracts'
+import { ServerClock } from './serverClock'
+
+/** A response with an RFC 9457 problem body (4xx/5xx). `problem.round` carries the round to adopt on a 409. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly problem: Problem,
+  ) {
+    super(`${status} ${problem.type}: ${problem.detail ?? problem.title}`)
+    this.name = 'ApiError'
+  }
+
+  get type(): string {
+    return this.problem.type
+  }
+}
+
+/** No response at all (offline, DNS, connection reset), after every retry. */
+export class NetworkError extends Error {
+  constructor(readonly cause: unknown) {
+    super('Network request failed')
+    this.name = 'NetworkError'
+  }
+}
+
+/** A 2xx body that doesn't match the contract: client and server disagree, so nothing is trusted. */
+export class ContractError extends Error {
+  constructor(
+    readonly path: string,
+    readonly issues: unknown,
+  ) {
+    super(`Response from ${path} does not match the contract`)
+    this.name = 'ContractError'
+  }
+}
+
+type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
+
+export interface RequestOptions {
+  /** Sent as `Idempotency-Key`. A retry reuses it, so the server applies the request at most once. */
+  idempotencyKey?: string
+  /** 204 answers null instead of failing (for example GET /me without a session). */
+  allowNoContent?: boolean
+}
+
+export interface ApiClientOptions {
+  baseUrl?: string
+  fetch?: typeof fetch
+  clock?: ServerClock
+  /** Attempts per request, including the first. */
+  attempts?: number
+  /** Base of the exponential backoff, in ms. */
+  backoffMs?: number
+  sleep?: (ms: number) => Promise<void>
+  random?: () => number
+}
+
+/** Statuses worth retrying: the server or a proxy was briefly unavailable. */
+const TRANSIENT = new Set([502, 503, 504])
+/** Longest Retry-After the client waits for on its own; longer waits surface as an error. */
+const MAX_RETRY_AFTER_MS = 10_000
+
+const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+function serverNowOf(body: unknown): number | null {
+  if (typeof body !== 'object' || body === null) return null
+  const direct = 'serverNow' in body ? body.serverNow : undefined
+  const nested =
+    'round' in body &&
+    typeof body.round === 'object' &&
+    body.round !== null &&
+    'serverNow' in body.round
+      ? body.round.serverNow
+      : undefined
+  const value = direct ?? nested
+  return typeof value === 'string' ? Date.parse(value) : null
+}
+
+/**
+ * Same-origin JSON client for /api/v1 (ADR-0008). The session cookie rides along (`credentials: 'same-origin'`).
+ * Retries network failures and 502/503/504 with exponential backoff and full jitter, but only when a retry is
+ * safe: GETs, and writes that carry an Idempotency-Key. Every `serverNow` it sees feeds the ServerClock.
+ */
+export class ApiClient {
+  readonly clock: ServerClock
+  private readonly baseUrl: string
+  private readonly fetchImpl: typeof fetch
+  private readonly attempts: number
+  private readonly backoffMs: number
+  private readonly sleep: (ms: number) => Promise<void>
+  private readonly random: () => number
+
+  constructor(options: ApiClientOptions = {}) {
+    this.baseUrl = options.baseUrl ?? '/api/v1'
+    this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init))
+    this.clock = options.clock ?? new ServerClock()
+    this.attempts = options.attempts ?? 4
+    this.backoffMs = options.backoffMs ?? 300
+    this.sleep = options.sleep ?? delay
+    this.random = options.random ?? Math.random
+  }
+
+  get<S extends z.ZodType>(path: string, schema: S): Promise<z.infer<S>>
+  get<S extends z.ZodType>(
+    path: string,
+    schema: S,
+    options: RequestOptions & { allowNoContent: true },
+  ): Promise<z.infer<S> | null>
+  get<S extends z.ZodType>(
+    path: string,
+    schema: S,
+    options: RequestOptions = {},
+  ): Promise<z.infer<S> | null> {
+    return this.request('GET', path, undefined, schema, options)
+  }
+
+  send<S extends z.ZodType>(
+    method: Exclude<Method, 'GET'>,
+    path: string,
+    body: unknown,
+    schema: S,
+    options: RequestOptions = {},
+  ): Promise<z.infer<S>> {
+    return this.request(method, path, body, schema, options) as Promise<z.infer<S>>
+  }
+
+  /** For 204-only writes (DELETE /me, DELETE /session). */
+  async sendEmpty(
+    method: Exclude<Method, 'GET'>,
+    path: string,
+    options: RequestOptions = {},
+  ): Promise<void> {
+    await this.request(method, path, undefined, null, { ...options, allowNoContent: true })
+  }
+
+  private backoff(attempt: number): number {
+    return Math.floor(this.random() * this.backoffMs * 2 ** (attempt - 1))
+  }
+
+  private async request<S extends z.ZodType>(
+    method: Method,
+    path: string,
+    body: unknown,
+    schema: S | null,
+    options: RequestOptions,
+  ): Promise<z.infer<S> | null> {
+    const retryable = method === 'GET' || options.idempotencyKey !== undefined
+    const headers: Record<string, string> = { accept: 'application/json' }
+    if (body !== undefined) headers['content-type'] = 'application/json'
+    if (options.idempotencyKey) headers['idempotency-key'] = options.idempotencyKey
+    const init: RequestInit = {
+      method,
+      headers,
+      credentials: 'same-origin',
+      ...(body !== undefined && { body: JSON.stringify(body) }),
+    }
+
+    for (let attempt = 1; ; attempt++) {
+      const last = !retryable || attempt >= this.attempts
+      const sentAt = this.clock.localNow()
+      let res: Response
+      try {
+        res = await this.fetchImpl(`${this.baseUrl}${path}`, init)
+      } catch (err) {
+        if (last) throw new NetworkError(err)
+        await this.sleep(this.backoff(attempt))
+        continue
+      }
+      const receivedAt = this.clock.localNow()
+
+      if (TRANSIENT.has(res.status) && !last) {
+        await this.sleep(this.backoff(attempt))
+        continue
+      }
+      if (res.status === 429 && !last) {
+        const after = Number(res.headers.get('retry-after')) * 1000
+        if (Number.isFinite(after) && after > 0 && after <= MAX_RETRY_AFTER_MS) {
+          await this.sleep(after)
+          continue
+        }
+      }
+      if (res.status === 204) {
+        if (options.allowNoContent) return null
+        throw new ContractError(path, 'unexpected 204')
+      }
+
+      const json: unknown = await res.json().catch(() => null)
+      const serverNow = serverNowOf(json)
+      if (serverNow !== null) this.clock.observe(sentAt, receivedAt, serverNow)
+
+      if (!res.ok) {
+        const parsed = Problem.safeParse(json)
+        throw new ApiError(
+          res.status,
+          parsed.success
+            ? parsed.data
+            : { type: 'http_error', title: res.statusText || 'Request failed', status: res.status },
+        )
+      }
+      if (schema === null) return null
+      const parsed = schema.safeParse(json)
+      if (!parsed.success) throw new ContractError(path, parsed.error.issues)
+      return parsed.data
+    }
+  }
+}

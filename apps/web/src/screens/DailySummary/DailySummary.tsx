@@ -4,15 +4,13 @@ import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { NextDaily } from '../../components/NextDaily'
 import { ShareAction } from '../../components/ShareAction'
-import { DIFFICULTIES } from '../../data/categories'
 import {
   buildShareText,
-  computeDailyStats,
   DAILY_MAX_SCORE,
   DAILY_TOTAL_MS,
+  DIFFICULTIES,
   durationFor,
   isDateKey,
-  summarizeDaily,
 } from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
@@ -25,16 +23,10 @@ export function DailySummary() {
   const { date = '' } = useParams()
   const app = useApp()
   useDocumentTitle('Daily summary · Top 10 Trivia')
-  const data = useAsync(async () => {
-    if (!isDateKey(date)) return null
-    const done = await app.progress.getDaily(date)
-    const all = await app.progress.getAllDaily()
-    const played = Object.keys(all).filter((k) => DIFFICULTIES.some((d) => all[k]?.[d]))
-    return { done, daily: computeDailyStats(played, date) }
-  }, date).data
+  const data = useAsync(async () => (isDateKey(date) ? app.views.daily(date) : null), date).data
 
   if (data === undefined) return null
-  const daily = data ? summarizeDaily(data.done) : null
+  const daily = data?.summary ?? null
   if (!data || !daily || daily.played === 0) {
     return (
       <EmptyState
@@ -46,7 +38,7 @@ export function DailySummary() {
   }
 
   const { total, played } = daily
-  const { currentStreak: streak, longestStreak: best } = data.daily
+  const { current: streak, longest: best } = data.streak
   const shareText = buildShareText({
     kind: 'daily-summary',
     dateKey: date,

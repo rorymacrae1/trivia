@@ -2,15 +2,23 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
-import { categories } from '../../data/categories'
 import { durationFor } from '@t10/domain'
-import { inspectRound, startRound } from '../../hooks/game'
+import type { StartOutcome } from '../../hooks/rounds/types'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { formatClock, formatDuration } from '../../lib/format'
 import { parseRoundId } from '../../lib/roundId'
 import styles from './RoundIntro.module.css'
+
+type StartFailure = Extract<StartOutcome, { kind: 'failed' }>['reason']
+
+const FAILURE: Record<StartFailure, string> = {
+  pool: 'Not enough questions for that mix. Go back and change your choices.',
+  played: "You've already played this round today.",
+  unavailable: "Today's round isn't out yet. Try again in a minute.",
+  error: "Couldn't start the round. Check your connection and try again.",
+}
 
 const questionsRule = { figure: '6', text: '6 questions.' }
 const pointsRule = { figure: '#7', text: 'Position in the Top 10 is your points.' }
@@ -22,8 +30,9 @@ export function RoundIntro() {
   const app = useApp()
   const meta = parseRoundId(roundId)
   const [starting, setStarting] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const inspection = useAsync(() => inspectRound(app, roundId), roundId).data
+  const [failed, setFailed] = useState<StartFailure | null>(null)
+  const inspected = useAsync(() => app.rounds.inspect(roundId), roundId)
+  const inspection = inspected.data
   useDocumentTitle(
     meta.valid ? `${meta.eyebrow} · Top 10 Trivia` : 'Round not found · Top 10 Trivia',
   )
@@ -37,11 +46,20 @@ export function RoundIntro() {
       />
     )
   }
+  if (inspected.error) {
+    return (
+      <EmptyState
+        title="Can't reach the game"
+        body="Check your connection and try again."
+        action={<Button onClick={inspected.reload}>Try again</Button>}
+      />
+    )
+  }
   if (!inspection) return null
 
   if (inspection.kind === 'played') {
-    const { result } = inspection
-    const last = meta.nextDifficulty === null
+    const result = inspection
+    const last = meta.nextDifficulty === null && result.dateKey !== null
     return (
       <EmptyState
         title="Done for today"
@@ -51,6 +69,15 @@ export function RoundIntro() {
             {last ? 'View summary' : 'Back to Daily'}
           </LinkButton>
         }
+      />
+    )
+  }
+  if (inspection.kind === 'unavailable') {
+    return (
+      <EmptyState
+        title="Not ready yet"
+        body="Today's round isn't out yet. Try again in a minute."
+        action={<LinkButton to="/daily">Back to Daily</LinkButton>}
       />
     )
   }
@@ -80,16 +107,17 @@ export function RoundIntro() {
 
   const start = async () => {
     setStarting(true)
-    setFailed(false)
+    setFailed(null)
     const fromUrl = params.get('cats')?.split(',').filter(Boolean)
     const saved = (await app.progress.loadSettings()).lastUnlimited
-    const ok = await startRound(app, roundId, {
-      categories: fromUrl ?? saved?.categories ?? categories.map((c) => c.id),
+    const all = fromUrl ?? saved?.categories
+    const outcome = await app.rounds.start(roundId, {
+      categories: all ?? (await app.views.categories()).map((c) => c.id),
       relaxed,
     })
-    if (ok) navigate(`/play/${roundId}`)
+    if (outcome.kind === 'started') navigate(outcome.playPath)
     else {
-      setFailed(true)
+      setFailed(outcome.reason)
       setStarting(false)
     }
   }
@@ -111,7 +139,7 @@ export function RoundIntro() {
         </p>
         {failed ? (
           <p className={styles.note} role="alert">
-            Not enough questions for that mix. Go back and change your choices.
+            {FAILURE[failed]}
           </p>
         ) : null}
         <div className={styles.actions}>

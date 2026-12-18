@@ -5,9 +5,7 @@ import { Card } from '../../components/Card'
 import { ChoiceChip } from '../../components/ChoiceChip'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
-import { discardUnlimited } from '../../hooks/game'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { categories } from '../../data/categories'
 import { QUESTIONS_PER_ROUND, durationFor } from '@t10/domain'
 import { formatDuration } from '../../lib/format'
 import styles from './UnlimitedSetup.module.css'
@@ -25,17 +23,18 @@ export function UnlimitedSetup() {
   useDocumentTitle('Unlimited · Top 10 Trivia')
   const navigate = useNavigate()
   const app = useApp()
-  const [selected, setSelected] = useState<Set<string>>(
-    () => new Set(categories.slice(0, 4).map((c) => c.id)),
-  )
+  const categories = useAsync(() => app.views.categories(), 'categories').data ?? []
+  // Null until the player changes it: the first four categories, once the list has loaded.
+  const [picked, setPicked] = useState<Set<string> | null>(null)
+  const selected = picked ?? new Set(categories.slice(0, 4).map((c) => c.id))
   const [difficulty, setDifficulty] = useState<DifficultyId>('mixed')
   const [relaxed, setRelaxed] = useState(false)
   const [attempted, setAttempted] = useState(false)
 
-  const all = selected.size === categories.length
+  const all = categories.length > 0 && selected.size === categories.length
   const chosen = categories.filter((c) => selected.has(c.id)).map((c) => c.id)
   const pool = useAsync(
-    () => app.questions.countUnlimited({ categories: chosen, difficulty }),
+    () => app.views.countUnlimited({ categories: chosen, difficulty }),
     `${chosen.join(',')}|${difficulty}`,
   ).data
   const error =
@@ -50,18 +49,16 @@ export function UnlimitedSetup() {
   const clock = formatDuration(durationFor(difficulty))
 
   const toggle = (id: string) => {
-    setSelected((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
+    const next = new Set(selected)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    setPicked(next)
   }
 
   const start = async () => {
     setAttempted(true)
     if (error || pool === undefined) return
-    await discardUnlimited(app)
+    await app.rounds.discardUnlimited()
     const saved = await app.progress.loadSettings()
     await app.progress.saveSettings({
       ...saved,
@@ -90,7 +87,7 @@ export function UnlimitedSetup() {
             </p>
             <Button
               variant="ghost"
-              onClick={() => setSelected(all ? new Set() : new Set(categories.map((c) => c.id)))}
+              onClick={() => setPicked(all ? new Set() : new Set(categories.map((c) => c.id)))}
             >
               {all ? 'Clear all' : 'Select all'}
             </Button>

@@ -226,9 +226,13 @@ export const RoundResults = z
     dateKey: z.iso.date().nullable(),
     difficulty: z.enum(['easy', 'medium', 'hard', 'mixed']),
     timing: z.enum(['timed', 'relaxed']),
+    durationMs: z.number().int().positive().nullable(),
+    startedAt: z.iso.datetime(),
     endReason: z.enum(['completed', 'expired', 'ended']),
     score: z.number().int().min(0).max(60),
     finishedAt: z.iso.datetime(),
+    /** Rest after answers (ADR-0010 §3a), which does not count as time used. */
+    pausedMs: z.number().int().min(0),
     questions: z.array(RoundResultQuestion).length(6),
   })
   .meta({ id: 'RoundResults' })
@@ -355,6 +359,8 @@ export const PlayerStats = z
         averagePoints: z.number().min(0),
       }),
     ),
+    /** Live Daily dates with all three difficulties finished. */
+    dailiesCompleted: Count,
     /** Live Daily rounds only: imported rounds never count towards streaks (ADR-0009 §6). */
     daily: z.object({
       daysPlayed: Count,

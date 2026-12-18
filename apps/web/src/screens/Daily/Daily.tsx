@@ -2,14 +2,12 @@ import { Card } from '../../components/Card'
 import { Chip } from '../../components/Chip'
 import { LinkButton } from '../../components/Button'
 import { NextDaily } from '../../components/NextDaily'
-import { settleActive } from '../../hooks/game'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useStorageTick, useToday } from '../../hooks/useToday'
-import { DIFFICULTIES } from '../../data/categories'
 import { difficultyLabel } from '../../lib/roundId'
-import { DAILY_TOTAL_MS, durationFor } from '@t10/domain'
+import { DAILY_TOTAL_MS, DIFFICULTIES, durationFor, type Difficulty } from '@t10/domain'
 import { formatDuration } from '../../lib/format'
 import styles from './Daily.module.css'
 
@@ -19,13 +17,14 @@ export function Daily() {
   const today = useToday()
   const tick = useStorageTick()
   const data = useAsync(async () => {
-    const active = await settleActive(app)
-    return { active, done: await app.progress.getDaily(today) }
+    const active = await app.rounds.settle()
+    return { active, view: await app.views.daily(today) }
   }, `${today}|${tick}`).data
 
-  const done = data?.done ?? {}
-  const doneCount = DIFFICULTIES.filter((d) => done[d]).length
-  const allDone = doneCount === DIFFICULTIES.length
+  const rounds = data?.view.summary.rounds ?? []
+  const resultOf = (d: Difficulty) => rounds.find((r) => r.difficulty === d)?.result ?? null
+  const allDone = data?.view.summary.played === DIFFICULTIES.length
+  const dateKey = data?.view.dateKey ?? today
 
   return (
     <div className={styles.page}>
@@ -42,16 +41,17 @@ export function Daily() {
           <p className={styles.banner} role="status">
             All three rounds complete. Come back tomorrow.
           </p>
-          <LinkButton to={`/daily/${today}/summary`}>View summary</LinkButton>
+          <LinkButton to={`/daily/${dateKey}/summary`}>View summary</LinkButton>
         </>
       ) : null}
 
       <ol className={styles.rounds}>
         {DIFFICULTIES.map((d, i) => {
           const label = difficultyLabel(d)
-          const result = done[d]
+          const result = resultOf(d)
           const ready = data !== undefined && !result
-          const inProgress = data?.active?.roundId === `daily-${d}`
+          const inProgress =
+            data?.active === `daily-${d}` || Boolean(data?.view.playing.includes(d))
           const body = (
             <>
               <span className={styles.num} aria-hidden="true">

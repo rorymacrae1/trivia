@@ -1309,6 +1309,9 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         timing: 'timed',
         endReason: 'ended',
         score: 3,
+        durationMs: 120_000,
+        startedAt: d.startedAt,
+        pausedMs: expect.any(Number) as number,
       })
       expect(body.questions).toHaveLength(6)
       const [first, second, third] = body.questions

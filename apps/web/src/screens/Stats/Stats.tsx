@@ -4,8 +4,8 @@ import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { RoundHistoryList } from '../../components/RoundHistoryList'
-import { categories, DIFFICULTIES } from '../../data/categories'
-import { buildRoundHistory, computeStats, durationFor } from '@t10/domain'
+import type { HistoryRow, StatsView } from '../../data/views/types'
+import { DIFFICULTIES, durationFor } from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -45,22 +45,37 @@ export function Stats() {
   const [confirming, setConfirming] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const loaded = useAsync(async () => {
-    const history = await app.progress.getHistory()
-    const ids = [...new Set(history.flatMap((r) => r.questionIds))]
-    const questions = await app.questions.getQuestions(ids)
-    const category = new Map(questions.map((q) => [q.id, q.categoryId]))
-    const daily = await app.progress.getAllDaily()
-    const completedDays = Object.values(daily).filter((d) => DIFFICULTIES.every((k) => d[k])).length
-    const playedDays = Object.keys(daily).filter((k) => DIFFICULTIES.some((d) => daily[k]?.[d]))
-    return {
-      stats: computeStats(history, today, (id) => category.get(id), playedDays),
-      completedDays,
-      entries: buildRoundHistory(history, daily),
-    }
+    const [view, cats] = await Promise.all([app.views.stats(today), app.views.categories()])
+    return { view, cats }
   }, `${today}|${tick}`)
+  const [more, setMore] = useState<{ from: StatsView; rows: HistoryRow[] } | null>(null)
+  const [loadingMore, setLoadingMore] = useState(false)
 
   if (!loaded.data) return null
-  const { stats, completedDays, entries } = loaded.data
+  const { view, cats } = loaded.data
+  const { stats, dailiesCompleted: completedDays } = view
+  const entries = more?.from === view ? [...view.history, ...more.rows] : view.history
+
+  const showEverything = async () => {
+    if (view.historyCursor === null) {
+      setShowAll(true)
+      return
+    }
+    setLoadingMore(true)
+    try {
+      const rows: HistoryRow[] = []
+      let cursor: string | null = view.historyCursor
+      while (cursor !== null) {
+        const page = await app.views.moreHistory(cursor)
+        rows.push(...page.rows)
+        cursor = page.cursor
+      }
+      setMore({ from: view, rows })
+      setShowAll(true)
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   if (stats.rounds === 0) {
     return (
@@ -89,7 +104,7 @@ export function Stats() {
     label: difficultyLabel(d),
     value: stats.byDifficulty[d].averageScore,
   }))
-  const bestCategories = categories
+  const bestCategories = cats
     .flatMap((c) => {
       const s = stats.byCategory[c.id]
       return s ? [{ label: c.label, value: s.averagePoints }] : []
@@ -98,7 +113,7 @@ export function Stats() {
     .slice(0, 3)
 
   const reset = async () => {
-    await app.progress.resetProgress()
+    await app.views.resetProgress()
     setConfirming(false)
     loaded.reload()
   }
@@ -154,15 +169,19 @@ export function Stats() {
           Round history
         </h2>
         <RoundHistoryList entries={showAll ? entries : entries.slice(0, HISTORY_PREVIEW)} />
-        {entries.length > HISTORY_PREVIEW && !showAll ? (
-          <Button variant="secondary" onClick={() => setShowAll(true)}>
-            Show all {entries.length} rounds
+        {view.historyTotal > HISTORY_PREVIEW && !showAll ? (
+          <Button variant="secondary" onClick={showEverything} disabled={loadingMore}>
+            Show all {view.historyTotal} rounds
           </Button>
         ) : null}
       </section>
 
       <footer className={styles.foot}>
-        <p className={styles.note}>Stats live on this device only.</p>
+        <p className={styles.note}>
+          {view.scope === 'device'
+            ? 'Stats live on this device only.'
+            : 'Stats are kept with your guest account in this browser.'}
+        </p>
         <Button variant="ghost" onClick={() => setConfirming(true)}>
           Reset stats
         </Button>
@@ -173,7 +192,9 @@ export function Stats() {
           Reset all stats?
         </h2>
         <p className={styles.dialogBody}>
-          This clears your history and streak on this device. It can't be undone.
+          {view.scope === 'device'
+            ? "This clears your history and streak on this device. It can't be undone."
+            : "This deletes your history, streak and guest account. It can't be undone."}
         </p>
         <div className={styles.dialogActions}>
           <Button variant="secondary" onClick={() => setConfirming(false)}>

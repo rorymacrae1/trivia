@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
 import { buildRoundHistory } from '@t10/domain'
 import { makeResult, T0 } from '../test/fixtures'
+import { historyRowOf } from '../data/views/local'
 import { RoundHistoryList } from './RoundHistoryList'
 
 afterEach(cleanup)
@@ -32,7 +33,7 @@ describe('RoundHistoryList', () => {
   it('lists rounds newest first with date, mode, difficulty, score and time', () => {
     render(
       <MemoryRouter>
-        <RoundHistoryList entries={buildRoundHistory([older, newer], {})} />
+        <RoundHistoryList entries={buildRoundHistory([older, newer], {}).map(historyRowOf)} />
       </MemoryRouter>,
     )
     const items = within(screen.getByRole('list', { name: 'Round history' })).getAllByRole(
@@ -50,7 +51,9 @@ describe('RoundHistoryList', () => {
   it('links every stored round by round id and start time', () => {
     render(
       <MemoryRouter>
-        <RoundHistoryList entries={buildRoundHistory([stale, older, newer], {})} />
+        <RoundHistoryList
+          entries={buildRoundHistory([stale, older, newer], {}).map(historyRowOf)}
+        />
       </MemoryRouter>,
     )
     const links = screen.getAllByRole('link')
@@ -65,7 +68,9 @@ describe('RoundHistoryList', () => {
   it('leaves Daily rounds that are not in history as plain rows', () => {
     render(
       <MemoryRouter>
-        <RoundHistoryList entries={buildRoundHistory([], { '2026-12-07': { easy: older } })} />
+        <RoundHistoryList
+          entries={buildRoundHistory([], { '2026-12-07': { easy: older } }).map(historyRowOf)}
+        />
       </MemoryRouter>,
     )
     expect(screen.queryAllByRole('link')).toHaveLength(0)

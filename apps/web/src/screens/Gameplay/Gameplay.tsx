@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { AnswerInput } from '../../components/AnswerInput'
 import { Button, LinkButton } from '../../components/Button'
@@ -14,13 +21,10 @@ import {
   pendingCount,
   remainingMs,
   roundDurationMs,
-  roundReducer,
   roundScore,
-  toSnapshot,
   type RoundAction,
-  type RoundState,
 } from '@t10/domain'
-import { loadRound, saveFinished } from '../../hooks/game'
+import type { RoundSession } from '../../hooks/rounds/types'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useCountdown } from '../../hooks/useCountdown'
@@ -47,11 +51,21 @@ function milestone(remainingMs: number, totalMs: number): string {
 export function Gameplay() {
   const { roundId = '' } = useParams()
   const app = useApp()
-  const meta = parseRoundId(roundId)
+  const loaded = useAsync(() => app.rounds.open(roundId), roundId)
+  const data = loaded.data
+  const meta = parseRoundId(data?.kind === 'playing' ? data.session.routeId : roundId)
   useDocumentTitle(`${meta.eyebrow || 'Round'} · Top 10 Trivia`)
-  const loaded = useAsync(() => loadRound(app, roundId), roundId)
 
-  if (!meta.valid) {
+  if (loaded.error) {
+    return (
+      <EmptyState
+        title="Can't reach the game"
+        body="Check your connection and try again. Your round is safe."
+        action={<Button onClick={loaded.reload}>Try again</Button>}
+      />
+    )
+  }
+  if (data?.kind === 'invalid') {
     return (
       <EmptyState
         title="Round not found"
@@ -60,26 +74,33 @@ export function Gameplay() {
       />
     )
   }
-  const data = loaded.data
   if (!data) return null
-  if (data.kind === 'finished') return <Navigate to={`/play/${roundId}/results`} replace />
-  if (data.kind === 'none') return <Navigate to={`/play/${roundId}/intro`} replace />
-  return <Round key={roundId} roundId={roundId} initial={data.state} />
+  if (data.kind === 'finished') return <Navigate to={data.resultsPath} replace />
+  if (data.kind === 'none') return <Navigate to={data.introPath} replace />
+  return <Round key={roundId} session={data.session} />
 }
 
-function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
+interface PendingReveal {
+  previousScore: number
+  questionIndex: number
+  frozenRemaining: number | null
+}
+
+function Round({ session }: { session: RoundSession }) {
   const app = useApp()
   const navigate = useNavigate()
-  const [state, setState] = useState(initial)
-  const latest = useRef(initial)
+  const status = useSyncExternalStore(
+    useCallback((onChange: () => void) => session.subscribe(onChange), [session]),
+    () => session.status(),
+  )
+  const { state, checking, offline, settled } = status
+  useEffect(() => session.connect(), [session])
   const [notice, setNotice] = useState<FeedbackVM | null>(null)
   const [noticeSeq, setNoticeSeq] = useState(0)
-  const [reveal, setReveal] = useState<{
-    record: AnswerRecord
-    previousScore: number
-    questionIndex: number
-    frozenRemaining: number | null
-  } | null>(null)
+  /** Set from Lock in until the answer's reveal closes; `record` arrives with the server's feedback. */
+  const [reveal, setReveal] = useState<(PendingReveal & { record: AnswerRecord | null }) | null>(
+    null,
+  )
   const revealingRef = useRef(false)
   const [confirming, setConfirming] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -88,27 +109,19 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
   const playing = state.phase === 'playing'
   const relaxed = state.config.timing === 'relaxed'
   const revealing = reveal !== null
-  const remaining = useCountdown(playing && !revealing ? state.endsAt : null)
+  const remaining = useCountdown(playing && !revealing && !checking ? state.endsAt : null)
 
   const act = useCallback(
-    (action: RoundAction) => {
-      const prev = latest.current
-      const next = roundReducer(prev, action)
-      if (next === prev) return
-      latest.current = next
-      setState(next)
-      if (next.phase === 'playing') {
-        const snapshot = toSnapshot(next)
-        if (snapshot) void app.progress.saveActive(snapshot)
-      } else if (next.phase === 'finished') {
-        void saveFinished(app, next).then(() => {
-          if (next.endReason === 'completed' || next.endReason === 'ended')
-            navigate(`/play/${roundId}/results`, { replace: true })
-        })
-      }
-    },
-    [app, navigate, roundId],
+    (action: Exclude<RoundAction, { type: 'SUBMIT' }>) => session.act(action),
+    [session],
   )
+
+  // A finished round goes to its results once they are stored, after any reveal. Time's up stays on screen.
+  useEffect(() => {
+    if (state.phase !== 'finished' || !settled || revealing) return
+    if (state.endReason === 'completed' || state.endReason === 'ended')
+      navigate(session.resultsPath, { replace: true })
+  }, [state.phase, state.endReason, settled, revealing, navigate, session.resultsPath])
 
   const expireIfDue = useCallback(() => {
     if (revealingRef.current) return
@@ -116,10 +129,10 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
   }, [act, app.clock])
 
   useEffect(() => {
-    if (!playing || revealing || state.endsAt === null) return
+    if (!playing || revealing || checking || state.endsAt === null) return
     const id = window.setTimeout(expireIfDue, Math.max(0, state.endsAt - app.clock.now()))
     return () => window.clearTimeout(id)
-  }, [playing, revealing, state.endsAt, expireIfDue, app.clock])
+  }, [playing, revealing, checking, state.endsAt, expireIfDue, app.clock])
 
   useEffect(() => {
     if (remaining === 0 && !revealingRef.current) expireIfDue()
@@ -139,7 +152,7 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
 
   const lockIn = (e: FormEvent) => {
     e.preventDefault()
-    if (revealingRef.current) return
+    if (revealingRef.current || checking || !playing) return
     if (!state.draft.trim()) {
       setNotice({ kind: 'empty' })
       setNoticeSeq((n) => n + 1)
@@ -147,31 +160,25 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
     }
 
     const now = app.clock.now()
-    const previousScore = roundScore(state)
-    const questionIndex = state.current
     // A scored answer starts a rest: the clock stops during the reveal (ADR-0010 §3a).
-    const submitted = roundReducer(latest.current, {
-      type: 'SUBMIT',
-      text: state.draft,
-      now,
-    })
-    if (submitted === latest.current) return
-
-    const record = submitted.slots[questionIndex]?.record
-    if (!record) return
-
+    const pending: PendingReveal = {
+      previousScore: roundScore(state),
+      questionIndex: state.current,
+      frozenRemaining: remainingMs(state, now),
+    }
     revealingRef.current = true
-    latest.current = submitted
-    setState(submitted)
     setNotice(null)
-    setReveal({
-      record,
-      previousScore,
-      questionIndex,
-      frozenRemaining: remainingMs(submitted, now),
+    setReveal({ ...pending, record: null })
+    void session.submit(state.draft, now).then((record) => {
+      if (record) {
+        setReveal({ ...pending, record })
+        return
+      }
+      // Nothing was scored (the round ended first, or the server moved on): back to the round as it is.
+      revealingRef.current = false
+      setReveal(null)
+      queueMicrotask(() => inputRef.current?.focus())
     })
-    const snapshot = toSnapshot(submitted)
-    if (snapshot) void app.progress.saveActive(snapshot)
   }
 
   const skip = () => {
@@ -226,29 +233,21 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
     revealingRef.current = false
     setReveal(null)
     queueMicrotask(() => inputRef.current?.focus())
-
-    const current = latest.current
-    if (current.phase === 'finished') {
-      void saveFinished(app, current).then(() => {
-        if (current.endReason === 'completed' || current.endReason === 'ended')
-          navigate(`/play/${roundId}/results`, { replace: true })
-      })
-      return
-    }
-    // Ends the rest: the clock runs again, crediting at most REST_MAX_MS.
+    // Ends the rest: the clock runs again, crediting at most REST_MAX_MS. A no-op once the round is over.
     act({ type: 'CONTINUE', now: app.clock.now() })
-  }, [act, app, navigate, roundId])
+  }, [act, app.clock])
 
   // The rest is capped: when it runs out the reveal closes and the clock restarts (ADR-0010 §3a).
   const pausedAt = state.pausedAt
+  const revealShown = reveal?.record != null
   useEffect(() => {
-    if (!revealing || pausedAt === null) return
+    if (!revealShown || pausedAt === null) return
     const id = window.setTimeout(
       revealComplete,
       Math.max(0, pausedAt + REST_MAX_MS - app.clock.now()),
     )
     return () => window.clearTimeout(id)
-  }, [revealing, pausedAt, revealComplete, app.clock])
+  }, [revealShown, pausedAt, revealComplete, app.clock])
 
   return (
     <div className={styles.layout}>
@@ -290,6 +289,11 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
             />
           )}
         </div>
+        {offline ? (
+          <p className={styles.offline} role="status">
+            <Chip tone="gold">Reconnecting…</Chip>
+          </p>
+        ) : null}
         <ol className={styles.qlist} aria-hidden="true">
           {statuses.map((s, i) => {
             const rec = state.slots[i]?.record
@@ -329,12 +333,22 @@ function Round({ roundId, initial }: { roundId: string; initial: RoundState }) {
               {draftSubmitted ? 'Your last answer was submitted. ' : ''}
               {left > 0 ? `${left} ${left === 1 ? 'question' : 'questions'} left.` : ''}
             </p>
-            <LinkButton to={`/play/${roundId}/results`} replace variant="gold" size="lg">
-              See results
-            </LinkButton>
+            {settled ? (
+              <LinkButton to={session.resultsPath} replace variant="gold" size="lg">
+                See results
+              </LinkButton>
+            ) : (
+              <p className={styles.expiredBody} role="status">
+                Saving your round…
+              </p>
+            )}
           </div>
-        ) : reveal ? (
+        ) : reveal?.record ? (
           <AnswerReveal record={reveal.record} onComplete={revealComplete} />
+        ) : reveal || checking ? (
+          <p className={styles.checking} role="status">
+            <Chip tone="blue">Checking…</Chip>
+          </p>
         ) : (
           <form className={styles.form} onSubmit={lockIn} noValidate>
             <AnswerFeedback feedback={feedback} token={noticeSeq + index} />

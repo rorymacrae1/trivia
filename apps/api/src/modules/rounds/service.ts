@@ -727,9 +727,12 @@ export function createRounds({
           dateKey: r.dailyDate,
           difficulty: r.difficulty as RoundResults['difficulty'],
           timing: r.timing as RoundResults['timing'],
+          durationMs: r.durationMs,
+          startedAt: iso(r.startedAt),
           endReason: r.endReason as RoundResults['endReason'],
           score: r.score,
           finishedAt: iso(r.finishedAt),
+          pausedMs: r.pausedMs,
           questions: questions.map((q, position) => revealOf(q, position, slots[position])),
         }
       },

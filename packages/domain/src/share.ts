@@ -1,5 +1,5 @@
 import { dailyKeyFromInstant } from './dateKey'
-import type { DailySummaryData } from './daily/summary'
+import type { DailySummaryData, ScoredRound } from './daily/summary'
 import { formatDailyTotal } from './daily/summary'
 import type { RoundResult } from './round/types'
 
@@ -24,7 +24,7 @@ export function formatShareDate(dateKey: string): string {
   return month ? `${Number(d)} ${month} ${y}` : dateKey
 }
 
-const hitPattern = (r: RoundResult) => r.records.map((rec) => (rec.points > 0 ? '▮' : '▯')).join('')
+const hitPattern = (r: ScoredRound) => r.records.map((rec) => (rec.points > 0 ? '▮' : '▯')).join('')
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 function completion(r: RoundResult): string {

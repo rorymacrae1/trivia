@@ -4,8 +4,8 @@ import { EmptyState } from '../../components/EmptyState'
 import { RankBadge } from '../../components/RankBadge'
 import { ResultBreakdown } from '../../components/ResultBreakdown'
 import { ShareAction } from '../../components/ShareAction'
-import { DIFFICULTIES } from '../../data/categories'
-import type { AnswerRecord, Question } from '@t10/domain'
+import type { RevealQuestion } from '../../data/views/types'
+import type { AnswerRecord } from '@t10/domain'
 import { buildShareText } from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
@@ -51,32 +51,25 @@ export function RoundResults() {
   const { roundId = '', startedAt } = useParams()
   const app = useApp()
   const today = useToday()
-  const meta = parseRoundId(roundId)
   useDocumentTitle('Round results · Top 10 Trivia')
   const heading = useRef<HTMLHeadingElement>(null)
   const loaded = useAsync(
     async () => {
+      if (startedAt === undefined) return app.views.reveal(roundId, null)
       const started = Number(startedAt)
-      const result = startedAt
-        ? Number.isFinite(started)
-          ? await app.progress.getResult(roundId, started)
-          : null
-        : await app.progress.getLatestResult(roundId)
-      if (!result) return null
-      const questions = await app.questions.getQuestions(result.questionIds)
-      const done = result.dateKey ? await app.progress.getDaily(result.dateKey) : {}
-      const nextDaily = DIFFICULTIES.find((d) => !done[d]) ?? null
-      return { result, questions, nextDaily }
+      return Number.isFinite(started) ? app.views.reveal(roundId, started) : null
     },
     `${roundId}/${startedAt ?? ''}`,
   )
+  // From the result, not the URL: in API mode the URL may carry the server's round id.
+  const meta = parseRoundId(loaded.data?.result.roundId ?? roundId)
 
   const ready = Boolean(loaded.data)
   useEffect(() => {
     if (ready) heading.current?.focus({ preventScroll: true })
   }, [ready])
 
-  if (!meta.valid || loaded.data === null) {
+  if (loaded.data === null || (loaded.data && !meta.valid)) {
     return (
       <EmptyState
         title="No results here"
@@ -87,7 +80,7 @@ export function RoundResults() {
   }
   if (!loaded.data) return null
   const { result, questions, nextDaily } = loaded.data
-  const byId = new Map<string, Question>(questions.map((q) => [q.id, q]))
+  const byId = new Map<string, RevealQuestion>(questions.map((q) => [q.id, q]))
   const relaxedParam = result.timing === 'relaxed' ? '?relaxed=1' : ''
   const shareText = buildShareText({
     kind: meta.mode === 'daily' ? 'daily-round' : 'unlimited-round',
@@ -121,7 +114,7 @@ export function RoundResults() {
             )
           ) : (
             <>
-              <LinkButton to={`/play/${roundId}/intro${relaxedParam}`} size="lg">
+              <LinkButton to={`/play/${result.roundId}/intro${relaxedParam}`} size="lg">
                 Play again
               </LinkButton>
               <LinkButton to="/unlimited" size="lg" variant="secondary">

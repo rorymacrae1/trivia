@@ -541,6 +541,23 @@
               "relaxed"
             ]
           },
+          "durationMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
           "endReason": {
             "type": "string",
             "enum": [
@@ -558,6 +575,11 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "pausedMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "questions": {
             "minItems": 6,
@@ -820,9 +842,12 @@
           "dateKey",
           "difficulty",
           "timing",
+          "durationMs",
+          "startedAt",
           "endReason",
           "score",
           "finishedAt",
+          "pausedMs",
           "questions"
         ]
       },
@@ -1414,6 +1439,11 @@
               ]
             }
           },
+          "dailiesCompleted": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "daily": {
             "type": "object",
             "properties": {
@@ -1466,6 +1496,7 @@
           "bestScore",
           "byDifficulty",
           "byCategory",
+          "dailiesCompleted",
           "daily"
         ]
       },
@@ -2281,6 +2312,23 @@
               "relaxed"
             ]
           },
+          "durationMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
           "endReason": {
             "type": "string",
             "enum": [
@@ -2298,6 +2346,11 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "pausedMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "questions": {
             "minItems": 6,
@@ -2569,9 +2622,12 @@
           "dateKey",
           "difficulty",
           "timing",
+          "durationMs",
+          "startedAt",
           "endReason",
           "score",
           "finishedAt",
+          "pausedMs",
           "questions"
         ],
         "additionalProperties": false
@@ -3181,6 +3237,11 @@
               "additionalProperties": false
             }
           },
+          "dailiesCompleted": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "daily": {
             "type": "object",
             "properties": {
@@ -3234,6 +3295,7 @@
           "bestScore",
           "byDifficulty",
           "byCategory",
+          "dailiesCompleted",
           "daily"
         ],
         "additionalProperties": false

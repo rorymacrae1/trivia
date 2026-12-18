@@ -79,7 +79,7 @@ export function dailyProgressFinaliser(clock: Clock): RoundFinaliser {
     // Order-independent recompute over every played date (ADR-0010 §6). O(days played) per Daily finish;
     // replace with a bounded walk if finalisation latency ever shows it.
     const days = await tx
-      .select({ date: dailyProgress.dailyDate })
+      .select({ date: dailyProgress.dailyDate, played: dailyProgress.playedCount })
       .from(dailyProgress)
       .where(eq(dailyProgress.playerId, f.playerId))
     await tx
@@ -166,10 +166,10 @@ export function createProgress({
   async function stats(request: FastifyRequest, reply: FastifyReply): Promise<PlayerStats> {
     const dateKey = dailyKeyFromInstant(clock.now())
     const session = await identity.currentSession(request, reply)
-    if (!session) return { dateKey, ...computeStats([], dateKey) }
+    if (!session) return { dateKey, ...computeStats([], dateKey), dailiesCompleted: 0 }
     const { results, categoryOf } = await history.finishedResults(session.playerId)
     const days = await db()
-      .select({ date: dailyProgress.dailyDate })
+      .select({ date: dailyProgress.dailyDate, played: dailyProgress.playedCount })
       .from(dailyProgress)
       .where(eq(dailyProgress.playerId, session.playerId))
     return {
@@ -180,6 +180,7 @@ export function createProgress({
         categoryOf,
         days.map((d) => d.date),
       ),
+      dailiesCompleted: days.filter((d) => d.played === DIFFICULTIES.length).length,
     }
   }
 

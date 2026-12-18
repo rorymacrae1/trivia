@@ -4,8 +4,13 @@ import { DailyScores } from '../../components/DailyScores'
 import { LinkButton } from '../../components/Button'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { DIFFICULTIES } from '../../data/categories'
-import { computeDailyStats, durationFor, formatDailyTotal, summarizeDaily } from '@t10/domain'
+import {
+  DIFFICULTIES,
+  durationFor,
+  formatDailyTotal,
+  summarizeDaily,
+  type Difficulty,
+} from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useStorageTick, useToday } from '../../hooks/useToday'
@@ -35,21 +40,17 @@ export function Home() {
   const app = useApp()
   const dailyDate = useToday()
   const tick = useStorageTick()
-  const data = useAsync(async () => {
-    const done = await app.progress.getDaily(dailyDate)
-    const all = await app.progress.getAllDaily()
-    const played = Object.keys(all).filter((k) => DIFFICULTIES.some((d) => all[k]?.[d]))
-    return { done, streak: computeDailyStats(played, dailyDate).currentStreak }
-  }, `${dailyDate}|${tick}`).data
-  const streak = data?.streak ?? 0
-  const daily = summarizeDaily(data?.done ?? {})
+  const data = useAsync(() => app.views.daily(dailyDate), `${dailyDate}|${tick}`).data
+  const streak = data?.streak.current ?? 0
+  const daily = data?.summary ?? summarizeDaily({})
+  const isDone = (d: Difficulty) => daily.rounds.some((r) => r.difficulty === d && r.result)
   const done = daily.played
   const total = daily.total
   const state = done === 0 ? 'fresh' : done === 3 ? 'done' : 'progress'
-  const nextIndex = DIFFICULTIES.findIndex((d) => !data?.done[d])
+  const nextIndex = DIFFICULTIES.findIndex((d) => !isDone(d))
   const nextUp = difficultyLabel(DIFFICULTIES[nextIndex] ?? 'hard')
   const dots: DotStatus[] = DIFFICULTIES.map((d, i) =>
-    data?.done[d] ? 'hit' : i === nextIndex ? 'current' : 'todo',
+    isDone(d) ? 'hit' : i === nextIndex ? 'current' : 'todo',
   )
 
   return (
@@ -87,7 +88,7 @@ export function Home() {
       <div className={styles.right}>
         <Card as="section" tone="accent" className={styles.daily} aria-labelledby="daily-card">
           <p className={styles.dailyHead} id="daily-card">
-            Daily · {formatDate(dailyDate)}
+            Daily · {formatDate(data?.dateKey ?? dailyDate)}
           </p>
           {state === 'fresh' ? (
             <>
@@ -109,7 +110,10 @@ export function Home() {
           ) : (
             <>
               <p className={styles.dailyMain}>Today's Daily is done. {total} / 180.</p>
-              <Link to={`/daily/${dailyDate}/summary`} className={styles.dailyLink}>
+              <Link
+                to={`/daily/${data?.dateKey ?? dailyDate}/summary`}
+                className={styles.dailyLink}
+              >
                 View summary
               </Link>
               <DailyScores daily={daily} />

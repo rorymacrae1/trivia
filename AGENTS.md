@@ -1,7 +1,7 @@
 # AGENTS.md: Top 10 Trivia
 
 Top 10 Trivia: a browser trivia game where players rank factual answers by position in a verified top ten (see [PRD.md](PRD.md)). The SPA (React + TypeScript + Vite) runs on mock data and localStorage. A Fastify + PostgreSQL backend is being built behind it (plan M5); the SPA does not call it yet (M5f).
-Status: M1–M4 (prototype) done. M5a–M5d committed; M5e (jobs, Daily progress, streaks, `/daily/today`, `/categories`, `/me/history`, `/me/stats`, `/me/import`) in the working tree, uncommitted; M5f not started. See the status block in [docs/plan.md](docs/plan.md).
+Status: M1–M4 (prototype) done. M5a–M5d committed; M5e (jobs, Daily progress, streaks, `/daily/today`, `/categories`, `/me/history`, `/me/stats`, `/me/import`) in the working tree, uncommitted; M5f steps 1–3 (API client, screens through `src/data/views`, rounds through `src/hooks/rounds`) uncommitted; the default data source is still `local`. See the status block in [docs/plan.md](docs/plan.md).
 Read first: [docs/plan.md](docs/plan.md), [docs/adr/](docs/adr/), [PRD.md](PRD.md).
 
 ## Layout (npm workspaces, ADR-0008 §1)

@@ -2,6 +2,8 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { LocalProgressRepository, LocalQuestionRepository } from '../../data/repositories/local'
+import { LocalViews } from '../../data/views/local'
+import { LocalRounds } from '../../hooks/rounds/local'
 import { dailyKeyFromInstant, type Difficulty, type RoundResult } from '@t10/domain'
 import { AppContext, type AppServices } from '../../hooks/useApp'
 import { makeResult } from '../../test/fixtures'
@@ -11,9 +13,12 @@ import { Home } from './Home'
 const NOW = Date.UTC(2026, 11, 8, 12, 0, 0)
 const TODAY = dailyKeyFromInstant(NOW)
 const progress = new LocalProgressRepository()
+const questions = new LocalQuestionRepository()
 const services: AppServices = {
-  questions: new LocalQuestionRepository(),
+  questions,
   progress,
+  views: new LocalViews(questions, progress),
+  rounds: new LocalRounds({ questions, progress, clock: { now: () => NOW } }),
   clock: { now: () => NOW },
 }
 

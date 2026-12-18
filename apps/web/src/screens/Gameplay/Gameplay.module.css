@@ -92,6 +92,16 @@
   gap: var(--s-3);
 }
 
+.checking {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--s-6);
+}
+
+.offline {
+  margin-top: var(--s-3);
+}
+
 .helper {
   color: var(--text-faint);
   font-size: var(--fs-sm);

@@ -1,12 +1,19 @@
 import { DIFFICULTIES, type Difficulty } from '../question'
-import type { RoundResult } from '../round/types'
 
 export const DAILY_MAX_SCORE = 180
+
+/** What a Daily summary needs of a round: a full RoundResult fits, and so does a server summary. */
+export interface ScoredRound {
+  score: number
+  maxScore: number
+  /** One per question, in order: the hit pattern. */
+  records: readonly { points: number }[]
+}
 
 export interface DailyRoundSummary {
   difficulty: Difficulty
   /** Null means not played, which is different from a played round that scored 0. */
-  result: RoundResult | null
+  result: ScoredRound | null
 }
 
 export interface DailySummaryData {
@@ -16,7 +23,7 @@ export interface DailySummaryData {
   played: number
 }
 
-export function summarizeDaily(done: Partial<Record<Difficulty, RoundResult>>): DailySummaryData {
+export function summarizeDaily(done: Partial<Record<Difficulty, ScoredRound>>): DailySummaryData {
   const rounds = DIFFICULTIES.map((difficulty) => ({
     difficulty,
     result: done[difficulty] ?? null,

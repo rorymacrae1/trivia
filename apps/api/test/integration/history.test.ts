@@ -581,7 +581,11 @@ describe.skipIf(templateUrl === null)('history, stats and import (Postgres, as t
       const res = await get(app, '/api/v1/me/stats')
       expect(res.statusCode).toBe(200)
       expect(res.headers['cache-control']).toBe('no-store')
-      expect(PlayerStats.parse(res.json())).toEqual({ dateKey: TODAY, ...computeStats([], TODAY) })
+      expect(PlayerStats.parse(res.json())).toEqual({
+        dateKey: TODAY,
+        ...computeStats([], TODAY),
+        dailiesCompleted: 0,
+      })
       expect(await count('player')).toBe(0)
     })
 
@@ -650,7 +654,7 @@ describe.skipIf(templateUrl === null)('history, stats and import (Postgres, as t
         categoryOf,
         [TODAY],
       )
-      expect(stats).toEqual({ dateKey: TODAY, ...expected })
+      expect(stats).toEqual({ dateKey: TODAY, ...expected, dailiesCompleted: 0 })
       expect(stats.rounds).toBe(5)
       expect(stats.relaxedRounds).toBe(1)
       expect(stats.daily).toEqual({
@@ -662,6 +666,20 @@ describe.skipIf(templateUrl === null)('history, stats and import (Postgres, as t
       })
       // Score aggregates are timed rounds only (the relaxed OTHER import is not in byCategory unless drawn).
       expect(stats.byCategory[MAIN]?.questions).toBeGreaterThan(0)
+    })
+
+    it('counts a live Daily date as completed once all three difficulties are finished', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const finish = [{ type: 'FINISH' as const, at: 1000 }]
+      await playLive(app, token, { mode: 'daily', difficulty: 'easy' }, finish)
+      await playLive(app, token, { mode: 'daily', difficulty: 'medium' }, finish)
+      const before = PlayerStats.parse((await get(app, '/api/v1/me/stats', token)).json())
+      expect(before.dailiesCompleted).toBe(0)
+      await playLive(app, token, { mode: 'daily', difficulty: 'hard' }, finish)
+      const after = PlayerStats.parse((await get(app, '/api/v1/me/stats', token)).json())
+      expect(after.dailiesCompleted).toBe(1)
+      expect(after.daily.daysPlayed).toBe(1)
     })
   })
 })

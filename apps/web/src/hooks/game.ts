@@ -6,36 +6,40 @@ import {
   toRoundResult,
   toSnapshot,
   QUESTIONS_PER_ROUND,
+  type Clock,
   type Difficulty,
   type ResumeOutcome,
-  type RoundResult,
   type RoundSnapshot,
   type RoundState,
 } from '@t10/domain'
-import type { UnlimitedFilter } from '../data/repositories/types'
+import type {
+  ProgressRepository,
+  QuestionRepository,
+  UnlimitedFilter,
+} from '../data/repositories/types'
 import { parseRoundId } from '../lib/roundId'
-import type { AppServices } from './useApp'
+import type { RoundInspection, StartOptions } from './rounds/types'
 
-export type RoundInspection =
-  | { kind: 'invalid' }
-  | { kind: 'played'; result: RoundResult }
-  /** Another Daily round is still running and must be finished first. */
-  | { kind: 'blocked'; resumeId: string }
-  | { kind: 'resume'; remainingMs: number | null }
-  | { kind: 'ready' }
+/** What the local round functions use. */
+export interface LocalDeps {
+  questions: QuestionRepository
+  progress: ProgressRepository
+  clock: Clock
+}
+type S = LocalDeps
 
-async function restore(s: AppServices, snapshot: RoundSnapshot): Promise<ResumeOutcome> {
+async function restore(s: S, snapshot: RoundSnapshot): Promise<ResumeOutcome> {
   const questions = await s.questions.getQuestions(snapshot.questionIds)
   return resumeRound(snapshot, questions, s.clock.now())
 }
 
-export async function saveFinished(s: AppServices, state: RoundState): Promise<void> {
+export async function saveFinished(s: S, state: RoundState): Promise<void> {
   const result = toRoundResult(state)
   if (result) await s.progress.recordResult(result)
 }
 
 /** Closes rounds whose deadline passed while the app was closed. */
-export async function settleActive(s: AppServices): Promise<RoundSnapshot | null> {
+export async function settleActive(s: S): Promise<RoundSnapshot | null> {
   const active = await s.progress.loadActive()
   if (!active) return null
   const outcome = await restore(s, active)
@@ -48,7 +52,7 @@ export async function settleActive(s: AppServices): Promise<RoundSnapshot | null
   return null
 }
 
-export async function inspectRound(s: AppServices, roundId: string): Promise<RoundInspection> {
+export async function inspectRound(s: S, roundId: string): Promise<RoundInspection> {
   const meta = parseRoundId(roundId)
   if (!meta.valid || !meta.difficulty) return { kind: 'invalid' }
   const active = await settleActive(s)
@@ -67,23 +71,17 @@ export async function inspectRound(s: AppServices, roundId: string): Promise<Rou
   const difficulty = meta.difficulty as Difficulty
   const done = await s.progress.getDaily(dailyKeyFromInstant(now))
   const result = done[difficulty]
-  if (result) return { kind: 'played', result }
+  if (result) {
+    const { score, maxScore } = result
+    return { kind: 'played', score, maxScore, dateKey: result.dateKey ?? null }
+  }
   if (active?.roundId === roundId) return resume(active)
   if (active?.mode === 'daily') return { kind: 'blocked', resumeId: active.roundId }
   return { kind: 'ready' }
 }
 
-export interface StartOptions {
-  categories: readonly string[]
-  relaxed: boolean
-}
-
 /** Creates and persists a running round. Returns false when it can't be started. */
-export async function startRound(
-  s: AppServices,
-  roundId: string,
-  options: StartOptions,
-): Promise<boolean> {
+export async function startRound(s: S, roundId: string, options: StartOptions): Promise<boolean> {
   const status = await inspectRound(s, roundId)
   if (status.kind === 'resume') return true
   if (status.kind !== 'ready') return false
@@ -131,7 +129,7 @@ export type LoadedRound =
   { kind: 'playing'; state: RoundState } | { kind: 'finished' } | { kind: 'none' }
 
 /** Restores the running round for the Gameplay screen. */
-export async function loadRound(s: AppServices, roundId: string): Promise<LoadedRound> {
+export async function loadRound(s: S, roundId: string): Promise<LoadedRound> {
   const active = await s.progress.loadActive()
   if (active?.roundId !== roundId) return { kind: 'none' }
   const outcome = await restore(s, active)
@@ -145,7 +143,7 @@ export async function loadRound(s: AppServices, roundId: string): Promise<Loaded
 }
 
 /** Setup always starts a fresh Unlimited round; a Daily round in progress is left alone. */
-export async function discardUnlimited(s: AppServices): Promise<void> {
+export async function discardUnlimited(s: S): Promise<void> {
   const active = await s.progress.loadActive()
   if (active?.mode === 'unlimited') await s.progress.clearActive()
 }
