@@ -1,0 +1,32 @@
+[
+  {
+    "id": "sci-first-ten-elements-by-atomic-number",
+    "retiredOn": "2026-12-08",
+    "reason": "Atomic-number order, a complete set of ten"
+  },
+  {
+    "id": "hist-first-ten-us-presidents",
+    "retiredOn": "2026-12-08",
+    "reason": "Chronology (inauguration date)"
+  },
+  {
+    "id": "film-pixar-first-ten-features",
+    "retiredOn": "2026-12-08",
+    "reason": "Chronology (release date)"
+  },
+  {
+    "id": "sport-summer-olympic-hosts-1988-2024",
+    "retiredOn": "2026-12-08",
+    "reason": "Chronology, date range"
+  },
+  {
+    "id": "hist-first-ten-roman-emperors",
+    "retiredOn": "2026-12-08",
+    "reason": "Chronology (accession)"
+  },
+  {
+    "id": "film-best-picture-winners-2010-2019",
+    "retiredOn": "2026-12-08",
+    "reason": "Winners from A to B, ceremony-year order"
+  }
+]

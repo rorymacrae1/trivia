@@ -164,6 +164,10 @@ jobs:
             - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
             - name: Build image
               run: docker build -f apps/api/Dockerfile -t t10-api:ci .
+            - name: Scan the image (fixable HIGH or CRITICAL fails; findings with no fix upstream are listed, not blocking)
+              run: |
+                  docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 \
+                    image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 t10-api:ci
             - name: Migrate (twice, idempotent)
               run: |
                   docker run --rm --network host -e DATABASE_URL="$STAGING_URL" t10-api:ci node dist/bin/migrate.mjs
@@ -186,6 +190,21 @@ jobs:
             - name: API logs
               if: always()
               run: docker logs api || true
+
+    content-log:
+        # ADR-0014 §7: editorial-log.jsonl is append-only. Needs history to compare with the base.
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+              with:
+                  fetch-depth: 0
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+            - run: npm ci
+            - run: npm run content:check-log -- --base "${{ github.event.pull_request.base.sha || github.event.before }}"
 
     audit:
         runs-on: ubuntu-latest

@@ -2462,6 +2462,4926 @@
           "contentVersion": 1
         }
       ]
+    },
+    "2027-01-07": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "art-most-expensive-paintings-sold",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-cereal-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-patent-applications-residents-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-countries-agricultural-land-area-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-animated-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-tallest-statues",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-cocoa-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-primetime-emmy-ceremonies-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-albums",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-software-companies-market-cap",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-non-english-films-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-08": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tech-countries-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-capture-fisheries-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-population-density-countries-and-territories-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-translated-authors",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-highest-grossing-films-in-japan",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-barley-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-most-attended-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-super-bowl-broadcasts-most-us-viewers",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-density",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-albums",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-animated-series-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-09": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tv-us-soap-operas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-countries-agricultural-land-area-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-original-languages-most-translated-from",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-paintings-sold",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-co2-emissions-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-potato-producing-countries",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-nba-career-blocks-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-cities-by-population-2020",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-super-bowl-broadcasts-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-most-followed-artists",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-software-companies-market-cap",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-game-shows-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-10": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-aquaculture-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-mobile-cellular-subscriptions-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-soap-operas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-roles-by-speeches",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-paintings-sold",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-science-fiction-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-apple-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-blocks-leaders",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-railway-tunnels",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-animated-series-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-11": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tech-countries-solar-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-silver-mine-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nhl-career-goals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-animated-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "art-most-expensive-auction-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-power-stations",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-bulk-earth-abundance",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-primetime-emmy-ceremonies-most-us-viewers",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "film-highest-grossing-non-english-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-game-shows-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-12": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "food-countries-aquaculture-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-animated-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-hits-leaders",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-highest-grossing-eon-james-bond-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-primetime-emmy-ceremonies-most-us-viewers",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "film-highest-grossing-non-english-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-animated-series-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-youtube-most-subscribed-music-channels",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-13": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-co2-emissions-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-largest-cattle-herds-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-animated-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-mlb-career-strikeout-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-crime-dramas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-tallest-dams",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-most-attended-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-birds-by-average-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-youtube-most-subscribed-music-channels",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-14": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-most-populous-urban-agglomerations-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-gold-mine-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-rivers-by-average-discharge",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-potato-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-natural-gas-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "art-most-expensive-auction-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-apple-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-crime-dramas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-blocks-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-tallest-tree-species-by-height",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-15": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "art-most-popular-baby-girl-names-england-wales-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-economies-nominal-gdp-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-r-rated-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-best-selling-game-consoles",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "tv-super-bowl-broadcasts-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-cities-by-population-2020",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-most-attended-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-strikeout-leaders",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "food-coconut-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-physical-singles",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-density",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-16": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-popular-baby-girl-names-england-wales-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-largest-cattle-herds-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-patent-applications-residents-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "music-most-attended-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-primetime-emmy-ceremonies-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-in-japan",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-caves-by-surveyed-length",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-railway-tunnels",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-melting-point",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-17": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tech-countries-motor-vehicle-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-cities-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-population-density-countries-and-territories-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-popular-baby-boy-names-england-wales-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-largest-cattle-herds-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-r-rated-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "tv-us-crime-dramas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-apple-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-highest-grossing-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-cities-by-population-2020",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-steals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-suspension-bridge-spans",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-albums",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-18": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "hist-most-populous-us-cities-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-renewable-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-aquaculture-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nhl-career-goals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-gold-mine-production-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "food-barley-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-auction-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-asteroids-by-mean-radius",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-tallest-dams",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-fish-by-maximum-mass",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-birds-by-average-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-physical-singles",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-game-shows-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-19": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-countries-agricultural-land-area-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-translated-authors",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nfl-career-rushing-yards-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-cities-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-gold-mine-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-rivers-by-average-discharge",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "food-barley-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-tallest-dams",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-bulk-earth-abundance",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-super-bowl-broadcasts-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-science-fiction-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-density",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-physical-singles",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-birds-by-average-mass",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-20": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tv-us-soap-operas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-countries-international-tourist-arrivals-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-steel-producing-companies-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-roles-by-speeches",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-hits-leaders",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "tech-best-selling-nintendo-switch-games",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-most-followed-artists",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-tallest-statues",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-primetime-emmy-ceremonies-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-non-english-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-steals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-birds-by-average-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-21": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tech-best-selling-video-game-franchises",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-economies-nominal-gdp-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-animated-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nhl-career-goals-leaders",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "tv-us-crime-dramas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-word-count",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-cocoa-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-steals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-22": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-most-populous-urban-agglomerations-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-grape-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-gold-mine-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-crude-steel-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-r-rated-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "lit-shakespeare-plays-by-speeches",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-tallest-statues",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-apple-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-power-stations",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coconut-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-youtube-most-subscribed-music-channels",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-23": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tech-countries-patent-applications-residents-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-largest-cattle-herds-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-original-languages-most-translated-from",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-most-streamed-songs",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-us-cities-by-population-2020",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-strikeout-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-auction-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-cocoa-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-tallest-dams",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-suspension-bridge-spans",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-non-english-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-24": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "food-countries-aquaculture-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-cities-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-visited-art-museums",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-technology-companies-revenue",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-r-rated-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-gold-mine-production-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-african-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-super-bowl-broadcasts-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-test-cricket-career-runs-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-fish-by-maximum-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-best-selling-nintendo-switch-games",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "tech-largest-software-companies-market-cap",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-palaces",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-physical-singles",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-25": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nhl-career-goals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-mobile-cellular-subscriptions-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-grape-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-r-rated-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-visited-art-museums",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-super-bowl-broadcasts-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-tallest-statues",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-tallest-dams",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-palaces",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-density",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-youtube-most-subscribed-music-channels",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-26": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-most-populous-urban-agglomerations-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-hits-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-paintings-sold",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-renewable-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-cereal-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-roles-by-speeches",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "hist-most-populous-us-states-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-crime-dramas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-apple-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-in-japan",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-most-followed-artists",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-word-count",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-non-english-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-animated-series-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coconut-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-steals-leaders",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-27": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "art-most-visited-art-museums",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nhl-career-goals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-aquaculture-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-economies-nominal-gdp-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-crude-steel-production-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-science-fiction-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-speeches",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-tallest-dams",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-cocoa-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-childrens-programmes-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-non-english-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-suspension-bridge-spans",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-albums",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-28": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "art-most-expensive-paintings-sold",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-gold-mine-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-r-rated-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-solar-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-potato-producing-countries",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-fish-by-maximum-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-blocks-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-in-japan",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "tech-largest-software-companies-market-cap",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-physical-singles",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-animated-series-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-29": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "nature-rivers-by-average-discharge",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-urban-agglomerations-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-scripted-primetime-series-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-visited-art-museums",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-silver-mine-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-youtube-most-viewed-music-videos",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "lit-shakespeare-plays-by-speeches",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-eon-james-bond-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-cocoa-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-caves-by-surveyed-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-best-selling-nintendo-switch-games",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "music-japan-best-selling-physical-singles",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-railway-tunnels",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-animated-series-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-30": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-population-2020",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-best-selling-game-consoles",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-original-languages-most-translated-from",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-cereal-production-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-us-cities-by-population-2020",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-fish-by-maximum-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-tallest-dams",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-barley-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-tallest-statues",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-primetime-emmy-ceremonies-most-us-viewers",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-heaviest-birds-by-average-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-melting-point",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-game-shows-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-albums",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-01-31": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tech-countries-solar-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-original-languages-most-translated-from",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nfl-career-rushing-yards-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-co2-emissions-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-bulk-earth-abundance",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-super-bowl-broadcasts-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-most-followed-artists",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-caves-by-surveyed-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-power-stations",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sci-elements-by-density",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-palaces",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-non-english-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-01": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coffee-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-patent-applications-residents-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-constellations-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-highest-grossing-eon-james-bond-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-apple-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-caves-by-surveyed-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-word-count",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-youtube-most-subscribed-music-channels",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-density",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-02": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-countries-international-tourist-arrivals-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-co2-emissions-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-cities-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coffee-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-crude-steel-production-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-highest-grossing-eon-james-bond-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-primetime-emmy-ceremonies-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-tallest-dams",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-word-count",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-cities-by-population-2020",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-palaces",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-game-shows-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-03": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "art-most-popular-baby-boy-names-england-wales-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-capture-fisheries-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-economies-nominal-gdp-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-solar-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-hits-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-co2-emissions-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "food-apple-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-power-stations",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-albums",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coconut-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-animated-series-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-04": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "art-most-expensive-paintings-sold",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-translated-authors",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-scripted-primetime-series-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-solar-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-capture-fisheries-production-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-mlb-career-strikeout-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-power-stations",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-super-bowl-broadcasts-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-science-fiction-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-bulk-earth-abundance",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-birds-by-average-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-05": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sci-countries-gold-mine-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-solar-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-countries-crude-oil-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-paris-2024-total-medals-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "tv-us-crime-dramas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-asteroids-by-mean-radius",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-auction-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-science-fiction-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-tallest-dams",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-game-shows-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-06": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-countries-international-tourist-arrivals-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nhl-career-goals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coffee-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-constellations-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "hist-most-populous-us-states-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-strikeout-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-highest-grossing-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-fish-by-maximum-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-railway-tunnels",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-animated-series-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-07": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-countries-international-tourist-arrivals-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-cities-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-animated-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-popular-baby-boy-names-england-wales-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "music-most-attended-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-barley-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-primetime-emmy-ceremonies-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-power-stations",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1950",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-game-shows-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-albums",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-software-companies-market-cap",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-08": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "food-potato-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-popular-baby-girl-names-england-wales-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-natural-gas-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-soap-operas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-countries-crude-oil-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-highest-grossing-films-in-japan",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-cocoa-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-childrens-programmes-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-highest-grossing-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-cities-by-population-2020",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-steals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-software-companies-market-cap",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-09": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "art-most-expensive-paintings-sold",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-best-selling-video-game-franchises",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-countries-agricultural-land-area-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-cereal-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sci-asteroids-by-mean-radius",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-cities-by-population-2020",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-test-cricket-career-runs-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-eon-james-bond-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-super-bowl-broadcasts-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "music-youtube-most-subscribed-music-channels",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-melting-point",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-non-english-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-railway-tunnels",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-steals-leaders",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-10": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tv-us-scripted-primetime-series-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-largest-cattle-herds-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-mobile-cellular-subscriptions-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-hits-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-constellations-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-urban-agglomerations-2025",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sci-asteroids-by-mean-radius",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-tallest-statues",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-highest-grossing-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-barley-producing-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coconut-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-suspension-bridge-spans",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-11": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-countries-international-tourist-arrivals-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-cities-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-natural-gas-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-cereal-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-paintings-sold",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-fish-by-maximum-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-most-attended-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-bulk-earth-abundance",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-speeches",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sci-elements-by-melting-point",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-palaces",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-tallest-tree-species-by-height",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-suspension-bridge-spans",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-albums",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-12": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "art-most-expensive-paintings-sold",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-patent-applications-residents-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-original-languages-most-translated-from",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nhl-career-goals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-cities-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-cities-by-population-2020",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-caves-by-surveyed-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-most-attended-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-non-english-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-13": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "lit-shakespeare-roles-by-speeches",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-population-2020",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-wind-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-animated-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-mlb-career-strikeout-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-auction-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-apple-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-cities-by-population-2020",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "music-youtube-most-subscribed-music-channels",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-railway-tunnels",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-palaces",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-14": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tech-countries-mobile-cellular-subscriptions-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-urban-agglomerations-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coffee-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nfl-career-rushing-yards-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-animated-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-bulk-earth-abundance",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-in-japan",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-most-followed-artists",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-barley-producing-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-physical-singles",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-railway-tunnels",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-15": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "food-countries-capture-fisheries-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-urban-agglomerations-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-patent-applications-residents-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-roles-by-speeches",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-paintings-sold",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-soap-operas-most-episodes",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "tech-tallest-dams",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-strikeout-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-african-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-childrens-programmes-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-apple-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-most-followed-artists",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-software-companies-market-cap",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-game-shows-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coconut-producing-countries",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-16": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sci-largest-constellations-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-cereal-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nfl-career-rushing-yards-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-original-languages-most-translated-from",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-population-density-countries-and-territories-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "music-most-attended-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-eon-james-bond-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-cocoa-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-crime-dramas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-word-count",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-youtube-most-subscribed-music-channels",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-suspension-bridge-spans",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-17": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-countries-crude-oil-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nhl-career-goals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-largest-cattle-herds-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-popular-baby-boy-names-england-wales-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-best-selling-video-game-franchises",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-rivers-by-average-discharge",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-power-stations",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-primetime-emmy-ceremonies-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-most-attended-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-strikeout-leaders",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "tv-animated-series-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-melting-point",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-suspension-bridge-spans",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-physical-singles",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coconut-producing-countries",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-18": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "music-spotify-most-streamed-songs",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-best-selling-video-game-franchises",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-countries-international-tourist-arrivals-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-original-languages-most-translated-from",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-grape-producing-countries",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "nature-heaviest-fish-by-maximum-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-strikeout-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-crime-dramas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-tallest-statues",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-bulk-earth-abundance",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1950",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-steals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-tallest-tree-species-by-height",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-animated-series-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-software-companies-market-cap",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-19": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sport-mlb-career-hits-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-solar-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-countries-crude-oil-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-cereal-production-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "tech-best-selling-nintendo-switch-games",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-super-bowl-broadcasts-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-african-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-caves-by-surveyed-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-speeches",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-albums",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-railway-tunnels",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-20": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-gold-mine-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coffee-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-population-density-countries-and-territories-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-natural-gas-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "tv-us-crime-dramas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-cocoa-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-bulk-earth-abundance",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-target-languages-most-translated-into",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "hist-most-populous-us-states-in-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-steals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-albums",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coconut-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-21": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sport-nhl-career-goals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-largest-cattle-herds-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-technology-companies-revenue",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-translated-authors",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-highest-grossing-films-in-japan",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-super-bowl-broadcasts-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-barley-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-speeches",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-auction-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-best-selling-nintendo-switch-games",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "film-highest-grossing-non-english-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-22": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tech-countries-wind-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-cities-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-potato-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-total-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-popular-baby-boy-names-england-wales-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "tech-tallest-dams",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-crime-dramas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-fish-by-maximum-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-blocks-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-eon-james-bond-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-game-shows-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-steals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-suspension-bridge-spans",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-23": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "food-countries-capture-fisheries-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-translated-authors",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-hits-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-patent-applications-residents-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-population-density-countries-and-territories-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-mlb-career-strikeout-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-auction-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-highest-grossing-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-word-count",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-african-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "tv-animated-series-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-youtube-most-subscribed-music-channels",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-24": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "art-most-expensive-paintings-sold",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-technology-companies-revenue",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-rivers-by-average-discharge",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-silver-mine-production-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "music-most-attended-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-barley-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-films-in-japan",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-word-count",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-physical-singles",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-25": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "sci-countries-gold-mine-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-motor-vehicle-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-largest-cattle-herds-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-original-languages-most-translated-from",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sci-elements-by-bulk-earth-abundance",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-fish-by-maximum-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-highest-grossing-concert-tours",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-heaviest-birds-by-average-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-physical-singles",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-26": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "art-most-popular-baby-girl-names-england-wales-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-population-2020",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-largest-cattle-herds-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-hits-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-soap-operas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-mobile-cellular-subscriptions-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "tv-primetime-emmy-ceremonies-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-auction-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-most-populous-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-fish-by-maximum-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-blocks-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-speeches",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-software-companies-market-cap",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-27": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "food-coffee-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-countries-crude-oil-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-solar-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-constellations-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-caves-by-surveyed-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-highest-grossing-concert-tours",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-test-cricket-career-runs-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-childrens-programmes-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-moons-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-railway-tunnels",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-02-28": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "food-potato-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-countries-crude-oil-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-solar-system-bodies-by-diameter",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-roles-by-speeches",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-cities-in-1950",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-highest-grossing-films-in-japan",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-african-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-bulk-earth-abundance",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-fish-by-maximum-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-cocoa-producing-countries",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-game-shows-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-physical-singles",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-03-01": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "film-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-largest-cattle-herds-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-soap-operas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-silver-mine-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-popular-baby-girl-names-england-wales-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-wind-electricity-generation-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-pixar-highest-grossing-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-tallest-dams",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-word-count",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-asteroids-by-mean-radius",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "music-japan-best-selling-physical-singles",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-game-shows-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-03-02": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "geo-countries-crude-oil-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-capture-fisheries-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-animated-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-motor-vehicle-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-original-languages-most-translated-from",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-constellations-by-area",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "sport-mlb-career-strikeout-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-speeches",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-african-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-most-followed-artists",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-us-crime-dramas-most-episodes",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "tech-longest-suspension-bridge-spans",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-coconut-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-longest-rivers-by-length",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-animated-series-most-episodes-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-busiest-airports-by-passengers-2025",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-03-03": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "food-countries-capture-fisheries-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-renewable-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-economies-nominal-gdp-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-largest-constellations-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-visited-art-museums",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "tv-us-crime-dramas-most-episodes",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-most-followed-artists",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-power-stations",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-bulk-earth-abundance",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "geo-longest-coastlines-by-country",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-youtube-most-subscribed-music-channels",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-railway-tunnels",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-03-04": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tech-countries-motor-vehicle-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-largest-cattle-herds-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-monthly-listeners",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-countries-silver-mine-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-rivers-by-average-discharge",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "film-highest-grossing-science-fiction-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-mountains-by-elevation",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-blocks-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-most-populous-us-states-in-1950",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-power-stations",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "food-garlic-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-non-english-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-density",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-stolen-base-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-birds-by-average-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-most-expensive-books-and-manuscripts",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-03-05": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "food-countries-aquaculture-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-countries-by-forest-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-renewable-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "econ-countries-official-gold-reserves-2025",
+          "contentVersion": 1
+        },
+        {
+          "id": "hist-longest-lived-us-presidents",
+          "contentVersion": 1
+        },
+        {
+          "id": "film-highest-grossing-r-rated-films-worldwide",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "food-apple-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nba-career-points-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-largest-museums-by-floor-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-african-countries-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-primetime-emmy-ceremonies-most-us-viewers",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-asteroids-by-mean-radius",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-youtube-most-subscribed-music-channels",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-most-expensive-picasso-paintings",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-elements-by-density",
+          "contentVersion": 1
+        },
+        {
+          "id": "tv-game-shows-most-episodes-worldwide",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-03-06": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "film-highest-grossing-r-rated-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-highest-population-density-countries-and-territories-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nhl-career-goals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-countries-motor-vehicle-production-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-youtube-most-viewed-music-videos",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-roles-by-speeches",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "hist-largest-us-cities-by-population-1900",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-most-abundant-elements-in-earths-crust",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-cocoa-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-power-stations",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-plays-by-word-count",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-highest-grossing-concert-tours",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "film-highest-grossing-musical-films-worldwide",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-mlb-career-home-run-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-birds-by-average-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-suspension-bridge-spans",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-youtube-most-subscribed-music-channels",
+          "contentVersion": 1
+        }
+      ]
+    },
+    "2027-03-07": {
+      "generatedAt": "2026-12-20T18:23:54.148Z",
+      "prototype": true,
+      "easy": [
+        {
+          "id": "tech-countries-electricity-generation-2024",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-us-states-by-population-2020",
+          "contentVersion": 1
+        },
+        {
+          "id": "sport-nhl-career-goals-leaders",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-shakespeare-roles-by-speeches",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-most-streamed-songs",
+          "contentVersion": 1
+        },
+        {
+          "id": "food-countries-cereal-production-2024",
+          "contentVersion": 1
+        }
+      ],
+      "medium": [
+        {
+          "id": "food-cocoa-producing-countries",
+          "contentVersion": 1
+        },
+        {
+          "id": "art-tallest-statues",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-largest-power-stations",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-heaviest-fish-by-maximum-mass",
+          "contentVersion": 1
+        },
+        {
+          "id": "sci-asteroids-by-mean-radius",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-spotify-most-followed-artists",
+          "contentVersion": 1
+        }
+      ],
+      "hard": [
+        {
+          "id": "sci-elements-by-density",
+          "contentVersion": 1
+        },
+        {
+          "id": "geo-largest-islands-by-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "tech-longest-railway-tunnels",
+          "contentVersion": 1
+        },
+        {
+          "id": "nature-largest-lakes-by-surface-area",
+          "contentVersion": 1
+        },
+        {
+          "id": "music-japan-best-selling-albums",
+          "contentVersion": 1
+        },
+        {
+          "id": "lit-largest-libraries-by-items",
+          "contentVersion": 1
+        }
+      ]
     }
   }
 }

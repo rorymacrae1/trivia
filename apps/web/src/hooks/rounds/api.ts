@@ -13,6 +13,8 @@ import {
 import { ApiError } from '../../data/api/client'
 import { createRoundQueue, roundToAdopt, type Api } from '../../data/api/endpoints'
 import type { ActionOutcome } from '../../data/api/actionQueue'
+import { readKey, removeKey, writeKey } from '../../storage'
+import { apiDraftSchema } from '../../storage/schemas'
 import { routeIdOf } from '../../data/views/api'
 import { parseRoundId } from '../../lib/roundId'
 import type {
@@ -210,7 +212,24 @@ export class ApiRoundSession implements RoundSession {
         this.emit()
       }
     })
+    this.restoreDraft()
     this.snapshot = this.compute()
+  }
+
+  /** The half-typed answer survives a reload: it is kept for this round and question only. */
+  private restoreDraft() {
+    if (this.confirmed.phase !== 'playing') return
+    const saved = readKey('api-draft', apiDraftSchema, null)
+    if (saved && saved.roundId === this.roundId && saved.position === this.confirmed.current) {
+      this.draft = saved.text
+    }
+  }
+
+  private setDraft(text: string) {
+    this.draft = text
+    if (text) writeKey('api-draft', { roundId: this.roundId, position: this.shown().current, text })
+    else if (readKey('api-draft', apiDraftSchema, null)?.roundId === this.roundId)
+      removeKey('api-draft')
   }
 
   private get startedAt() {
@@ -291,7 +310,7 @@ export class ApiRoundSession implements RoundSession {
     if (this.disposed) return
     if (action.type === 'SET_DRAFT') {
       if (this.shown().phase === 'playing') {
-        this.draft = action.text
+        this.setDraft(action.text)
         this.emit()
       }
       return
@@ -314,7 +333,7 @@ export class ApiRoundSession implements RoundSession {
       this.memo.at.set(position, this.confirmed.config.durationMs ?? 0)
       this.checking++
     }
-    if (action.type !== 'CONTINUE') this.draft = ''
+    if (action.type !== 'CONTINUE') this.setDraft('')
     const sent = this.send(request, step)
     this.emit()
     void sent.then((outcome) => {
@@ -327,7 +346,7 @@ export class ApiRoundSession implements RoundSession {
         this.expireRetries < EXPIRE_RETRIES
       ) {
         this.expireRetries++
-        this.draft = draft
+        this.setDraft(draft)
         this.pending.push(step)
         this.later(() => {
           this.pending = this.pending.filter((a) => a !== step)
@@ -345,7 +364,7 @@ export class ApiRoundSession implements RoundSession {
     const position = before.current
     this.memo.inputs.set(position, trimmed)
     this.memo.at.set(position, now - this.startedAt)
-    this.draft = ''
+    this.setDraft('')
     this.checking++
     this.emit()
     const outcome = await this.send({ type: 'SUBMIT', position, text }, null)

@@ -28,6 +28,9 @@ Read first: [docs/plan.md](docs/plan.md), [docs/adr/](docs/adr/), [PRD.md](PRD.m
 | `npm run openapi:generate` / `openapi:check` | Write / drift-check `packages/contracts/openapi.json` |
 | `npm run schedule:daily [-- --days N]` | Append days to `packages/content/src/daily-schedule.json` (ADR-0007 §4; never edits past entries). Always passes `--allow-draft`, so prototype entries may use draft questions |
 | `npm run report:questions [-- --md]` | Question-quality report for `packages/content` |
+| `npm run content:verify [-- <drafts> --offline]` | Editorial pipeline (ADR-0014 §2, `packages/content/pipeline`): runs V1–V10 on drafts under `packages/content/drafts/` (or the given files), writes `<id>.report.json` beside each, leaves each `draft` or `needs-review` (never `verified`; claims of approval are overridden and reported) and appends to `packages/content/editorial-log.jsonl`. Makes network requests (sources, archive.org); `--offline` skips them, so nothing reaches `needs-review`. V9 (independent AI cross-check) is wired but has no provider yet |
+| `npm run content:check-log [-- --base <ref>]` | Fails if `editorial-log.jsonl` has an edited or deleted line compared with the base ref (CI job `content-log`) |
+| `npm run content:review` | Local review app (ADR-0014 §3, `packages/content/review`) on **127.0.0.1:5320** only: queue, quota, review with the four-item checklist (keys 1–4, A approve, R request changes, X reject), JSON edit. Approving appends to `questions.seed.json` and `editorial-log.jsonl`; refuses `NODE_ENV=production`. Reviewer name from `T10_REVIEWER` or the OS user. No new dependencies |
 | `npm run screens` | Write screenshots to `docs/screens/` from a running `npm run preview` (`scripts/screenshots.mjs`) |
 | `npm run lhci` | Lighthouse CI for `apps/web` (CI `lighthouse` job) |
 | `npm run typecheck` | `tsc -b` |
@@ -44,7 +47,7 @@ Read first: [docs/plan.md](docs/plan.md), [docs/adr/](docs/adr/), [PRD.md](PRD.m
 
 New or changed tests must pass 5 runs in a row (`npx playwright test --repeat-each=5`, `npx vitest run` ×5).
 
-**Docker** is required for `test:api:integration` and `db:up`. With colima instead of Docker Desktop, export `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` and `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`. CI jobs: `verify` (OpenAPI drift + `verify`), `integration` (`db:check`, migrate an empty Postgres service, Testcontainers tests), `e2e-api` (Postgres service on 5319 + `e2e:api`), `image` (build the API image, migrate, draft-promotion guard, staging import, boot in production mode), `audit`, `lighthouse` (`apps/web`).
+**Docker** is required for `test:api:integration` and `db:up`. With colima instead of Docker Desktop, export `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` and `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`. CI jobs: `verify` (OpenAPI drift + `verify`), `integration` (`db:check`, migrate an empty Postgres service, Testcontainers tests), `e2e-api` (Postgres service on 5319 + `e2e:api`), `content-log` (append-only editorial log), `image` (build the API image, Trivy scan: a fixable HIGH/CRITICAL fails, migrate, draft-promotion guard, staging import, boot in production mode), `audit`, `lighthouse` (`apps/web`).
 
 ## Architecture rules
 - `packages/domain` is **pure TypeScript**: no React, DOM, `Date.now()`, `Math.random()` or storage. Inject `Clock` and seeded RNG.
@@ -68,5 +71,5 @@ New or changed tests must pass 5 runs in a row (`npx playwright test --repeat-ea
 - Adding a category = an entry in `packages/content/src/categories.ts` + its questions appended to `packages/content/src/questions.seed.json` (validated by the Zod schema and content-lint). Nothing else should need to change.
 
 ## Agent etiquette
-- Don't commit or push. Stop any server you start. Only use ports 5317 / 4317 (web), 5318 / 4318 (api) and 5319 (local Postgres).
+- Don't commit or push. Stop any server you start. Only use ports 5317 / 4317 (web), 5318 / 4318 (api) 5319 (local Postgres) and 5320 (review app, loopback only).
 - Don't run destructive git or filesystem commands without confirmation.

@@ -45,6 +45,8 @@ export default defineConfig([
   globalIgnores([
     '**/dist',
     '**/dist-api',
+    // Browser assets of the local review app (plain JS served as-is), not TypeScript.
+    'packages/content/review/public/**',
     '**/node_modules',
     'playwright-report',
     'test-results',
@@ -114,7 +116,7 @@ export default defineConfig([
   ),
   // packages/content -> domain.
   restrict(
-    ['packages/content/src/**', 'packages/content/test/**'],
+    ['packages/content/src/**', 'packages/content/test/**', 'packages/content/pipeline/**', 'packages/content/review/**', 'packages/content/scripts/*.ts'],
     [
       ban(
         ['@t10/contracts', '@t10/contracts/*', 'react', 'react-dom'],

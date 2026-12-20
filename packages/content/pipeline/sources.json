@@ -1,0 +1,28 @@
+{
+  "_comment": "ADR-0014 §5 source tiers by host. A host matches itself and its subdomains; a leading dot matches subdomains only. The owner edits this list; an unlisted host counts as Tier 3 and is flagged.",
+  "tier1": [
+    ".gov",
+    ".gov.uk",
+    ".europa.eu",
+    ".int",
+    "un.org",
+    "worldbank.org",
+    "oecd.org",
+    "fao.org",
+    "unesco.org",
+    "imf.org",
+    "nasa.gov",
+    "eia.gov",
+    "ons.gov.uk",
+    "cia.gov"
+  ],
+  "tier2": [
+    "worldsteel.org",
+    "ember-energy.org",
+    "boxofficemojo.com",
+    "world-mining-data.info",
+    "smmt.co.uk",
+    "theglobaleconomy.com"
+  ],
+  "tier3": ["wikipedia.org", "wikimedia.org", "wikidata.org"]
+}

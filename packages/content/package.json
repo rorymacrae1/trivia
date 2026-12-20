@@ -15,12 +15,16 @@
     "typecheck": "tsc -b",
     "test:unit": "vitest run",
     "report:questions": "node scripts/question-report.mjs",
-    "schedule:daily": "node scripts/generate-daily-schedule.mjs --allow-draft"
+    "schedule:daily": "node scripts/generate-daily-schedule.mjs --allow-draft",
+    "verify": "tsx scripts/verify.ts",
+    "check:editorial-log": "tsx scripts/check-editorial-log.ts",
+    "review": "tsx review/server.ts"
   },
   "dependencies": {
     "@t10/domain": "*"
   },
   "devDependencies": {
+    "tsx": "^4.23.16",
     "vite": "^8.4.1"
   }
 }

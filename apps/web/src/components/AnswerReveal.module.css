@@ -38,6 +38,7 @@
   --slot-h: 3rem;
   --slot-gap: var(--s-1);
   --slot-pitch: calc(var(--slot-h) + var(--slot-gap));
+  --break-h: 1.75rem; /* the labelled divider before positions 11 and 16 */
 
   position: relative;
   display: grid;
@@ -53,7 +54,9 @@
 .movingAnswer {
   position: absolute;
   z-index: 2;
-  top: calc(var(--s-3) + var(--scan-index, 0) * var(--slot-pitch));
+  top: calc(
+    var(--s-3) + var(--scan-index, 0) * var(--slot-pitch) + var(--breaks, 0) * var(--break-h)
+  );
   left: var(--s-3);
   right: var(--s-3);
   display: flex;
@@ -107,13 +110,16 @@
 }
 
 .slots {
-  display: grid;
-  grid-template-rows: repeat(16, var(--slot-h));
+  display: flex;
+  flex-direction: column;
   gap: var(--slot-gap);
 }
 
 .slots li {
+  position: relative;
   display: flex;
+  flex: none;
+  height: var(--slot-h);
   align-items: center;
   gap: var(--s-3);
   min-height: var(--slot-h);
@@ -132,6 +138,46 @@
 
 .slots .reserveSlot {
   color: var(--text-faint);
+}
+
+/* Cut-off lines: the gap above the slot holds a rule and its label. */
+.slots .breakTop10,
+.slots .breakTop15 {
+  margin-top: var(--break-h);
+}
+
+.breakTop10::before,
+.breakTop15::before {
+  position: absolute;
+  top: calc(-1 * (var(--break-h) + var(--slot-gap)) / 2 - 0.5em);
+  left: var(--s-3);
+  z-index: 1;
+  padding: 0 var(--s-2);
+  background: var(--charcoal-800);
+  color: var(--text-muted);
+  font: 800 var(--fs-xs) / 1 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.breakTop10::before {
+  content: 'Top 10 ends here';
+}
+
+.breakTop15::before {
+  content: 'Not included in the Top 10 or 15';
+}
+
+.breakTop10::after,
+.breakTop15::after {
+  position: absolute;
+  top: calc(-1 * (var(--break-h) + var(--slot-gap)) / 2);
+  right: 0;
+  left: 0;
+  z-index: 0;
+  border-top: 1.5px solid var(--gold-500);
+  content: '';
 }
 
 .slots .outsideSlot {

@@ -63,6 +63,16 @@ export const questionSchema = z
       })
       .prefault({}),
     tags: z.array(z.string()).optional(),
+    // Editorial, not part of the content hash (ADR-0014 §6): where a draft came from.
+    provenance: z
+      .object({
+        origin: z.enum(['ai', 'human']),
+        model: z.string().optional(),
+        promptVersion: z.string().optional(),
+        batchId: z.string().optional(),
+        generatedOn: text,
+      })
+      .optional(),
     matchingFixtures: z
       .object({ accept: z.array(z.string()), reject: z.array(z.string()) })
       .optional(),

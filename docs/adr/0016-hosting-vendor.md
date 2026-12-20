@@ -32,12 +32,12 @@ Rejected outright: running the API as Vercel Functions (ADR-0012 pattern B: per-
 
 ### 2. The image
 
-`apps/api/Dockerfile`, built from the repo root. The workspace packages export TypeScript, so the image runs an esbuild bundle (`npm run build -w @t10/api`, `apps/api/scripts/build.mjs`): `@t10/*` code is bundled, npm dependencies stay external and are installed with `npm ci --omit=dev`. esbuild is a build-time dev dependency (already in the tree through tsx), not a runtime one. Bundles go to `dist/bin/` so the migrations folder resolves as in development. One image, four commands: `server`, `migrate`, `content-import`, `retention`.
+`apps/api/Dockerfile`, built from the repo root. The workspace packages export TypeScript, so the image runs an esbuild bundle (`npm run build -w @t10/api`, `apps/api/scripts/build.mjs`): `@t10/*` code is bundled, npm dependencies stay external and are installed with `npm ci --omit=dev` in a separate stage and copied in, so the runtime image has no npm, npx or corepack (their bundled packages carried 35 of the 45 HIGH/CRITICAL findings Trivy reported on the base image). esbuild is a build-time dev dependency (already in the tree through tsx), not a runtime one. Bundles go to `dist/bin/` so the migrations folder resolves as in development. One image, four commands: `server`, `migrate`, `content-import`, `retention`.
 
 ### 3. Deploys
 
 - Render deploys `main` only after GitHub checks pass (`autoDeployTrigger: checksPass`). No deploy secrets live in GitHub.
-- The CI `image` job builds the image and runs the deploy sequence against a Postgres service: migrate twice, the promotion guard (both refusals), the staging import, then boot in production mode and read `/readyz` and `/api/v1/categories`.
+- The CI `image` job builds the image, scans it with Trivy (a HIGH or CRITICAL finding with a fix available fails; the Debian findings with no fix upstream do not), and runs the deploy sequence against a Postgres service: migrate twice, the promotion guard (both refusals), the staging import, then boot in production mode and read `/readyz` and `/api/v1/categories`.
 - Render's pre-deploy command runs `migrate` and then the content import, before the new version takes traffic. Migrations never run on boot (ADR-0008). Migrations stay backward compatible with the running version (expand, then contract), because the old version keeps serving during the deploy.
 - The health check is `/readyz` (database reachable, migrations applied).
 

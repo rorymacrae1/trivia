@@ -103,12 +103,14 @@ test.describe('API mode', () => {
     await answerStep(page, 3)
     await expect(page.getByText('Question 2 of 6', { exact: true })).toBeVisible()
     const prompt = (await currentQuestion(page)).prompt
+    await input(page).fill('half typed')
     await advance(page, request, 20_000)
     const url = page.url()
 
     await page.reload()
     await expect(page).toHaveURL(url)
     expect((await currentQuestion(page)).prompt).toBe(prompt)
+    await expect(input(page)).toHaveValue('half typed')
     expect(await scoreOf(page)).toBe(3)
     // 90 s clock, 20 s used after the answer.
     await expect(page.getByRole('timer')).toContainText('1:10')

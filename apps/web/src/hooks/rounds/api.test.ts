@@ -387,6 +387,37 @@ describe('ApiRoundSession', () => {
     })
   })
 
+  describe('half-typed answer', () => {
+    beforeEach(() => window.localStorage.clear())
+
+    it('survives a reload on the same question', () => {
+      const { api, session } = setup()
+      session.act({ type: 'SET_DRAFT', text: 'mount ever' })
+      const reloaded = new ApiRoundSession(api, server.round)
+      reloaded.connect()
+      expect(reloaded.status().state.draft).toBe('mount ever')
+    })
+
+    it('is dropped once the question moves on, and after a submit', async () => {
+      const { api, session } = setup()
+      session.act({ type: 'SET_DRAFT', text: 'mount ever' })
+      session.act({ type: 'SKIP', now: T0 + 1000 })
+      await flush()
+      expect(new ApiRoundSession(api, server.round).status().state.draft).toBe('')
+      session.act({ type: 'SET_DRAFT', text: 'k2' })
+      void session.submit('k2', T0 + 2000)
+      await flush()
+      expect(new ApiRoundSession(api, server.round).status().state.draft).toBe('')
+    })
+
+    it('is never shown in another round', () => {
+      const { api, session } = setup()
+      session.act({ type: 'SET_DRAFT', text: 'mount ever' })
+      const other = new ApiRoundSession(api, { ...server.round, roundId: 'other-round' })
+      expect(other.status().state.draft).toBe('')
+    })
+  })
+
   it('does nothing while disconnected', async () => {
     const { session, disconnect } = setup()
     disconnect()

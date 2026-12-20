@@ -123,7 +123,13 @@ export function AnswerReveal({ record, onComplete }: Props) {
       <div className={styles.scanStage}>
         <div
           className={`${styles.movingAnswer} ${landed ? styles.lockedAnswer : ''} ${landed && outside ? styles.missedAnswer : ''}`}
-          style={{ '--scan-index': activeRank - 1 } as CSSProperties}
+          style={
+            {
+              '--scan-index': activeRank - 1,
+              // Dividers the marker has passed: before slot 11 and before slot 16.
+              '--breaks': Number(activeRank >= RESERVE_FROM) + Number(activeRank >= OUTSIDE_SLOT),
+            } as CSSProperties
+          }
         >
           <span className={styles.answerLabel}>Your answer</span>
           <strong>{record.input}</strong>
@@ -135,6 +141,8 @@ export function AnswerReveal({ record, onComplete }: Props) {
             const slotClass = [
               rank === activeRank ? styles.activeSlot : '',
               rank >= RESERVE_FROM && !isOutsideSlot ? styles.reserveSlot : '',
+              rank === RESERVE_FROM ? styles.breakTop10 : '',
+              isOutsideSlot ? styles.breakTop15 : '',
               isOutsideSlot ? styles.outsideSlot : '',
             ]
               .filter(Boolean)
