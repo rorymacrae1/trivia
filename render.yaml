@@ -52,6 +52,6 @@ services:
       # Entered in the dashboard: the internal connection string of trivia_staging.
       - key: DATABASE_URL
         sync: false
-      # Entered in the dashboard: the staging site's origin, e.g. https://trivia-staging.vercel.app
+      # Entered in the dashboard: the staging site's origin, https://trivia-staging-one.vercel.app
       - key: PUBLIC_ORIGIN
         sync: false

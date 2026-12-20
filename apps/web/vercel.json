@@ -3,8 +3,8 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "has": [{ "type": "host", "value": "trivia-staging.vercel.app" }],
-      "destination": "https://trivia-api-staging.onrender.com/api/:path*"
+      "has": [{ "type": "host", "value": "trivia-staging-one.vercel.app" }],
+      "destination": "https://trivia-api-staging-ru5l.onrender.com/api/:path*"
     },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
