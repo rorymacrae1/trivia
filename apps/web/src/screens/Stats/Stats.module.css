@@ -175,6 +175,12 @@
     grid-row: 4;
   }
 
+  /* Full width under the tiles; without a placement it fell into a single grid column. */
+  .history {
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
+
   /* No rounds yet: in the tiles' columns, left-aligned with the title (EmptyState centres itself by default). */
   .page > .empty {
     grid-column: 1 / 8;

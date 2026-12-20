@@ -165,7 +165,7 @@ export function Stats() {
         </section>
       ) : null}
 
-      <section className={styles.section} aria-labelledby="history">
+      <section className={`${styles.section} ${styles.history}`} aria-labelledby="history">
         <h2 id="history" className={styles.h2}>
           Round history
         </h2>
