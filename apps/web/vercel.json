@@ -6,7 +6,7 @@
       "has": [{ "type": "host", "value": "trivia-staging-one.vercel.app" }],
       "destination": "https://trivia-api-staging-ru5l.onrender.com/api/:path*"
     },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!assets/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
