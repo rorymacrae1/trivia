@@ -1,5 +1,6 @@
-import { defineConfig, type Plugin } from 'vitest/config'
-import { loadEnv } from 'vite'
+/// <reference types="vitest/config" />
+// Types only: a production build (Vercel) must load this file without the root devDependency vitest installed.
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 const CONTENT_STUB = '\0t10-content-stub'
