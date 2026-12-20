@@ -139,6 +139,52 @@ jobs:
                       test-results
                   retention-days: 7
 
+    image:
+        # The deployable API image (ADR-0016): build it, then run the deploy sequence from it against Postgres.
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        services:
+            postgres:
+                image: postgres:17-alpine
+                env:
+                    POSTGRES_USER: t10
+                    POSTGRES_PASSWORD: t10
+                    POSTGRES_DB: trivia_staging
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U t10 -d trivia_staging"
+                    --health-interval 2s
+                    --health-timeout 3s
+                    --health-retries 15
+        env:
+            STAGING_URL: postgres://t10:t10@localhost:5432/trivia_staging
+            OTHER_URL: postgres://t10:t10@localhost:5432/postgres
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+            - name: Build image
+              run: docker build -f apps/api/Dockerfile -t t10-api:ci .
+            - name: Migrate (twice, idempotent)
+              run: |
+                  docker run --rm --network host -e DATABASE_URL="$STAGING_URL" t10-api:ci node dist/bin/migrate.mjs
+                  docker run --rm --network host -e DATABASE_URL="$STAGING_URL" t10-api:ci node dist/bin/migrate.mjs
+            - name: Draft promotion is refused outside staging
+              run: |
+                  ! docker run --rm --network host -e CONTENT_DATABASE_URL="$STAGING_URL" t10-api:ci node dist/bin/content-import.mjs --promote-drafts
+                  ! docker run --rm --network host -e CONTENT_DATABASE_URL="$OTHER_URL" -e DEPLOY_ENV=staging t10-api:ci node dist/bin/content-import.mjs --promote-drafts
+            - name: Staging import
+              run: docker run --rm --network host -e CONTENT_DATABASE_URL="$STAGING_URL" -e DEPLOY_ENV=staging t10-api:ci node dist/bin/content-import.mjs --promote-drafts
+            - name: Boot in production mode and serve published categories
+              run: |
+                  docker run -d --name api --network host -e DATABASE_URL="$STAGING_URL" -e HOST=127.0.0.1 -e PORT=10000 \
+                    -e SESSION_TOKEN_PEPPER=ci-only-pepper-0123456789abcdefghijklmn -e PUBLIC_ORIGIN=https://example.org t10-api:ci
+                  for i in $(seq 30); do curl -fsS http://127.0.0.1:10000/readyz && break; sleep 1; done
+                  curl -fsS http://127.0.0.1:10000/readyz | grep -q '"ready"'
+                  curl -fsS http://127.0.0.1:10000/api/v1/categories | grep -q '"id":"geography"'
+            - name: API logs
+              if: always()
+              run: docker logs api || true
+
     audit:
         runs-on: ubuntu-latest
         timeout-minutes: 5

@@ -4,6 +4,7 @@ import { createDatabase } from '../src/platform/db'
 import { ContentImportError, importContent } from '../src/modules/content/import'
 import { loadCommittedContent } from './loadContent'
 import { contentDatabaseUrl } from './contentDatabaseUrl'
+import { promoteDrafts } from './promoteDrafts'
 
 let url: string
 try {
@@ -13,6 +14,13 @@ try {
   process.exit(1)
 }
 const dryRun = process.argv.includes('--dry-run')
+// Staging only (ADR-0016): publish the draft seed so API mode has content. Needs DEPLOY_ENV=staging AND a
+// database whose name ends in _staging, so one misconfigured variable cannot put drafts in production.
+const promote = process.argv.includes('--promote-drafts')
+if (promote && process.env.DEPLOY_ENV !== 'staging') {
+  console.error('--promote-drafts needs DEPLOY_ENV=staging.')
+  process.exit(1)
+}
 
 function gitSha(): string | null {
   try {
@@ -28,8 +36,17 @@ function gitSha(): string | null {
 const { pool, db } = createDatabase({ url, poolMax: 1 })
 let code = 0
 try {
+  if (promote) {
+    const { rows } = await pool.query<{ name: string }>('select current_database() as name')
+    const name = rows[0]?.name ?? ''
+    if (!name.endsWith('_staging'))
+      throw new Error(`--promote-drafts refused: database "${name}" is not *_staging`)
+    console.log(`Promoting drafts to verified in ${name} (staging only).`)
+  }
+  const content = loadCommittedContent()
   const summary = await importContent(db, {
-    ...loadCommittedContent(),
+    // A fixed date, so re-runs find the promoted questions unchanged.
+    ...(promote ? promoteDrafts(content, '2026-12-08', 'staging') : content),
     today: dailyKeyFromInstant(Date.now()),
     gitSha: process.env.GIT_SHA ?? gitSha(),
     dryRun,

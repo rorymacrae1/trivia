@@ -1,7 +1,7 @@
 /**
  * NOT FOR PRODUCTION. Every committed seed question is still a draft and every schedule day a prototype, which the
  * importer never publishes (ADR-0011, ADR-0014 §8). The e2e and staging databases promote them to verified so
- * Daily and Unlimited have content. Only `e2e-server.ts` and `staging-server.ts` may call this.
+ * Daily and Unlimited have content. Only `e2e-server.ts`, `staging-server.ts` and `content-import.ts --promote-drafts` (staging deploys, guarded) may call this.
  */
 import type { loadCommittedContent } from './loadContent'
 

@@ -38,12 +38,13 @@ Read first: [docs/plan.md](docs/plan.md), [docs/adr/](docs/adr/), [PRD.md](PRD.m
 | `npm run check:api-bundle` | Build `apps/web` in API mode to a temp folder and fail if any question prompt or answer is in it (part of `verify`) |
 | `npm run e2e:api` | Playwright in API mode (`playwright.api.config.ts`, `e2e/api/`): web 4317 (`dist-api`) + API 4318 with the test clock on a fresh `t10_e2e` database in the local Postgres (5319, start it first). Loads the seed **promoted to verified (test data only)**. Not part of `verify`; CI job `e2e-api` |
 | `npm run staging [-- --reset]` + `npm run dev:staging` | Local staging: API on **5318** with the real clock on a kept `t10_staging` database in the local Postgres (5319, start it first; `--reset` drops it), and the SPA in API mode on **5317**. Loads the seed **promoted to verified (not for production)**; refuses a non-local database host |
+| `npm run build -w @t10/api` | esbuild bundle of the API to `apps/api/dist/bin/` (server, migrate, content-import, retention) for the image `apps/api/Dockerfile` (build from the root: `docker build -f apps/api/Dockerfile .`). Hosting: [ADR-0016](docs/adr/0016-hosting-vendor.md), `render.yaml` (staging API, Frankfurt), staging rewrite in `apps/web/vercel.json` |
 | `npm run verify:fast` | typecheck + lint + unit. Run this in fix loops |
 | `npm run verify` | verify:fast + build + check:api-bundle + e2e. **Run this before hand-off** |
 
 New or changed tests must pass 5 runs in a row (`npx playwright test --repeat-each=5`, `npx vitest run` ×5).
 
-**Docker** is required for `test:api:integration` and `db:up`. With colima instead of Docker Desktop, export `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` and `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`. CI jobs: `verify` (OpenAPI drift + `verify`), `integration` (`db:check`, migrate an empty Postgres service, Testcontainers tests), `e2e-api` (Postgres service on 5319 + `e2e:api`), `audit`, `lighthouse` (`apps/web`).
+**Docker** is required for `test:api:integration` and `db:up`. With colima instead of Docker Desktop, export `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` and `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`. CI jobs: `verify` (OpenAPI drift + `verify`), `integration` (`db:check`, migrate an empty Postgres service, Testcontainers tests), `e2e-api` (Postgres service on 5319 + `e2e:api`), `image` (build the API image, migrate, draft-promotion guard, staging import, boot in production mode), `audit`, `lighthouse` (`apps/web`).
 
 ## Architecture rules
 - `packages/domain` is **pure TypeScript**: no React, DOM, `Date.now()`, `Math.random()` or storage. Inject `Clock` and seeded RNG.

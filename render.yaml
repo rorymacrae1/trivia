@@ -1,0 +1,57 @@
+# Render Blueprint (ADR-0016): the staging API. The site stays on Vercel and forwards /api/* here
+# (apps/web/vercel.json), so the session cookie is first-party (ADR-0009 §2).
+#
+# The database (trivia_staging, Postgres 17, Frankfurt) was created in the dashboard and is not managed here.
+# Set its INTERNAL connection string as DATABASE_URL on the service; never commit it.
+#
+# Staging compromises, not allowed in production (ADR-0016 §4):
+# - one instance (production: 2+ across zones, ADR-0012);
+# - the API, migrations and content import all use the database's single owner login, until per-role logins
+#   (t10_app, t10_content) are proven on Render;
+# - the draft seed is promoted to verified (DEPLOY_ENV=staging + a *_staging database, both checked).
+services:
+  - type: web
+    name: trivia-api-staging
+    runtime: docker
+    region: frankfurt
+    # Smallest paid plan: the free plan has no pre-deploy command and sleeps when idle (the job loop must run).
+    plan: 0.5c-512mb
+    numInstances: 1
+    branch: main
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /readyz
+    # Deploy only after GitHub checks (CI, including the image job) pass on the commit.
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/**
+        - package.json
+        - package-lock.json
+        - render.yaml
+    # Separate step before the new version takes traffic; never on app boot (ADR-0008).
+    preDeployCommand: >-
+      sh -c 'node /app/apps/api/dist/bin/migrate.mjs &&
+      CONTENT_DATABASE_URL="$DATABASE_URL" node /app/apps/api/dist/bin/content-import.mjs --promote-drafts'
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEPLOY_ENV
+        value: staging
+      - key: HOST
+        value: 0.0.0.0
+      - key: LOG_LEVEL
+        value: info
+      # Vercel's rewrite + Render's proxy. Verify against X-Forwarded-For in the trial (ADR-0016 §5).
+      - key: TRUST_PROXY
+        value: '2'
+      # Render generates a random 256-bit value once. Changing it signs every player out.
+      - key: SESSION_TOKEN_PEPPER
+        generateValue: true
+      # Entered in the dashboard: the internal connection string of trivia_staging.
+      - key: DATABASE_URL
+        sync: false
+      # Entered in the dashboard: the staging site's origin, e.g. https://trivia-staging.vercel.app
+      - key: PUBLIC_ORIGIN
+        sync: false

@@ -1,0 +1,19 @@
+# Build context for apps/api/Dockerfile (repo root). Only what the API image needs.
+**/node_modules
+**/dist
+**/dist-api
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.github
+.vscode
+docs
+e2e
+scripts
+test-results
+playwright-report
+coverage
+# The web app is not in the image; npm ci still needs its package.json for the workspace lockfile.
+apps/web/*
+!apps/web/package.json
