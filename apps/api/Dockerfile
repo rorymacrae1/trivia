@@ -31,6 +31,7 @@ COPY packages/contracts/package.json packages/contracts/
 COPY packages/content/package.json packages/content/
 RUN npm ci --workspace @t10/api --omit=dev --ignore-scripts && npm cache clean --force
 COPY apps/api/migrations apps/api/migrations
+COPY apps/api/scripts/predeploy-staging.sh apps/api/scripts/predeploy-staging.sh
 COPY --from=build /app/apps/api/dist apps/api/dist
 WORKDIR /app/apps/api
 USER node

@@ -30,10 +30,9 @@ services:
         - package.json
         - package-lock.json
         - render.yaml
-    # Separate step before the new version takes traffic; never on app boot (ADR-0008).
-    preDeployCommand: >-
-      sh -c 'node /app/apps/api/dist/bin/migrate.mjs &&
-      CONTENT_DATABASE_URL="$DATABASE_URL" node /app/apps/api/dist/bin/content-import.mjs --promote-drafts'
+    # Separate step before the new version takes traffic; never on app boot (ADR-0008). Migrate, then the
+    # guarded draft import. No quotes here: Render wraps this in a shell itself.
+    preDeployCommand: sh /app/apps/api/scripts/predeploy-staging.sh
     envVars:
       - key: NODE_ENV
         value: production

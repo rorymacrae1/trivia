@@ -172,8 +172,10 @@ jobs:
               run: |
                   ! docker run --rm --network host -e CONTENT_DATABASE_URL="$STAGING_URL" t10-api:ci node dist/bin/content-import.mjs --promote-drafts
                   ! docker run --rm --network host -e CONTENT_DATABASE_URL="$OTHER_URL" -e DEPLOY_ENV=staging t10-api:ci node dist/bin/content-import.mjs --promote-drafts
-            - name: Staging import
-              run: docker run --rm --network host -e CONTENT_DATABASE_URL="$STAGING_URL" -e DEPLOY_ENV=staging t10-api:ci node dist/bin/content-import.mjs --promote-drafts
+            - name: Staging pre-deploy, as render.yaml runs it (twice, idempotent)
+              run: |
+                  docker run --rm --network host -e DATABASE_URL="$STAGING_URL" -e DEPLOY_ENV=staging t10-api:ci sh /app/apps/api/scripts/predeploy-staging.sh
+                  docker run --rm --network host -e DATABASE_URL="$STAGING_URL" -e DEPLOY_ENV=staging t10-api:ci sh /app/apps/api/scripts/predeploy-staging.sh
             - name: Boot in production mode and serve published categories
               run: |
                   docker run -d --name api --network host -e DATABASE_URL="$STAGING_URL" -e HOST=127.0.0.1 -e PORT=10000 \
