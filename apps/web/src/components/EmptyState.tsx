@@ -7,11 +7,13 @@ interface Props {
   body: string
   action?: ReactNode
   level?: 'h1' | 'h2'
+  /** Placement from the parent layout, e.g. a grid column. */
+  className?: string
 }
 
-export function EmptyState({ title, body, action, level: Heading = 'h1' }: Props) {
+export function EmptyState({ title, body, action, level: Heading = 'h1', className }: Props) {
   return (
-    <Card className={styles.empty}>
+    <Card className={className ? `${styles.empty} ${className}` : styles.empty}>
       <Heading className={styles.title}>{title}</Heading>
       <p className={styles.body}>{body}</p>
       {action}

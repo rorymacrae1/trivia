@@ -82,6 +82,7 @@ export function Stats() {
       <div className={styles.page}>
         <h1 className={styles.title}>Stats</h1>
         <EmptyState
+          className={styles.empty}
           level="h2"
           title="No rounds yet."
           body="Play a round and your numbers appear here."

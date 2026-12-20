@@ -47,15 +47,19 @@
   text-underline-offset: 4px;
 }
 
+/* One figure column shared by every card (subgrid), so the text lines up whatever the figure's width. */
 .rules {
   display: grid;
-  gap: var(--s-3);
+  grid-template-columns: max-content minmax(0, 1fr);
+  row-gap: var(--s-3);
+  column-gap: var(--s-4);
 }
 
 .rule {
-  display: flex;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--s-4);
   padding: var(--s-4) var(--s-5);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -93,7 +97,7 @@
   }
 
   .rules {
-    gap: var(--s-4);
+    row-gap: var(--s-4);
   }
 
   .rule {
