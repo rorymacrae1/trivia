@@ -13,8 +13,8 @@ import {
 import { ApiError } from '../../data/api/client'
 import { createRoundQueue, roundToAdopt, type Api } from '../../data/api/endpoints'
 import type { ActionOutcome } from '../../data/api/actionQueue'
+import { z } from 'zod'
 import { readKey, removeKey, writeKey } from '../../storage'
-import { apiDraftSchema } from '../../storage/schemas'
 import { routeIdOf } from '../../data/views/api'
 import { parseRoundId } from '../../lib/roundId'
 import type {
@@ -29,6 +29,11 @@ import type {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const ms = (iso: string) => Date.parse(iso)
+/** The half-typed answer kept across a reload (`api-draft`): for one round and one question only. */
+const apiDraftSchema = z
+  .object({ roundId: z.string(), position: z.number().int().min(0), text: z.string() })
+  .nullable()
+
 /** Wait before re-sending a stalled action (the transport has already retried with backoff). */
 const STALL_RETRY_MS = 2000
 /** An EXPIRE the server found early (client clock ahead) is sent again after this. */
@@ -50,6 +55,7 @@ function promptOnly(
     id: q.questionId,
     prompt: q.prompt,
     rankHint: q.rankHint,
+    ...(q.explainer !== undefined && { explainer: q.explainer }),
     categoryId: q.categoryId,
     difficulty: difficulty === 'mixed' ? 'medium' : difficulty,
     contentType: 'objective',

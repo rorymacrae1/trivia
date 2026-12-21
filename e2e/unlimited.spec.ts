@@ -68,6 +68,17 @@ test.describe('Unlimited round', () => {
   test('full round: correct, case/accent, typo, wrong, skip, and results rankings', async ({
     page,
   }) => {
+    // The round's questions are drawn at random, and about 2% of the bank has no answer a one-character typo
+    // can be tested on (short names, digits). A seeded draw keeps this round the same on every run.
+    await page.addInitScript(() => {
+      let seed = 20261208
+      Math.random = () => {
+        seed = (seed + 0x6d2b79f5) | 0
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+      }
+    })
     await openAt(page, DAY1, '/')
     await startUnlimited(page)
     await expect(page.getByRole('timer')).toHaveText('01:30')

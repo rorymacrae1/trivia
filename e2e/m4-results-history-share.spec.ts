@@ -6,6 +6,7 @@ import {
   expect,
   expectNoHorizontalOverflow,
   input,
+  isUiWord,
   openAt,
   playRound,
   startDaily,
@@ -58,7 +59,7 @@ function expectSpoilerFree(text: string) {
     if (text.includes(q.prompt)) leaked.add(q.prompt)
     for (const a of [...q.answers, ...q.extraAnswers]) {
       for (const s of [a.canonical, ...a.aliases]) {
-        if (s.length >= 4 && lower.includes(s.toLowerCase())) leaked.add(s)
+        if (s.length >= 4 && !isUiWord(s) && lower.includes(s.toLowerCase())) leaked.add(s)
       }
     }
   }

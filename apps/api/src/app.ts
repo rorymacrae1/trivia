@@ -29,7 +29,12 @@ import {
   type RetentionPolicy,
 } from './modules/identity'
 import { createJobs, purgeFailedJobs, type Jobs } from './modules/jobs'
-import { createProgress, dailyProgressFinaliser, progressRoutes } from './modules/progress'
+import {
+  createProgress,
+  dailyProgressFinaliser,
+  progressRoutes,
+  reconcileScoreBuckets,
+} from './modules/progress'
 import {
   createRoundHistory,
   createRounds,
@@ -161,12 +166,14 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         )
         return { partitionsCreated: res.rows[0]?.created ?? 0 }
       },
+      'progress.reconcile_buckets': (_j, { db, now }) => reconcileScoreBuckets(db, now),
       'jobs.purge_failed': purgeFailedJobs,
     },
     periodic: [
       { name: 'retention.sessions', every: 'day' },
       { name: 'retention.guests', every: 'month' },
       { name: 'round_action.partitions', every: 'week' },
+      { name: 'progress.reconcile_buckets', every: 'day' },
       { name: 'jobs.purge_failed', every: 'day' },
     ],
   })

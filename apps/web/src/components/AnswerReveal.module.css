@@ -9,6 +9,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
+  /* The Skip reveal button's height, kept after it goes, so the rankings don't jump up when it does. */
+  min-height: 44px;
 }
 
 .status {

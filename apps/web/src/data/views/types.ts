@@ -1,5 +1,7 @@
+import type { PercentileHistory, ScoreDistribution } from '@t10/contracts'
 import type {
   DailySummaryData,
+  DistributionKey,
   Difficulty,
   Question,
   RoundMode,
@@ -85,6 +87,13 @@ export interface PlayerViews {
   countUnlimited(filter: UnlimitedFilter): Promise<number>
   daily(dateKey: string): Promise<DailyView>
   stats(today: string): Promise<StatsView>
+  /**
+   * Where the player placed among everyone who played that Daily (ADR-0017). Null when there is nothing to show:
+   * local mode (scores never leave the device), or the server could not be reached.
+   */
+  distribution(date: string, difficulty: DistributionKey): Promise<ScoreDistribution | null>
+  /** The player's placement on their final Daily days, newest first (ADR-0017 §9). Empty in local mode. */
+  percentiles(): Promise<PercentileHistory['days']>
   moreHistory(cursor: string): Promise<{ rows: HistoryRow[]; cursor: string | null }>
   /**
    * A finished round with its answers. `routeId` is a route round id (`daily-easy`, `unl-mixed`) for the latest

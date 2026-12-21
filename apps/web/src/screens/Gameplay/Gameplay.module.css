@@ -87,6 +87,34 @@
   line-height: 1.35;
 }
 
+.moreInfo {
+  margin-top: calc(var(--s-2) * -1);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.moreInfo summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--gold-500);
+  font-weight: 600;
+}
+
+.moreInfo summary:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+.moreInfo p {
+  margin-top: var(--s-2);
+  padding: var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text);
+}
+
 .form {
   display: grid;
   gap: var(--s-3);

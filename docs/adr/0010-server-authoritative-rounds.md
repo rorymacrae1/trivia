@@ -173,6 +173,8 @@ The reveal after each answer is a rest: the clock stops until the player continu
 | Queue actions in order, one in flight per round, retry with the same `Idempotency-Key` and backoff | Retry with a new key |
 | Send `EXPIRE` with the draft when its displayed timer hits zero | — |
 
+Every request attempt has a time limit (10 s; round actions 6 s, two attempts), covering the response and its body. A mobile connection can drop without an error, which would otherwise leave "Checking…" up indefinitely; past the limit the attempt is aborted and counts as a network failure, so the action stalls, "Reconnecting…" shows, and the queue re-sends it with the same key (added 2026-12-21 after a tester's report of rounds freezing).
+
 ### 8. No answers before the round ends
 
 - Pre-finish responses contain only prompt, rank hint, category and the player's own feedback. Response schemas in `packages/contracts` have no answer fields, and Fastify serialises against them, so extra fields are stripped.

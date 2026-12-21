@@ -186,6 +186,32 @@ describe('ApiViews', () => {
     expect(day.summary.rounds[1]?.result).toBeNull()
   })
 
+  it('distribution: the server placement, and null (never an error) when it cannot be read', async () => {
+    const placed = {
+      date: TODAY,
+      difficulty: 'easy',
+      max: 60,
+      cohort: null,
+      buckets: null,
+      you: { score: 17, beatPercent: null, topPercent: null, detail: 'none' },
+    }
+    const { views: v, fetchImpl } = views({
+      [`/daily/distribution?difficulty=easy&date=${TODAY}`]: placed,
+    })
+    expect(await v.distribution(TODAY, 'easy')).toEqual(placed)
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    // Unknown route: the fake answers 404.
+    expect(await v.distribution(TODAY, 'hard')).toBeNull()
+  })
+
+  it('percentiles: the final days, and an empty list (never an error) when unreadable', async () => {
+    const days = [{ date: TODAY, score: 120, beatPercent: 80, topPercent: 20, detail: 'exact' }]
+    const { views: v } = views({ '/me/percentiles': { days } })
+    expect(await v.percentiles()).toEqual(days)
+    const { views: none } = views({})
+    expect(await none.percentiles()).toEqual([])
+  })
+
   it('caches finished results for the session', async () => {
     const { views: v, fetchImpl } = views({
       '/daily/today': dailyToday,

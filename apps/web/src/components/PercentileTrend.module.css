@@ -1,0 +1,92 @@
+.trend {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.summary {
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.plot {
+  display: grid;
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.mid {
+  stroke: var(--border);
+  stroke-dasharray: 3 4;
+}
+
+.line {
+  fill: none;
+  stroke: var(--gold-500);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dot {
+  fill: var(--gold-500);
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  color: var(--text-faint);
+}
+
+.axis > :only-child {
+  margin-inline: auto;
+  font-size: var(--fs-xs);
+}
+
+.details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.details summary:focus-visible {
+  outline: 3px solid var(--gold-300);
+  outline-offset: 3px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  margin-bottom: var(--s-2);
+  color: var(--text-faint);
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: var(--s-1) var(--s-2);
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+.table th:last-child,
+.table td:last-child {
+  text-align: right;
+}

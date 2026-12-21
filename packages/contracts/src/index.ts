@@ -146,6 +146,8 @@ export const RoundView = z
         questionId: z.string(),
         prompt: z.string(),
         rankHint: z.string(),
+        /** Background shown before answering ("More info"). Never names an answer. */
+        explainer: z.string().optional(),
         categoryId: z.string(),
       }),
     ),
@@ -267,6 +269,62 @@ export const DailyToday = z
   })
   .meta({ id: 'DailyToday' })
 export type DailyToday = z.infer<typeof DailyToday>
+
+/** GET /api/v1/daily/distribution query (ADR-0017 §6). `date` defaults to today's London date. */
+export const DistributionQuery = z.object({
+  date: z.iso.date().optional(),
+  difficulty: z.enum(['easy', 'medium', 'hard', 'combined']),
+})
+export type DistributionQuery = z.infer<typeof DistributionQuery>
+
+/**
+ * GET /api/v1/daily/distribution (ADR-0017): how many players finished a London Daily with each score, and where
+ * the viewer landed. Counts only, no player is identifiable. `buckets[s]` is the number of players who scored `s`.
+ * Everything but `date`, `difficulty` and `max` is null until the viewer has finished that difficulty (`combined`:
+ * all three), and `cohort` and `buckets` stay null while fewer than 50 players have finished.
+ */
+export const ScoreDistribution = z
+  .object({
+    date: z.iso.date(),
+    difficulty: z.enum(['easy', 'medium', 'hard', 'combined']),
+    max: z.number().int().min(1),
+    cohort: z.number().int().min(0).nullable(),
+    buckets: z.array(z.number().int().min(0)).nullable(),
+    you: z
+      .object({
+        score: z.number().int().min(0),
+        /** "Better than N% of players"; null below 50 finishers. */
+        beatPercent: z.number().int().min(0).max(99).nullable(),
+        /** "Top M%" (`100 − beatPercent`, at least 1); null below 50 finishers. */
+        topPercent: z.number().int().min(1).max(100).nullable(),
+        /** `banded`: floored to a multiple of 5 (50–499 finishers). `exact` from 500. */
+        detail: z.enum(['none', 'banded', 'exact']),
+      })
+      .nullable(),
+  })
+  .meta({ id: 'ScoreDistribution' })
+export type ScoreDistribution = z.infer<typeof ScoreDistribution>
+
+/**
+ * GET /api/v1/me/percentiles (ADR-0017 §9): the player's placement on their final Daily days (at least two days old,
+ * so the day's counts no longer move), newest first, at most 30. Only days with all three difficulties finished.
+ * `beatPercent` and `topPercent` are null for a day whose cohort was below 50 finishers.
+ */
+export const PercentileHistory = z
+  .object({
+    days: z.array(
+      z.object({
+        date: z.iso.date(),
+        /** Combined score, 0–180. */
+        score: z.number().int().min(0).max(180),
+        beatPercent: z.number().int().min(0).max(99).nullable(),
+        topPercent: z.number().int().min(1).max(100).nullable(),
+        detail: z.enum(['none', 'banded', 'exact']),
+      }),
+    ),
+  })
+  .meta({ id: 'PercentileHistory' })
+export type PercentileHistory = z.infer<typeof PercentileHistory>
 
 /** GET /api/v1/categories: active categories in display order, with verified question counts (ADR-0010 §1). */
 export const CategoriesResponse = z

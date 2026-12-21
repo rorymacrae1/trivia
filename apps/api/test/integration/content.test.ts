@@ -18,6 +18,9 @@ const FUTURE = '2026-12-20'
 
 const committed = loadCommittedContent()
 const template = committed.questions[0] as Question
+// Sizes come from the committed seed so growing the bank or the schedule does not break these tests.
+const N = committed.questions.length
+const DAYS = Object.keys(committed.schedule.entries).length
 
 function verified(id: string, over: Partial<Question> = {}): Question {
   return {
@@ -115,27 +118,27 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
   }
 
   describe('import', () => {
-    it('imports the committed seed (126 questions, 30 prototype schedule days skipped)', async () => {
-      expect(Object.keys(committed.schedule.entries)).toHaveLength(30)
+    it('imports the committed seed (every question, prototype schedule days skipped)', async () => {
+      expect(DAYS).toBeGreaterThan(0)
       const summary = await run()
       expect(summary).toMatchObject({
         changed: true,
         categories: { created: 13, updated: 0 },
-        questions: { created: 126, newVersions: 0, editorialUpdated: 0, unchanged: 0 },
-        schedule: { challengesInserted: 0, daysSkippedPrototype: 30, daysSkippedPast: 0 },
+        questions: { created: N, newVersions: 0, editorialUpdated: 0, unchanged: 0 },
+        schedule: { challengesInserted: 0, daysSkippedPrototype: DAYS, daysSkippedPast: 0 },
       })
       expect(await counts()).toMatchObject({
         category: 13,
-        question: 126,
-        version: 126,
+        question: N,
+        version: N,
         challenge: 0,
         release: 1,
       })
-      expect(await count('question_answer where rank <= 10')).toBe(1260)
+      expect(await count('question_answer where rank <= 10')).toBe(N * 10)
       expect(await count('question_answer')).toBe(
         committed.questions.reduce((n, q) => n + q.answers.length + q.extraAnswers.length, 0),
       )
-      expect(await count('question_answer_alias')).toBeGreaterThanOrEqual(1260)
+      expect(await count('question_answer_alias')).toBeGreaterThanOrEqual(N * 10)
     })
 
     it('is idempotent: the second run is a no-op and writes nothing', async () => {
@@ -147,14 +150,14 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
         created: 0,
         newVersions: 0,
         editorialUpdated: 0,
-        unchanged: 126,
+        unchanged: N,
       })
       expect(await counts()).toEqual(before)
     })
 
     it('--dry-run reports the plan and leaves the database untouched', async () => {
       const summary = await run({ dryRun: true })
-      expect(summary).toMatchObject({ dryRun: true, changed: true, questions: { created: 126 } })
+      expect(summary).toMatchObject({ dryRun: true, changed: true, questions: { created: N } })
       expect(await counts()).toEqual({
         category: 0,
         question: 0,
@@ -418,7 +421,7 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
     it('t10_content can still update editorial columns', async () => {
       await run()
       const res = await attempt('t10_content', "update question set explanation = 'x'")
-      expect(res.rowCount).toBe(126)
+      expect(res.rowCount).toBe(N)
     })
   })
 

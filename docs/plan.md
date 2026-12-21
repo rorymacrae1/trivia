@@ -15,6 +15,7 @@
 | M6a `content:verify` (ADR-0014) | Done, uncommitted: `packages/content/pipeline` (checks V1–V8 and V10, V9 pluggable with no provider yet), shared `src/lint.ts` (the bank lint rules, run on every seed question), `retired-ids.json` (the six audit retirements), `provenance` on the question schema (editorial, not in the content hash), append-only `editorial-log.jsonl` with CI guard. Tested live on three seed questions: sources fetched and archived, self-approval overridden. Not yet: DB `question.provenance` is not written by the importer | — |
 | Schedule | Extended to 2027-03-07 (90 days, all `prototype`). The prototype Daily no longer ends on 2027-01-06 | — |
 | M6b local review app (ADR-0014 §3) | Done, uncommitted: `packages/content/review` (`npm run content:review`, 127.0.0.1:5320, loopback only, no new dependencies). Queue, quota, review with checklist, request changes, reject, JSON edit. Axe clean on all three views; keyboard-only approve verified | — |
+| M11 Daily score distribution (ADR-0017) | M11a (`packages/domain/src/stats/distribution.ts`), M11b (`daily_score_bucket`, migrations 0013–0014, finaliser write, `progress.reconcile_buckets` job) M11c (`GET /api/v1/daily/distribution`, contracts, OpenAPI) and M11d (`ScoreCurve`, `PlayerViews.distribution()`, on the Daily round results and summary) done, uncommitted. M11e (`GET /api/v1/me/percentiles`, `PercentileTrend` on Stats, `Top P%` in the share text) done, uncommitted; the threshold review waits for real data | — |
 | M6c drafting; M7–M10 PWA, launch, native | Not started | — |
 
 - Seed content: 126 questions in `packages/content/src/questions.seed.json`, all `draft`. The launch gate needs 1,080 verified (M8).
@@ -245,6 +246,7 @@ The launch critical path is **content volume**, not code: production needs ≥ 1
 | 2 | **M6c** AI drafting at volume to the beta gate (540 verified) | Content | M6a–b | Draft quality, first-pass approval rate |
 | 3 | **M7a–c** PWA | Client | M5f | Install, offline shell, push opt-in, iOS identity continuity |
 | 4 | **M8** Launch readiness (Stage 1) | Platform | M5f, M7a, M6c at 1,080 | Capacity, DR, privacy, analytics |
+| 4 | **M11** Anonymous Daily score distribution | Platform + Client | M5f (API mode), verified content for non-prototype days | Global competition without accounts, handles or moderation |
 | 5 | **M6d** Post-publish content feedback | Content | M5e | Alias gaps, wrong answers |
 | 6 | **M9** Native decision gate (document only) | Product | Post-launch data | Spending on store apps without evidence |
 | 7 | **M10** Capacitor builds | Client | M9 = go | Store review, bearer sessions, native push |
@@ -259,6 +261,16 @@ The launch critical path is **content volume**, not code: production needs ≥ 1
   **Accept:** ≥ 540 verified, balanced ≥ 30 per category × difficulty cell; first-pass approval and median review time reported weekly (`docs/evidence/`). Public launch needs 1,080 (M8).
 - **M6d — Post-publish feedback.** Weekly report from `round_answer`: top unmatched inputs, skip rate, average points, matched-rank distribution per question.
   **Accept:** report runs against a replica or export, never the primary; output feeds alias edits as new content versions.
+
+### M11 — Daily score distribution ([ADR-0017](adr/0017-daily-score-distribution.md)) · owner: builder (Product Designer for the curve)
+
+Anonymous "where you placed" histogram and percentile after a Daily, for guests too. Named boards, friends and leagues are separate ADRs.
+
+- **M11a — Domain.** `packages/domain/src/percentile.ts` (mid-rank percentile, cohort thresholds 50 and 500, band text), table-driven tests: empty, one player, all tied, all zeros, 0 and max score. *Acceptance:* pure, no `Date`/`Math.random`.
+- **M11b — Storage and writes.** `daily_score_bucket` table and migration (`apps/api/src/modules/progress/tables.ts`), upsert in the Daily finaliser transaction (difficulty rows, and `combined` when the third difficulty completes), `playerData.ts` exemption with its fitness test, daily reconcile job (ADR-0015). *Acceptance:* integration tests: counts equal `daily_progress`, no double count on a retried finalisation, a prototype day is excluded.
+- **M11c — API.** `GET /api/v1/daily/distribution`, contracts, `openapi.json`, rate limit and cache header. *Acceptance:* below 50 finishers `buckets` and `percentile` are null; future dates refused; `you` never exposes other players.
+- **M11d — SPA.** `ScoreCurve` (SVG, tokens, text summary, data table), `PlayerViews.distribution()` (API and a local null implementation), shown on Daily results. *Acceptance:* axe clean, no overflow at 320 px, nothing rendered in local mode, e2e with seeded buckets.
+- **M11e — Done in the tree (ADR-0017 §9):** percentile history for final days and a `Top P%` share line. The threshold review needs a week of real data; what to look at is in ADR-0017 §9.
 
 ### M7 — PWA ([ADR-0013](adr/0013-pwa-and-native-path.md)) · owner: builder (Product Designer for install, offline and reminder UI)
 

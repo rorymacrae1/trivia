@@ -1,11 +1,21 @@
-import { eq, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import type { DailyToday, PlayerStats } from '@t10/contracts'
+import type {
+  DailyToday,
+  DistributionQuery,
+  PercentileHistory,
+  PlayerStats,
+  ScoreDistribution,
+} from '@t10/contracts'
 import {
   DIFFICULTIES,
+  DISTRIBUTION_MAX,
   NO_STREAK,
+  placeScore,
+  visibleBuckets,
   computeStats,
   computeStreakRecord,
+  addDays,
   dailyKeyFromInstant,
   displayedStreak,
   nextDailyResetAt,
@@ -13,12 +23,12 @@ import {
   type StreakRecord,
 } from '@t10/domain'
 import type { Clock } from '../../platform/clock'
-import type { Database } from '../../platform/db'
+import type { Database, Db } from '../../platform/db'
 import { ProblemError } from '../../platform/problem'
 import { dailyChallenge } from '../content'
 import type { Identity } from '../identity'
 import type { DailyAttempt, RoundFinaliser, RoundHistory, Rounds } from '../rounds'
-import { dailyProgress, playerStreak } from './tables'
+import { dailyProgress, dailyScoreBucket, playerStreak } from './tables'
 
 const isDifficulty = (d: string): d is Difficulty => (DIFFICULTIES as readonly string[]).includes(d)
 const iso = (ms: number) => new Date(ms).toISOString()
@@ -33,6 +43,68 @@ function progressColumns(difficulty: Difficulty, roundId: string, score: number)
     case 'hard':
       return { hardRoundId: roundId, hardScore: score }
   }
+}
+
+type Writer = Pick<Db, 'insert'>
+
+async function bumpBucket(tx: Writer, dailyDate: string, difficulty: string, score: number) {
+  await tx
+    .insert(dailyScoreBucket)
+    .values({ dailyDate, difficulty, score, players: 1 })
+    .onConflictDoUpdate({
+      target: [dailyScoreBucket.dailyDate, dailyScoreBucket.difficulty, dailyScoreBucket.score],
+      set: { players: sql`${dailyScoreBucket.players} + 1` },
+    })
+}
+
+/** Days after a Daily date from which its counts are final (ADR-0017 §6): a round started at 23:59 still counts to it. */
+export const BUCKETS_FINAL_AFTER_DAYS = 2
+/** How many final days the reconcile job re-derives each run. */
+const RECONCILE_DAYS = 5
+/** How many final days the percentile history returns. */
+const PERCENTILE_DAYS = 30
+
+/**
+ * ADR-0017 §5: re-derives the final days' counts from daily_progress and corrects any difference. Only final
+ * days are touched, so no finishing round can race the read. Returns how many buckets differed (expected 0).
+ */
+export async function reconcileScoreBuckets(
+  db: Db,
+  now: number,
+): Promise<{ drift: number; days: number }> {
+  const newest = addDays(dailyKeyFromInstant(now), -BUCKETS_FINAL_AFTER_DAYS)
+  const dates = Array.from({ length: RECONCILE_DAYS }, (_, i) => addDays(newest, -i))
+  const list = sql.join(
+    dates.map((d) => sql`${d}::date`),
+    sql`, `,
+  )
+  const res = await db.execute<{ fixed: number }>(sql`
+    with truth as (
+      select daily_date, 'easy' as difficulty, easy_score as score from daily_progress where easy_score is not null
+      union all select daily_date, 'medium', medium_score from daily_progress where medium_score is not null
+      union all select daily_date, 'hard', hard_score from daily_progress where hard_score is not null
+      union all select daily_date, 'combined', total_score from daily_progress where played_count = 3
+    ),
+    counted as (
+      select daily_date, difficulty, score, count(*)::int as players from truth
+      where daily_date in (${list}) group by 1, 2, 3
+    ),
+    diff as (
+      select coalesce(c.daily_date, b.daily_date) as daily_date, coalesce(c.difficulty, b.difficulty) as difficulty,
+             coalesce(c.score, b.score) as score, coalesce(c.players, 0) as players
+      from counted c
+      full join (select * from daily_score_bucket where daily_date in (${list})) b
+        on b.daily_date = c.daily_date and b.difficulty = c.difficulty and b.score = c.score
+      where coalesce(c.players, 0) is distinct from coalesce(b.players, 0)
+    ),
+    fixed as (
+      insert into daily_score_bucket (daily_date, difficulty, score, players)
+      select daily_date, difficulty, score, players from diff
+      on conflict (daily_date, difficulty, score) do update set players = excluded.players
+      returning 1
+    )
+    select count(*)::int as fixed from fixed`)
+  return { drift: res.rows[0]?.fixed ?? 0, days: dates.length }
 }
 
 /**
@@ -58,7 +130,7 @@ export function dailyProgressFinaliser(clock: Clock): RoundFinaliser {
       .for('update')
 
     const columns = progressColumns(f.difficulty, f.roundId, f.score)
-    await tx
+    const [progress] = await tx
       .insert(dailyProgress)
       .values({
         playerId: f.playerId,
@@ -75,6 +147,12 @@ export function dailyProgressFinaliser(clock: Clock): RoundFinaliser {
           updatedAt: at,
         },
       })
+      .returning({ played: dailyProgress.playedCount, total: dailyProgress.totalScore })
+
+    // ADR-0017 §5: the score distribution, in the same transaction so it cannot drift from the round. A round
+    // finishes once, so each difficulty counts once; `combined` counts when the third difficulty lands.
+    await bumpBucket(tx, f.dailyDate, f.difficulty, f.score)
+    if (progress?.played === 3) await bumpBucket(tx, f.dailyDate, 'combined', progress.total)
 
     // Order-independent recompute over every played date (ADR-0010 §6). O(days played) per Daily finish;
     // replace with a bounded walk if finalisation latency ever shows it.
@@ -105,6 +183,17 @@ export interface Progress {
    * live Daily dates only (daily_progress), so they agree with /daily/today. A read: never creates a player.
    */
   stats(request: FastifyRequest, reply: FastifyReply): Promise<PlayerStats>
+  /**
+   * GET /daily/distribution (ADR-0017). Counts for the viewer's cohort and their own placement, only once they
+   * have finished that difficulty. A read: never creates a player. 400 `future_date`.
+   */
+  distribution(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    query: DistributionQuery,
+  ): Promise<ScoreDistribution>
+  /** GET /me/percentiles (ADR-0017 §9): the player's combined placement on their final days. Never creates a player. */
+  percentiles(request: FastifyRequest, reply: FastifyReply): Promise<PercentileHistory>
 }
 
 export function createProgress({
@@ -184,5 +273,119 @@ export function createProgress({
     }
   }
 
-  return { today, stats }
+  async function distribution(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    query: DistributionQuery,
+  ): Promise<ScoreDistribution> {
+    const todayKey = dailyKeyFromInstant(clock.now())
+    const date = query.date ?? todayKey
+    if (date > todayKey) {
+      throw new ProblemError(400, 'future_date', 'Future date', 'That Daily has not happened yet.')
+    }
+    const { difficulty } = query
+    const max = DISTRIBUTION_MAX[difficulty]
+    const hidden = { date, difficulty, max, cohort: null, buckets: null, you: null }
+    const session = await identity.currentSession(request, reply)
+    if (!session) return hidden
+    // Finalise this player's overdue rounds for the date first, like /daily/today: a timed-out round counts.
+    await rounds.dailyAttempts(session.playerId, date)
+    const [progress] = await db()
+      .select()
+      .from(dailyProgress)
+      .where(and(eq(dailyProgress.playerId, session.playerId), eq(dailyProgress.dailyDate, date)))
+      .limit(1)
+    const score = !progress
+      ? null
+      : difficulty === 'combined'
+        ? progress.playedCount === DIFFICULTIES.length
+          ? progress.totalScore
+          : null
+        : progress[`${difficulty}Score`]
+    if (score === null) return hidden
+
+    const rows = await db()
+      .select({ score: dailyScoreBucket.score, players: dailyScoreBucket.players })
+      .from(dailyScoreBucket)
+      .where(and(eq(dailyScoreBucket.dailyDate, date), eq(dailyScoreBucket.difficulty, difficulty)))
+    const counts = Array.from({ length: max + 1 }, () => 0)
+    for (const r of rows) if (r.score <= max) counts[r.score] = r.players
+    const placed = placeScore(counts, score)
+    const buckets = visibleBuckets(counts)
+    return {
+      date,
+      difficulty,
+      max,
+      cohort: buckets ? placed.cohort : null,
+      buckets,
+      you: {
+        score,
+        beatPercent: placed.beatPercent,
+        topPercent: placed.topPercent,
+        detail: placed.detail,
+      },
+    }
+  }
+
+  async function percentiles(
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<PercentileHistory> {
+    const session = await identity.currentSession(request, reply)
+    if (!session) return { days: [] }
+    const newest = addDays(dailyKeyFromInstant(clock.now()), -BUCKETS_FINAL_AFTER_DAYS)
+    const played = await db()
+      .select({ date: dailyProgress.dailyDate, score: dailyProgress.totalScore })
+      .from(dailyProgress)
+      .where(
+        and(
+          eq(dailyProgress.playerId, session.playerId),
+          eq(dailyProgress.playedCount, DIFFICULTIES.length),
+          lte(dailyProgress.dailyDate, newest),
+        ),
+      )
+      .orderBy(desc(dailyProgress.dailyDate))
+      .limit(PERCENTILE_DAYS)
+    if (played.length === 0) return { days: [] }
+    const rows = await db()
+      .select({
+        date: dailyScoreBucket.dailyDate,
+        score: dailyScoreBucket.score,
+        players: dailyScoreBucket.players,
+      })
+      .from(dailyScoreBucket)
+      .where(
+        and(
+          eq(dailyScoreBucket.difficulty, 'combined'),
+          inArray(
+            dailyScoreBucket.dailyDate,
+            played.map((d) => d.date),
+          ),
+        ),
+      )
+    const max = DISTRIBUTION_MAX.combined
+    const counts = new Map<string, number[]>()
+    for (const r of rows) {
+      const c = counts.get(r.date) ?? Array.from({ length: max + 1 }, () => 0)
+      if (r.score <= max) c[r.score] = r.players
+      counts.set(r.date, c)
+    }
+    return {
+      days: played.map(({ date, score }) => {
+        const placed = placeScore(
+          counts.get(date) ?? Array.from({ length: max + 1 }, () => 0),
+          score,
+        )
+        return {
+          date,
+          score,
+          beatPercent: placed.beatPercent,
+          topPercent: placed.topPercent,
+          detail: placed.detail,
+        }
+      }),
+    }
+  }
+
+  return { today, stats, distribution, percentiles }
 }

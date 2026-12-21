@@ -71,6 +71,7 @@ export function createQuestionLoader(): LoadPinnedQuestions {
         id: v.questionId,
         prompt: v.prompt,
         rankHint: v.rankHint,
+        ...(q.explainer !== null && { explainer: q.explainer }),
         categoryId: q.categoryId,
         difficulty: shape.difficulty.parse(q.difficulty),
         contentType: shape.contentType.parse(q.contentType),

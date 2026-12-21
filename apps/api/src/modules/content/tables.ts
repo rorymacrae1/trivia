@@ -48,6 +48,8 @@ export const question = pgTable(
       .notNull()
       .default(sql`'[]'::jsonb`),
     explanation: text('explanation'),
+    // Shown before answering ("More info"): what the topic is and what the question asks for.
+    explainer: text('explainer'),
     checklist: jsonb('checklist').notNull(),
     tags: text('tags').array(),
     provenance: jsonb('provenance'),

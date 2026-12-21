@@ -37,6 +37,15 @@ export class LocalViews implements PlayerViews {
     return Object.keys(all).filter((k) => DIFFICULTIES.some((d) => all[k]?.[d]))
   }
 
+  /** ADR-0017: local scores are never submitted, so there is no one to compare with. */
+  async distribution() {
+    return null
+  }
+
+  async percentiles() {
+    return []
+  }
+
   async categories() {
     return categories.map(({ id, label }) => ({ id, label }))
   }

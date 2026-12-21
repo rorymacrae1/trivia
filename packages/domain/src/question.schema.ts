@@ -30,6 +30,8 @@ export const questionSchema = z
     id: slug,
     prompt: text,
     rankHint: text.max(90),
+    // Shown before answering: what the topic is and what the question asks for.
+    explainer: z.string().trim().min(1).max(320).optional(),
     categoryId: slug,
     difficulty: z.enum(DIFFICULTIES),
     contentType: z.enum(CONTENT_TYPES),

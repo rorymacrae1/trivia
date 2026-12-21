@@ -167,11 +167,6 @@
     padding-top: var(--s-5);
   }
 
-  .summary {
-    position: sticky;
-    top: var(--s-6);
-  }
-
   .score {
     font-size: 6.5rem;
   }
@@ -182,5 +177,18 @@
 
   .rowBody {
     padding: 0 var(--s-6) var(--s-6);
+  }
+}
+
+.curve {
+  margin-top: var(--s-4);
+}
+
+/* The summary column stays in view only when it fits: with the score curve it is about 55rem tall, and a taller
+   sticky column would hide its buttons below the fold on a short screen. */
+@media (min-width: 1024px) and (min-height: 60rem) {
+  .summary {
+    position: sticky;
+    top: var(--s-6);
   }
 }

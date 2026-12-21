@@ -97,6 +97,38 @@ afterEach(() => {
 const skipButton = () => screen.getByRole('button', { name: /^Skip$/ })
 const endButtons = () => screen.getAllByRole('button', { name: 'End round', hidden: true })
 
+describe('Gameplay: More info', () => {
+  it('shows the explainer behind a closed More info toggle', async () => {
+    const user = userEvent.setup()
+    await open(started(config()))
+    const explainer = six[0]!.explainer!
+    expect(explainer).toBeTruthy()
+    const toggle = screen.getByText('More info')
+    expect(screen.getByText(explainer)).not.toBeVisible()
+    await user.click(toggle)
+    expect(screen.getByText(explainer)).toBeVisible()
+  })
+
+  it('leaves the toggle out when a question has no explainer', async () => {
+    // The screen reloads questions from the bank by id, and every bank question has an explainer, so the bank
+    // answers here without them.
+    const original = questions.getQuestions.bind(questions)
+    const spy = vi.spyOn(questions, 'getQuestions').mockImplementation(async (ids) =>
+      (await original(ids)).map((q): Question => {
+        const bare = { ...q }
+        delete bare.explainer
+        return bare
+      }),
+    )
+    try {
+      await open(started(config()))
+      expect(screen.queryByText('More info')).toBeNull()
+    } finally {
+      spy.mockRestore()
+    }
+  })
+})
+
 describe('Gameplay: skip availability', () => {
   it('Skip is enabled while another question is pending', async () => {
     await open(started(config()))

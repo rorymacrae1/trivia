@@ -101,6 +101,36 @@ describe('buildShareText', () => {
     )
   })
 
+  it('adds "Top N%" (ADR-0017) to a Daily round and a Daily summary, and nothing else about other players', () => {
+    const round = buildShareText({ kind: 'daily-round', result: daily, url, topPercent: 12 })
+    expect(round.split('\n')[1]).toBe('15 / 60 · Finished · Top 12%')
+    const summary = buildShareText({
+      kind: 'daily-summary',
+      dateKey: '2026-12-08',
+      daily: summarizeDaily({}),
+      streak: 5,
+      url,
+      topPercent: 44,
+    })
+    expect(summary).toContain('Total 0 / 180 · 0 of 3 played · Top 44% · 5-day streak')
+  })
+
+  it.each([null, undefined, 0, 101, 12.5, Number.NaN, -3])(
+    'leaves the line out for %s (unknown or not a whole percentage)',
+    (topPercent) => {
+      const round = buildShareText({ kind: 'daily-round', result: daily, url, topPercent })
+      expect(round).not.toMatch(/Top \d+%/)
+      expect(round.split('\n')[1]).toBe('15 / 60 · Finished')
+    },
+  )
+
+  it('an Unlimited round never carries a placement', () => {
+    const r = makeResult(['hit'], { difficulty: 'mixed' })
+    expect(
+      buildShareText({ kind: 'unlimited-round', result: r, url, topPercent: 12 }),
+    ).not.toContain('Top 12')
+  })
+
   it('unlimited round: Mixed, London date of the finish, ended early', () => {
     const r = makeResult(['hit', 'unanswered'], {
       difficulty: 'mixed',

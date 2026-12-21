@@ -3,6 +3,7 @@ import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { RankBadge } from '../../components/RankBadge'
 import { ResultBreakdown } from '../../components/ResultBreakdown'
+import { ScoreCurve } from '../../components/ScoreCurve'
 import { ShareAction } from '../../components/ShareAction'
 import type { RevealQuestion } from '../../data/views/types'
 import type { AnswerRecord } from '@t10/domain'
@@ -61,6 +62,15 @@ export function RoundResults() {
     },
     `${roundId}/${startedAt ?? ''}`,
   )
+  // ADR-0017: where a Daily round placed among everyone. Null for Unlimited, local mode and any failure.
+  const placed = useAsync(
+    async () => {
+      const r = loaded.data?.result
+      if (!r || r.mode !== 'daily' || !r.dateKey || r.difficulty === 'mixed') return null
+      return app.views.distribution(r.dateKey, r.difficulty)
+    },
+    `curve:${loaded.data?.result.roundId ?? ''}`,
+  ).data
   // From the result, not the URL: in API mode the URL may carry the server's round id.
   const meta = parseRoundId(loaded.data?.result.roundId ?? roundId)
 
@@ -86,6 +96,7 @@ export function RoundResults() {
     kind: meta.mode === 'daily' ? 'daily-round' : 'unlimited-round',
     result,
     url: window.location.origin,
+    topPercent: placed?.you?.topPercent ?? null,
   })
 
   return (
@@ -97,6 +108,7 @@ export function RoundResults() {
         </h1>
         <p className={styles.sub}>{headline(result.score)}</p>
         <ResultBreakdown result={result} />
+        {placed ? <ScoreCurve distribution={placed} className={styles.curve} /> : null}
         <div className={styles.actions}>
           {meta.mode === 'daily' && result.dateKey !== today ? (
             <LinkButton to="/daily" size="lg">

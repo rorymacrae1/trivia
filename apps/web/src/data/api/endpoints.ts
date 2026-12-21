@@ -4,15 +4,24 @@ import {
   HistoryPage,
   ImportResponse,
   MeResponse,
+  PercentileHistory,
   PlayerStats,
   RoundResults,
   RoundView,
+  ScoreDistribution,
   type ImportRequest,
   type RoundActionRequest,
   type StartRoundRequest,
 } from '@t10/contracts'
+import type { DistributionKey } from '@t10/domain'
 import { ApiClient, ApiError, NetworkError } from './client'
 import { ActionQueue } from './actionQueue'
+
+/** Per-attempt limit for a round action (two attempts). The server answers these in well under a second. */
+export const ACTION_TIMEOUT_MS = 6_000
+
+/** Per-attempt limit for a history import body. */
+export const IMPORT_TIMEOUT_MS = 30_000
 
 /** Typed /api/v1 calls (packages/contracts). Writes take the Idempotency-Key the caller generated. */
 export function createApi(client: ApiClient = new ApiClient()) {
@@ -23,6 +32,14 @@ export function createApi(client: ApiClient = new ApiClient()) {
     /** Null without a session; never creates a player. */
     me: () => client.get('/me', MeResponse, { allowNoContent: true }),
     dailyToday: () => client.get('/daily/today', DailyToday),
+    /** ADR-0017: counts and the viewer's placement; null fields until the viewer has finished that difficulty. */
+    distribution: (date: string, difficulty: DistributionKey) =>
+      client.get(
+        `/daily/distribution?difficulty=${difficulty}&date=${encodeURIComponent(date)}`,
+        ScoreDistribution,
+      ),
+    /** ADR-0017 §9: the player's placement on their final Daily days. */
+    percentiles: () => client.get('/me/percentiles', PercentileHistory),
     categories: () => client.get('/categories', CategoriesResponse),
     history: (cursor?: string, limit?: number) => {
       const q = new URLSearchParams()
@@ -37,10 +54,22 @@ export function createApi(client: ApiClient = new ApiClient()) {
       client.send('POST', '/rounds', body, RoundView, { idempotencyKey }),
     round: (roundId: string) => client.get(`/rounds/${id(roundId)}`, RoundView),
     results: (roundId: string) => client.get(`/rounds/${id(roundId)}/results`, RoundResults),
+    /**
+     * Short limits: the round queue re-sends a stalled action every few seconds with the same key, so a lost
+     * answer shows "Reconnecting…" after about 12 s at most instead of a long silent "Checking…".
+     */
     act: (roundId: string, body: RoundActionRequest, idempotencyKey: string) =>
-      client.send('POST', `/rounds/${id(roundId)}/actions`, body, RoundView, { idempotencyKey }),
+      client.send('POST', `/rounds/${id(roundId)}/actions`, body, RoundView, {
+        idempotencyKey,
+        attempts: 2,
+        timeoutMs: ACTION_TIMEOUT_MS,
+      }),
+    /** A large body from a slow phone: a longer limit than the 10 s default. */
     importHistory: (body: ImportRequest, idempotencyKey: string) =>
-      client.send('POST', '/me/import', body, ImportResponse, { idempotencyKey }),
+      client.send('POST', '/me/import', body, ImportResponse, {
+        idempotencyKey,
+        timeoutMs: IMPORT_TIMEOUT_MS,
+      }),
     deleteMe: () => client.sendEmpty('DELETE', '/me'),
   }
 }

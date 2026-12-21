@@ -25,6 +25,30 @@ export const bank: SeedQuestion[] = JSON.parse(
   ),
 )
 
+/**
+ * Words the share card's own template contains. A bank answer or alias that is one of them ("Total", "Time",
+ * "Relax") shows up in a spoiler check without being a spoiler, so the check skips them. With ~1,000 questions
+ * such coincidences happen; every other answer is still checked.
+ */
+const UI_WORDS = new Set([
+  'total',
+  'time',
+  'relax',
+  'relaxed',
+  'daily',
+  'easy',
+  'medium',
+  'hard',
+  'mixed',
+  'played',
+  'streak',
+  'score',
+  'round',
+  'unlimited',
+  'trivia',
+])
+export const isUiWord = (s: string) => UI_WORDS.has(s.trim().toLowerCase())
+
 export const DAY1 = Date.parse('2026-12-08T09:00:00Z')
 export const HOUR = 3_600_000
 export const DAY = 24 * HOUR

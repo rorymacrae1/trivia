@@ -7,6 +7,7 @@ import {
   currentQuestion,
   expect,
   input,
+  isUiWord,
   openAt,
   playRound,
   scoreOf,
@@ -188,7 +189,8 @@ test.describe('Daily share', () => {
     const words = new Set<string>()
     for (const q of bank) {
       for (const a of [...q.answers, ...q.extraAnswers]) {
-        for (const s of [a.canonical, ...a.aliases]) if (s.length >= 4) words.add(s.toLowerCase())
+        for (const s of [a.canonical, ...a.aliases])
+          if (s.length >= 4 && !isUiWord(s)) words.add(s.toLowerCase())
       }
     }
     const leaked = [...words].filter((w) => lower.includes(w))

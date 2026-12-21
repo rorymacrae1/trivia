@@ -325,6 +325,13 @@ function Round({ session }: { session: RoundSession }) {
       <section className={styles.stage} aria-label="Current question">
         <h1 className={styles.prompt}>{shown?.prompt}</h1>
         {shown ? <p className={styles.hint}>{shown.rankHint}</p> : null}
+        {shown?.explainer ? (
+          // Keyed by question so it closes again when the question changes.
+          <details key={shown.id} className={styles.moreInfo}>
+            <summary>More info</summary>
+            <p>{shown.explainer}</p>
+          </details>
+        ) : null}
 
         {expired ? (
           <div className={styles.expired} ref={bannerRef} tabIndex={-1}>

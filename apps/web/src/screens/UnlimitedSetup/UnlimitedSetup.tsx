@@ -23,13 +23,20 @@ export function UnlimitedSetup() {
   useDocumentTitle('Unlimited · Top 10 Trivia')
   const navigate = useNavigate()
   const app = useApp()
-  const categories = useAsync(() => app.views.categories(), 'categories').data ?? []
+  const categoryLoad = useAsync(() => app.views.categories(), 'categories')
+  const loadedCategories = categoryLoad.data
+  // Until the list is in nothing is selected, so Start would only report "choose a category".
+  const ready = loadedCategories !== undefined
+  const categoriesFailed = categoryLoad.error !== undefined
+  const categories = loadedCategories ?? []
   // Null until the player changes it: the first four categories, once the list has loaded.
   const [picked, setPicked] = useState<Set<string> | null>(null)
   const selected = picked ?? new Set(categories.slice(0, 4).map((c) => c.id))
   const [difficulty, setDifficulty] = useState<DifficultyId>('mixed')
   const [relaxed, setRelaxed] = useState(false)
   const [attempted, setAttempted] = useState(false)
+  const [starting, setStarting] = useState(false)
+  const [startFailed, setStartFailed] = useState(false)
 
   const all = categories.length > 0 && selected.size === categories.length
   const chosen = categories.filter((c) => selected.has(c.id)).map((c) => c.id)
@@ -57,13 +64,28 @@ export function UnlimitedSetup() {
 
   const start = async () => {
     setAttempted(true)
-    if (error || pool === undefined) return
-    await app.rounds.discardUnlimited()
-    const saved = await app.progress.loadSettings()
-    await app.progress.saveSettings({
-      ...saved,
-      lastUnlimited: { categories: chosen, difficulty, relaxed },
-    })
+    if (error || starting) return
+    // Disabled from here until we leave: a second press can't start twice, and the count may still be loading.
+    setStarting(true)
+    setStartFailed(false)
+    try {
+      const available = pool ?? (await app.views.countUnlimited({ categories: chosen, difficulty }))
+      if (available < QUESTIONS_PER_ROUND) {
+        setStarting(false)
+        return
+      }
+      await app.rounds.discardUnlimited()
+      const saved = await app.progress.loadSettings()
+      await app.progress.saveSettings({
+        ...saved,
+        lastUnlimited: { categories: chosen, difficulty, relaxed },
+      })
+    } catch {
+      // Offline or the server is unreachable: Start works again, with a note.
+      setStartFailed(true)
+      setStarting(false)
+      return
+    }
     const query = new URLSearchParams({ cats: chosen.join(',') })
     if (relaxed) query.set('relaxed', '1')
     navigate(`/play/unl-${difficulty}/intro?${query}`)
@@ -152,7 +174,18 @@ export function UnlimitedSetup() {
           {summary}
           {relaxed ? ' · No clock' : ` · ${clock}`}
         </p>
-        {attempted && error ? (
+        {categoriesFailed ? (
+          <p className={styles.error} id="setup-error" role="alert">
+            Couldn't load the categories. Check your connection.{' '}
+            <Button variant="ghost" onClick={categoryLoad.reload}>
+              Try again
+            </Button>
+          </p>
+        ) : startFailed ? (
+          <p className={styles.error} id="setup-error" role="alert">
+            Couldn't start the round. Check your connection and try again.
+          </p>
+        ) : attempted && error ? (
           <p className={styles.error} id="setup-error" role="alert">
             {error}
           </p>
@@ -161,7 +194,10 @@ export function UnlimitedSetup() {
           size="lg"
           fullWidth
           onClick={start}
-          aria-describedby={attempted && error ? 'setup-error' : undefined}
+          disabled={!ready || starting}
+          aria-describedby={
+            categoriesFailed || startFailed || (attempted && error) ? 'setup-error' : undefined
+          }
         >
           Start round
         </Button>

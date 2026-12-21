@@ -286,6 +286,7 @@ async function readView(
       questionId: roundQuestion.questionId,
       prompt: questionVersion.prompt,
       rankHint: questionVersion.rankHint,
+      explainer: question.explainer,
       categoryId: question.categoryId,
     })
     .from(roundQuestion)
@@ -345,7 +346,7 @@ async function readView(
     status: r.status as RoundView['status'],
     endReason: r.endReason as RoundView['endReason'],
     current: r.currentPosition,
-    questions,
+    questions: questions.map(({ explainer, ...q }) => ({ ...q, ...(explainer !== null && { explainer }) })),
     slots: slots.map((s) => ({
       position: s.position,
       status: s.status as RoundView['slots'][number]['status'],

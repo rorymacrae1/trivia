@@ -1,5 +1,6 @@
 import type { HistoryItem, RoundResultQuestion, RoundResults } from '@t10/contracts'
 import {
+  type DistributionKey,
   dailyKeyFromInstant,
   DIFFICULTIES,
   summarizeDaily,
@@ -200,6 +201,22 @@ export class ApiViews implements PlayerViews {
       }),
     )
     return { dateKey, summary: summarizeDaily(done), playing: [], streak }
+  }
+
+  async distribution(date: string, difficulty: DistributionKey) {
+    try {
+      return await this.api.distribution(date, difficulty)
+    } catch {
+      return null // A nice-to-have: a failure here must never get in the way of the results.
+    }
+  }
+
+  async percentiles() {
+    try {
+      return (await this.api.percentiles()).days
+    } catch {
+      return [] // Like the distribution: a nice-to-have that must never get in the way of the stats.
+    }
   }
 
   async stats() {

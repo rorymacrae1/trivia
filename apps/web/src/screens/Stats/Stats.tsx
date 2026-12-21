@@ -3,6 +3,7 @@ import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
+import { PercentileTrend } from '../../components/PercentileTrend'
 import { RoundHistoryList } from '../../components/RoundHistoryList'
 import type { HistoryRow, StatsView } from '../../data/views/types'
 import { DIFFICULTIES, durationFor } from '@t10/domain'
@@ -45,14 +46,18 @@ export function Stats() {
   const [confirming, setConfirming] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const loaded = useAsync(async () => {
-    const [view, cats] = await Promise.all([app.views.stats(today), app.views.categories()])
-    return { view, cats }
+    const [view, cats, percentiles] = await Promise.all([
+      app.views.stats(today),
+      app.views.categories(),
+      app.views.percentiles(),
+    ])
+    return { view, cats, percentiles }
   }, `${today}|${tick}`)
   const [more, setMore] = useState<{ from: StatsView; rows: HistoryRow[] } | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
 
   if (!loaded.data) return null
-  const { view, cats } = loaded.data
+  const { view, cats, percentiles } = loaded.data
   const { stats, dailiesCompleted: completedDays } = view
   const entries = more?.from === view ? [...view.history, ...more.rows] : view.history
 
@@ -133,7 +138,7 @@ export function Stats() {
       </dl>
 
       {byDifficulty.length > 0 ? (
-        <section className={styles.section} aria-labelledby="by-diff">
+        <section className={`${styles.section} ${styles.byDiff}`} aria-labelledby="by-diff">
           <h2 id="by-diff" className={styles.h2}>
             Score by difficulty
           </h2>
@@ -154,7 +159,7 @@ export function Stats() {
       ) : null}
 
       {bestCategories.length > 0 ? (
-        <section className={styles.section} aria-labelledby="best-cats">
+        <section className={`${styles.section} ${styles.bestCats}`} aria-labelledby="best-cats">
           <h2 id="best-cats" className={styles.h2}>
             Best categories
           </h2>
@@ -162,6 +167,15 @@ export function Stats() {
             <Bars rows={bestCategories} max={10} />
             <p className={styles.axis}>Average per question, out of 10</p>
           </Card>
+        </section>
+      ) : null}
+
+      {percentiles.some((d) => d.beatPercent !== null) ? (
+        <section className={`${styles.section} ${styles.trend}`} aria-labelledby="percentiles">
+          <h2 id="percentiles" className={styles.h2}>
+            How you rank
+          </h2>
+          <PercentileTrend days={percentiles} />
         </section>
       ) : null}
 

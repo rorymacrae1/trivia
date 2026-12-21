@@ -127,6 +127,7 @@ const editorialOf = (q: Question) => ({
   verificationNotes: q.verification.notes ?? null,
   sources: q.sources,
   explanation: q.explanation ?? null,
+  explainer: q.explainer ?? null,
   checklist: q.checklist,
   tags: q.tags ?? null,
 })
@@ -144,6 +145,7 @@ const editorialOfRow = (r: QuestionRow) => ({
   verificationNotes: r.verificationNotes,
   sources: r.sources,
   explanation: r.explanation,
+  explainer: r.explainer,
   checklist: r.checklist,
   tags: r.tags,
 })

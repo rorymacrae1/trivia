@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RoundActionRequest, RoundView } from '@t10/contracts'
 import { ApiClient } from '../../data/api/client'
-import { createApi } from '../../data/api/endpoints'
+import { ACTION_TIMEOUT_MS, createApi } from '../../data/api/endpoints'
 import { ServerClock } from '../../data/api/serverClock'
 import { ApiRoundSession, ApiRounds, stateOf } from './api'
 
@@ -53,6 +53,8 @@ class FakeServer {
   requests: { body: RoundActionRequest; key: string }[] = []
   /** Next action requests fail without an answer (no response at all). */
   offline = 0
+  /** Next requests get no answer at all (a dead connection): neither a response nor an error. */
+  dead = 0
   /** Holds responses until `release()`. */
   private held: (() => void)[] = []
   hold = false
@@ -137,6 +139,10 @@ class FakeServer {
   }
 
   fetch = async (url: string, init?: RequestInit): Promise<Response> => {
+    if (this.dead > 0) {
+      this.dead--
+      return new Promise<Response>(() => {})
+    }
     if (this.offline > 0) {
       this.offline--
       throw new TypeError('Failed to fetch')
@@ -345,6 +351,23 @@ describe('ApiRoundSession', () => {
     await flush()
     expect(session.status().offline).toBe(false)
     expect(server.requests.map((r) => r.body)).toEqual([{ type: 'SKIP', position: 0 }])
+  })
+
+  it('an answer the server never acknowledges shows Reconnecting… after the time limit, then goes through', async () => {
+    const { session } = setup()
+    server.dead = 1
+    const record = session.submit('hit 4', T0 + 1000)
+    await flush()
+    expect(session.status()).toMatchObject({ checking: true, offline: false })
+    // Without a time limit this would wait forever, with no "Reconnecting…".
+    await vi.advanceTimersByTimeAsync(ACTION_TIMEOUT_MS)
+    await flush()
+    expect(session.status()).toMatchObject({ checking: true, offline: true })
+    await vi.advanceTimersByTimeAsync(2000)
+    await flush()
+    expect((await record)?.points).toBe(4)
+    expect(session.status()).toMatchObject({ checking: false, offline: false })
+    expect(server.requests.map((r) => r.body.type)).toEqual(['SUBMIT'])
   })
 
   it('finishes: settled once the server confirms', async () => {

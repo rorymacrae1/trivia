@@ -92,6 +92,27 @@
       "when": 1797614183474,
       "tag": "0012_round_rest_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797798572903,
+      "tag": "0013_daily_score_bucket",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797798578127,
+      "tag": "0014_daily_score_bucket_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797799178127,
+      "tag": "0015_question_explainer",
+      "breakpoints": true
     }
   ]
 }

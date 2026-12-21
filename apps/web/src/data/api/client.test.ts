@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { ApiClient, ApiError, ContractError, NetworkError } from './client'
+import { ApiClient, ApiError, ContractError, NetworkError, RequestTimeout } from './client'
 import { ServerClock } from './serverClock'
 
 const Thing = z.object({ ok: z.literal(true) })
@@ -153,6 +153,80 @@ describe('ApiClient', () => {
     const clock2 = new ServerClock({ now: () => 1000 })
     await new ApiClient({ fetch: g.impl, clock: clock2 }).get('/y', Thing).catch(() => null)
     expect(clock2.offset).toBe(8000)
+  })
+})
+
+describe('ApiClient time limit', () => {
+  afterEach(() => vi.useRealTimers())
+
+  /** A fetch whose first `dead` calls never answer, then `{ ok: true }`. Records each call's abort signal. */
+  function stalling(dead: number, opts: { attempts?: number; timeoutMs?: number } = {}) {
+    const signals: (AbortSignal | null | undefined)[] = []
+    const impl = vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+      signals.push(init?.signal)
+      if (signals.length <= dead) return new Promise<Response>(() => {})
+      return Promise.resolve(new Response(JSON.stringify({ ok: true })))
+    })
+    const c = new ApiClient({
+      fetch: impl as unknown as typeof fetch,
+      sleep: async () => {},
+      timeoutMs: 1000,
+      ...opts,
+    })
+    return { c, signals }
+  }
+
+  it('an attempt with no answer is aborted at the limit and retried', async () => {
+    vi.useFakeTimers()
+    const { c, signals } = stalling(1)
+    const got = c.get('/x', Thing)
+    await vi.advanceTimersByTimeAsync(1000)
+    await expect(got).resolves.toEqual({ ok: true })
+    expect(signals).toHaveLength(2)
+    expect(signals[0]?.aborted).toBe(true)
+    expect(signals[1]?.aborted).toBe(false)
+  })
+
+  it('after the last attempt it is a NetworkError caused by a RequestTimeout', async () => {
+    vi.useFakeTimers()
+    const { c } = stalling(9, { attempts: 2 })
+    const got = c.get('/x', Thing)
+    const seen = expect(got).rejects.toSatisfy(
+      (e) => e instanceof NetworkError && e.cause instanceof RequestTimeout,
+    )
+    await vi.advanceTimersByTimeAsync(2000)
+    await seen
+  })
+
+  it('a body that never finishes counts too', async () => {
+    vi.useFakeTimers()
+    const impl = vi.fn(async () => new Response(new ReadableStream({ start() {} })))
+    const c = new ApiClient({ fetch: impl as unknown as typeof fetch, attempts: 1, timeoutMs: 500 })
+    const got = c.get('/x', Thing)
+    const seen = expect(got).rejects.toBeInstanceOf(NetworkError)
+    await vi.advanceTimersByTimeAsync(500)
+    await seen
+  })
+
+  it('per-request limits: fewer attempts and a shorter time, never more attempts than the client allows', async () => {
+    vi.useFakeTimers()
+    const { c, signals } = stalling(9, { attempts: 4 })
+    const got = c.send('POST', '/act', {}, Thing, {
+      idempotencyKey: 'k',
+      attempts: 2,
+      timeoutMs: 200,
+    })
+    const seen = expect(got).rejects.toBeInstanceOf(NetworkError)
+    await vi.advanceTimersByTimeAsync(400)
+    await seen
+    expect(signals).toHaveLength(2)
+
+    const one = stalling(9, { attempts: 1 })
+    const capped = one.c.send('POST', '/act', {}, Thing, { idempotencyKey: 'k', attempts: 5 })
+    const seenCapped = expect(capped).rejects.toBeInstanceOf(NetworkError)
+    await vi.advanceTimersByTimeAsync(1000)
+    await seenCapped
+    expect(one.signals).toHaveLength(1)
   })
 })
 

@@ -2,7 +2,14 @@ import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
-import { CategoriesResponse, DailyToday, MeResponse, RoundView } from '@t10/contracts'
+import {
+  CategoriesResponse,
+  DailyToday,
+  MeResponse,
+  PercentileHistory,
+  RoundView,
+  ScoreDistribution,
+} from '@t10/contracts'
 import { buildApp } from '../../src/app'
 import { loadConfig } from '../../src/platform/config'
 import { createDatabase, type Database } from '../../src/platform/db'
@@ -72,7 +79,7 @@ describe.skipIf(templateUrl === null)(
     afterEach(async () => {
       await Promise.all(apps.splice(0).map((a) => a.close()))
       await owner.query('truncate player cascade')
-      await owner.query('truncate job, job_schedule')
+      await owner.query('truncate job, job_schedule, daily_score_bucket')
       now = T0
     })
 
@@ -212,6 +219,201 @@ describe.skipIf(templateUrl === null)(
         },
         streak: { current: 1, longest: 1 },
       })
+    })
+
+    const buckets = async () =>
+      (
+        await owner.query<{ d: string; difficulty: string; score: number; players: number }>(
+          `select daily_date::text as d, difficulty, score, players from daily_score_bucket
+         order by daily_date, difficulty, score`,
+        )
+      ).rows
+
+    it('score buckets (ADR-0017): each difficulty counts once, combined only when the third lands, Unlimited never', async () => {
+      const app = await make()
+      const a = await guest(app)
+      const b = await guest(app)
+      const easyA = await playDaily(app, a.token, 'easy', 5)
+      expect(await buckets()).toEqual([
+        { d: TODAY, difficulty: 'easy', score: easyA.score, players: 1 },
+      ])
+      const mediumA = await playDaily(app, a.token, 'medium', 3)
+      expect((await buckets()).some((r) => r.difficulty === 'combined')).toBe(false)
+      const hardA = await playDaily(app, a.token, 'hard')
+      const easyB = await playDaily(app, b.token, 'easy', 5)
+      const unl = await start(app, b.token, {
+        mode: 'unlimited',
+        difficulty: 'easy',
+        categories: [MAIN],
+        relaxed: false,
+      })
+      expect((await act(app, unl.roundId, { type: 'FINISH' }, b.token)).statusCode).toBe(200)
+      const combined = easyA.score + mediumA.score + hardA.score
+
+      const rows = await buckets()
+      expect(rows.find((r) => r.difficulty === 'easy' && r.score === easyA.score)?.players).toBe(
+        easyB.score === easyA.score ? 2 : 1,
+      )
+      expect(rows.filter((r) => r.difficulty === 'combined')).toEqual([
+        { d: TODAY, difficulty: 'combined', score: combined, players: 1 },
+      ])
+      // 3 difficulties for A + 1 for B, plus the combined row: nothing from the Unlimited round.
+      expect(rows.reduce((n, r) => n + (r.difficulty === 'combined' ? 0 : r.players), 0)).toBe(4)
+      expect(await count('daily_score_bucket')).toBe(rows.length)
+    })
+
+    it('the reconcile job corrects drift on final days as t10_app and leaves newer days alone', async () => {
+      const app = await make()
+      const a = await guest(app)
+      const easy = await playDaily(app, a.token, 'easy', 5)
+      await owner.query(
+        `update daily_score_bucket set players = players + 7 where difficulty = 'easy'`,
+      )
+      await owner.query(
+        `insert into daily_score_bucket values ($1, 'hard', 59, 3), ('2026-12-12', 'easy', 10, 9)`,
+        [TODAY],
+      )
+      // TODAY is final two days later; 2026-12-12 is not final yet at that point.
+      now = T0 + 3 * 86_400_000
+      await app.jobs.schedulePeriodic()
+      await app.jobs.runDue()
+      expect(await buckets()).toEqual([
+        { d: TODAY, difficulty: 'easy', score: easy.score, players: 1 },
+        { d: TODAY, difficulty: 'hard', score: 59, players: 0 },
+        { d: '2026-12-12', difficulty: 'easy', score: 10, players: 9 },
+      ])
+    })
+
+    const distribution = (app: FastifyInstance, query: string, token?: string) =>
+      app.inject({ method: 'GET', url: `/api/v1/daily/distribution?${query}`, ...cookies(token) })
+
+    it('GET /daily/distribution (ADR-0017): hidden until the viewer has finished, never a player, never the future', async () => {
+      const app = await make()
+      const anon = await distribution(app, 'difficulty=easy')
+      expect(anon.statusCode).toBe(200)
+      expect(anon.headers['cache-control']).toBe('no-store')
+      expect(ScoreDistribution.parse(anon.json())).toEqual({
+        date: TODAY,
+        difficulty: 'easy',
+        max: 60,
+        cohort: null,
+        buckets: null,
+        you: null,
+      })
+      expect(await count('player')).toBe(0)
+
+      const a = await guest(app)
+      const unplayed = ScoreDistribution.parse(
+        (await distribution(app, 'difficulty=hard', a.token)).json(),
+      )
+      expect([unplayed.buckets, unplayed.you]).toEqual([null, null])
+      const future = await distribution(app, 'difficulty=easy&date=2026-12-10', a.token)
+      expect(future.statusCode).toBe(400)
+      expect(future.json()).toMatchObject({ type: expect.stringContaining('future_date') })
+      expect((await distribution(app, 'difficulty=nope', a.token)).statusCode).toBe(400)
+    })
+
+    it('below 50 finishers the viewer sees their score only; at 50 or more, the counts and a banded percentile', async () => {
+      const app = await make()
+      const a = await guest(app)
+      const easy = await playDaily(app, a.token, 'easy', 5)
+      expect(easy.score).toBeGreaterThan(0)
+      const small = ScoreDistribution.parse(
+        (await distribution(app, 'difficulty=easy', a.token)).json(),
+      )
+      expect(small).toMatchObject({
+        cohort: null,
+        buckets: null,
+        you: { score: easy.score, beatPercent: null, topPercent: null, detail: 'none' },
+      })
+
+      // 59 other finishers on score 0: the cohort is 60, so the percentile is banded.
+      await owner.query(`insert into daily_score_bucket values ($1, 'easy', 0, 59)`, [TODAY])
+      const big = ScoreDistribution.parse(
+        (await distribution(app, 'difficulty=easy', a.token)).json(),
+      )
+      expect(big.cohort).toBe(60)
+      expect(big.buckets).toHaveLength(61)
+      expect(big.buckets?.[0]).toBe(59)
+      expect(big.buckets?.[easy.score]).toBe(1)
+      expect(big.you).toEqual({
+        score: easy.score,
+        beatPercent: 95,
+        topPercent: 5,
+        detail: 'banded',
+      })
+    })
+
+    it('combined appears only after all three difficulties, and a past date is readable', async () => {
+      const app = await make()
+      const a = await guest(app)
+      await playDaily(app, a.token, 'easy', 5)
+      await playDaily(app, a.token, 'medium', 3)
+      const partial = ScoreDistribution.parse(
+        (await distribution(app, 'difficulty=combined', a.token)).json(),
+      )
+      expect([partial.max, partial.you]).toEqual([180, null])
+      const hard = await playDaily(app, a.token, 'hard')
+      const { rows } = await owner.query<{ total_score: number }>(
+        'select total_score from daily_progress where player_id = $1',
+        [(await owner.query<{ id: string }>('select id from player')).rows[0]?.id],
+      )
+      const full = ScoreDistribution.parse(
+        (await distribution(app, 'difficulty=combined', a.token)).json(),
+      )
+      expect(full.you?.score).toBe(rows[0]?.total_score)
+      expect(hard.score).toBeGreaterThanOrEqual(0)
+      now = T0 + 2 * 86_400_000
+      const past = await distribution(app, `difficulty=combined&date=${TODAY}`, a.token)
+      expect(ScoreDistribution.parse(past.json()).you?.score).toBe(rows[0]?.total_score)
+    })
+
+    const percentiles = async (app: FastifyInstance, token?: string) => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/api/v1/me/percentiles',
+        ...cookies(token),
+      })
+      expect(res.statusCode).toBe(200)
+      expect(res.headers['cache-control']).toBe('no-store')
+      return PercentileHistory.parse(res.json())
+    }
+
+    it('GET /me/percentiles (ADR-0017 §9): final days with all three finished, hidden below 50 finishers', async () => {
+      const app = await make()
+      expect(await percentiles(app)).toEqual({ days: [] })
+      expect(await count('player')).toBe(0)
+
+      const a = await guest(app)
+      const easy = await playDaily(app, a.token, 'easy', 5)
+      const medium = await playDaily(app, a.token, 'medium', 3)
+      // Two of three: not listed, even once the day is final.
+      now = T0 + 3 * 86_400_000
+      expect(await percentiles(app, a.token)).toEqual({ days: [] })
+
+      now = T0
+      const hard = await playDaily(app, a.token, 'hard')
+      const total = easy.score + medium.score + hard.score
+      // Not final yet: the counts of a day two days old or less can still move.
+      now = T0 + 86_400_000
+      expect(await percentiles(app, a.token)).toEqual({ days: [] })
+
+      now = T0 + 2 * 86_400_000
+      expect(await percentiles(app, a.token)).toEqual({
+        days: [{ date: TODAY, score: total, beatPercent: null, topPercent: null, detail: 'none' }],
+      })
+
+      // 79 others on combined score 0 (the viewer scored more): 80 finishers, banded.
+      expect(total).toBeGreaterThan(0)
+      await owner.query(
+        `insert into daily_score_bucket values ($1, 'combined', 0, 79)
+         on conflict (daily_date, difficulty, score) do update set players = daily_score_bucket.players + 79`,
+        [TODAY],
+      )
+      const { days } = await percentiles(app, a.token)
+      expect(days).toEqual([
+        { date: TODAY, score: total, beatPercent: 95, topPercent: 5, detail: 'banded' },
+      ])
     })
 
     it('GET /daily/today without a session: nothing played, streak 0, and no player is created', async () => {
@@ -382,8 +584,8 @@ describe.skipIf(templateUrl === null)(
 
     it('periodic maintenance runs as t10_app: retention and round_action partition upkeep', async () => {
       const app = await make()
-      expect(await app.jobs.schedulePeriodic()).toBe(4)
-      expect(await app.jobs.runDue()).toEqual({ claimed: 4, succeeded: 4, retried: 0, failed: 0 })
+      expect(await app.jobs.schedulePeriodic()).toBe(5)
+      expect(await app.jobs.runDue()).toEqual({ claimed: 5, succeeded: 5, retried: 0, failed: 0 })
       expect(await app.jobs.schedulePeriodic()).toBe(0)
       const { rows } = await owner.query<{ n: number }>(
         `select count(*)::int as n from pg_inherits where inhparent = 'round_action'::regclass

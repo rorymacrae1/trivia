@@ -243,7 +243,8 @@ describe('extendSchedule (append-only)', () => {
 
   it('refuses when a future entry pins a stale contentVersion', () => {
     const base = extendSchedule(emptySchedule(), seedQuestions, { ...opts, allowDraft: true })
-    const pinnedId = base.entries['2026-12-08']?.easy[0]?.id
+    // An entry from `today` on, not 12-08: with a large bank no question repeats within the schedule.
+    const pinnedId = base.entries['2026-12-10']?.easy[0]?.id
     expect(pinnedId).toBeTruthy()
     const bumped = seedQuestions.map((q) => (q.id === pinnedId ? { ...q, contentVersion: 2 } : q))
     expect(() =>

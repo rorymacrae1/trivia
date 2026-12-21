@@ -25,6 +25,14 @@ export class NetworkError extends Error {
   }
 }
 
+/** No complete answer within the time limit: the connection is treated as lost (a NetworkError after retries). */
+export class RequestTimeout extends Error {
+  constructor(readonly ms: number) {
+    super(`No response within ${ms} ms`)
+    this.name = 'RequestTimeout'
+  }
+}
+
 /** A 2xx body that doesn't match the contract: client and server disagree, so nothing is trusted. */
 export class ContractError extends Error {
   constructor(
@@ -43,6 +51,10 @@ export interface RequestOptions {
   idempotencyKey?: string
   /** 204 answers null instead of failing (for example GET /me without a session). */
   allowNoContent?: boolean
+  /** At most this many attempts for this request (never more than the client's own). */
+  attempts?: number
+  /** Overrides the client's per-attempt time limit for this request, in ms. */
+  timeoutMs?: number
 }
 
 export interface ApiClientOptions {
@@ -53,6 +65,12 @@ export interface ApiClientOptions {
   attempts?: number
   /** Base of the exponential backoff, in ms. */
   backoffMs?: number
+  /**
+   * Time limit per attempt, in ms, covering the response and its body. A mobile connection can drop without an
+   * error (a handover, a locked phone), leaving fetch waiting forever; past the limit the attempt counts as a
+   * network failure, so it is retried (when safe) and the round shows "Reconnecting…" instead of hanging.
+   */
+  timeoutMs?: number
   sleep?: (ms: number) => Promise<void>
   random?: () => number
 }
@@ -89,6 +107,7 @@ export class ApiClient {
   private readonly fetchImpl: typeof fetch
   private readonly attempts: number
   private readonly backoffMs: number
+  private readonly timeoutMs: number
   private readonly sleep: (ms: number) => Promise<void>
   private readonly random: () => number
 
@@ -98,6 +117,7 @@ export class ApiClient {
     this.clock = options.clock ?? new ServerClock()
     this.attempts = options.attempts ?? 4
     this.backoffMs = options.backoffMs ?? 300
+    this.timeoutMs = options.timeoutMs ?? 10_000
     this.sleep = options.sleep ?? delay
     this.random = options.random ?? Math.random
   }
@@ -139,6 +159,35 @@ export class ApiClient {
     return Math.floor(this.random() * this.backoffMs * 2 ** (attempt - 1))
   }
 
+  /** One attempt: the response and its JSON body, or a RequestTimeout once `timeoutMs` has passed. */
+  private async exchange(
+    url: string,
+    init: RequestInit,
+    timeoutMs: number,
+  ): Promise<{ res: Response; json: unknown; receivedAt: number }> {
+    const controller = new AbortController()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new RequestTimeout(timeoutMs))
+        controller.abort()
+      }, timeoutMs)
+    })
+    const work = (async () => {
+      const res = await this.fetchImpl(url, { ...init, signal: controller.signal })
+      const receivedAt = this.clock.localNow()
+      const json: unknown = res.status === 204 ? null : await res.json().catch(() => null)
+      return { res, json, receivedAt }
+    })()
+    // Settles after the race is lost to the timeout (aborted): nothing is waiting on it then.
+    work.catch(() => {})
+    try {
+      return await Promise.race([work, timeout])
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
   private async request<S extends z.ZodType>(
     method: Method,
     path: string,
@@ -157,18 +206,25 @@ export class ApiClient {
       ...(body !== undefined && { body: JSON.stringify(body) }),
     }
 
+    const attempts = Math.min(options.attempts ?? this.attempts, this.attempts)
+    const timeoutMs = options.timeoutMs ?? this.timeoutMs
     for (let attempt = 1; ; attempt++) {
-      const last = !retryable || attempt >= this.attempts
+      const last = !retryable || attempt >= attempts
       const sentAt = this.clock.localNow()
       let res: Response
+      let json: unknown
+      let receivedAt: number
       try {
-        res = await this.fetchImpl(`${this.baseUrl}${path}`, init)
+        ;({ res, json, receivedAt } = await this.exchange(
+          `${this.baseUrl}${path}`,
+          init,
+          timeoutMs,
+        ))
       } catch (err) {
         if (last) throw new NetworkError(err)
         await this.sleep(this.backoff(attempt))
         continue
       }
-      const receivedAt = this.clock.localNow()
 
       if (TRANSIENT.has(res.status) && !last) {
         await this.sleep(this.backoff(attempt))
@@ -186,7 +242,6 @@ export class ApiClient {
         throw new ContractError(path, 'unexpected 204')
       }
 
-      const json: unknown = await res.json().catch(() => null)
       const serverNow = serverNowOf(json)
       if (serverNow !== null) this.clock.observe(sentAt, receivedAt, serverNow)
 

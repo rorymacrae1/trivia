@@ -1,5 +1,11 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
-import { DailyToday, PlayerStats } from '@t10/contracts'
+import {
+  DailyToday,
+  DistributionQuery,
+  PercentileHistory,
+  PlayerStats,
+  ScoreDistribution,
+} from '@t10/contracts'
 import { problemResponses } from '../../platform/problem'
 import type { Progress } from './service'
 
@@ -36,6 +42,44 @@ export function progressRoutes(progress: Progress): FastifyPluginAsyncZod {
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
         return progress.stats(request, reply)
+      },
+    )
+
+    app.get(
+      '/api/v1/daily/distribution',
+      {
+        schema: {
+          tags: ['progress'],
+          summary:
+            'Anonymous score distribution of a London Daily and where the player landed (ADR-0017). Counts only. ' +
+            'Everything but the date, difficulty and maximum is null until the player has finished that difficulty ' +
+            '(`combined`: all three), and the counts stay null below 50 finishers. Never creates a player. ' +
+            '400 future_date.',
+          querystring: DistributionQuery,
+          response: { 200: ScoreDistribution, ...problemResponses([400, 429]) },
+        },
+      },
+      async (request, reply) => {
+        reply.header('cache-control', 'no-store')
+        return progress.distribution(request, reply, request.query)
+      },
+    )
+
+    app.get(
+      '/api/v1/me/percentiles',
+      {
+        schema: {
+          tags: ['progress'],
+          summary:
+            "The player's combined placement on their final Daily days: at least two days old, all three " +
+            'difficulties finished, newest first, at most 30 (ADR-0017). Percentiles are null for a day with ' +
+            'fewer than 50 finishers. Never creates a player.',
+          response: { 200: PercentileHistory, ...problemResponses([429]) },
+        },
+      },
+      async (request, reply) => {
+        reply.header('cache-control', 'no-store')
+        return progress.percentiles(request, reply)
       },
     )
   }

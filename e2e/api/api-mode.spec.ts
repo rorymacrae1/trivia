@@ -1,3 +1,5 @@
+import AxeBuilder from '@axe-core/playwright'
+import pg from 'pg'
 import type { APIRequestContext, Page } from '@playwright/test'
 import {
   answerStep,
@@ -92,6 +94,95 @@ test.describe('API mode', () => {
     // One attempt per Daily: the intro says so instead of starting another.
     await page.goto('/play/daily-easy/intro')
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible()
+  })
+
+  test('score curve (ADR-0017): a note below 50 finishers, the curve and a percentile from 50', async ({
+    page,
+    request,
+  }) => {
+    // The owner connection: the bucket table has no player to go through the API with. Cleared before and after
+    // so the other tests' finishers (and the second project's run) do not change the cohort size.
+    const withDb = async (sql: string) => {
+      const db = new pg.Client({ connectionString: 'postgres://t10:t10@127.0.0.1:5319/t10_e2e' })
+      await db.connect()
+      try {
+        await db.query(sql)
+      } finally {
+        await db.end()
+      }
+    }
+    await withDb(`delete from daily_score_bucket where daily_date = '2026-12-20'`)
+    try {
+      await openAt(page, request, '/')
+      await startDaily(page, 'Easy')
+      expect(await playRound(page, LADDER)).toBe(21)
+      await expect(page.getByRole('heading', { level: 1, name: '21 / 60' })).toBeVisible()
+      const curve = page.getByRole('region', { name: 'How you compare' })
+      await expect(curve).toBeVisible()
+      await expect(curve.getByText(/appears once 50 players have finished/i)).toBeVisible()
+      await expect(curve.getByRole('img')).toHaveCount(0)
+
+      await withDb(`insert into daily_score_bucket values ('2026-12-20', 'easy', 0, 79)
+        on conflict (daily_date, difficulty, score) do update set players = daily_score_bucket.players + 79`)
+      await page.reload()
+      await expect(curve.getByText(/better than about \d+% of players/i).first()).toBeVisible()
+      await expect(curve.getByRole('img', { name: /histogram of scores/i })).toBeVisible()
+      await curve.getByText('Show the numbers').click()
+      await expect(curve.getByRole('row', { name: /\(you\)/ })).toBeVisible()
+    } finally {
+      await withDb(`delete from daily_score_bucket where daily_date = '2026-12-20'`)
+    }
+  })
+
+  test('percentile history (ADR-0017 §9): a finished day shows on Stats once it is final, with a share line', async ({
+    page,
+    request,
+  }) => {
+    test.setTimeout(90_000)
+    const withDb = async (sql: string) => {
+      const db = new pg.Client({ connectionString: 'postgres://t10:t10@127.0.0.1:5319/t10_e2e' })
+      await db.connect()
+      try {
+        await db.query(sql)
+      } finally {
+        await db.end()
+      }
+    }
+    const clear = `delete from daily_score_bucket where daily_date = '2026-12-20'`
+    await withDb(clear)
+    try {
+      await openAt(page, request, '/')
+      for (const level of ['Easy', 'Medium', 'Hard'] as const) {
+        await startDaily(page, level)
+        await playRound(page, LADDER)
+        await expect(page).toHaveURL(/\/results$/)
+      }
+      // Not final yet on the day itself: no section.
+      await page.goto('/stats')
+      await expect(page.getByRole('heading', { name: 'Stats' }).first()).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'How you rank' })).toHaveCount(0)
+
+      // 79 other finishers at 0, then two days later (final): banded at the top.
+      await withDb(`insert into daily_score_bucket values ('2026-12-20', 'combined', 0, 79)
+        on conflict (daily_date, difficulty, score) do update set players = daily_score_bucket.players + 79`)
+      const later = await page.context().newPage()
+      await openAt(later, request, '/stats', Date.parse('2026-12-22T10:00:00Z'))
+      const section = later.getByRole('region', { name: 'How you rank' })
+      await expect(section).toBeVisible()
+      await expect(
+        section.getByRole('img', { name: /Percentile over your last 1 Dailies/ }),
+      ).toBeVisible()
+      await section.getByText('Show the numbers').click()
+      await expect(section.getByRole('cell', { name: 'Top 5%' })).toBeVisible()
+      // axe hangs on a paused clock.
+      await later.clock.resume()
+      const axe = await new AxeBuilder({ page: later })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+      expect(axe.violations).toEqual([])
+    } finally {
+      await withDb(clear)
+    }
   })
 
   test('a reload mid-round resumes on the server: same question, score and time left', async ({

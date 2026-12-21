@@ -93,6 +93,3 @@ export const settingsSchema = z.object({
 export const importedSchema = z
   .object({ at: z.number(), count: z.number(), declined: z.boolean().default(false) })
   .nullable()
-export const apiDraftSchema = z
-  .object({ roundId: z.string(), position: z.number().int().min(0), text: z.string() })
-  .nullable()

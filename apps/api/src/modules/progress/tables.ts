@@ -7,6 +7,7 @@ import {
   pgTable,
   primaryKey,
   smallint,
+  text,
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core'
@@ -85,5 +86,33 @@ export const playerStreak = pgTable(
       'player_streak_dates_check',
       sql`(${t.currentLength} = 0) = (${t.currentEndDate} is null) and (${t.longestLength} = 0) = (${t.longestEndDate} is null)`,
     ),
+  ],
+)
+
+/**
+ * ADR-0017 §5: how many players finished a London Daily date with each score, per difficulty and `combined`.
+ * An aggregate with no player reference, so it is not player-owned data: it is outside the ADR-0009 §7 export
+ * and survives a player's deletion (counts only; the cohort threshold covers re-identification). Written in the
+ * round-finishing transaction by the Daily finaliser and re-derived from daily_progress by the reconcile job.
+ */
+export const dailyScoreBucket = pgTable(
+  'daily_score_bucket',
+  {
+    dailyDate: date('daily_date', { mode: 'string' }).notNull(),
+    difficulty: text('difficulty').notNull(),
+    score: smallint('score').notNull(),
+    players: integer('players').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.dailyDate, t.difficulty, t.score] }),
+    check(
+      'daily_score_bucket_difficulty_check',
+      sql`${t.difficulty} in ('easy','medium','hard','combined')`,
+    ),
+    check(
+      'daily_score_bucket_score_check',
+      sql`${t.score} between 0 and case when ${t.difficulty} = 'combined' then 180 else 60 end`,
+    ),
+    check('daily_score_bucket_players_check', sql`${t.players} >= 0`),
   ],
 )

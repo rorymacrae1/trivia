@@ -6,13 +6,20 @@ import type { RoundResult } from './round/types'
 export const SHARE_BRAND = 'Top 10 Trivia'
 
 export type ShareInput =
-  | { kind: 'daily-round' | 'unlimited-round'; result: RoundResult; url: string }
+  | {
+      kind: 'daily-round' | 'unlimited-round'
+      result: RoundResult
+      url: string
+      /** ADR-0017: "Top N%" among everyone who played that Daily; leave out when unknown. A number only. */
+      topPercent?: number | null
+    }
   | {
       kind: 'daily-summary'
       dateKey: string
       daily: DailySummaryData
       streak: number
       url: string
+      topPercent?: number | null
     }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -33,6 +40,16 @@ function completion(r: RoundResult): string {
   return 'Finished'
 }
 
+/** " · Top 12%" for a known placement. Only whole numbers 1–100 are used, whatever the caller passes. */
+function topLine(topPercent: number | null | undefined): string {
+  return typeof topPercent === 'number' &&
+    Number.isInteger(topPercent) &&
+    topPercent >= 1 &&
+    topPercent <= 100
+    ? ` · Top ${topPercent}%`
+    : ''
+}
+
 /** Spoiler-free: scores and hit pattern only. Never prompts, answers, ranks or categories. */
 export function buildShareText(input: ShareInput): string {
   if (input.kind === 'daily-summary') {
@@ -40,7 +57,7 @@ export function buildShareText(input: ShareInput): string {
     const streak = input.streak >= 1 ? ` · ${input.streak}-day streak` : ''
     return [
       `${SHARE_BRAND} · Daily · ${formatShareDate(input.dateKey)}`,
-      `Total ${formatDailyTotal(total, played)}${streak}`,
+      `Total ${formatDailyTotal(total, played)}${topLine(input.topPercent)}${streak}`,
       '',
       ...rounds.map(({ difficulty, result }) => {
         const name = cap(difficulty).padEnd(8)
@@ -61,7 +78,7 @@ export function buildShareText(input: ShareInput): string {
   head.push(date)
   return [
     head.join(' · '),
-    `${r.score} / ${r.maxScore} · ${completion(r)}`,
+    `${r.score} / ${r.maxScore} · ${completion(r)}${input.kind === 'daily-round' ? topLine(input.topPercent) : ''}`,
     hitPattern(r),
     '',
     input.url,

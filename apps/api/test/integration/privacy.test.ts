@@ -56,6 +56,10 @@ describe.skipIf(templateUrl === null)(
       await runMigrations(url.toString())
       owner = new pg.Client({ connectionString: url.toString() })
       await owner.connect()
+      // Migrations create round_action partitions from the real date; the tests play on the fixed date T0.
+      await owner.query('select t10_create_round_action_partitions($1, 3)', [
+        new Date(T0 - 7 * 86_400_000),
+      ])
       const ownerDb = createDatabase({ url: url.toString(), poolMax: 1 })
       await seedRoundContent(ownerDb.db, '2026-12-09')
       await ownerDb.pool.end()

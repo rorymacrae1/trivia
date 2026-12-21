@@ -3,6 +3,7 @@ import { LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { NextDaily } from '../../components/NextDaily'
+import { ScoreCurve } from '../../components/ScoreCurve'
 import { ShareAction } from '../../components/ShareAction'
 import {
   buildShareText,
@@ -24,6 +25,14 @@ export function DailySummary() {
   const app = useApp()
   useDocumentTitle('Daily summary · Top 10 Trivia')
   const data = useAsync(async () => (isDateKey(date) ? app.views.daily(date) : null), date).data
+  // ADR-0017: the combined curve, once all three difficulties are finished. Null in local mode.
+  const placed = useAsync(
+    async () => {
+      if (!isDateKey(date) || data?.summary.played !== DIFFICULTIES.length) return null
+      return app.views.distribution(date, 'combined')
+    },
+    `curve:${date}:${data?.summary.played ?? ''}`,
+  ).data
 
   if (data === undefined) return null
   const daily = data?.summary ?? null
@@ -45,6 +54,7 @@ export function DailySummary() {
     daily,
     streak,
     url: window.location.origin,
+    topPercent: placed?.you?.topPercent ?? null,
   })
 
   return (
@@ -97,6 +107,8 @@ export function DailySummary() {
           </li>
         ))}
       </ol>
+
+      {placed ? <ScoreCurve distribution={placed} /> : null}
 
       <div className={styles.side}>
         <Card tone="gold" className={styles.share}>

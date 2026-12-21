@@ -160,12 +160,13 @@
     font-size: 2.5rem;
   }
 
-  .section:nth-of-type(1) {
+  /* By class, not position: either side section may be missing, and the next section must not take its place. */
+  .byDiff {
     grid-column: 8 / -1;
     grid-row: 2;
   }
 
-  .section:nth-of-type(2) {
+  .bestCats {
     grid-column: 8 / -1;
     grid-row: 3;
   }
@@ -176,9 +177,14 @@
   }
 
   /* Full width under the tiles; without a placement it fell into a single grid column. */
-  .history {
+  .trend {
     grid-column: 1 / -1;
     grid-row: 5;
+  }
+
+  .history {
+    grid-column: 1 / -1;
+    grid-row: 6;
   }
 
   /* No rounds yet: in the tiles' columns, left-aligned with the title (EmptyState centres itself by default). */
