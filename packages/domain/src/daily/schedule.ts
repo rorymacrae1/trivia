@@ -29,7 +29,27 @@ export interface ExtendOptions {
   days: number
   generatedAt: string
   allowDraft: boolean
+  /** Upper bound on the no-repeat window, in days (default NO_REPEAT_MAX_DAYS). */
+  noRepeatMaxDays?: number
+  /** Told about tiers too small for a month without repeats, and about every repeat the window had to allow. */
+  warn?: (message: string) => void
 }
+
+/** Longest no-repeat window, in days (ADR-0007 §4a). */
+export const NO_REPEAT_MAX_DAYS = 60
+/** A tier that can't keep its questions out this long gets a warning: it needs more content. */
+export const NO_REPEAT_TARGET_DAYS = 30
+
+/**
+ * Days a question stays out of the Daily after it is used, for a tier of `tierSize` eligible questions: the
+ * longest window that still leaves a full round of unused questions every day (6 × (W + 1) ≤ tierSize).
+ */
+export function noRepeatDays(tierSize: number, max: number = NO_REPEAT_MAX_DAYS): number {
+  return Math.max(0, Math.min(max, Math.floor(tierSize / DAILY_ROUND_SIZE) - 1))
+}
+
+const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
 
 export function emptySchedule(): DailyScheduleFile {
   return { schemaVersion: 1, timeZone: DAILY_TIME_ZONE, salt: DAILY_SALT, entries: {} }
@@ -76,8 +96,39 @@ export function extendSchedule(
   const entries = { ...file.entries }
   let key = latest ? addDays(latest, 1) : options.today
 
+  // ADR-0007 §4a: each tier gets the longest window its size allows, so its questions rest between uses.
+  const eligible = bank.filter((q) =>
+    (statuses as readonly string[]).includes(q.verification.approvalStatus),
+  )
+  const window = {} as Record<Difficulty, number>
+  for (const d of DIFFICULTIES) {
+    const size = eligible.filter((q) => q.difficulty === d).length
+    window[d] = noRepeatDays(size, options.noRepeatMaxDays)
+    if (options.days > 0 && window[d] < NO_REPEAT_TARGET_DAYS) {
+      options.warn?.(
+        `${d}: ${size} eligible questions, so a question can return after ${window[d] + 1} days ` +
+          `(${DAILY_ROUND_SIZE * (NO_REPEAT_TARGET_DAYS + 1)} needed for ${NO_REPEAT_TARGET_DAYS})`,
+      )
+    }
+  }
+  // When each question last appeared, from the existing entries (oldest first) and then each new one.
+  const lastUsed = new Map<string, string>()
+  const remember = (dateKey: string, entry: ScheduleEntry) => {
+    for (const d of DIFFICULTIES) for (const ref of entry[d]) lastUsed.set(ref.id, dateKey)
+  }
+  for (const k of Object.keys(entries).sort()) remember(k, entries[k] as ScheduleEntry)
+  const resting = (dateKey: string) => {
+    const out = new Set<string>()
+    for (const [id, last] of lastUsed) {
+      const tier = byId.get(id)?.difficulty
+      if (tier && daysBetween(last, dateKey) <= window[tier]) out.add(id)
+    }
+    return out
+  }
+
   for (let i = 0; i < options.days; i++, key = addDays(key, 1)) {
-    const ids = selectDailyIds(key, bank, { statuses })
+    const exclude = resting(key)
+    const ids = selectDailyIds(key, bank, { statuses, exclude })
     if (DIFFICULTIES.some((d) => ids[d].length < DAILY_ROUND_SIZE)) {
       throw new Error(
         `Not enough eligible questions for ${key}${options.allowDraft ? '' : ' (pass --allow-draft for the prototype)'}`,
@@ -93,10 +144,48 @@ export function extendSchedule(
       medium: refs('medium'),
       hard: refs('hard'),
     }
+    for (const id of all) {
+      const last = lastUsed.get(id)
+      if (exclude.has(id) && last) {
+        options.warn?.(
+          `${key}: ${id} repeats after ${daysBetween(last, key)} days (tier too small)`,
+        )
+      }
+    }
+    remember(key, entries[key] as ScheduleEntry)
   }
   const next = { ...file, entries }
   assertAppendOnly(file, next)
   return next
+}
+
+/**
+ * ADR-0007 §4b, prototype only: drops the entries from `from` on and generates the same number of days again
+ * with the current bank and rules. Refuses unless `from` is after `options.today` and every dropped entry is a
+ * prototype (never imported into production), so no published or playable day can change.
+ */
+export function regenerateFrom(
+  file: DailyScheduleFile,
+  bank: readonly Question[],
+  from: string,
+  options: Omit<ExtendOptions, 'days'>,
+): DailyScheduleFile {
+  if (!isDateKey(from)) throw new Error(`Invalid date key: ${from}`)
+  if (from <= options.today) {
+    throw new Error(`Refusing to regenerate ${from}: only days after today (${options.today})`)
+  }
+  const dropped = Object.keys(file.entries).filter((k) => k >= from)
+  const kept = Object.fromEntries(Object.entries(file.entries).filter(([k]) => k < from))
+  const notPrototype = dropped.filter((k) => file.entries[k]?.prototype !== true)
+  if (notPrototype.length > 0) {
+    throw new Error(`Refusing to regenerate non-prototype days: ${notPrototype.join(', ')}`)
+  }
+  if (dropped.length === 0) return file
+  const keys = Object.keys(kept).sort()
+  if (keys.at(-1) !== addDays(from, -1) && keys.length > 0) {
+    throw new Error(`Refusing to regenerate ${from}: the schedule does not reach the day before it`)
+  }
+  return extendSchedule({ ...file, entries: kept }, bank, { ...options, days: dropped.length })
 }
 
 /** Keys are consecutive London dates, oldest first. */

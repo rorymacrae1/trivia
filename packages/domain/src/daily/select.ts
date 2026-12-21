@@ -82,11 +82,18 @@ export function selectDailyIds(
 
   for (const d of DIFFICULTIES) {
     const order = shuffled(tier(d), rngFor(dateKey, d, 'own'))
-    const candidates = [
-      ...order.filter((q) => !exclude.has(q.id)),
-      ...order.filter((q) => exclude.has(q.id)),
-    ]
-    fillRound(rounds[d], candidates, size)
+    // Fresh questions fill the round first (category spread among them); excluded ones only if still short.
+    // One pass over both would let a category spread pull in an excluded question ahead of a fresh one.
+    fillRound(
+      rounds[d],
+      order.filter((q) => !exclude.has(q.id)),
+      size,
+    )
+    fillRound(
+      rounds[d],
+      order.filter((q) => exclude.has(q.id)),
+      size,
+    )
     rounds[d].forEach((q) => used.add(q.id))
   }
 
@@ -95,7 +102,16 @@ export function selectDailyIds(
     const borrowed = tiersByProximity(d).flatMap((t) =>
       shuffled(tier(t), rngFor(dateKey, d, `borrow-${t}`)).filter((q) => !used.has(q.id)),
     )
-    fillRound(rounds[d], borrowed, size)
+    fillRound(
+      rounds[d],
+      borrowed.filter((q) => !exclude.has(q.id)),
+      size,
+    )
+    fillRound(
+      rounds[d],
+      borrowed.filter((q) => exclude.has(q.id)),
+      size,
+    )
     rounds[d].forEach((q) => used.add(q.id))
   }
 

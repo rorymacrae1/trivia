@@ -83,6 +83,25 @@ export function nextDailyResetAt(ms: number): number // epoch ms of the next Lon
 - **Frozen refs:** each slot pins `id` + `contentVersion` (new question field, plan M4a). Order in the array is question order in the round.
 - **Append-only:** the script extends N days ahead (default 30) from the latest entry, never edits or removes an existing key, and exits non-zero if a run would change one. Content-lint asserts entries are well-formed, contiguous and reference known ids. Edits to existing entries are caught in review (AGENTS.md), not by a git-diff test.
 - **Selection** reuses `src/domain/daily/select.ts` (seeded, distinct categories where possible, no-repeat window relaxed with a warning). The pool is small, so repeats are expected in the prototype.
+
+#### 4a. No-repeat window (amended 2026-12-21)
+
+The window above was described but not wired: every day was an independent draw, and the committed 90 days reuse 126 questions (1,240 of 1,620 slots repeat within 7 days).
+
+- **Per tier, from its size.** A question stays out for `W = min(60, floor(n / 6) − 1)` days after it is used, where `n` is the tier's eligible questions (`noRepeatDays`). That is the longest window that still leaves a full round of unused questions every day, so the window can always be met from the tier itself.
+- **History counts.** The window looks back over existing entries as well as the ones being added, so separate runs of the script respect each other.
+- **Fresh first.** A round fills from unused questions (spreading categories among them) before any resting question, and borrowing from another tier does the same.
+- **Warnings, not failures.** The script warns when a tier is below 186 eligible questions (a 30-day window) and for every repeat it still had to allow (a tier under 6 that borrows). It does not refuse, because the prototype must keep generating.
+- **Existing entries are unchanged** (append-only); the window applies to days added from now on. Selection for a date depends on the entries before it, so the same file and bank still give the same result.
+
+#### 4b. Regenerating future prototype days (staging only, amended 2026-12-21)
+
+The committed days were drawn from a 126-question pool before the bank reached 1,000. To use the new questions before the last day (2027-03-07), prototype days after today may be generated again. This is the only exception to append-only, and it cannot reach production:
+
+- **File:** `npm run schedule:daily -- --regenerate-from <date>` (`regenerateFrom`) drops the entries from `<date>` on and generates the same number of days with the current bank and §4a. It refuses `<date>` on or before today, and refuses if any dropped entry is not `prototype: true`. Production imports never publish prototype days (§5).
+- **Staging database:** `content-import --promote-drafts --replace-future-days` (staging pre-deploy, and `npm run staging` locally) deletes and republishes a published day only when it is **after today**, its pins differ from the file, and no player has an attempt on it. A differing **today** is kept as published and counted (`todayKept`). The insert-only triggers are disabled and re-enabled inside the import transaction; DDL is transactional and takes an exclusive lock, so no other session sees them off. The flag requires `--promote-drafts`, so it inherits its guards (`DEPLOY_ENV=staging` and a `*_staging` database); CI checks that it is refused otherwise.
+- First use: 2026-12-21, regenerating 2026-12-22 to 2027-03-07 (76 days). Easy no longer repeats within 61 days. Medium (38 questions) and Hard (30) still return after 6 and 5 days until those tiers grow.
+
 - **Runtime:** `getDaily(key)` resolves the pinned ids from the full bank (retired included). If the entry is missing or an id is unknown, the existing seeded fallback runs and the result is marked `source: 'fallback'`.
 - **Content drift:** if a pinned `contentVersion` differs from the bank's current value, the prototype still serves the current content (it bundles one version only) and content-lint emits a warning listing the affected dates. The generator refuses to append while any future-dated entry pins a stale version.
 

@@ -21,6 +21,13 @@ if (promote && process.env.DEPLOY_ENV !== 'staging') {
   console.error('--promote-drafts needs DEPLOY_ENV=staging.')
   process.exit(1)
 }
+// Staging only (ADR-0007 §4b): future prototype days in the database follow the file when it was regenerated.
+// Behind the same guards as --promote-drafts, which it requires.
+const replaceFutureDays = process.argv.includes('--replace-future-days')
+if (replaceFutureDays && !promote) {
+  console.error('--replace-future-days needs --promote-drafts (staging only).')
+  process.exit(1)
+}
 
 function gitSha(): string | null {
   try {
@@ -50,6 +57,7 @@ try {
     today: dailyKeyFromInstant(Date.now()),
     gitSha: process.env.GIT_SHA ?? gitSha(),
     dryRun,
+    replaceFutureDays,
   })
   console.log(
     `${dryRun ? 'Dry run (rolled back)' : summary.changed ? 'Import applied' : 'No changes (already up to date)'}`,

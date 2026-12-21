@@ -56,6 +56,8 @@ await importContent(db, {
   ...promoteDrafts(loadCommittedContent(), '2026-12-08', 'staging'),
   today,
   gitSha: null,
+  // Like the hosted staging deploy: future prototype days follow a regenerated schedule (ADR-0007 §4b).
+  replaceFutureDays: true,
 })
 await pool.end()
 

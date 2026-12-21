@@ -1,4 +1,4 @@
-import { eq, gte, sql } from 'drizzle-orm'
+import { and, eq, gte, sql } from 'drizzle-orm'
 import { DIFFICULTIES, normalize, type Difficulty, type Question } from '@t10/domain'
 import type { Db } from '../../platform/db'
 import { canonicalJson, contentHash } from './hash'
@@ -29,6 +29,13 @@ export interface ImportInput {
   gitSha?: string | null
   dryRun?: boolean
   now?: () => Date
+  /**
+   * STAGING ONLY (`content-import --promote-drafts --replace-future-days`, ADR-0007 §4b). Days after `today` whose
+   * pins differ from the file are deleted and published again, past the insert-only guards, which are switched
+   * off for that statement inside this transaction only. Today and earlier are never touched: a differing today
+   * is kept as published. Refused for any day a player has an attempt on. Never set in production.
+   */
+  replaceFutureDays?: boolean
 }
 
 export interface ImportSummary {
@@ -42,6 +49,10 @@ export interface ImportSummary {
     challengesExisting: number
     daysSkippedPrototype: number
     daysSkippedPast: number
+    /** `replaceFutureDays` only: future challenges published again with the file's questions. */
+    challengesReplaced: number
+    /** `replaceFutureDays` only: today's challenges that differ from the file, kept as published. */
+    todayKept: number
   }
 }
 
@@ -217,6 +228,8 @@ async function apply(
       challengesExisting: 0,
       daysSkippedPrototype: 0,
       daysSkippedPast: 0,
+      challengesReplaced: 0,
+      todayKept: 0,
     },
   }
 
@@ -327,6 +340,7 @@ async function apply(
     difficulty: Difficulty
     refs: { id: string; contentVersion: number }[]
   }[] = []
+  const replaced: { date: string; difficulty: Difficulty }[] = []
   for (const date of Object.keys(input.schedule.entries).sort()) {
     const entry = input.schedule.entries[date]
     if (!entry) continue
@@ -342,13 +356,23 @@ async function apply(
       const refs = entry[difficulty]
       const pinned = refs.map((r) => versionKey(r.id, r.contentVersion)).join(',')
       const existing = existingPins.get(`${date}|${difficulty}`)
+      let replacing = false
       if (existing !== undefined) {
-        if (existing === pinned) summary.schedule.challengesExisting++
-        else
+        if (existing === pinned) {
+          summary.schedule.challengesExisting++
+          continue
+        }
+        if (input.replaceFutureDays && date === input.today) {
+          summary.schedule.todayKept++
+          continue
+        }
+        if (!(input.replaceFutureDays && date > input.today)) {
           problems.push(
             `${date} ${difficulty}: schedule already published with different questions (append-only)`,
           )
-        continue
+          continue
+        }
+        replacing = true
       }
       let ok = true
       for (const r of refs) {
@@ -367,10 +391,23 @@ async function apply(
           ok = false
         }
       }
+      if (ok && replacing) replaced.push({ date, difficulty })
       if (ok) challenges.push({ date, difficulty, refs })
     }
   }
-  summary.schedule.challengesInserted = challenges.length
+  if (replaced.length > 0) {
+    // Plain SQL: `daily_attempt` belongs to the rounds module, which depends on this one.
+    const attempted = await tx.execute<{ daily_date: string; difficulty: string }>(
+      sql`select distinct daily_date::text, difficulty from daily_attempt where daily_date > ${input.today}`,
+    )
+    const played = new Set(attempted.rows.map((a) => `${a.daily_date}|${a.difficulty}`))
+    for (const r of replaced) {
+      if (played.has(`${r.date}|${r.difficulty}`))
+        problems.push(`${r.date} ${r.difficulty}: has player attempts, so it cannot be replaced`)
+    }
+  }
+  summary.schedule.challengesReplaced = replaced.length
+  summary.schedule.challengesInserted = challenges.length - replaced.length
 
   if (problems.length > 0) throw new ContentImportError(problems)
   summary.changed =
@@ -420,6 +457,33 @@ async function apply(
     .insert(contentRelease)
     .values({ gitSha: input.gitSha ?? null, startedAt, finishedAt: now(), summary })
     .returning({ id: contentRelease.id })
+  if (replaced.length > 0) {
+    // Staging only (see `replaceFutureDays`). DDL is transactional: the guards are back on before commit, and
+    // the ACCESS EXCLUSIVE lock keeps every other session from seeing them off.
+    await tx.execute(
+      sql`alter table daily_challenge_question disable trigger daily_challenge_question_insert_only`,
+    )
+    await tx.execute(sql`alter table daily_challenge disable trigger daily_challenge_insert_only`)
+    for (const r of replaced) {
+      await tx
+        .delete(dailyChallengeQuestion)
+        .where(
+          and(
+            eq(dailyChallengeQuestion.dailyDate, r.date),
+            eq(dailyChallengeQuestion.difficulty, r.difficulty),
+          ),
+        )
+      await tx
+        .delete(dailyChallenge)
+        .where(
+          and(eq(dailyChallenge.dailyDate, r.date), eq(dailyChallenge.difficulty, r.difficulty)),
+        )
+    }
+    await tx.execute(sql`alter table daily_challenge enable trigger daily_challenge_insert_only`)
+    await tx.execute(
+      sql`alter table daily_challenge_question enable trigger daily_challenge_question_insert_only`,
+    )
+  }
   for (const c of challenges) {
     await tx
       .insert(dailyChallenge)

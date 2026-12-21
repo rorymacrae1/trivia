@@ -502,6 +502,8 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
         challengesExisting: 0,
         daysSkippedPrototype: 1,
         daysSkippedPast: 1,
+        challengesReplaced: 0,
+        todayKept: 0,
       })
       expect(await count('daily_challenge')).toBe(3)
       expect(await count('daily_challenge_question')).toBe(18)
@@ -525,6 +527,45 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
 
       const reordered = scheduleOf({ [FUTURE]: { ...entry(qs), easy: refs([...easy].reverse()) } })
       await expect(run({ questions: qs, schedule: reordered })).rejects.toThrow(/append-only/)
+    })
+
+    it('replaceFutureDays (staging, ADR-0007 §4b): republishes a changed future day, keeps today, guards stay on', async () => {
+      await run({
+        questions: qs,
+        schedule: scheduleOf({ [TODAY]: entry(qs), [FUTURE]: entry(qs) }),
+      })
+      const reversed = { ...entry(qs), easy: refs([...easy].reverse()) }
+      const regenerated = scheduleOf({ [TODAY]: reversed, [FUTURE]: reversed })
+      // Without the flag it is still refused.
+      await expect(run({ questions: qs, schedule: regenerated })).rejects.toThrow(/append-only/)
+
+      const summary = await run({ questions: qs, schedule: regenerated, replaceFutureDays: true })
+      expect(summary.schedule).toMatchObject({
+        challengesReplaced: 1,
+        challengesInserted: 0,
+        challengesExisting: 4,
+        todayKept: 1,
+      })
+      const pinsOf = async (date: string) =>
+        (
+          await client.query(
+            'select question_id from daily_challenge_question where daily_date = $1 and difficulty = $2 order by position',
+            [date, 'easy'],
+          )
+        ).rows.map((r: { question_id: string }) => r.question_id)
+      expect(await pinsOf(FUTURE)).toEqual([...easy].reverse().map((q) => q.id))
+      expect(await pinsOf(TODAY)).toEqual(easy.map((q) => q.id))
+      expect(await count('daily_challenge')).toBe(6)
+      expect(await count('daily_challenge_question')).toBe(36)
+      // The insert-only guards are back on after the import.
+      await expect(attempt(null, 'delete from daily_challenge')).rejects.toThrow(/insert-only/)
+      await expect(attempt(null, 'delete from daily_challenge_question')).rejects.toThrow(
+        /insert-only/,
+      )
+      // A second run with the same file changes nothing.
+      expect(
+        await run({ questions: qs, schedule: regenerated, replaceFutureDays: true }),
+      ).toMatchObject({ changed: false, schedule: { challengesReplaced: 0 } })
     })
 
     it('refuses to schedule a question that is not verified', async () => {

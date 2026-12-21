@@ -4,6 +4,10 @@
   padding-top: var(--s-3);
 }
 
+.summary {
+  container-type: inline-size;
+}
+
 .eyebrow {
   color: var(--purple-300);
   font: 800 var(--fs-sm) / 1 var(--font-display);
@@ -14,7 +18,11 @@
 .score {
   margin-top: var(--s-3);
   color: var(--gold-500);
-  font-size: clamp(4.5rem, 24vw, 6.5rem);
+  /*
+   * Sized to the header, not the viewport: "60 / 60" is about 3.9em wide in a wide fallback font (Linux has no
+   * Avenir), so 23% of the header always fits, at 320 px and in the 24rem desktop column alike.
+   */
+  font-size: clamp(3.5rem, 23cqi, 6.5rem);
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -165,10 +173,6 @@
     column-gap: var(--s-9);
     align-items: start;
     padding-top: var(--s-5);
-  }
-
-  .score {
-    font-size: 6.5rem;
   }
 
   .rowHead {
