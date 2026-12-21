@@ -7,6 +7,8 @@ const committed = loadCommittedContent()
 export const template = committed.questions[0] as Question
 export const MAIN = template.categoryId
 export const OTHER = committed.categories.find((c) => c.id !== MAIN)?.id ?? ''
+/** An imported category with no questions in BANK: a pool smaller than a round. */
+export const EMPTY = committed.categories.find((c) => c.id !== MAIN && c.id !== OTHER)?.id ?? ''
 const LEVELS: Difficulty[] = ['easy', 'medium', 'hard']
 
 function verified(id: string, over: Partial<Question> = {}): Question {

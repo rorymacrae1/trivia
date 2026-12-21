@@ -9,7 +9,7 @@ import { loadConfig } from '../../src/platform/config'
 import { createDatabase, type Database } from '../../src/platform/db'
 import { PLAYER_DATA } from '../../src/playerData'
 import { SESSION_COOKIE } from '../../src/modules/identity'
-import { BANK, MAIN, OTHER, dailyRefs as refs, seedRoundContent, template } from './fixtures'
+import { BANK, EMPTY, MAIN, OTHER, dailyRefs as refs, seedRoundContent, template } from './fixtures'
 
 const templateUrl = inject('databaseUrl')
 
@@ -187,7 +187,8 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
           prompt: `Prompt for ${q.questionId}?`,
           rankHint: template.rankHint,
         })
-        expect(q.questionId).toMatch(/^round-easy-/)
+        // Any MAIN question: the difficulty is only the clock (ADR-0018).
+        expect(q.questionId).toMatch(/^round-(easy|medium|hard)-/)
       }
       expect(view.slots).toEqual(
         [0, 1, 2, 3, 4, 5].map((position) => ({
@@ -232,7 +233,7 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
 
     it('a pool smaller than a round → 422 not_enough_questions, no guest created', async () => {
       const app = await make()
-      const res = await start(app, unlimited({ difficulty: 'hard', categories: [OTHER] }))
+      const res = await start(app, unlimited({ difficulty: 'hard', categories: [EMPTY] }))
       expect(res.statusCode).toBe(422)
       expect(Problem.parse(res.json()).type).toBe('not_enough_questions')
       expect(res.headers['set-cookie']).toBeUndefined()
