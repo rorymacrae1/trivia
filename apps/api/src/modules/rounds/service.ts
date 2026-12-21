@@ -346,7 +346,10 @@ async function readView(
     status: r.status as RoundView['status'],
     endReason: r.endReason as RoundView['endReason'],
     current: r.currentPosition,
-    questions: questions.map(({ explainer, ...q }) => ({ ...q, ...(explainer !== null && { explainer }) })),
+    questions: questions.map(({ explainer, ...q }) => ({
+      ...q,
+      ...(explainer !== null && { explainer }),
+    })),
     slots: slots.map((s) => ({
       position: s.position,
       status: s.status as RoundView['slots'][number]['status'],
@@ -414,7 +417,7 @@ export function createRounds({
           eq(question.approvalStatus, 'verified'),
           eq(category.active, true),
           inArray(question.categoryId, categories),
-          body.difficulty === 'mixed' ? undefined : eq(question.difficulty, body.difficulty),
+          // ADR-0018: the difficulty sets the clock only; every question in the categories is eligible.
         ),
       )
     const candidates = rows.flatMap((q) =>
@@ -565,26 +568,22 @@ export function createRounds({
       startIdempotencyKey: key,
     })
     if (p.mode === 'daily') {
-      await tx
-        .insert(dailyAttempt)
-        .values({
-          playerId,
-          dailyDate: p.dateKey,
-          difficulty: p.difficulty,
-          roundId: id,
-          claimedAt: startedAt,
-        })
+      await tx.insert(dailyAttempt).values({
+        playerId,
+        dailyDate: p.dateKey,
+        difficulty: p.difficulty,
+        roundId: id,
+        claimedAt: startedAt,
+      })
     }
-    await tx
-      .insert(roundQuestion)
-      .values(
-        pins.map((pin, position) => ({
-          roundId: id,
-          position,
-          questionId: pin.questionId,
-          contentVersion: pin.contentVersion,
-        })),
-      )
+    await tx.insert(roundQuestion).values(
+      pins.map((pin, position) => ({
+        roundId: id,
+        position,
+        questionId: pin.questionId,
+        contentVersion: pin.contentVersion,
+      })),
+    )
     await tx.insert(roundAnswer).values(pins.map((_, position) => ({ roundId: id, position })))
     return id
   }
@@ -789,7 +788,10 @@ export function createRounds({
               isNotNull(round.pausedAt),
               lt(round.endsAt, new Date(t - submitGraceMs - REST_MAX_MS)),
             ),
-            and(eq(round.timing, 'relaxed'), lte(round.lastActionAt, new Date(t - RELAXED_IDLE_MS))),
+            and(
+              eq(round.timing, 'relaxed'),
+              lte(round.lastActionAt, new Date(t - RELAXED_IDLE_MS)),
+            ),
           ),
         ),
       )

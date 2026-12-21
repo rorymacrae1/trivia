@@ -31,21 +31,23 @@ export interface ExtendOptions {
   allowDraft: boolean
   /** Upper bound on the no-repeat window, in days (default NO_REPEAT_MAX_DAYS). */
   noRepeatMaxDays?: number
-  /** Told about tiers too small for a month without repeats, and about every repeat the window had to allow. */
+  /** Told about a pool too small for a month without repeats, and about every repeat the window had to allow. */
   warn?: (message: string) => void
 }
 
 /** Longest no-repeat window, in days (ADR-0007 §4a). */
 export const NO_REPEAT_MAX_DAYS = 60
-/** A tier that can't keep its questions out this long gets a warning: it needs more content. */
+/** A pool that can't keep its questions out this long gets a warning: it needs more content. */
 export const NO_REPEAT_TARGET_DAYS = 30
+/** Questions a Daily uses: three rounds from one pool (ADR-0018). */
+export const DAILY_QUESTIONS_PER_DAY = DAILY_ROUND_SIZE * 3
 
 /**
- * Days a question stays out of the Daily after it is used, for a tier of `tierSize` eligible questions: the
- * longest window that still leaves a full round of unused questions every day (6 × (W + 1) ≤ tierSize).
+ * Days a question stays out of the Daily after it is used, for a pool of `poolSize` eligible questions: the
+ * longest window that still leaves a full day of unused questions (18 × (W + 1) ≤ poolSize).
  */
-export function noRepeatDays(tierSize: number, max: number = NO_REPEAT_MAX_DAYS): number {
-  return Math.max(0, Math.min(max, Math.floor(tierSize / DAILY_ROUND_SIZE) - 1))
+export function noRepeatDays(poolSize: number, max: number = NO_REPEAT_MAX_DAYS): number {
+  return Math.max(0, Math.min(max, Math.floor(poolSize / DAILY_QUESTIONS_PER_DAY) - 1))
 }
 
 const daysBetween = (from: string, to: string) =>
@@ -96,20 +98,16 @@ export function extendSchedule(
   const entries = { ...file.entries }
   let key = latest ? addDays(latest, 1) : options.today
 
-  // ADR-0007 §4a: each tier gets the longest window its size allows, so its questions rest between uses.
+  // ADR-0007 §4a with ADR-0018: one pool, so one window, the longest its size allows.
   const eligible = bank.filter((q) =>
     (statuses as readonly string[]).includes(q.verification.approvalStatus),
   )
-  const window = {} as Record<Difficulty, number>
-  for (const d of DIFFICULTIES) {
-    const size = eligible.filter((q) => q.difficulty === d).length
-    window[d] = noRepeatDays(size, options.noRepeatMaxDays)
-    if (options.days > 0 && window[d] < NO_REPEAT_TARGET_DAYS) {
-      options.warn?.(
-        `${d}: ${size} eligible questions, so a question can return after ${window[d] + 1} days ` +
-          `(${DAILY_ROUND_SIZE * (NO_REPEAT_TARGET_DAYS + 1)} needed for ${NO_REPEAT_TARGET_DAYS})`,
-      )
-    }
+  const window = noRepeatDays(eligible.length, options.noRepeatMaxDays)
+  if (options.days > 0 && window < NO_REPEAT_TARGET_DAYS) {
+    options.warn?.(
+      `${eligible.length} eligible questions, so a question can return after ${window + 1} days ` +
+        `(${DAILY_QUESTIONS_PER_DAY * (NO_REPEAT_TARGET_DAYS + 1)} needed for ${NO_REPEAT_TARGET_DAYS})`,
+    )
   }
   // When each question last appeared, from the existing entries (oldest first) and then each new one.
   const lastUsed = new Map<string, string>()
@@ -119,10 +117,7 @@ export function extendSchedule(
   for (const k of Object.keys(entries).sort()) remember(k, entries[k] as ScheduleEntry)
   const resting = (dateKey: string) => {
     const out = new Set<string>()
-    for (const [id, last] of lastUsed) {
-      const tier = byId.get(id)?.difficulty
-      if (tier && daysBetween(last, dateKey) <= window[tier]) out.add(id)
-    }
+    for (const [id, last] of lastUsed) if (daysBetween(last, dateKey) <= window) out.add(id)
     return out
   }
 
@@ -148,7 +143,7 @@ export function extendSchedule(
       const last = lastUsed.get(id)
       if (exclude.has(id) && last) {
         options.warn?.(
-          `${key}: ${id} repeats after ${daysBetween(last, key)} days (tier too small)`,
+          `${key}: ${id} repeats after ${daysBetween(last, key)} days (pool too small)`,
         )
       }
     }

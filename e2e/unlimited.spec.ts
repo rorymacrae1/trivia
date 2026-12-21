@@ -21,17 +21,13 @@ const dropMiddleChar = (s: string) =>
   s.slice(0, Math.floor(s.length / 2)) + s.slice(Math.floor(s.length / 2) + 1)
 
 test.describe('Unlimited setup', () => {
-  test('requires a category and enough questions', async ({ page }) => {
+  // A short pool is covered by the UnlimitedSetup unit test: since ADR-0018 no real category is short.
+  test('requires a category', async ({ page }) => {
     await page.goto('/unlimited')
     await page.getByRole('button', { name: 'Select all' }).click()
     await page.getByRole('button', { name: 'Clear all' }).click()
     await page.getByRole('button', { name: 'Start round' }).click()
     await expect(page.getByRole('alert')).toHaveText('Choose at least one category to start.')
-
-    await page.getByRole('checkbox', { name: 'Sport' }).check()
-    await page.getByRole('radio', { name: 'Hard' }).check()
-    await page.getByRole('button', { name: 'Start round' }).click()
-    await expect(page.getByRole('alert')).toContainText('Not enough questions')
     await expect(page).toHaveURL(/\/unlimited$/)
   })
 

@@ -98,6 +98,20 @@ describe('UnlimitedSetup', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
+  it('too few questions in the chosen categories blocks Start and says to add one', async () => {
+    // Every real category has plenty since ADR-0018 (any difficulty), so stub a short pool.
+    const base = new LocalViews(questions, progress)
+    const views = Object.create(base) as LocalViews
+    views.countUnlimited = async () => 3
+    mount(views)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Start round' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Not enough questions in those categories. Add another category.',
+    )
+    expect(screen.queryByTestId('where')).not.toBeInTheDocument()
+  })
+
   it('a Start click made while the question count is still loading is not lost', async () => {
     const { views, release } = slowViews()
     const services: AppServices = {

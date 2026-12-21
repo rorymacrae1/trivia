@@ -258,7 +258,6 @@ async function apply(
   )
   const knownVersions = new Set(hashes.keys())
   const statusAfter = new Map([...existingQuestions].map(([id, r]) => [id, r.approvalStatus]))
-  const difficultyOf = new Map(input.questions.map((q) => [q.id, q.difficulty]))
 
   const seedIds = new Set(input.questions.map((q) => q.id))
   for (const id of existingQuestions.keys()) {
@@ -378,11 +377,6 @@ async function apply(
       for (const r of refs) {
         if (!knownVersions.has(versionKey(r.id, r.contentVersion))) {
           problems.push(`${date} ${difficulty}: pins unknown ${r.id}@${r.contentVersion}`)
-          ok = false
-        } else if (difficultyOf.get(r.id) !== difficulty) {
-          problems.push(
-            `${date} ${difficulty}: ${r.id} is ${difficultyOf.get(r.id)}, a ${difficulty} challenge pins only ${difficulty} questions`,
-          )
           ok = false
         } else if (statusAfter.get(r.id) !== 'verified') {
           problems.push(

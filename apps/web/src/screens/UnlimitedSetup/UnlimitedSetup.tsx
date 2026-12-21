@@ -48,7 +48,7 @@ export function UnlimitedSetup() {
     selected.size === 0
       ? 'Choose at least one category to start.'
       : pool !== undefined && pool < QUESTIONS_PER_ROUND
-        ? 'Not enough questions for that mix. Add a category or change difficulty.'
+        ? 'Not enough questions in those categories. Add another category.'
         : null
 
   const diffLabel = difficulties.find((d) => d.id === difficulty)?.label ?? ''

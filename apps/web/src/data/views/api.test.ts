@@ -274,7 +274,8 @@ describe('ApiViews', () => {
       { id: 'film', label: 'Film' },
       { id: 'sport', label: 'Sport' },
     ])
-    expect(await v.countUnlimited({ categories: ['geo', 'film'], difficulty: 'easy' })).toBe(7)
+    // ADR-0018: every question in the categories, whatever the difficulty.
+    expect(await v.countUnlimited({ categories: ['geo', 'film'], difficulty: 'easy' })).toBe(15)
     expect(await v.countUnlimited({ categories: ['geo', 'film'], difficulty: 'mixed' })).toBe(15)
     expect(await v.countUnlimited({ categories: [], difficulty: 'hard' })).toBe(0)
   })

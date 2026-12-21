@@ -46,23 +46,14 @@ function fillRound(round: Question[], candidates: readonly Question[], size: num
   }
 }
 
-function tiersByProximity(difficulty: Difficulty): Difficulty[] {
-  const i = DIFFICULTIES.indexOf(difficulty)
-  return DIFFICULTIES.filter((d) => d !== difficulty).sort(
-    (a, b) =>
-      Math.abs(DIFFICULTIES.indexOf(a) - i) - Math.abs(DIFFICULTIES.indexOf(b) - i) ||
-      DIFFICULTIES.indexOf(a) - DIFFICULTIES.indexOf(b),
-  )
-}
-
 /**
  * Deterministic selection for one date. Pure: same inputs give same ids regardless of bank order.
  *
- * Each round first draws from its own difficulty (distinct categories where possible, `exclude` last).
- * If a tier is short, it borrows questions from other tiers (nearest difficulty first) that are not
- * used elsewhere today. Only when that is still not enough does it reuse a question already placed in
- * another round today, which is the unavoidable case for tiny banks (e.g. fewer than 18 questions).
- * A round never contains the same question twice, so it can be shorter than `size` if the whole pool is.
+ * ADR-0018: difficulty is the clock, not the question. All three rounds draw from one pool, whatever a
+ * question's `difficulty` label says, and no question appears twice on a day. Each round takes unused
+ * questions first (distinct categories where possible), then `exclude`d ones if it is still short. Only a
+ * pool smaller than three rounds reuses a question from another round that day. A round never contains the
+ * same question twice, so it can be shorter than `size` if the whole pool is.
  */
 export function selectDailyIds(
   dateKey: string,
@@ -75,13 +66,12 @@ export function selectDailyIds(
   const pool = questions
     .filter((q) => statuses.includes(q.verification.approvalStatus))
     .sort((a, b) => a.id.localeCompare(b.id))
-  const tier = (d: Difficulty) => pool.filter((q) => q.difficulty === d)
 
   const rounds = { easy: [], medium: [], hard: [] } as DailyRounds<Question>
   const used = new Set<string>()
 
   for (const d of DIFFICULTIES) {
-    const order = shuffled(tier(d), rngFor(dateKey, d, 'own'))
+    const order = shuffled(pool, rngFor(dateKey, d, 'own')).filter((q) => !used.has(q.id))
     // Fresh questions fill the round first (category spread among them); excluded ones only if still short.
     // One pass over both would let a category spread pull in an excluded question ahead of a fresh one.
     fillRound(
@@ -99,28 +89,7 @@ export function selectDailyIds(
 
   for (const d of DIFFICULTIES) {
     if (rounds[d].length >= size) continue
-    const borrowed = tiersByProximity(d).flatMap((t) =>
-      shuffled(tier(t), rngFor(dateKey, d, `borrow-${t}`)).filter((q) => !used.has(q.id)),
-    )
-    fillRound(
-      rounds[d],
-      borrowed.filter((q) => !exclude.has(q.id)),
-      size,
-    )
-    fillRound(
-      rounds[d],
-      borrowed.filter((q) => exclude.has(q.id)),
-      size,
-    )
-    rounds[d].forEach((q) => used.add(q.id))
-  }
-
-  for (const d of DIFFICULTIES) {
-    if (rounds[d].length >= size) continue
-    const reuse = tiersByProximity(d).flatMap((t) =>
-      shuffled(tier(t), rngFor(dateKey, d, `reuse-${t}`)),
-    )
-    fillRound(rounds[d], reuse, size)
+    fillRound(rounds[d], shuffled(pool, rngFor(dateKey, d, 'reuse')), size)
   }
 
   return {

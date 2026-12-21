@@ -84,10 +84,11 @@ export function nextDailyResetAt(ms: number): number // epoch ms of the next Lon
 - **Append-only:** the script extends N days ahead (default 30) from the latest entry, never edits or removes an existing key, and exits non-zero if a run would change one. Content-lint asserts entries are well-formed, contiguous and reference known ids. Edits to existing entries are caught in review (AGENTS.md), not by a git-diff test.
 - **Selection** reuses `src/domain/daily/select.ts` (seeded, distinct categories where possible, no-repeat window relaxed with a warning). The pool is small, so repeats are expected in the prototype.
 
-#### 4a. No-repeat window (amended 2026-12-21)
+#### 4a. No-repeat window (amended 2026-12-21; one pool since ADR-0018)
 
 The window above was described but not wired: every day was an independent draw, and the committed 90 days reuse 126 questions (1,240 of 1,620 slots repeat within 7 days).
 
+- **Superseded in part by ADR-0018:** one pool, so one window, `min(60, floor(n / 18) − 1)`. The per-tier text below is the original rule.
 - **Per tier, from its size.** A question stays out for `W = min(60, floor(n / 6) − 1)` days after it is used, where `n` is the tier's eligible questions (`noRepeatDays`). That is the longest window that still leaves a full round of unused questions every day, so the window can always be met from the tier itself.
 - **History counts.** The window looks back over existing entries as well as the ones being added, so separate runs of the script respect each other.
 - **Fresh first.** A round fills from unused questions (spreading categories among them) before any resting question, and borrowing from another tier does the same.

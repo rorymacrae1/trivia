@@ -197,32 +197,34 @@ describe('daily determinism', () => {
     expect(selectDailyIds('2026-12-08', only, { statuses }).easy).toEqual([])
   })
 
+  // Published Dailies are pinned in daily-schedule.json, so this guards the fallback and the generator. Changed
+  // on purpose once: ADR-0018 (one pool for all three difficulties).
   it('pins the selection for one date (changing it breaks published Dailies)', () => {
     expect(selectDailyIds('2026-12-08', seedQuestions, { statuses })).toMatchInlineSnapshot(`
       {
         "easy": [
-          "nature-largest-us-islands",
-          "music-best-selling-singles-2000s-uk",
-          "lit-bbc-big-read-top-novels-2003",
-          "film-foreign-films-most-admissions-south-korea",
-          "tv-top-rated-us-programs-1961-1962-season",
-          "geo-belgian-cities-by-population-2026",
+          "geo-most-populous-scottish-islands",
+          "sport-beijing-2008-total-medals-by-country",
+          "art-most-popular-baby-girl-names-united-states-1980",
+          "nature-countries-most-threatened-fish-species-2018",
+          "food-wheat-producing-countries-2022",
+          "tv-uk-programmes-highest-audiences",
         ],
         "hard": [
-          "tech-largest-software-companies-market-cap",
-          "nature-tallest-tree-species-by-height",
-          "geo-largest-islands-by-area",
-          "sport-nba-career-steals-leaders",
-          "food-coconut-producing-countries",
-          "hist-most-populous-us-states-in-1900",
+          "film-highest-grossing-musical-films-worldwide",
+          "hist-most-common-surnames-hungary",
+          "sport-odi-cricket-career-run-scorers",
+          "geo-countries-international-tourist-arrivals-2024",
+          "music-billboard-year-end-hot-100-1997",
+          "econ-largest-manufacturing-companies-by-revenue",
         ],
         "medium": [
+          "music-billboard-year-end-hot-100-1988",
+          "sport-nba-career-steals-leaders",
+          "art-largest-museums-by-floor-area",
           "nature-longest-caves-by-surveyed-length",
-          "music-highest-grossing-concert-tours",
-          "sci-most-abundant-elements-in-earths-crust",
-          "tech-tallest-dams",
-          "lit-shakespeare-plays-by-speeches",
-          "geo-highest-mountains-by-elevation",
+          "tv-uk-channels-by-viewing-share-2024",
+          "film-afi-100-greatest-american-films-2007",
         ],
       }
     `)

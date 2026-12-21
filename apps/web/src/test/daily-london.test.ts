@@ -267,7 +267,7 @@ describe('extendSchedule (append-only)', () => {
   })
 })
 
-describe('extendSchedule: no-repeat window (ADR-0007 §4a)', () => {
+describe('extendSchedule: no-repeat window (ADR-0007 §4a, one pool per ADR-0018)', () => {
   const template = seedQuestions[0] as Question
   /** A bank of `n` draft questions per tier, two categories each, ids `<tier>-<i>`. */
   const bank = (sizes: Partial<Record<'easy' | 'medium' | 'hard', number>>): Question[] =>
@@ -299,52 +299,48 @@ describe('extendSchedule: no-repeat window (ADR-0007 §4a)', () => {
 
   it.each([
     [0, 0],
-    [6, 0],
-    [12, 1],
-    [36, 5],
-    [186, 30],
-    [932, 60],
-  ])('a tier of %i questions rests each for %i days', (size, days) => {
+    [18, 0],
+    [36, 1],
+    [108, 5],
+    [558, 30],
+    [1000, 54],
+    [5000, 60],
+  ])('a pool of %i questions rests each for %i days', (size, days) => {
     expect(noRepeatDays(size)).toBe(days)
   })
 
-  it('never brings a question back inside its tier window, across separate runs', () => {
-    const questions = bank({ easy: 60, medium: 36, hard: 12 }) // windows 9, 5, 1
+  it('never brings a question back inside the window, across separate runs, whatever the labels', () => {
+    const questions = bank({ easy: 100, medium: 50, hard: 30 }) // 180 questions: window 9
     const first = extendSchedule(emptySchedule(), questions, { ...opts, days: 20 })
     const both = extendSchedule(first, questions, { ...opts, days: 20 })
-    const tierGap = (tier: 'easy' | 'medium' | 'hard') =>
-      minGap({
-        ...both,
-        entries: Object.fromEntries(
-          Object.entries(both.entries).map(([k, e]) => [
-            k,
-            { ...e, easy: [], medium: [], hard: [], [tier]: e[tier] },
-          ]),
-        ),
-      })
-    expect(tierGap('easy')).toBeGreaterThan(9)
-    expect(tierGap('medium')).toBeGreaterThan(5)
-    expect(tierGap('hard')).toBeGreaterThan(1)
+    expect(minGap(both)).toBeGreaterThan(9)
   })
 
-  it('warns about small tiers, and about each repeat it had to allow', () => {
+  it('warns about a pool too small for a month without repeats, and stays quiet otherwise', () => {
     const warnings: string[] = []
-    // Hard has 3 questions: it borrows from medium, whose window is 1 day, so a resting medium question returns.
-    extendSchedule(emptySchedule(), bank({ easy: 200, medium: 12, hard: 3 }), {
+    extendSchedule(emptySchedule(), bank({ easy: 20 }), {
       ...opts,
-      days: 10,
+      days: 3,
       warn: (m) => warnings.push(m),
     })
-    expect(warnings).toContainEqual(expect.stringMatching(/^medium: 12 eligible questions/))
-    expect(warnings).toContainEqual(expect.stringMatching(/^hard: 3 eligible questions/))
-    expect(warnings.some((m) => /^easy:/.test(m))).toBe(false)
-    expect(warnings).toContainEqual(expect.stringMatching(/repeats after \d+ days/))
+    expect(warnings).toEqual([
+      expect.stringMatching(/^20 eligible questions, so a question can return after 1 days/),
+    ])
+    const quiet: string[] = []
+    extendSchedule(emptySchedule(), bank({ easy: 600 }), {
+      ...opts,
+      days: 3,
+      warn: (m) => quiet.push(m),
+    })
+    expect(quiet).toEqual([])
   })
 
-  it('the committed seed: a full month without a repeat on easy', () => {
-    const f = extendSchedule(emptySchedule(), seedQuestions, { ...opts, days: 30 })
-    const easy = Object.values(f.entries).flatMap((e) => e.easy.map((r) => r.id))
-    expect(new Set(easy).size).toBe(easy.length)
+  it('the committed seed: no question twice in 50 days, across all three rounds', () => {
+    const f = extendSchedule(emptySchedule(), seedQuestions, { ...opts, days: 50 })
+    const all = Object.values(f.entries).flatMap((e) =>
+      [...e.easy, ...e.medium, ...e.hard].map((r) => r.id),
+    )
+    expect(new Set(all).size).toBe(all.length)
   })
 })
 

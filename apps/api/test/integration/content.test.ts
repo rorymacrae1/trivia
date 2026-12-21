@@ -604,30 +604,23 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       }
     })
 
-    it('refuses to pin a question of a different difficulty', async () => {
-      const mismatched = entry(qs)
-      mismatched.easy = refs([...of(qs, 'medium').slice(0, 1), ...easy.slice(1)])
-      await expect(
-        run({ questions: qs, schedule: scheduleOf({ [FUTURE]: mismatched }) }),
-      ).rejects.toThrow(/fixture-medium-1 is medium, a easy challenge pins only easy questions/)
-      expect(await count('daily_challenge')).toBe(0)
-    })
-
-    it('rejects, in the database, pinning a question of a different difficulty', async () => {
-      await run({ questions: qs, schedule: scheduleOf({}) })
-      await client.query('begin')
-      try {
-        await client.query(
-          "insert into daily_challenge (daily_date, difficulty) values ('2027-01-01', 'easy')",
-        )
-        await expect(
-          client.query(
-            "insert into daily_challenge_question (daily_date, difficulty, position, question_id, content_version) values ('2027-01-01', 'easy', 0, 'fixture-hard-1', 1)",
-          ),
-        ).rejects.toThrow(/difficulty must match the challenge/)
-      } finally {
-        await client.query('rollback')
+    it('pins any verified question to any difficulty: the difficulty is the clock (ADR-0018)', async () => {
+      // A Hard round of questions labelled easy and medium, and an Easy round of hard ones.
+      const mixed = {
+        ...entry(qs),
+        easy: refs(of(qs, 'hard')),
+        medium: refs(of(qs, 'easy')),
+        hard: refs(of(qs, 'medium')),
       }
+      const summary = await run({ questions: qs, schedule: scheduleOf({ [FUTURE]: mixed }) })
+      expect(summary.schedule.challengesInserted).toBe(3)
+      const pinned = await client.query(
+        'select question_id from daily_challenge_question where daily_date = $1 and difficulty = $2 order by position',
+        [FUTURE, 'easy'],
+      )
+      expect(pinned.rows.map((r: { question_id: string }) => r.question_id)).toEqual(
+        of(qs, 'hard').map((q) => q.id),
+      )
     })
 
     it('rejects adding a question to a published day, and a day with fewer than six', async () => {

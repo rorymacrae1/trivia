@@ -12,17 +12,16 @@ export interface UnlimitedCandidate {
   difficulty: Difficulty
 }
 
-/** Candidates matching the filter. Eligibility by approval status is the caller's (it differs per data source). */
+/**
+ * Candidates in the chosen categories. The difficulty only sets the clock (ADR-0018), so it does not narrow the
+ * pool. Eligibility by approval status is the caller's (it differs per data source).
+ */
 export function unlimitedPool<T extends UnlimitedCandidate>(
   candidates: readonly T[],
   filter: UnlimitedFilter,
 ): T[] {
   const categories = new Set(filter.categories)
-  return candidates.filter(
-    (q) =>
-      categories.has(q.categoryId) &&
-      (filter.difficulty === 'mixed' || q.difficulty === filter.difficulty),
-  )
+  return candidates.filter((q) => categories.has(q.categoryId))
 }
 
 /** Up to `count` random picks, preferring ids outside `exclude` and topping up from it when the pool is small. */
