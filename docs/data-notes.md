@@ -21,6 +21,14 @@ Added to reach 6 questions per difficulty: `geo-largest-countries-by-area`, `geo
 
 The pinned Daily snapshot in `src/test/progress.test.ts` was regenerated because the bank changed. No Daily has shipped, so no published date moved.
 
+## Retired as too niche (2026-12-22)
+
+198 questions are `retired` in the bank: they stay so that past Dailies and history still resolve, but no new Daily or Unlimited round draws them. Set `approvalStatus` back to `draft` to bring one back.
+
+- **Test:** could a typical UK player name two or three answers they know, or reason them out? If it is only a guess, it is not fun, whatever the clock.
+- **Retired:** Eurovision semi-finals and old finals, US TV ratings before 1975, EU regions and household or business survey shares, specialist trade and health tables, foreign box office and book polls, surnames and national heroes of smaller countries, and buildings, towns and lakes few people could name.
+- **Kept:** country questions that size, climate or reputation help with, such as the EU countries that spend most on beer or produce the most apples.
+
 ## Uncertain items
 | Question | Concern |
 |---|---|

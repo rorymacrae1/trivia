@@ -40,7 +40,7 @@ await owner.end()
 const content = loadCommittedContent()
 const { pool, db } = createDatabase({ url: databaseUrl, poolMax: 1 })
 await importContent(db, {
-  ...promoteDrafts(content, FIRST_DAY, 'e2e'),
+  ...promoteDrafts(content, FIRST_DAY, 'e2e', FIRST_DAY),
   today: FIRST_DAY,
   gitSha: null,
 })

@@ -31,7 +31,17 @@ export function currentPins(content: Content) {
   )
 }
 
-export function promoteDrafts(content: Content, on: string, by: string) {
+/** Drafts become verified. A retired question stays retired, unless a day from `today` on still pins it. */
+export function promoteDrafts(content: Content, on: string, by: string, today: string) {
+  const pinned = new Set(
+    Object.entries(content.schedule.entries)
+      .filter(([date]) => date >= today)
+      .flatMap(([, e]) => [...e.easy, ...e.medium, ...e.hard].map((r) => r.id)),
+  )
+  const statusOf = (q: Content['questions'][number]) =>
+    q.verification.approvalStatus === 'retired' && !pinned.has(q.id)
+      ? ('retired' as const)
+      : ('verified' as const)
   return {
     questions: content.questions.map((q) => ({
       ...q,
@@ -41,7 +51,7 @@ export function promoteDrafts(content: Content, on: string, by: string) {
           : [{ title: by, url: 'https://example.org', sourceRetrievedOn: on }],
       verification: {
         ...q.verification,
-        approvalStatus: 'verified' as const,
+        approvalStatus: statusOf(q),
         lastVerifiedOn: on,
         verifiedBy: by,
       },
