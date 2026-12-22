@@ -61,6 +61,25 @@ export interface LeagueEntry {
 
 export type RankedLeagueEntry<T extends LeagueEntry> = T & { rank: number; outcome: LeagueOutcome }
 
+/** Points, then the best single day, then who finished their last round first, then id: never a shared place. */
+const byStanding = (a: LeagueEntry, b: LeagueEntry): number => {
+  const at = (e: LeagueEntry) => e.lastFinishedAt ?? Number.MAX_SAFE_INTEGER
+  return (
+    b.points - a.points ||
+    b.bestDay - a.bestDay ||
+    at(a) - at(b) ||
+    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  )
+}
+
+/**
+ * One difficulty's board within a league (ADR-0019 §7): the same order as the league, over that difficulty's
+ * points. For looking at only: it moves nobody.
+ */
+export function rankBoard<T extends LeagueEntry>(entries: readonly T[]): (T & { rank: number })[] {
+  return [...entries].sort(byStanding).map((entry, i) => ({ ...entry, rank: i + 1 }))
+}
+
 /**
  * Orders a league: points, then the best single day, then who finished their last round first, then id, so a
  * place is never shared and never changes between reads. Nobody is promoted on 0 points. A `held` player keeps the
@@ -74,26 +93,17 @@ export function rankLeague<T extends LeagueEntry>(
   const moving = entries.filter((e) => !held.has(e.id)).length
   const { promoted, relegated } = leagueZones(entries.length, tier)
   let place = 0
-  const at = (e: LeagueEntry) => e.lastFinishedAt ?? Number.MAX_SAFE_INTEGER
-  return [...entries]
-    .sort(
-      (a, b) =>
-        b.points - a.points ||
-        b.bestDay - a.bestDay ||
-        at(a) - at(b) ||
-        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-    )
-    .map((entry, i) => {
-      if (held.has(entry.id)) return { ...entry, rank: i + 1, outcome: 'stayed' }
-      const p = place++
-      const outcome: LeagueOutcome =
-        p < promoted && entry.points > 0
-          ? 'promoted'
-          : p >= moving - relegated
-            ? 'relegated'
-            : 'stayed'
-      return { ...entry, rank: i + 1, outcome }
-    })
+  return [...entries].sort(byStanding).map((entry, i) => {
+    if (held.has(entry.id)) return { ...entry, rank: i + 1, outcome: 'stayed' }
+    const p = place++
+    const outcome: LeagueOutcome =
+      p < promoted && entry.points > 0
+        ? 'promoted'
+        : p >= moving - relegated
+          ? 'relegated'
+          : 'stayed'
+    return { ...entry, rank: i + 1, outcome }
+  })
 }
 
 /** The tier after a week. Stops at both ends. */

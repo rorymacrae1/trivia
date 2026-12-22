@@ -9,6 +9,7 @@ import {
   leagueWeekLastDate,
   leagueWeekOf,
   nextLeagueTier,
+  rankBoard,
   rankLeague,
   type LeagueOutcome,
   type LeagueTier,
@@ -40,6 +41,28 @@ const outcomeOf = (value: string) => value as LeagueOutcome
 const reviewOf = (status: string | null): Partial<Pick<LastLeagueWeek, 'review'>> =>
   status === 'held' || status === 'upheld' ? { review: status } : {}
 
+type Level = 'easy' | 'medium' | 'hard'
+const LEVEL_SCORE = {
+  easy: dailyProgress.easyScore,
+  medium: dailyProgress.mediumScore,
+  hard: dailyProgress.hardScore,
+} as const
+
+/** One difficulty's sums over the week's Dailies. A day counts for it only when that difficulty was played. */
+const levelColumns = <L extends Level>(level: L) => {
+  const score = LEVEL_SCORE[level]
+  return {
+    [`${level}Points`]: sql<number>`coalesce(sum(${score}), 0)::int`,
+    [`${level}BestDay`]: sql<number>`coalesce(max(${score}), 0)::int`,
+    [`${level}Days`]: sql<number>`count(${score})::int`,
+    // The row is updated when any difficulty is, so this is the last time a day with this one changed.
+    [`${level}Last`]: sql<
+      number | null
+    >`(extract(epoch from max(${dailyProgress.updatedAt}) filter (where ${score} is not null)) * 1000)::float8`,
+  } as Record<`${L}Points` | `${L}BestDay` | `${L}Days`, ReturnType<typeof sql<number>>> &
+    Record<`${L}Last`, ReturnType<typeof sql<number | null>>>
+}
+
 /** The league's members, scored from their Dailies of the week since they joined. */
 async function entriesOf(db: Reader, groupId: string, week: string) {
   return db
@@ -53,6 +76,9 @@ async function entriesOf(db: Reader, groupId: string, week: string) {
       lastFinishedAt: sql<
         number | null
       >`(extract(epoch from max(${dailyProgress.updatedAt})) * 1000)::float8`,
+      ...levelColumns('easy'),
+      ...levelColumns('medium'),
+      ...levelColumns('hard'),
     })
     .from(leagueMember)
     .innerJoin(leaguePlayer, eq(leaguePlayer.playerId, leagueMember.playerId))
@@ -66,6 +92,29 @@ async function entriesOf(db: Reader, groupId: string, week: string) {
     )
     .where(eq(leagueMember.groupId, groupId))
     .groupBy(leagueMember.playerId, playerProfile.username, playerProfile.avatarId)
+}
+
+type Row = Awaited<ReturnType<typeof entriesOf>>[number]
+
+/** The same players ranked by one difficulty's points (ADR-0019 §7). Nobody moves because of these. */
+function boardOf(rows: readonly Row[], level: Level, you: string) {
+  const entries = rows.map((r) => ({
+    id: r.id,
+    username: r.username,
+    avatarId: r.avatarId,
+    points: r[`${level}Points`],
+    bestDay: r[`${level}BestDay`],
+    daysPlayed: r[`${level}Days`],
+    lastFinishedAt: r[`${level}Last`],
+  }))
+  return rankBoard(entries).map(({ id, rank, username, avatarId, points, daysPlayed }) => ({
+    rank,
+    username,
+    avatarId,
+    points,
+    daysPlayed,
+    you: id === you,
+  }))
 }
 
 /**
@@ -347,11 +396,17 @@ export function createLeagues({ database, clock, identity, enabled }: LeaguesDep
       }
     }
     const tier = tierOf(mine.groupTier)
-    const ranked = rankLeague(await entriesOf(db(), mine.groupId, weekStart), tier)
+    const rows = await entriesOf(db(), mine.groupId, weekStart)
+    const ranked = rankLeague(rows, tier)
     return {
       status: 'active',
       tier,
       week,
+      boards: {
+        easy: boardOf(rows, 'easy', me.playerId),
+        medium: boardOf(rows, 'medium', me.playerId),
+        hard: boardOf(rows, 'hard', me.playerId),
+      },
       standings: ranked.map(({ id, rank, username, avatarId, points, daysPlayed, outcome }) => ({
         rank,
         username,

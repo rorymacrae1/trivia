@@ -132,6 +132,18 @@ test('a guest signs in, keeps their round, joins a league and moves up on Monday
   await expect(you).toContainText('going up')
   await axe(page)
 
+  // Each difficulty is the same players on its own points; only Overall says who moves (ADR-0019 §7).
+  await page.getByRole('radio', { name: 'Easy' }).check({ force: true })
+  await expect(page.getByRole('table')).toHaveAccessibleName(/highest Easy points first/)
+  await expect(you).toContainText('53')
+  await expect(page.locator('tr[aria-current="true"]')).not.toContainText('going up')
+  await axe(page)
+  await page.getByRole('radio', { name: 'Medium' }).check({ force: true })
+  await expect(page.getByText("You haven't played Medium this week.")).toBeVisible()
+  await expect(you).toContainText('0 days played')
+  await page.getByRole('radio', { name: 'Overall' }).check({ force: true })
+  await expect(you).toContainText('going up')
+
   await page.goto('/stats')
   await expect(page.getByText('Stats are kept with your account.')).toBeVisible()
   await expect(page.getByRole('button', { name: `Account: ${name}` })).toBeVisible()

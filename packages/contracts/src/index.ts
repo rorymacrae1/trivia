@@ -646,6 +646,18 @@ export const LeagueStanding = z.object({
 })
 export type LeagueStanding = z.infer<typeof LeagueStanding>
 
+/** One place on a difficulty's board: a standing without `outcome`, because only Overall moves anyone. */
+export const LeagueBoardStanding = LeagueStanding.omit({ outcome: true })
+export type LeagueBoardStanding = z.infer<typeof LeagueBoardStanding>
+
+/** The league ranked by one difficulty's Daily points (ADR-0019 §7). Same players, same week. */
+export const LeagueBoards = z.object({
+  easy: z.array(LeagueBoardStanding),
+  medium: z.array(LeagueBoardStanding),
+  hard: z.array(LeagueBoardStanding),
+})
+export type LeagueBoards = z.infer<typeof LeagueBoards>
+
 /** How the player's previous week ended, once it is settled. `tier` is the league they played in. */
 export const LastLeagueWeek = z.object({
   tier: LeagueTier,
@@ -677,7 +689,10 @@ export const LeagueView = z
       status: z.literal('active'),
       tier: LeagueTier,
       week: LeagueWeek,
+      /** Overall: every difficulty's points, and the only order that moves anyone up or down. */
       standings: z.array(LeagueStanding),
+      /** Each difficulty on its own. Absent from a server older than ADR-0019 §7. */
+      boards: LeagueBoards.optional(),
       lastWeek: LastLeagueWeek.nullable(),
     }),
   ])
