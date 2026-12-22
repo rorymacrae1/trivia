@@ -598,7 +598,8 @@ export type EmailVerifyResponse = z.infer<typeof EmailVerifyResponse>
 /**
  * How the callback reports back, as `?signin=` on the return page. `linked`: this guest, or a new player, is now
  * registered. `existing`: signed in to a player that already had this login. `added`: the login now also opens the
- * signed-in player. `taken`: it already opens another player, so nothing changed. `cancelled`: the player said no.
+ * signed-in player. `taken`: it already opens another player, so nothing changed. `already`: this player already has
+ * a login of that kind (one per provider), so nothing changed. `cancelled`: the player said no.
  * `busy`: too many sign-ins from this network just now (rate limit).
  */
 export const SignInResult = z.enum([
@@ -606,6 +607,7 @@ export const SignInResult = z.enum([
   'existing',
   'added',
   'taken',
+  'already',
   'cancelled',
   'busy',
   'failed',

@@ -43,9 +43,9 @@ ADR-0009 planned a magic link. A code replaces it:
 | Phishing                 | Weak                                                                                           | Weak                                   |
 
 - The code works once, for 10 minutes, only in the browser that asked (a random token in `__Host-t10_email`), with 5 tries.
-- Limits: 5 codes an hour and 10 a day per address, counted in the database so they hold across instances; `RATE_LIMIT_SIGN_IN_PER_HOUR` per IP for sending, and again for checking. At worst someone guesses at one address with odds of about 1 in 20,000 a day. Someone can also use up an address's codes for a while; other ways in still work.
+- Limits: 5 codes an hour and 10 a day per address, counted in the database so they hold across instances; `RATE_LIMIT_SIGN_IN_PER_HOUR` per IP for sending, and again for checking. At worst someone guesses at one address with odds of about 1 in 20,000 a day. Someone can also use up an address's codes for a while; other ways in still work. The caps are also the bound on guessing, so they are not loosened to prevent that. Counting per address _and_ requester would need the requester stored (a hash of the IP, with a migration); not done, and worth it only if this is seen in practice.
 - The answer never says whether an address has an account.
-- **The address is stored**, in lower case, as the account's subject: it is the login. It is in the player's export and goes with deletion. `email_code` holds addresses for about a day (`retention.email_codes`, hourly) and only hashes of codes.
+- **The address is stored**, in lower case, as the account's subject: it is the login. It is in the player's export and goes with deletion. Only trimmed and lower-cased: `name+tag@gmail.com` and `name@gmail.com` are two accounts, and a mailbox under two spellings (`googlemail.com`) is too. `email_code` holds addresses for about a day (`retention.email_codes`, hourly) and only hashes of codes.
 - **Vendor: Brevo**, over plain `fetch`, no new dependency. It states that data is hosted in the EU, which ADR-0009 §7 requires; Resend can send from Ireland but keeps account data in the US. Free for 300 emails a day. Only `platform/email.ts` knows the vendor.
 - It needs a domain we own, verified in Brevo. A `vercel.app` address can't be used.
 

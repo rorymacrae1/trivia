@@ -68,14 +68,17 @@ export interface Identity {
   signIn(request: FastifyRequest, reply: FastifyReply, login: Login): Promise<'linked' | 'existing'>
   /**
    * Adds a proved login to the signed-in player, who must still be `playerId` (ADR-0022 §4). `taken`: it already
-   * opens another player, and nothing changes. The session stays.
+   * opens another player. `already`: this player has a login of that provider (one each). Either way nothing
+   * changes. The session stays.
    */
   addLogin(
     request: FastifyRequest,
     reply: FastifyReply,
     playerId: string,
     login: Login,
-  ): Promise<'added' | 'taken'>
+  ): Promise<'added' | 'taken' | 'already'>
+  /** Whether the player already has a login of this provider. Asked before a code is spent on adding one. */
+  hasLogin(playerId: string, provider: Login['provider']): Promise<boolean>
   /** The current session's player, if registered. Adding a login needs one. */
   registeredPlayer(request: FastifyRequest, reply: FastifyReply): Promise<string | null>
   /** Every player-owned row, from one snapshot. */
@@ -299,7 +302,7 @@ export function createIdentity({
     reply: FastifyReply,
     playerId: string,
     login: Login,
-  ): Promise<'added' | 'taken'> {
+  ): Promise<'added' | 'taken' | 'already'> {
     // The browser may have signed out, or in as someone else, while the player was away at the provider.
     if ((await registeredPlayer(request, reply)) !== playerId)
       throw new Error('the player adding a login is no longer signed in')
@@ -319,8 +322,18 @@ export function createIdentity({
       .select({ playerId: account.playerId })
       .from(account)
       .where(and(eq(account.provider, login.provider), eq(account.providerSubject, login.subject)))
-    if (!owner) throw new Error(`the player already has another ${login.provider} login`)
+    // No owner: the insert was stopped by the one-login-per-provider key, so this player has one already.
+    if (!owner) return 'already'
     return owner.playerId === playerId ? 'added' : 'taken'
+  }
+
+  async function hasLogin(playerId: string, provider: Login['provider']): Promise<boolean> {
+    const [row] = await db()
+      .select({ provider: account.provider })
+      .from(account)
+      .where(and(eq(account.playerId, playerId), eq(account.provider, provider)))
+      .limit(1)
+    return row !== undefined
   }
 
   async function ensurePlayer(
@@ -474,6 +487,7 @@ export function createIdentity({
     updateProfile,
     signIn,
     addLogin,
+    hasLogin,
     registeredPlayer,
     exportData,
     deletePlayer,

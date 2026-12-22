@@ -253,6 +253,9 @@ export function signInRoutes({
         await verifyLimit(request)
         const { code, link, returnTo } = request.body
         const linkTo = await linkTarget(request, reply, link)
+        // One login of each kind: say so now, before the code is spent on something that can't happen.
+        if (linkTo !== undefined && (await identity.hasLogin(linkTo, 'email')))
+          return { location: `${returnPath(returnTo)}?signin=already` }
         const subject = await email.verify(readCookie(request.headers.cookie, EMAIL_COOKIE), code)
         putCookie(reply, EMAIL_COOKIE, '', 0)
         const result = await complete(request, reply, { provider: 'email', subject }, linkTo)

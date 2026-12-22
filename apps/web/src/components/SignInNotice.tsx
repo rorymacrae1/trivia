@@ -9,6 +9,8 @@ const TEXT: Record<SignInResult, string> = {
   added: 'Added. You can use it to sign in to this account from now on.',
   taken:
     'That sign-in already belongs to another account, so it was not added. Nothing has changed.',
+  already:
+    'This account already has a sign-in of that kind, so nothing was added. Nothing has changed.',
   cancelled: 'Sign-in was cancelled. Nothing has changed.',
   busy: 'Lots of people are signing in from your network right now. Try again in a little while.',
   failed: "Sign-in didn't work. Try again.",

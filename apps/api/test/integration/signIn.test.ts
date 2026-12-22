@@ -429,6 +429,18 @@ describe.skipIf(templateUrl === null)('more ways to sign in (ADR-0022, as t10_ap
       expect(await b.me()).toEqual(before)
     })
 
+    it('a second email is refused with a result, and its code is not spent', async () => {
+      const b = browser(await make())
+      await b.email(ADA)
+      const before = await b.me()
+      await b.ask('grace@example.com')
+      const code = lastCode()
+      expect(await b.enter(code, true).then((r) => r.json().location)).toBe('/daily?signin=already')
+      expect(await b.me()).toEqual(before)
+      // Only the first sign-in's code was spent.
+      expect(await count(`email_code where used_at is not null`)).toBe(1)
+    })
+
     it('needs a signed-in player, and the same one at the end', async () => {
       const app = await make()
       const b = browser(app)
@@ -458,7 +470,7 @@ describe.skipIf(templateUrl === null)('more ways to sign in (ADR-0022, as t10_ap
     it('a second Google account is refused, not swapped in', async () => {
       const b = browser(await make())
       await b.provider('google', 'google-1')
-      expect((await b.provider('google', 'google-2', true)).location).toBe('/stats?signin=failed')
+      expect((await b.provider('google', 'google-2', true)).location).toBe('/stats?signin=already')
       expect((await b.me()).logins).toEqual(['google'])
     })
   })
