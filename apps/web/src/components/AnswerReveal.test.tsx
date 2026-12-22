@@ -107,4 +107,34 @@ describe('AnswerReveal', () => {
     await user.dblClick(button)
     expect(onComplete).toHaveBeenCalledTimes(1)
   })
+
+  const shared = (canonical: string, over: Partial<AnswerRecord> = {}): AnswerRecord => ({
+    ...record(1, 'the lion king'),
+    result: {
+      kind: 'ranked',
+      rank: 1,
+      entry: { rank: 1, canonical, aliases: [] },
+      via: 'shared',
+    },
+    ...over,
+  })
+
+  it('says which answer a shared title counted as, and how to pick the other', () => {
+    render(<AnswerReveal record={shared('The Lion King (2019)')} onComplete={vi.fn()} />)
+    expect(
+      screen.getByText('Counted as The Lion King (2019). Add the year to pick the other.'),
+    ).toBeInTheDocument()
+  })
+
+  it('does not ask for a year when the versions differ by something else', () => {
+    render(<AnswerReveal record={shared('Play School (UK)')} onComplete={vi.fn()} />)
+    expect(
+      screen.getByText('Counted as Play School (UK). Be more specific to pick the other.'),
+    ).toBeInTheDocument()
+  })
+
+  it('shows no such note for an ordinary answer', () => {
+    render(<AnswerReveal record={record(2)} onComplete={vi.fn()} />)
+    expect(screen.queryByText(/Counted as/)).not.toBeInTheDocument()
+  })
 })

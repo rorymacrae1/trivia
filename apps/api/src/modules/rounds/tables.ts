@@ -180,7 +180,10 @@ export const roundAnswer = pgTable(
       'round_answer_result_kind_check',
       sql`${t.resultKind} is null or ${t.resultKind} in ('ranked','extra','none','ambiguous','skipped','unanswered')`,
     ),
-    check('round_answer_via_check', sql`${t.via} is null or ${t.via} in ('exact','alias','fuzzy')`),
+    check(
+      'round_answer_via_check',
+      sql`${t.via} is null or ${t.via} in ('exact','alias','fuzzy','shared')`,
+    ),
     check('round_answer_skips_check', sql`${t.skips} >= 0`),
     check('round_answer_points_check', sql`${t.points} between 0 and 10`),
     check('round_answer_input_length_check', sql`length(${t.input}) <= 200`),

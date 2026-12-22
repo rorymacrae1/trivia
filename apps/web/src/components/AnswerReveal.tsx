@@ -3,6 +3,7 @@ import type { AnswerRecord } from '@t10/domain'
 import { RankBadge } from './RankBadge'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { sharedTitleNote } from '../lib/feedback'
 import styles from './AnswerReveal.module.css'
 
 export type AnswerRevealPhase = 'submitted' | 'scanning' | 'landing' | 'locked'
@@ -87,6 +88,7 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
     setPhase('locked')
   }
 
+  const sharedNote = sharedTitleNote(result)
   const landed = phase === 'landing' || phase === 'locked'
 
   return (
@@ -125,6 +127,7 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
           <p className={styles.lockPoints}>
             {record.points} {record.points === 1 ? 'point' : 'points'}
           </p>
+          {sharedNote ? <p className={styles.lockNote}>{sharedNote}</p> : null}
           {lostPoints !== undefined ? (
             <p className={styles.lockNote}>
               {lostPoints > 0

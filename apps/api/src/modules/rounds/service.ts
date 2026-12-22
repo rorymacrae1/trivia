@@ -201,6 +201,7 @@ function feedbackOf(slot: {
   status: string
   resultKind: string | null
   matchedRank: number | null
+  via: string | null
   points: number
   matched: string | null
 }): Feedback | null {
@@ -210,7 +211,13 @@ function feedbackOf(slot: {
       // The player's own matched answer only (ADR-0005, ADR-0010 §8).
       if (slot.matchedRank === null || slot.matched === null)
         throw new Error('ranked answer without a matched rank')
-      return { kind: 'ranked', rank: slot.matchedRank, matched: slot.matched, points: slot.points }
+      return {
+        kind: 'ranked',
+        rank: slot.matchedRank,
+        matched: slot.matched,
+        points: slot.points,
+        ...(slot.via === 'shared' && { shared: true }),
+      }
     case 'extra':
       if (slot.matchedRank === null) throw new Error('extra answer without a matched rank')
       return { kind: 'extra', rank: slot.matchedRank, points: 0 }
@@ -264,6 +271,7 @@ function revealOf(q: Question, position: number, slot: AnswerRow | undefined): R
         status: slot.status,
         resultKind: slot.resultKind,
         matchedRank: slot.matchedRank,
+        via: slot.via,
         points: slot.points,
         matched,
       }),
@@ -311,6 +319,7 @@ async function readView(
       skips: roundAnswer.skips,
       resultKind: roundAnswer.resultKind,
       matchedRank: roundAnswer.matchedRank,
+      via: roundAnswer.via,
       points: roundAnswer.points,
       matched: questionAnswer.canonical,
     })

@@ -115,6 +115,8 @@ export const Feedback = z.discriminatedUnion('kind', [
     rank: z.number().int().min(1).max(10),
     matched: z.string(),
     points: z.number().int().min(1).max(10),
+    /** The typed title fits several answers, and `matched` is the lowest-scoring one (ADR-0025). */
+    shared: z.literal(true).optional(),
   }),
   z.object({ kind: z.literal('extra'), rank: z.number().int().min(11), points: z.literal(0) }),
   z.object({ kind: z.enum(['none', 'ambiguous']), points: z.literal(0) }),

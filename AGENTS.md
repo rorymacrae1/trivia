@@ -62,6 +62,7 @@ New or changed tests must pass 5 runs in a row (`npx playwright test --repeat-ea
 - API player-owned tables (anything referencing `player`, directly or via another owned table) cascade from `player` and are registered in `apps/api/src/playerData.ts` (export + delete, ADR-0009 §7). Fitness tests fail otherwise.
 - Timer: derive remaining time from `endsAt`. Never decrement a counter.
 - Every localStorage key is namespaced `t10:v<N>:`, wrapped `{ v, data }`, Zod-validated, with a migration when the shape changes.
+- Answers that share a title are written `Title (year)` or `Title (what differs)`, with the plain title as nobody's alias; the matcher then counts the lowest-scoring one (ADR-0025). Content-lint `shared-title` enforces it.
 - Question `id`s are immutable and never reused. `daily-schedule.json` is append-only; never edit past dates.
 - New runtime dependency or change to a one-way-door decision (schema, matching, daily selection, storage format) → write an ADR in `docs/adr/NNNN-title.md`.
 

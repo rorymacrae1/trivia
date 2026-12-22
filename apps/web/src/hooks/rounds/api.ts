@@ -89,7 +89,7 @@ function resultOf(slot: RoundView['slots'][number], input: string): AnswerResult
         kind: 'ranked',
         rank: f.rank,
         entry: { rank: f.rank, canonical: f.matched, aliases: [] },
-        via: 'exact',
+        via: f.shared ? 'shared' : 'exact',
       }
     case 'extra':
       // The server keeps the reserve answer's name back until the end; the player's own words stand in.

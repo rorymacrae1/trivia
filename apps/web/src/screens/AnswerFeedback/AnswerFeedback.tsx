@@ -16,7 +16,11 @@ export function feedbackText(f: FeedbackVM): Text {
 function baseText(f: FeedbackVM): Text {
   switch (f.kind) {
     case 'hit':
-      return { chip: `#${f.rank} · +${f.rank}`, detail: `Matched: ${f.canonical}`, tone: 'gold' }
+      return {
+        chip: `#${f.rank} · +${f.rank}`,
+        detail: f.note ?? `Matched: ${f.canonical}`,
+        tone: 'gold',
+      }
     case 'outside':
       return {
         chip: 'Just outside · 0',

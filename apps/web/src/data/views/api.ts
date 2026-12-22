@@ -72,7 +72,8 @@ function answerResultOf(q: RoundResultQuestion): AnswerResult {
         canonical: a?.canonical ?? feedback.matched,
         aliases: [],
       }
-      return { kind: 'ranked', rank: feedback.rank, entry, via: 'exact' }
+      const via = feedback.shared ? 'shared' : 'exact'
+      return { kind: 'ranked', rank: feedback.rank, entry, via }
     }
     case 'extra': {
       const a = q.extraAnswers.find((x) => x.rank === feedback.rank)
