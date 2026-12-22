@@ -9,7 +9,7 @@ import {
 } from '@t10/domain'
 import { categories } from '../categories'
 import type { ProgressRepository, QuestionRepository, UnlimitedFilter } from '../repositories/types'
-import type { HistoryRow, PlayerViews, RoundReveal } from './types'
+import type { AccountView, HistoryRow, PlayerViews, RoundReveal } from './types'
 
 export function historyRowOf({ result, dateKey, hasResultsPage }: HistoryEntry): HistoryRow {
   return {
@@ -100,6 +100,31 @@ export class LocalViews implements PlayerViews {
     const done = result.dateKey ? await this.progress.getDaily(result.dateKey) : {}
     return { result, questions, nextDaily: DIFFICULTIES.find((d) => !done[d]) ?? null }
   }
+
+  /** ADR-0019: accounts and leagues need the server. */
+  async features() {
+    return { leagues: false, signIn: [] }
+  }
+
+  async account(): Promise<AccountView> {
+    return { kind: 'none', name: null }
+  }
+
+  async startSignIn(): Promise<string> {
+    throw new Error('Signing in needs the API')
+  }
+
+  async signOut() {}
+
+  async league() {
+    return { status: 'off' as const }
+  }
+
+  async joinLeague() {
+    return { status: 'off' as const }
+  }
+
+  async leaveLeague() {}
 
   resetProgress() {
     return this.progress.resetProgress()

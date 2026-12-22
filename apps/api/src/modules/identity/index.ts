@@ -1,9 +1,11 @@
 import { ownedBy, type PlayerOwnedTable } from '../../platform/playerData'
-import { player, playerProfile, playerSession } from './tables'
+import { account, player, playerProfile, playerSession } from './tables'
 
 export { createIdentity, SESSION_COOKIE, type Identity, type SessionContext } from './service'
 export { identityRoutes } from './routes'
-export { player } from './tables'
+export { createGoogleSignIn, type GoogleSignIn } from './google'
+export { signInRoutes } from './signInRoutes'
+export { player, playerProfile } from './tables'
 export {
   deleteExpiredSessions,
   deleteInactiveGuests,
@@ -16,4 +18,5 @@ export const identityPlayerData: PlayerOwnedTable[] = [
   ownedBy(player, player.id),
   ownedBy(playerProfile, playerProfile.playerId),
   ownedBy(playerSession, playerSession.playerId, { omit: ['token_hash'] }),
+  ownedBy(account, account.playerId),
 ]

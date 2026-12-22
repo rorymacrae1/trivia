@@ -21,13 +21,16 @@ import { createKeyedLimit, createLimit, registerRateLimit } from './platform/rat
 import { startTicker } from './platform/ticker'
 import { contentRoutes, createQuestionLoader } from './modules/content'
 import {
+  createGoogleSignIn,
   createIdentity,
   deleteExpiredSessions,
   deleteInactiveGuests,
   identityRoutes,
+  signInRoutes,
   type Identity,
   type RetentionPolicy,
 } from './modules/identity'
+import { createLeagues, leagueRoutes, placeAfterRound, settleLeagues } from './modules/leagues'
 import { createJobs, purgeFailedJobs, type Jobs } from './modules/jobs'
 import {
   createProgress,
@@ -61,6 +64,8 @@ export interface BuildAppOptions {
   clock?: Clock
   logStream?: LogStream
   logger?: boolean
+  /** Calls to Google's token endpoint; tests replace it. */
+  signInFetch?: typeof fetch
 }
 
 export const API_VERSION = '0.1.0'
@@ -167,6 +172,12 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         return { partitionsCreated: res.rows[0]?.created ?? 0 }
       },
       'progress.reconcile_buckets': (_j, { db, now }) => reconcileScoreBuckets(db, now),
+      'league.place': async (j, { db, now }) => {
+        const roundId = (j.payload as { roundId?: unknown }).roundId
+        if (typeof roundId !== 'string') throw new Error('league.place without a roundId')
+        return placeAfterRound(db, roundId, now)
+      },
+      'league.settle': (_j, { db, now }) => settleLeagues(db, now),
       'jobs.purge_failed': purgeFailedJobs,
     },
     periodic: [
@@ -175,6 +186,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       { name: 'round_action.partitions', every: 'week' },
       { name: 'progress.reconcile_buckets', every: 'day' },
       { name: 'jobs.purge_failed', every: 'day' },
+      ...(config.LEAGUES_ENABLED ? [{ name: 'league.settle', every: 'hour' } as const] : []),
     ],
   })
   app.decorate('jobs', jobs)
@@ -195,6 +207,15 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
           payload: { roundId: finished.roundId },
           dedupeKey: `round_finished:${finished.roundId}`,
         }),
+      // ADR-0019 §5: a place in this week's league, after the round has committed, so a league can't fail a round.
+      async (tx, finished) => {
+        if (!config.LEAGUES_ENABLED || finished.mode !== 'daily') return
+        await jobs.enqueue(tx, {
+          kind: 'league.place',
+          payload: { roundId: finished.roundId },
+          dedupeKey: `league.place:${finished.roundId}`,
+        })
+      },
     ],
     startLimit: createKeyedLimit(
       app,
@@ -226,6 +247,18 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     history,
     minCohort: config.DISTRIBUTION_MIN_COHORT,
   })
+  const leagues = createLeagues({ database, clock, identity, enabled: config.LEAGUES_ENABLED })
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PUBLIC_ORIGIN } = config
+  const google =
+    GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET && PUBLIC_ORIGIN
+      ? createGoogleSignIn({
+          clientId: GOOGLE_CLIENT_ID,
+          clientSecret: GOOGLE_CLIENT_SECRET,
+          publicOrigin: PUBLIC_ORIGIN,
+          clock,
+          ...(options.signInFetch && { fetch: options.signInFetch }),
+        })
+      : null
 
   // Stage 1 (ADR-0012 §6): sweeper and jobs run in this process. Instances coordinate through SKIP LOCKED.
   if (database) {
@@ -241,10 +274,25 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
 
   await app.register(healthRoutes)
   await app.register(identityRoutes(identity))
+  await app.register(
+    signInRoutes({
+      identity,
+      google,
+      leagues: config.LEAGUES_ENABLED,
+      limit: createLimit(
+        app,
+        'sign-in',
+        config.RATE_LIMIT_SIGN_IN_PER_HOUR,
+        3_600_000,
+        (r) => r.ip,
+      ),
+    }),
+  )
   await app.register(contentRoutes(database))
   await app.register(roundsRoutes(rounds))
   await app.register(roundHistoryRoutes(history))
   await app.register(progressRoutes(progress))
+  await app.register(leagueRoutes(leagues))
   if (clock instanceof ControllableClock) await app.register(testClockRoutes(clock))
 
   return app

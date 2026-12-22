@@ -39,7 +39,7 @@ export interface JobContext {
 /** Must be idempotent (at-least-once). The returned object, if any, is logged with the job's kind and id. */
 export type JobHandler = (job: ClaimedJob, ctx: JobContext) => Promise<object | void>
 
-export type Period = 'day' | 'week' | 'month'
+export type Period = 'hour' | 'day' | 'week' | 'month'
 
 export interface PeriodicTask {
   /** Schedule row name; also the job kind. */
@@ -93,6 +93,8 @@ const utcDate = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 /** UTC period key (ADR-0015 §4). Keys of one period kind order correctly as text. */
 export function periodKey(every: Period, ms: number): string {
   switch (every) {
+    case 'hour':
+      return new Date(ms).toISOString().slice(0, 13)
     case 'day':
       return utcDate(ms)
     case 'week': {

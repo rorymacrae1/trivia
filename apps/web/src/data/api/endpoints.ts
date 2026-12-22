@@ -1,16 +1,20 @@
 import {
   CategoriesResponse,
   DailyToday,
+  Features,
   HistoryPage,
   ImportResponse,
+  LeagueView,
   MeResponse,
   PercentileHistory,
   PlayerStats,
   RoundResults,
   RoundView,
   ScoreDistribution,
+  SignInStartResponse,
   type ImportRequest,
   type RoundActionRequest,
+  type SignInReturnTo,
   type StartRoundRequest,
 } from '@t10/contracts'
 import type { DistributionKey } from '@t10/domain'
@@ -71,6 +75,14 @@ export function createApi(client: ApiClient = new ApiClient()) {
         timeoutMs: IMPORT_TIMEOUT_MS,
       }),
     deleteMe: () => client.sendEmpty('DELETE', '/me'),
+    /** ADR-0019: what the server has switched on. */
+    features: () => client.get('/features', Features),
+    startSignIn: (returnTo: SignInReturnTo) =>
+      client.send('POST', '/auth/google/start', { returnTo }, SignInStartResponse),
+    signOut: () => client.sendEmpty('DELETE', '/session'),
+    league: () => client.get('/league', LeagueView),
+    joinLeague: () => client.send('POST', '/league/join', {}, LeagueView),
+    leaveLeague: () => client.sendEmpty('DELETE', '/league'),
   }
 }
 

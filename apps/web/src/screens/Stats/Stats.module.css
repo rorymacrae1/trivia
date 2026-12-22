@@ -187,6 +187,10 @@
     grid-row: 6;
   }
 
+  .account {
+    grid-column: 1 / -1;
+  }
+
   /* No rounds yet: in the tiles' columns, left-aligned with the title (EmptyState centres itself by default). */
   .page > .empty {
     grid-column: 1 / 8;

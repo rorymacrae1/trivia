@@ -1,0 +1,185 @@
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import type { LeagueStanding, LeagueView } from '@t10/contracts'
+import { AppContext, defaultServices } from '../../hooks/useApp'
+import { lastWeekText, League, ordinal, timeLeft } from './League'
+
+const NOW = Date.UTC(2026, 11, 23, 12)
+const week = {
+  firstDate: '2026-12-21',
+  lastDate: '2026-12-27',
+  endsAt: '2026-12-28T00:00:00.000Z',
+}
+const standing = (rank: number, over: Partial<LeagueStanding> = {}): LeagueStanding => ({
+  rank,
+  username: `Player${rank}`,
+  avatarId: 'default',
+  points: 100 - rank,
+  daysPlayed: 2,
+  you: false,
+  outcome: 'stayed',
+  ...over,
+})
+
+function open(league: LeagueView[], over: object = {}, path = '/league') {
+  const next = vi.fn(async () => (league.length > 1 ? league.shift() : league[0]))
+  const views = Object.assign(
+    Object.create(defaultServices.views) as typeof defaultServices.views,
+    { league: next, ...over },
+  )
+  render(
+    <AppContext.Provider value={{ ...defaultServices, views, clock: { now: () => NOW } }}>
+      <MemoryRouter initialEntries={[path]}>
+        <League />
+      </MemoryRouter>
+    </AppContext.Provider>,
+  )
+}
+
+beforeAll(() => {
+  // jsdom has no modal dialogs.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.open = false
+  }
+})
+afterEach(cleanup)
+
+describe('League', () => {
+  it('while placing, polls with a growing wait and then says when the place arrives', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const placing: LeagueView = {
+        status: 'waiting',
+        reason: 'placing',
+        tier: 'bronze',
+        week,
+        lastWeek: null,
+      }
+      open([placing])
+      const status = () => screen.getByRole('status').textContent ?? ''
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0)
+      })
+      expect(status()).toContain('This can take a moment')
+      // Waits of 4, 8, 16 and 32 seconds: 60 s in all.
+      for (const ms of [4_000, 8_000, 16_000, 32_000]) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(ms - 1)
+        })
+        expect(status()).toContain('This can take a moment')
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(1)
+        })
+      }
+      expect(status()).toContain('once last week')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('asks a guest to sign in', async () => {
+    open([{ status: 'sign-in' }])
+    expect(await screen.findByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
+  })
+
+  it('says how sign-in went, and ignores an unknown result', async () => {
+    open([{ status: 'sign-in' }], {}, '/league?signin=failed')
+    expect(await screen.findByText(/Sign-in didn't work/)).toBeInTheDocument()
+    cleanup()
+    open([{ status: 'sign-in' }], {}, '/league?signin=<b>')
+    await screen.findByRole('button', { name: 'Continue with Google' })
+    expect(screen.queryByText(/signed in/i)).toBeNull()
+  })
+
+  it('shows the name others will see before joining, then the league', async () => {
+    const joinLeague = vi.fn(async () => ({ status: 'off' }))
+    open(
+      [
+        { status: 'not-joined', username: 'BraveOtter42' },
+        { status: 'waiting', reason: 'play', tier: 'bronze', week, lastWeek: null },
+      ],
+      { joinLeague },
+    )
+    expect(await screen.findByText('BraveOtter42')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Join' }))
+    expect(joinLeague).toHaveBeenCalledOnce()
+    expect(await screen.findByRole('heading', { name: 'Bronze League' })).toBeInTheDocument()
+    expect(screen.getByText('4 days left')).toBeInTheDocument()
+  })
+
+  it('lists the league in order, says who is moving, and marks the player', async () => {
+    open([
+      {
+        status: 'active',
+        tier: 'silver',
+        week,
+        standings: [
+          standing(1, { outcome: 'promoted' }),
+          standing(2, { you: true, daysPlayed: 1 }),
+          standing(3, { outcome: 'relegated' }),
+        ],
+        lastWeek: { tier: 'bronze', rank: 3, points: 210, outcome: 'promoted' },
+      },
+    ])
+    const rows = (await screen.findAllByRole('row')).slice(1)
+    expect(rows).toHaveLength(3)
+    const [first, you, last] = rows as [HTMLElement, HTMLElement, HTMLElement]
+    expect(first).toHaveTextContent('going up')
+    expect(you).toHaveAttribute('aria-current', 'true')
+    expect(within(you).getByRole('rowheader')).toHaveTextContent('Player2 (you)1 day played')
+    expect(last).toHaveTextContent('going down')
+    expect(
+      screen.getByText('Last week you came 3rd in Bronze with 210 points and moved up.'),
+    ).toBeInTheDocument()
+  })
+
+  it('leaves only after confirming', async () => {
+    const leaveLeague = vi.fn(async () => {})
+    open(
+      [
+        { status: 'waiting', reason: 'play', tier: 'gold', week, lastWeek: null },
+        { status: 'not-joined', username: 'BraveOtter42' },
+      ],
+      { leaveLeague },
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave leagues' }))
+    expect(leaveLeague).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Leave' }))
+    await waitFor(() => expect(leaveLeague).toHaveBeenCalledOnce())
+    expect(await screen.findByRole('button', { name: 'Join' })).toBeInTheDocument()
+  })
+})
+
+describe('League text', () => {
+  it.each([
+    ['2026-12-28T00:00:00.000Z', '4 days left'],
+    ['2026-12-24T12:00:00.000Z', '1 day left'],
+    ['2026-12-23T17:30:00.000Z', '5 hours left'],
+    ['2026-12-23T12:30:00.000Z', 'Under an hour left'],
+    ['2026-12-23T11:00:00.000Z', 'This week has ended'],
+  ])('%s → %s', (endsAt, text) => {
+    expect(timeLeft(endsAt, NOW)).toBe(text)
+  })
+
+  it('ordinals and outcomes', () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 30].map(ordinal)).toEqual([
+      '1st',
+      '2nd',
+      '3rd',
+      '4th',
+      '11th',
+      '12th',
+      '13th',
+      '21st',
+      '30th',
+    ])
+    expect(lastWeekText({ tier: 'gold', rank: 28, points: 0, outcome: 'relegated' })).toBe(
+      'Last week you came 28th in Gold with 0 points and moved down.',
+    )
+  })
+})

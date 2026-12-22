@@ -1,0 +1,377 @@
+import { and, asc, eq, isNull, lt, sql } from 'drizzle-orm'
+import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { LeagueView } from '@t10/contracts'
+import {
+  LEAGUE_SIZE,
+  addDays,
+  dailyKeyFromInstant,
+  leagueWeekEndsAt,
+  leagueWeekLastDate,
+  leagueWeekOf,
+  nextLeagueTier,
+  rankLeague,
+  type LeagueOutcome,
+  type LeagueTier,
+} from '@t10/domain'
+import type { Clock } from '../../platform/clock'
+import type { Database, Db } from '../../platform/db'
+import { uuidv7 } from '../../platform/ids'
+import { ProblemError } from '../../platform/problem'
+import { playerProfile, type Identity } from '../identity'
+import { dailyProgress } from '../progress'
+import { round } from '../rounds'
+import { leagueGroup, leagueMember, leaguePlayer, leagueWeek } from './tables'
+
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
+type Reader = Pick<Db, 'select'>
+
+/**
+ * How long after London midnight a week is settled. A Daily started at 23:59 may still run for its clock, six
+ * rests and the grace (under 4 minutes), then waits for the sweeper; after this nothing can add to the week.
+ */
+export const SETTLE_AFTER_MS = 10 * 60_000
+
+const settlesAt = (week: string) => leagueWeekEndsAt(week) + SETTLE_AFTER_MS
+// Column CHECKs hold these to the domain's values.
+const tierOf = (value: string) => value as LeagueTier
+const outcomeOf = (value: string) => value as LeagueOutcome
+
+/** The league's members in order, scored from their Dailies of the week since they joined. */
+async function standingsOf(db: Reader, groupId: string, week: string, tier: LeagueTier) {
+  const rows = await db
+    .select({
+      id: leagueMember.playerId,
+      username: playerProfile.username,
+      avatarId: playerProfile.avatarId,
+      points: sql<number>`coalesce(sum(${dailyProgress.totalScore}), 0)::int`,
+      bestDay: sql<number>`coalesce(max(${dailyProgress.totalScore}), 0)::int`,
+      daysPlayed: sql<number>`count(${dailyProgress.dailyDate})::int`,
+      lastFinishedAt: sql<
+        number | null
+      >`(extract(epoch from max(${dailyProgress.updatedAt})) * 1000)::float8`,
+    })
+    .from(leagueMember)
+    .innerJoin(leaguePlayer, eq(leaguePlayer.playerId, leagueMember.playerId))
+    .innerJoin(playerProfile, eq(playerProfile.playerId, leagueMember.playerId))
+    .leftJoin(
+      dailyProgress,
+      and(
+        eq(dailyProgress.playerId, leagueMember.playerId),
+        sql`${dailyProgress.dailyDate} between greatest(${week}::date, ${leaguePlayer.joinedDate}) and ${leagueWeekLastDate(week)}::date`,
+      ),
+    )
+    .where(eq(leagueMember.groupId, groupId))
+    .groupBy(leagueMember.playerId, playerProfile.username, playerProfile.avatarId)
+  return rankLeague(rows, tier)
+}
+
+/**
+ * A finished Daily of the week, since joining. Table names are written out: inside a one-table select, Drizzle
+ * drops them from column references, and `player_id = player_id` would match everyone.
+ */
+const playedInWeek = (week: string) => sql`exists (
+  select 1 from daily_progress d
+  where d.player_id = league_player.player_id
+    and d.daily_date between greatest(${week}::date, league_player.joined_date)
+      and ${leagueWeekLastDate(week)}::date)`
+
+export type Placement = 'placed' | 'not-joined' | 'not-played' | 'closed' | 'after-settling'
+
+/**
+ * Gives the player a place in the week's league of their tier: the oldest with room, else a new one. Idempotent.
+ * Placing starts with the first finished Daily, so a league holds only people who are playing that week.
+ */
+async function place(db: Db, playerId: string, week: string, now: number): Promise<Placement> {
+  if (now >= settlesAt(week)) return 'closed'
+  const at = new Date(now)
+  return db.transaction(async (tx) => {
+    const [eligible] = await tx
+      .select({ played: playedInWeek(week).mapWith(Boolean) })
+      .from(leaguePlayer)
+      .where(eq(leaguePlayer.playerId, playerId))
+    if (!eligible) return 'not-joined'
+    if (!eligible.played) return 'not-played'
+
+    // Last week decides this week's tier, so it goes first. The hourly job places whoever waited.
+    const [unsettled] = await tx
+      .select({ week: leagueWeek.weekStart })
+      .from(leagueWeek)
+      .where(and(lt(leagueWeek.weekStart, week), isNull(leagueWeek.settledAt)))
+      .limit(1)
+    if (unsettled) return 'after-settling'
+
+    // One placement at a time per week, so a league never goes over its size.
+    await tx.insert(leagueWeek).values({ weekStart: week }).onConflictDoNothing()
+    await tx
+      .select({ week: leagueWeek.weekStart })
+      .from(leagueWeek)
+      .where(eq(leagueWeek.weekStart, week))
+      .for('update')
+    const [already] = await tx
+      .select({ groupId: leagueMember.groupId })
+      .from(leagueMember)
+      .where(and(eq(leagueMember.playerId, playerId), eq(leagueMember.weekStart, week)))
+    if (already) return 'placed'
+    const [me] = await tx
+      .select({ tier: leaguePlayer.tier })
+      .from(leaguePlayer)
+      .where(eq(leaguePlayer.playerId, playerId))
+    if (!me) return 'not-joined'
+
+    const [open] = await tx
+      .select({ id: leagueGroup.id })
+      .from(leagueGroup)
+      .where(
+        and(
+          eq(leagueGroup.weekStart, week),
+          eq(leagueGroup.tier, me.tier),
+          sql`(select count(*) from league_member m where m.group_id = league_group.id) < ${LEAGUE_SIZE}`,
+        ),
+      )
+      .orderBy(asc(leagueGroup.createdAt), asc(leagueGroup.id))
+      .limit(1)
+    let groupId = open?.id
+    if (groupId === undefined) {
+      groupId = uuidv7(now)
+      await tx
+        .insert(leagueGroup)
+        .values({ id: groupId, weekStart: week, tier: me.tier, createdAt: at })
+    }
+    await tx.insert(leagueMember).values({ playerId, weekStart: week, groupId, placedAt: at })
+    return 'placed'
+  })
+}
+
+/** The `league.place` job: after a finished Daily, bound to the date the round started on. */
+export async function placeAfterRound(db: Db, roundId: string, now: number) {
+  const [r] = await db
+    .select({ playerId: round.playerId, dailyDate: round.dailyDate })
+    .from(round)
+    .where(eq(round.id, roundId))
+  if (!r || r.dailyDate === null) return { placement: 'round not found' }
+  return { placement: await place(db, r.playerId, leagueWeekOf(r.dailyDate), now) }
+}
+
+async function settleGroup(tx: Tx, week: string, now: Date): Promise<number | null> {
+  const [group] = await tx
+    .select({ id: leagueGroup.id, tier: leagueGroup.tier })
+    .from(leagueGroup)
+    .where(and(eq(leagueGroup.weekStart, week), isNull(leagueGroup.settledAt)))
+    .orderBy(asc(leagueGroup.id))
+    .limit(1)
+    .for('update', { skipLocked: true })
+  if (!group) return null
+  const tier = tierOf(group.tier)
+  const ranked = await standingsOf(tx, group.id, week, tier)
+  for (const m of ranked) {
+    await tx
+      .update(leagueMember)
+      .set({ finalPoints: m.points, finalRank: m.rank, outcome: m.outcome })
+      .where(and(eq(leagueMember.playerId, m.id), eq(leagueMember.weekStart, week)))
+    if (m.outcome !== 'stayed') {
+      await tx
+        .update(leaguePlayer)
+        .set({ tier: nextLeagueTier(tier, m.outcome), updatedAt: now })
+        .where(eq(leaguePlayer.playerId, m.id))
+    }
+  }
+  await tx.update(leagueGroup).set({ settledAt: now }).where(eq(leagueGroup.id, group.id))
+  return ranked.length
+}
+
+/**
+ * The hourly `league.settle` job (ADR-0019 §5). Settles every week that is over, oldest first, one league per
+ * transaction, then places players whose first Daily of this week came before last week was settled. Safe to
+ * repeat and to stop half-way: a settled league is skipped.
+ */
+export async function settleLeagues(db: Db, now: number) {
+  const at = new Date(now)
+  let leagues = 0
+  let players = 0
+  const open = await db
+    .select({ week: leagueWeek.weekStart })
+    .from(leagueWeek)
+    .where(isNull(leagueWeek.settledAt))
+    .orderBy(asc(leagueWeek.weekStart))
+  for (const { week } of open) {
+    if (now < settlesAt(week)) break
+    for (;;) {
+      const settled = await db.transaction((tx) => settleGroup(tx, week, at))
+      if (settled === null) break
+      leagues++
+      players += settled
+    }
+    // Not while another instance still holds one of its leagues.
+    const done = await db
+      .update(leagueWeek)
+      .set({ settledAt: at })
+      .where(
+        and(
+          eq(leagueWeek.weekStart, week),
+          sql`not exists (select 1 from league_group g where g.week_start = ${week}::date and g.settled_at is null)`,
+        ),
+      )
+      .returning({ week: leagueWeek.weekStart })
+    if (done.length === 0) break
+  }
+
+  const thisWeek = leagueWeekOf(dailyKeyFromInstant(now))
+  const waiting = await db
+    .select({ playerId: leaguePlayer.playerId })
+    .from(leaguePlayer)
+    .where(
+      and(
+        playedInWeek(thisWeek),
+        sql`not exists (select 1 from league_member m where m.player_id = league_player.player_id and m.week_start = ${thisWeek}::date)`,
+      ),
+    )
+    .orderBy(asc(leaguePlayer.playerId))
+  let placed = 0
+  for (const { playerId } of waiting) {
+    if ((await place(db, playerId, thisWeek, now)) === 'placed') placed++
+  }
+  return { leaguesSettled: leagues, playersSettled: players, playersPlaced: placed }
+}
+
+export interface LeaguesDeps {
+  database: Database | null
+  clock: Clock
+  identity: Identity
+  enabled: boolean
+}
+
+export interface Leagues {
+  /** GET /league. A read: never creates a player or a place. */
+  view(request: FastifyRequest, reply: FastifyReply): Promise<LeagueView>
+  /** POST /league/join. Registered players only. Idempotent. */
+  join(request: FastifyRequest, reply: FastifyReply): Promise<LeagueView>
+  /** DELETE /league. Removes the player's league data; joining again starts in the lowest league. Idempotent. */
+  leave(request: FastifyRequest, reply: FastifyReply): Promise<void>
+}
+
+export function createLeagues({ database, clock, identity, enabled }: LeaguesDeps): Leagues {
+  const db = () => {
+    if (!database) throw new ProblemError(503, 'service_unavailable', 'Service unavailable')
+    return database.db
+  }
+
+  async function registered(request: FastifyRequest, reply: FastifyReply) {
+    const session = await identity.currentSession(request, reply)
+    const me = session ? await identity.me(session.playerId) : null
+    return me?.kind === 'registered' ? me : null
+  }
+
+  async function lastWeekOf(playerId: string, thisWeek: string) {
+    const [row] = await db()
+      .select({
+        tier: leagueGroup.tier,
+        rank: leagueMember.finalRank,
+        points: leagueMember.finalPoints,
+        outcome: leagueMember.outcome,
+      })
+      .from(leagueMember)
+      .innerJoin(leagueGroup, eq(leagueGroup.id, leagueMember.groupId))
+      .where(
+        and(eq(leagueMember.playerId, playerId), eq(leagueMember.weekStart, addDays(thisWeek, -7))),
+      )
+    if (!row || row.rank === null || row.points === null || row.outcome === null) return null
+    return {
+      tier: tierOf(row.tier),
+      rank: row.rank,
+      points: row.points,
+      outcome: outcomeOf(row.outcome),
+    }
+  }
+
+  async function view(request: FastifyRequest, reply: FastifyReply): Promise<LeagueView> {
+    if (!enabled) return { status: 'off' }
+    const me = await registered(request, reply)
+    if (!me) return { status: 'sign-in' }
+    const weekStart = leagueWeekOf(dailyKeyFromInstant(clock.now()))
+    const [mine] = await db()
+      .select({
+        tier: leaguePlayer.tier,
+        played: playedInWeek(weekStart).mapWith(Boolean),
+        groupId: leagueMember.groupId,
+        groupTier: leagueGroup.tier,
+      })
+      .from(leaguePlayer)
+      .leftJoin(
+        leagueMember,
+        and(
+          eq(leagueMember.playerId, leaguePlayer.playerId),
+          eq(leagueMember.weekStart, weekStart),
+        ),
+      )
+      .leftJoin(leagueGroup, eq(leagueGroup.id, leagueMember.groupId))
+      .where(eq(leaguePlayer.playerId, me.playerId))
+    if (!mine) return { status: 'not-joined', username: me.profile.username }
+
+    const week = {
+      firstDate: weekStart,
+      lastDate: leagueWeekLastDate(weekStart),
+      endsAt: new Date(leagueWeekEndsAt(weekStart)).toISOString(),
+    }
+    const lastWeek = await lastWeekOf(me.playerId, weekStart)
+    if (mine.groupId === null || mine.groupTier === null) {
+      return {
+        status: 'waiting',
+        reason: mine.played ? 'placing' : 'play',
+        tier: tierOf(mine.tier),
+        week,
+        lastWeek,
+      }
+    }
+    const tier = tierOf(mine.groupTier)
+    const ranked = await standingsOf(db(), mine.groupId, weekStart, tier)
+    return {
+      status: 'active',
+      tier,
+      week,
+      standings: ranked.map(({ id, rank, username, avatarId, points, daysPlayed, outcome }) => ({
+        rank,
+        username,
+        avatarId,
+        points,
+        daysPlayed,
+        you: id === me.playerId,
+        outcome,
+      })),
+      lastWeek,
+    }
+  }
+
+  async function join(request: FastifyRequest, reply: FastifyReply): Promise<LeagueView> {
+    if (!enabled) throw new ProblemError(404, 'leagues_off', 'Leagues are not available')
+    const me = await registered(request, reply)
+    if (!me) {
+      throw new ProblemError(
+        403,
+        'registration_required',
+        'Sign in to join a league',
+        'Leagues are for players with an account.',
+      )
+    }
+    const now = clock.now()
+    const today = dailyKeyFromInstant(now)
+    await db()
+      .insert(leaguePlayer)
+      .values({
+        playerId: me.playerId,
+        joinedDate: today,
+        createdAt: new Date(now),
+        updatedAt: new Date(now),
+      })
+      .onConflictDoNothing()
+    // Today's Daily counts even when it was played just before joining.
+    await place(db(), me.playerId, leagueWeekOf(today), now)
+    return view(request, reply)
+  }
+
+  async function leave(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+    const session = await identity.currentSession(request, reply)
+    if (session) await db().delete(leaguePlayer).where(eq(leaguePlayer.playerId, session.playerId))
+  }
+
+  return { view, join, leave }
+}

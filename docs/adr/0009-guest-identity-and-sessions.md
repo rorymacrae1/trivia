@@ -4,6 +4,8 @@ Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §4
 
 > **Amendment 2026-12-08 (PRD v1.2).** Decided: usernames generated and editable (§1); one session table with two transports, cookie for web/PWA and bearer for Capacitor builds (§2, §3, ADR-0013 §3); registration providers email magic link + Apple + Google, post-MVP (§5); EU data residency and cookieless analytics (§7); device transfer code (§8). Rate limits extended (§4).
 
+> **Amendment 2026-12-21 ([ADR-0019](0019-sign-in-and-weekly-leagues.md)).** Google sign-in is built first (§5): `account` stores the provider's subject id and no email address. Signing in to an existing player does not merge the current guest yet.
+
 ## Context
 
 Players start as guests with no registration (PRD §4.1). Their progress must persist across visits on the same device (PRD §19.2), and registration later must link credentials to the **same** player without duplicates (PRD §4.2). Identity must be independent of the authentication mechanism. The prototype keeps history in localStorage (`t10:v1:history`, `t10:v1:daily`), which a server identity replaces.

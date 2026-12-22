@@ -1,0 +1,147 @@
+import { randomUUID } from 'node:crypto'
+import AxeBuilder from '@axe-core/playwright'
+import pg from 'pg'
+import type { APIRequestContext, Page } from '@playwright/test'
+import { expect, playRound, startDaily, test } from '../fixtures'
+
+/** Sign-in and a league week in the browser (ADR-0019). The test plays Google; the token exchange is faked in
+ * `apps/api/scripts/e2e-server.ts`. */
+test.use({ timezoneId: 'Europe/London', locale: 'en-GB' })
+
+const API = 'http://127.0.0.1:4318'
+const DB = process.env.E2E_DATABASE_URL ?? 'postgres://t10:t10@127.0.0.1:5319/t10_e2e'
+const TUESDAY = '2026-12-22'
+const NOW = Date.parse(`${TUESDAY}T10:00:00Z`)
+const NEXT_MONDAY = Date.parse('2026-12-28T09:00:00Z')
+
+async function setClock(page: Page, request: APIRequestContext, time: number) {
+  const data = { action: 'set', now: new Date(time).toISOString() }
+  expect((await request.post(`${API}/__test/clock`, { data })).ok()).toBe(true)
+  await page.clock.setFixedTime(time)
+}
+const runJobs = async (request: APIRequestContext) => {
+  expect((await request.post(`${API}/__test/jobs`, { data: {} })).ok()).toBe(true)
+}
+
+/** Google's account page: agrees at once as `subject`, or says no. */
+async function playGoogle(page: Page, subject: string | null) {
+  await page.route('https://accounts.google.com/**', async (route) => {
+    const asked = new URL(route.request().url()).searchParams
+    const back = new URL(asked.get('redirect_uri') ?? '')
+    back.searchParams.set('state', asked.get('state') ?? '')
+    if (subject === null) back.searchParams.set('error', 'access_denied')
+    else {
+      const code = JSON.stringify({ sub: subject, nonce: asked.get('nonce') })
+      back.searchParams.set('code', Buffer.from(code).toString('base64url'))
+    }
+    await route.fulfill({ status: 302, headers: { location: back.toString() } })
+  })
+}
+
+/** 29 registered players with one Daily each, placed by the job the same way as anyone. */
+async function addRivals() {
+  const db = new pg.Client({ connectionString: DB })
+  await db.connect()
+  try {
+    await db.query('truncate league_player, league_week, league_group cascade')
+    // The other project may have settled this same week already.
+    await db.query(`delete from job_schedule where name = 'league.settle'`)
+    await db.query(`delete from job where kind = 'league.settle'`)
+    for (let i = 1; i <= 29; i++) {
+      const [player, round] = [randomUUID(), randomUUID()]
+      const at = new Date(NOW - 3_600_000 + i * 1000)
+      const code = player.replaceAll('-', '').slice(0, 8).toUpperCase()
+      await db.query(`insert into player values ($1, 'registered', null, $2, $2)`, [player, at])
+      await db.query(
+        `insert into player_profile (player_id, username, player_code, updated_at) values ($1, $2, $3, $4)`,
+        [player, `Rival${i}_${code.slice(0, 5)}`, code, at],
+      )
+      await db.query(
+        `insert into league_player (player_id, joined_date, created_at, updated_at) values ($1, $2, $3, $3)`,
+        [player, TUESDAY, at],
+      )
+      await db.query(
+        `insert into round (id, player_id, mode, daily_date, difficulty, timing, duration_ms, started_at, ends_at,
+                            finished_at, last_action_at, status, end_reason, score, leaderboard_eligible)
+         values ($1, $2, 'daily', $3, 'easy', 'timed', 120000, $4, $4::timestamptz + interval '120 seconds',
+                 $4, $4, 'finished', 'completed', $5, true)`,
+        [round, player, TUESDAY, at, i * 2],
+      )
+      await db.query(
+        `insert into daily_progress (player_id, daily_date, easy_round_id, easy_score, first_finished_at, updated_at)
+         values ($1, $2, $3, $4, $5, $5)`,
+        [player, TUESDAY, round, i * 2, at],
+      )
+    }
+  } finally {
+    await db.end()
+  }
+}
+
+const axe = async (page: Page) => {
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map((v) => v.id)).toEqual([])
+}
+
+test.afterAll(async ({ request }) => {
+  await request.post(`${API}/__test/clock`, { data: { action: 'reset' } })
+})
+
+test('a guest signs in, keeps their round, joins a league and moves up on Monday', async ({
+  page,
+  request,
+}) => {
+  await addRivals()
+  await setClock(page, request, NOW)
+  await playGoogle(page, `player-${randomUUID()}`)
+
+  await page.goto('/')
+  await startDaily(page, 'Easy')
+  await playRound(page, [10, 9, 8, 7, 10, 9])
+  // A full load: the round is a full-screen page without the main menu.
+  await page.goto('/')
+  await page.getByRole('link', { name: 'League' }).click()
+  await axe(page)
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+  await expect(page).toHaveURL('/league?signin=linked')
+  await expect(page.getByText(/Your rounds and streak are saved/)).toBeVisible()
+  await axe(page)
+  await page.getByRole('button', { name: 'Join' }).click()
+
+  // The 53 points from earlier today count. Three rivals have more, so this is 4th, in the top 7.
+  await runJobs(request)
+  await page.goto('/league')
+  await expect(page.getByRole('heading', { name: 'Bronze League' })).toBeVisible()
+  const you = page.locator('tr[aria-current="true"]')
+  await expect(you).toContainText('(you)')
+  await expect(you).toContainText('53')
+  await expect(you).toContainText('going up')
+  await axe(page)
+
+  await page.goto('/stats')
+  await expect(page.getByText('Stats are kept with your account.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Signed in as/ })).toBeVisible()
+
+  await setClock(page, request, NEXT_MONDAY)
+  await runJobs(request)
+  await page.goto('/league')
+  await expect(page.getByRole('heading', { name: 'Silver League' })).toBeVisible()
+  await expect(
+    page.getByText(/^Last week you came .+ in Bronze with 53 points and moved up\.$/),
+  ).toBeVisible()
+
+  await page.goto('/stats')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL('/')
+  await page.getByRole('link', { name: 'League' }).click()
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+})
+
+test('cancelling at Google changes nothing', async ({ page, request }) => {
+  await setClock(page, request, NOW)
+  await playGoogle(page, null)
+  await page.goto('/league')
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+  await expect(page.getByText('Sign-in was cancelled. Nothing has changed.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+})

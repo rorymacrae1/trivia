@@ -1,0 +1,263 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import type { LastLeagueWeek, LeagueTier, LeagueView } from '@t10/contracts'
+import { Button, LinkButton } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { Dialog } from '../../components/Dialog'
+import { EmptyState } from '../../components/EmptyState'
+import { LeagueTable } from '../../components/LeagueTable'
+import { SignInButton } from '../../components/SignInButton'
+import { SignInNotice } from '../../components/SignInNotice'
+import { useApp } from '../../hooks/useApp'
+import { useAsync } from '../../hooks/useAsync'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useToday } from '../../hooks/useToday'
+import styles from './League.module.css'
+
+const TIER: Record<LeagueTier, string> = {
+  bronze: 'Bronze',
+  silver: 'Silver',
+  gold: 'Gold',
+  platinum: 'Platinum',
+  diamond: 'Diamond',
+}
+
+/** The server gives a place a few seconds after the Daily finishes. */
+const PLACING_RETRY_MS = 4_000
+/** The wait doubles up to this, so a long wait (the weekly settle) is not polled every few seconds. */
+const PLACING_RETRY_MAX_MS = 60_000
+/** After this many retries the page stops promising "a moment" and says when the place arrives. */
+const PLACING_SLOW_AFTER = 4
+
+const HOUR = 3_600_000
+
+/** "3 days left", then hours on the last day. */
+export function timeLeft(endsAt: string, now: number): string {
+  const ms = Date.parse(endsAt) - now
+  if (ms <= 0) return 'This week has ended'
+  const days = Math.floor(ms / (24 * HOUR))
+  if (days >= 1) return `${days} ${days === 1 ? 'day' : 'days'} left`
+  const hours = Math.floor(ms / HOUR)
+  return hours >= 1 ? `${hours} ${hours === 1 ? 'hour' : 'hours'} left` : 'Under an hour left'
+}
+
+export function lastWeekText({ tier, rank, points, outcome }: LastLeagueWeek): string {
+  const place = `Last week you came ${ordinal(rank)} in ${TIER[tier]} with ${points} points`
+  if (outcome === 'promoted') return `${place} and moved up.`
+  if (outcome === 'relegated') return `${place} and moved down.`
+  return `${place} and stayed.`
+}
+
+export function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13
+  return `${n}${teen ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`
+}
+
+export function League() {
+  useDocumentTitle('League · Top 10 Trivia')
+  const { views, clock } = useApp()
+  const today = useToday()
+  const loaded = useAsync(() => views.league(), today)
+  const { data, error, reload } = loaded
+  // Kept while a newer answer loads, so the board doesn't blink.
+  const [shown, setShown] = useState<LeagueView | null>(null)
+  if (data && data !== shown) setShown(data)
+
+  // From the kept answer, so a reload in flight does not look like the end of the wait.
+  const placing = shown?.status === 'waiting' && shown.reason === 'placing'
+  const [retries, setRetries] = useState(0)
+  if (!placing && retries !== 0) setRetries(0)
+  useEffect(() => {
+    // Only once an answer is in: the next wait starts when this one lands, never while one is in flight.
+    if (!placing || !data) return
+    const wait = Math.min(PLACING_RETRY_MAX_MS, PLACING_RETRY_MS * 2 ** retries)
+    const timer = window.setTimeout(() => {
+      setRetries((n) => n + 1)
+      reload()
+    }, wait)
+    return () => window.clearTimeout(timer)
+  }, [placing, data, reload, retries])
+
+  let body: ReactNode = null
+  if (error) {
+    body = (
+      <EmptyState
+        level="h2"
+        title="Couldn't load your league."
+        body="Check your connection and try again."
+        action={<Button onClick={reload}>Try again</Button>}
+      />
+    )
+  } else if (shown) {
+    body = (
+      <Content
+        league={shown}
+        now={clock.now()}
+        onChange={reload}
+        slow={retries >= PLACING_SLOW_AFTER}
+      />
+    )
+  }
+
+  return (
+    <div className={styles.page}>
+      <h1 className={styles.title}>League</h1>
+      <SignInNotice />
+      {body}
+    </div>
+  )
+}
+
+function Content({
+  league,
+  now,
+  onChange,
+  slow,
+}: {
+  league: LeagueView
+  now: number
+  onChange: () => void
+  /** The place has been slow to arrive: say when it will, instead of "a moment". */
+  slow: boolean
+}) {
+  switch (league.status) {
+    case 'off':
+      return (
+        <EmptyState
+          level="h2"
+          title="Leagues aren't open yet."
+          body="Play the Daily to build your streak in the meantime."
+          action={<LinkButton to="/daily">Play today's Daily</LinkButton>}
+        />
+      )
+    case 'sign-in':
+      return (
+        <Card className={styles.panel}>
+          <h2 className={styles.h2}>Play in a weekly league</h2>
+          <Rules />
+          <p className={styles.muted}>
+            Sign in to join. Your rounds and streak come with you, unless you already have an
+            account: then you go back to that one.
+          </p>
+          <div className={styles.actions}>
+            <SignInButton returnTo="league" />
+          </div>
+        </Card>
+      )
+    case 'not-joined':
+      return <Join username={league.username} onJoined={onChange} />
+    case 'waiting':
+    case 'active':
+      return (
+        <>
+          <header className={styles.head}>
+            <h2 className={styles.tier}>{TIER[league.tier]} League</h2>
+            <p className={styles.muted}>{timeLeft(league.week.endsAt, now)}</p>
+          </header>
+          {league.lastWeek ? <p className={styles.last}>{lastWeekText(league.lastWeek)}</p> : null}
+          {league.status === 'active' ? (
+            <>
+              <LeagueTable standings={league.standings} />
+              <p className={styles.muted}>
+                ▲ moves up and ▼ moves down when the week ends. Level on points? The best single day
+                wins, then whoever finished first.
+              </p>
+            </>
+          ) : league.reason === 'placing' ? (
+            <p role="status">
+              {slow
+                ? "Your place arrives once last week's results are in, usually within the hour. You can leave this page."
+                : 'Finding your league. This can take a moment.'}
+            </p>
+          ) : (
+            <EmptyState
+              level="h2"
+              title="Play a Daily to enter this week's league."
+              body="Your place comes with your first finished round of the week."
+              action={<LinkButton to="/daily">Play today's Daily</LinkButton>}
+            />
+          )}
+          <Leave onLeft={onChange} />
+        </>
+      )
+  }
+}
+
+function Rules() {
+  return (
+    <ul className={styles.rules}>
+      <li>Up to 30 players, Monday to Sunday.</li>
+      <li>Every point you score in the Daily counts. Unlimited doesn't.</li>
+      <li>Finish near the top to move up a league. Finish near the bottom and you move down.</li>
+    </ul>
+  )
+}
+
+function Join({ username, onJoined }: { username: string; onJoined: () => void }) {
+  const { views } = useApp()
+  const [state, setState] = useState<'idle' | 'joining' | 'failed'>('idle')
+  const join = async () => {
+    setState('joining')
+    try {
+      await views.joinLeague()
+      onJoined()
+    } catch {
+      setState('failed')
+    }
+  }
+  return (
+    <Card className={styles.panel}>
+      <h2 className={styles.h2}>Join a weekly league</h2>
+      <Rules />
+      <p>
+        Other players in your league will see you as <strong>{username}</strong>, with your points
+        and days played.
+      </p>
+      <div className={styles.actions}>
+        <Button onClick={join} disabled={state === 'joining'}>
+          Join
+        </Button>
+      </div>
+      {state === 'failed' ? <p role="alert">Couldn't join just now. Try again.</p> : null}
+    </Card>
+  )
+}
+
+function Leave({ onLeft }: { onLeft: () => void }) {
+  const { views } = useApp()
+  const [asking, setAsking] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const leave = async () => {
+    try {
+      await views.leaveLeague()
+      setAsking(false)
+      onLeft()
+    } catch {
+      setFailed(true)
+    }
+  }
+  return (
+    <div className={styles.leave}>
+      <Button variant="ghost" onClick={() => setAsking(true)}>
+        Leave leagues
+      </Button>
+      <Dialog open={asking} onClose={() => setAsking(false)} titleId="leave-title">
+        <h2 id="leave-title" className={styles.h2}>
+          Leave leagues?
+        </h2>
+        <p className={styles.dialogBody}>
+          Your name comes off the board and your league results are deleted. If you join again, you
+          start in Bronze. Your rounds and streak stay.
+        </p>
+        {failed ? <p role="alert">Couldn't leave just now. Try again.</p> : null}
+        <div className={styles.dialogActions}>
+          <Button variant="secondary" onClick={() => setAsking(false)}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={leave}>
+            Leave
+          </Button>
+        </div>
+      </Dialog>
+    </div>
+  )
+}

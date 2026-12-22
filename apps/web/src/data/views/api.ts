@@ -1,4 +1,10 @@
-import type { HistoryItem, RoundResultQuestion, RoundResults } from '@t10/contracts'
+import type {
+  Features,
+  HistoryItem,
+  RoundResultQuestion,
+  RoundResults,
+  SignInReturnTo,
+} from '@t10/contracts'
 import {
   type DistributionKey,
   dailyKeyFromInstant,
@@ -14,7 +20,7 @@ import {
 import { ApiError } from '../api/client'
 import type { Api } from '../api/endpoints'
 import type { UnlimitedFilter } from '../repositories/types'
-import type { DailyView, HistoryRow, PlayerViews, RoundReveal } from './types'
+import type { AccountView, DailyView, HistoryRow, PlayerViews, RoundReveal } from './types'
 
 /** First page of the Stats history list; the rest comes in MORE_PAGE pages. */
 export const HISTORY_FIRST_PAGE = 10
@@ -112,6 +118,7 @@ const scoredOf = (r: RoundResults): ScoredRound => ({
 export class ApiViews implements PlayerViews {
   private readonly resultsCache = new Map<string, Promise<RoundResults>>()
   private categoriesCache: ReturnType<Api['categories']> | null = null
+  private featuresCache: Promise<Features> | null = null
 
   constructor(private readonly api: Api) {}
 
@@ -280,6 +287,41 @@ export class ApiViews implements PlayerViews {
       (i) => routeIdOf(i) === routeId && (startedAt === null || ms(i.startedAt) === startedAt),
     )
     return item?.roundId ?? null
+  }
+
+  /** Asked once per visit. A failure hides the features and is asked again next time. */
+  features(): Promise<Features> {
+    this.featuresCache ??= this.api.features().catch(() => {
+      this.featuresCache = null
+      return { leagues: false, signIn: [] }
+    })
+    return this.featuresCache
+  }
+
+  async account(): Promise<AccountView> {
+    const me = await this.api.me()
+    return me ? { kind: me.kind, name: me.profile.username } : { kind: 'none', name: null }
+  }
+
+  async startSignIn(returnTo: SignInReturnTo) {
+    return (await this.api.startSignIn(returnTo)).url
+  }
+
+  async signOut() {
+    await this.api.signOut()
+    this.resultsCache.clear()
+  }
+
+  league() {
+    return this.api.league()
+  }
+
+  joinLeague() {
+    return this.api.joinLeague()
+  }
+
+  leaveLeague() {
+    return this.api.leaveLeague()
   }
 
   async resetProgress() {

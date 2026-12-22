@@ -1,20 +1,42 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { Icon, type IconName } from '../components/Icon'
 import { Logo } from '../components/Logo'
+import { useApp } from '../hooks/useApp'
 import styles from './AppShell.module.css'
 
-const items: Array<{ to: string; label: string; icon: IconName; end?: boolean }> = [
+interface NavItem {
+  to: string
+  label: string
+  icon: IconName
+  end?: boolean
+}
+
+const items: NavItem[] = [
   { to: '/', label: 'Home', icon: 'home', end: true },
   { to: '/daily', label: 'Daily', icon: 'calendar' },
   { to: '/unlimited', label: 'Unlimited', icon: 'loop' },
   { to: '/stats', label: 'Stats', icon: 'chart' },
 ]
+/** Shown when the server has leagues switched on (ADR-0019). */
+const league: NavItem = { to: '/league', label: 'League', icon: 'trophy' }
 
 export function AppShell() {
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
   const first = useRef(true)
+  const { views } = useApp()
+  const [leagues, setLeagues] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    void views.features().then((f) => {
+      if (!cancelled) setLeagues(f.leagues)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [views])
 
   // Move focus to the page on navigation so keyboard and screen reader users start at the top.
   useEffect(() => {
@@ -37,7 +59,7 @@ export function AppShell() {
         </NavLink>
         <nav className={styles.nav} aria-label="Main">
           <ul className={styles.list}>
-            {items.map((item) => (
+            {(leagues ? [...items, league] : items).map((item) => (
               <li key={item.to}>
                 <NavLink to={item.to} end={item.end} className={styles.link}>
                   <Icon name={item.icon} />
