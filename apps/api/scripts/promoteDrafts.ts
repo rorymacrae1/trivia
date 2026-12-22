@@ -7,6 +7,30 @@ import type { loadCommittedContent } from './loadContent'
 
 type Content = ReturnType<typeof loadCommittedContent>
 
+/**
+ * The committed schedule is append-only, so a past day keeps pinning the version its questions had then, while the
+ * seed holds only the current version of each question. A fresh database (e2e, CI, `npm run staging --reset`) has
+ * never seen the older versions, so every pin follows its question's current version here. Test and staging data
+ * only: a real database already holds the versions its published days pin, and never goes through this.
+ */
+export function currentPins(content: Content) {
+  const current = new Map(content.questions.map((q) => [q.id, q.contentVersion]))
+  const follow = (refs: { id: string; contentVersion: number }[]) =>
+    refs.map((r) => ({ ...r, contentVersion: current.get(r.id) ?? r.contentVersion }))
+  return Object.fromEntries(
+    Object.entries(content.schedule.entries).map(([date, entry]) => [
+      date,
+      {
+        ...entry,
+        prototype: false,
+        easy: follow(entry.easy),
+        medium: follow(entry.medium),
+        hard: follow(entry.hard),
+      },
+    ]),
+  )
+}
+
 export function promoteDrafts(content: Content, on: string, by: string) {
   return {
     questions: content.questions.map((q) => ({
@@ -24,14 +48,6 @@ export function promoteDrafts(content: Content, on: string, by: string) {
       checklist: { ...q.checklist, answersVerified: true },
     })),
     categories: content.categories,
-    schedule: {
-      ...content.schedule,
-      entries: Object.fromEntries(
-        Object.entries(content.schedule.entries).map(([date, entry]) => [
-          date,
-          { ...entry, prototype: false },
-        ]),
-      ),
-    },
+    schedule: { ...content.schedule, entries: currentPins(content) },
   }
 }
