@@ -1,4 +1,4 @@
-import { compactKey, matchAnswer, normalize, type Question } from '@t10/domain'
+import { compactKey, matchAnswer, normalize, titleOf, type Question } from '@t10/domain'
 import { MAX_PROMPT_LENGTH, findTies, scoreQuestion } from '@t10/domain/quality'
 import { numericSignature } from '@t10/domain/matching/matchAnswer'
 import { osaDistance } from '@t10/domain/matching/osa'
@@ -22,6 +22,19 @@ const YEAR = /\b(1[5-9]|20)\d{2}\b/
 const RANK_HINT = /^Ranked by [^,]+, [a-z][a-z -]* first\. #10 scores 10\.$/
 const metricBase = (metric: string) => (metric.split('(')[0] ?? metric).trim().toLowerCase()
 const maxEdits = (n: number) => (n <= 4 ? 0 : n <= 8 ? 1 : 2)
+
+/**
+ * The title an answer may share with another, however the difference is written: "(1994)", "[1994]", ", 1994",
+ * "1994" at either end. Normalised; the full name when nothing else is left.
+ */
+function looseTitle(canonical: string): string {
+  const bare = titleOf(canonical).replace(/\s*\[[^[\]]*\]\s*$/, '')
+  const year = String.raw`(?:1[5-9]|20)\d{2}`
+  const title = normalize(bare)
+    .replace(new RegExp(` ${year}$`), '')
+    .replace(new RegExp(`^${year} `), '')
+  return normalize(title) || normalize(canonical)
+}
 
 export function lintQuestion(q: Question): LintFinding[] {
   const out: LintFinding[] = []
@@ -114,6 +127,17 @@ export function lintQuestion(q: Question): LintFinding[] {
         matching('collision', `"${key}" belongs to ${other} and ${e.canonical}`)
       owner.set(key, e.canonical)
     }
+  }
+  // ADR-0025: a typed title that fits several answers must count as one of them, and say which.
+  for (const title of new Set(entries.map((e) => looseTitle(e.canonical)))) {
+    const sharing = entries.filter((e) => looseTitle(e.canonical) === title)
+    if (sharing.length < 2 || sharing.some((e) => normalize(e.canonical) === title)) continue
+    const r = matchAnswer(title, q)
+    if ((r.kind === 'ranked' || r.kind === 'extra') && r.via === 'shared') continue
+    matching(
+      'shared-title',
+      `"${title}" fits ${sharing.map((e) => e.canonical).join(' and ')}: write each as "Title (year)" or "Title (what differs)", with the plain title as nobody's alias`,
+    )
   }
   entries.forEach((a, i) => {
     entries.slice(i + 1).forEach((b) => {

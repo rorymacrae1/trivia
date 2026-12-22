@@ -29,7 +29,13 @@ function outcome(rec: AnswerRecord): { short: string; long: string } {
   const r = rec.result
   switch (r.kind) {
     case 'ranked':
-      return { short: `+${rec.points}`, long: `#${r.rank}, +${rec.points}` }
+      return {
+        short: `+${rec.points}`,
+        long:
+          r.via === 'shared'
+            ? `#${r.rank}, +${rec.points}. Counted as ${r.entry.canonical}.`
+            : `#${r.rank}, +${rec.points}`,
+      }
     case 'extra':
       return { short: 'Missed', long: `#${r.rank}, just outside the Top 10 (${r.entry.canonical})` }
     case 'ambiguous':

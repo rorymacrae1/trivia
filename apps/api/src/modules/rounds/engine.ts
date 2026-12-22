@@ -35,7 +35,7 @@ export interface Decision {
 }
 
 const HELP_KINDS: readonly HelpKind[] = ['retry', 'time', 'clue']
-const VIA: readonly MatchVia[] = ['exact', 'alias', 'fuzzy']
+const VIA: readonly MatchVia[] = ['exact', 'alias', 'fuzzy', 'shared']
 const toVia = (v: string | null): MatchVia => VIA.find((x) => x === v) ?? 'exact'
 
 function resultOf(row: AnswerRow, q: Question): AnswerResult {

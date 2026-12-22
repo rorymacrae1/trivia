@@ -1,7 +1,7 @@
-import type { AnswerRecord } from '@t10/domain'
+import { isToldApartByYear, type AnswerRecord, type AnswerResult } from '@t10/domain'
 
 export type FeedbackVM = { q?: number } & (
-  | { kind: 'hit'; rank: number; canonical: string }
+  | { kind: 'hit'; rank: number; canonical: string; note?: string }
   | { kind: 'outside'; rank: number; canonical: string }
   | { kind: 'miss' }
   | { kind: 'ambiguous'; input: string }
@@ -9,12 +9,29 @@ export type FeedbackVM = { q?: number } & (
   | { kind: 'skipped' }
 )
 
+/**
+ * Which answer a title that several share counted as, and how to name the other (ADR-0025). Only for a scoring
+ * answer: during play the server doesn't name one outside the Top 10.
+ */
+export function sharedTitleNote(result: AnswerResult): string | undefined {
+  if (result.kind !== 'ranked' || result.via !== 'shared') return undefined
+  const { canonical } = result.entry
+  const how = isToldApartByYear(canonical) ? 'Add the year' : 'Be more specific'
+  return `Counted as ${canonical}. ${how} to pick the other.`
+}
+
 /** Null for unanswered records: there is nothing to say about a question the player never reached. */
 export function feedbackFor(rec: AnswerRecord, q?: number): FeedbackVM | null {
   const r = rec.result
   switch (r.kind) {
     case 'ranked':
-      return { kind: 'hit', rank: r.rank, canonical: r.entry.canonical, q }
+      return {
+        kind: 'hit',
+        rank: r.rank,
+        canonical: r.entry.canonical,
+        note: sharedTitleNote(r),
+        q,
+      }
     case 'extra':
       return { kind: 'outside', rank: r.rank, canonical: r.entry.canonical, q }
     case 'none':

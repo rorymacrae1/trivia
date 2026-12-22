@@ -281,6 +281,10 @@
                               "type": "integer",
                               "minimum": 1,
                               "maximum": 10
+                            },
+                            "shared": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -837,6 +841,10 @@
                                   "type": "integer",
                                   "minimum": 1,
                                   "maximum": 10
+                                },
+                                "shared": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -2652,6 +2660,10 @@
                               "type": "integer",
                               "minimum": 1,
                               "maximum": 10
+                            },
+                            "shared": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -3218,6 +3230,10 @@
                                   "type": "integer",
                                   "minimum": 1,
                                   "maximum": 10
+                                },
+                                "shared": {
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [

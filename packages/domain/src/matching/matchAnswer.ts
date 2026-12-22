@@ -1,8 +1,10 @@
 import type { ExtraAnswer, Question, RankedAnswer } from '../question'
 import { compactKey, normalize } from './normalize'
 import { osaDistance } from './osa'
+import { titleOf } from './sharedTitle'
 
-export type MatchVia = 'exact' | 'alias' | 'fuzzy'
+/** `shared`: the typed title fits several entries, and this is the lowest-scoring one (ADR-0025). */
+export type MatchVia = 'exact' | 'alias' | 'fuzzy' | 'shared'
 
 export type MatchResult =
   | { kind: 'ranked'; rank: number; entry: RankedAnswer; via: MatchVia }
@@ -20,6 +22,12 @@ interface Candidate {
   entry: RankedAnswer | ExtraAnswer
   ranked: boolean
   keys: Key[]
+}
+
+/** A title that several entries have, apart from what follows it in brackets (ADR-0025). */
+interface SharedTitle {
+  key: Key
+  members: Candidate[]
 }
 
 const MIN_FUZZY_INPUT = 4
@@ -59,6 +67,27 @@ function buildCandidates(question: Question): Candidate[] {
   ]
 }
 
+function sharedTitles(candidates: readonly Candidate[]): SharedTitle[] {
+  const byTitle = new Map<string, SharedTitle>()
+  for (const c of candidates) {
+    const norm = normalize(titleOf(c.entry.canonical))
+    if (!norm) continue
+    const compact = compactKey(norm)
+    const title = byTitle.get(compact)
+    if (title) title.members.push(c)
+    else byTitle.set(compact, { key: { norm, compact, alias: false }, members: [c] })
+  }
+  return [...byTitle.values()].filter((t) => t.members.length > 1)
+}
+
+/** Position N scores N and an extra scores 0, so the lowest rank is the lowest score that still scores. */
+function lowestScoring({ members }: SharedTitle): MatchResult {
+  return toResult(
+    members.reduce((low, c) => (c.entry.rank < low.entry.rank ? c : low)),
+    'shared',
+  )
+}
+
 function toResult(c: Candidate, via: MatchVia): MatchResult {
   return c.ranked
     ? { kind: 'ranked', rank: c.entry.rank, entry: c.entry as RankedAnswer, via }
@@ -81,30 +110,51 @@ export function matchAnswer(input: string, question: Question): MatchResult {
   const only = exact[0]
   if (only) return toResult(only.c, only.key.alias ? 'alias' : 'exact')
 
+  const titles = sharedTitles(candidates)
+  const title = titles.find((t) => t.key.compact === compact)
+  if (title) return lowestScoring(title)
+
   // Fuzzy tier.
   if (norm.length < MIN_FUZZY_INPUT || /^[\d\s]+$/.test(norm)) return { kind: 'none' }
   const inputDigits = numericSignature(norm)
 
-  const scored = candidates.map((c) => {
+  const distances = (keys: readonly Key[]) => {
     let bestAny = Infinity
     let bestInBound = Infinity
-    for (const k of c.keys) {
+    for (const k of keys) {
       if (k.norm[0] !== norm[0] || numericSignature(k.norm) !== inputDigits) continue
       const d = osaDistance(norm, k.norm, DISTANCE_CAP)
       if (d < bestAny) bestAny = d
       if (d <= maxEdits(Math.min(norm.length, k.norm.length)) && d < bestInBound) bestInBound = d
     }
-    return { c, bestAny, bestInBound }
-  })
+    return { bestAny, bestInBound }
+  }
+  const scored = candidates.map((c) => ({ c, ...distances(c.keys) }))
+  const scoredTitles = titles.map((t) => ({ t, ...distances([t.key]) }))
 
   const hits = scored.filter((s) => s.bestInBound !== Infinity)
-  if (hits.length === 0) return { kind: 'none' }
   if (hits.length > 1)
     return { kind: 'ambiguous', candidates: hits.map((h) => h.c.entry.canonical) }
 
   const hit = hits[0]
-  if (!hit || hit.c.entry.fuzzy === 'off') return { kind: 'none' }
-  const runnerUp = Math.min(...scored.filter((s) => s !== hit).map((s) => s.bestAny))
-  if (runnerUp < hit.bestInBound + 2) return { kind: 'none' }
-  return toResult(hit.c, 'fuzzy')
+  if (hit) {
+    if (hit.c.entry.fuzzy === 'off') return { kind: 'none' }
+    const runnerUp = Math.min(
+      ...scored.filter((s) => s !== hit).map((s) => s.bestAny),
+      ...scoredTitles.filter((s) => !s.t.members.includes(hit.c)).map((s) => s.bestAny),
+    )
+    return runnerUp < hit.bestInBound + 2 ? { kind: 'none' } : toResult(hit.c, 'fuzzy')
+  }
+
+  // No single entry is in range: a typo of a shared title, under the same guards.
+  const near = scoredTitles.filter((s) => s.bestInBound !== Infinity)
+  const nearTitle = near[0]
+  if (!nearTitle || near.length > 1) return { kind: 'none' }
+  const { members } = nearTitle.t
+  if (members.some((c) => c.entry.fuzzy === 'off')) return { kind: 'none' }
+  const runnerUp = Math.min(
+    ...scored.filter((s) => !members.includes(s.c)).map((s) => s.bestAny),
+    ...scoredTitles.filter((s) => s !== nearTitle).map((s) => s.bestAny),
+  )
+  return runnerUp < nearTitle.bestInBound + 2 ? { kind: 'none' } : lowestScoring(nearTitle.t)
 }

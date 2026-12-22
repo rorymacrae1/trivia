@@ -1,0 +1,2 @@
+ALTER TABLE "round_answer" DROP CONSTRAINT "round_answer_via_check";--> statement-breakpoint
+ALTER TABLE "round_answer" ADD CONSTRAINT "round_answer_via_check" CHECK ("round_answer"."via" is null or "round_answer"."via" in ('exact','alias','fuzzy','shared'));

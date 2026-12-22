@@ -18,7 +18,7 @@ import { buildApp } from '../../src/app'
 import { loadConfig } from '../../src/platform/config'
 import { createDatabase, type Database } from '../../src/platform/db'
 import { SESSION_COOKIE } from '../../src/modules/identity'
-import { BANK, MAIN, OTHER, seedRoundContent, template } from './fixtures'
+import { BANK, EMPTY, MAIN, OTHER, SHARED_TITLES, seedRoundContent, template } from './fixtures'
 
 const templateUrl = inject('databaseUrl')
 
@@ -86,7 +86,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
     // Partitions around the test clock, whatever the wall clock says.
     await owner.query('select t10_create_round_action_partitions($1, 4)', [new Date(T0 - WEEK)])
     ownerDb = createDatabase({ url: ownerUrl.toString(), poolMax: 2 })
-    await seedRoundContent(ownerDb.db, TODAY)
+    await seedRoundContent(ownerDb.db, TODAY, [], SHARED_TITLES)
     ownerUrl.username = role
     ownerUrl.password = 'it-only'
     appUrl = ownerUrl.toString()
@@ -858,6 +858,41 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         }
       }
     })
+  })
+
+  it('a title two answers share counts as the lower one, in play and in the results (ADR-0025)', async () => {
+    const app = await make()
+    const { token } = await guest(app)
+    const v = await startRound(app, token, { ...unlimitedEasy, categories: [EMPTY] })
+    const shared = {
+      kind: 'ranked',
+      rank: 1,
+      matched: 'The Lion King (2019)',
+      points: 1,
+      shared: true,
+    }
+    now = T0 + 5000
+    const played = viewOf(
+      await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: 'the lion king' }, token),
+    )
+    expect(played.slots[0]?.feedback).toEqual(shared)
+    now += 5000
+    const named = viewOf(
+      await act(app, v.roundId, { type: 'SUBMIT', position: 1, text: 'the lion king 1994' }, token),
+    )
+    expect(named.slots[1]?.feedback).toEqual({
+      kind: 'ranked',
+      rank: 8,
+      matched: 'The Lion King (1994)',
+      points: 8,
+    })
+    await act(app, v.roundId, { type: 'FINISH' }, token)
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/v1/rounds/${v.roundId}/results`,
+      ...cookies(token),
+    })
+    expect(RoundResults.parse(res.json()).questions[0]?.player.feedback).toEqual(shared)
   })
 
   describe('ownership, limits and input', () => {

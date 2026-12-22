@@ -9,6 +9,10 @@ export const MAIN = template.categoryId
 export const OTHER = committed.categories.find((c) => c.id !== MAIN)?.id ?? ''
 /** An imported category with no questions in BANK: a pool smaller than a round. */
 export const EMPTY = committed.categories.find((c) => c.id !== MAIN && c.id !== OTHER)?.id ?? ''
+/** Two of its answers share a title: The Lion King (2019) at #1 and (1994) at #8 (ADR-0025). */
+const sharedTitles = committed.questions.find(
+  (q) => q.id === 'film-highest-grossing-musical-films-worldwide',
+) as Question
 const LEVELS: Difficulty[] = ['easy', 'medium', 'hard']
 
 function verified(id: string, over: Partial<Question> = {}): Question {
@@ -35,6 +39,15 @@ export const BANK: Question[] = [
   ),
 ]
 
+/** Six questions in EMPTY whose answers share a title, for a test file that imports them on top of BANK. */
+export const SHARED_TITLES: Question[] = Array.from({ length: 6 }, (_, i) =>
+  verified(`round-shared-${i + 1}`, {
+    categoryId: EMPTY,
+    answers: sharedTitles.answers,
+    extraAnswers: sharedTitles.extraAnswers,
+  }),
+)
+
 /** The MAIN questions of one difficulty, in the order the Daily pins them. */
 export const dailyRefs = (d: Difficulty) =>
   BANK.filter((q) => q.categoryId === MAIN && q.difficulty === d).map((q) => ({
@@ -42,11 +55,15 @@ export const dailyRefs = (d: Difficulty) =>
     contentVersion: q.contentVersion,
   }))
 
-/** Imports BANK and publishes a Daily for `date` and any `moreDates` (every difficulty). `db` must be the owner. */
+/**
+ * Imports BANK (and `more` questions) and publishes a Daily for `date` and any `moreDates` (every difficulty).
+ * `db` must be the owner.
+ */
 export async function seedRoundContent(
   db: Db,
   date: string,
   moreDates: readonly string[] = [],
+  more: readonly Question[] = [],
 ): Promise<void> {
   const dates = [date, ...moreDates].sort()
   const entry = {
@@ -57,7 +74,7 @@ export async function seedRoundContent(
     hard: dailyRefs('hard'),
   }
   await importContent(db, {
-    questions: BANK,
+    questions: [...BANK, ...more],
     categories: committed.categories,
     schedule: {
       schemaVersion: 1,

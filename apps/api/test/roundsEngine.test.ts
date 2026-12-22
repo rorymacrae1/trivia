@@ -390,3 +390,22 @@ describe('rest after an answer (ADR-0010 §3a)', () => {
     expect(toState(r, QUESTIONS, answers)).toEqual(s)
   })
 })
+
+describe('a title two answers share (ADR-0025)', () => {
+  it('keeps how the answer matched when the round is stored', () => {
+    const musicals = seedQuestions.find(
+      (q) => q.id === 'film-highest-grossing-musical-films-worldwide',
+    ) as Question
+    const s = started()
+    const playing = { ...s, config: { ...s.config, questions: [musicals, ...QUESTIONS.slice(1)] } }
+    const { state } = decide(playing, submit('the lion king'), T0 + 1000, GRACE)
+    const slot = state.slots[0]
+    if (!slot) throw new Error('no slot')
+    expect(slotColumns(slot, new Date(T0))).toMatchObject({
+      resultKind: 'ranked',
+      matchedRank: 1,
+      via: 'shared',
+      points: 1,
+    })
+  })
+})

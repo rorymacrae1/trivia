@@ -1,6 +1,6 @@
 # ADR-0002: Answer matching
 
-Status: Accepted (prototype) · Date: 2026-12-07
+Status: Accepted (prototype) · Date: 2026-12-07 · Amended by: [ADR-0025](0025-titles-two-answers-share.md) (a title several answers share)
 
 ## Context
 

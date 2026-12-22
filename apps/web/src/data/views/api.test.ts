@@ -443,3 +443,19 @@ describe('ApiViews: account (ADR-0019)', () => {
     await expect(v.updateUsername('Some_Name')).rejects.toThrow()
   })
 })
+
+describe('a title two answers share (ADR-0025)', () => {
+  it('reaches the results page as a shared match', () => {
+    const r = results()
+    const [first, ...rest] = r.questions
+    if (!first) throw new Error('no question')
+    const feedback = { kind: 'ranked', rank: 1, matched: 'A1', points: 1, shared: true }
+    const parsed = {
+      ...r,
+      questions: [{ ...first, player: { ...first.player, feedback } }, ...rest],
+    }
+    const records = roundResultOf(parsed as unknown as Parameters<typeof roundResultOf>[0]).records
+    expect(records[0]?.result).toMatchObject({ kind: 'ranked', via: 'shared' })
+    expect(records[5]?.result).toMatchObject({ kind: 'ranked', via: 'exact' })
+  })
+})
