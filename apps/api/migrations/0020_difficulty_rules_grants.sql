@@ -2,11 +2,6 @@
 -- The help a round used. Extra time also raises duration_ms; round_ends_at_check keeps the deadline in step.
 GRANT UPDATE ("help_kind", "help_position", "duration_ms") ON "round" TO t10_app;
 --> statement-breakpoint
--- A question can move between Easy, Medium and Hard: its difficulty is editorial again (revoked in 0003). A Daily
--- pins its questions, so a move never changes a published day.
-GRANT UPDATE ("difficulty") ON "question" TO t10_content;
-
---> statement-breakpoint
 -- An answered slot is still terminal (0008), with one exception: the second guess takes back one miss, on the
 -- question being played, before the round has used its help. The service clears the slot, then records the help.
 CREATE OR REPLACE FUNCTION t10_round_answer_terminal() RETURNS trigger LANGUAGE plpgsql

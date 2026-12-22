@@ -187,8 +187,8 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
           prompt: `Prompt for ${q.questionId}?`,
           rankHint: template.rankHint,
         })
-        // Each difficulty has its own questions (ADR-0020).
-        expect(q.questionId).toMatch(/^round-easy-/)
+        // Any MAIN question: the difficulty is only the clock (ADR-0018).
+        expect(q.questionId).toMatch(/^round-(easy|medium|hard)-/)
       }
       expect(view.slots).toEqual(
         [0, 1, 2, 3, 4, 5].map((position) => ({
@@ -558,9 +558,7 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
     })
 
     it('may create (never drop) round_action partitions: the ADR-0015 weekly job runs as t10_app', async () => {
-      await expect(
-        asApp('select t10_create_round_action_partitions(now(), 1)'),
-      ).resolves.toBeUndefined()
+      await expect(asApp('select t10_create_round_action_partitions(now(), 1)')).resolves.toBeUndefined()
     })
 
     it('an answered slot cannot change, even for the owner', async () => {

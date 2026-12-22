@@ -228,6 +228,13 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
 
     it.each([
       [
+        'difficulty',
+        (q: Question): Question => ({
+          ...q,
+          difficulty: q.difficulty === 'hard' ? 'easy' : 'hard',
+        }),
+      ],
+      [
         'categoryId',
         (q: Question): Question => ({
           ...q,
@@ -257,28 +264,20 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       },
     )
 
-    it('updates a changed difficulty in place, without a new version (ADR-0020)', async () => {
+    it('refuses a changed difficulty even with a bump (identity is immutable)', async () => {
       await run()
       const changed = committed.questions.map((q, i) =>
         i === 0
           ? {
               ...q,
               difficulty: q.difficulty === 'hard' ? ('easy' as const) : ('hard' as const),
+              contentVersion: 2,
             }
           : q,
       )
-      expect((await run({ questions: changed })).questions).toMatchObject({
-        editorialUpdated: 1,
-        newVersions: 0,
-      })
-      const row = await client.query(
-        'select difficulty, current_version from question where id = $1',
-        [(changed[0] as Question).id],
+      await expect(run({ questions: changed })).rejects.toThrow(
+        /difficulty changed on a version bump/,
       )
-      expect(row.rows[0]).toEqual({
-        difficulty: (changed[0] as Question).difficulty,
-        current_version: 1,
-      })
     })
 
     it('refuses to drop a question that is missing from the seed', async () => {
@@ -405,16 +404,19 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
   })
 
   describe('question identity columns', () => {
-    it.each(['category_id', 'content_type'])('t10_content cannot update %s', async (column) => {
-      await run()
-      const value =
-        column === 'category_id'
-          ? "'" + (committed.categories[1] as { id: string }).id + "'"
-          : "'hard'"
-      await expect(
-        attempt('t10_content', `update question set ${column} = ${value}`),
-      ).rejects.toThrow(/permission denied/)
-    })
+    it.each(['difficulty', 'category_id', 'content_type'])(
+      't10_content cannot update %s',
+      async (column) => {
+        await run()
+        const value =
+          column === 'category_id'
+            ? "'" + (committed.categories[1] as { id: string }).id + "'"
+            : "'hard'"
+        await expect(
+          attempt('t10_content', `update question set ${column} = ${value}`),
+        ).rejects.toThrow(/permission denied/)
+      },
+    )
 
     it('t10_content can still update editorial columns', async () => {
       await run()
@@ -602,7 +604,7 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       }
     })
 
-    it('pins any verified question to any difficulty: a published day keeps its questions when one is re-sorted (ADR-0020)', async () => {
+    it('pins any verified question to any difficulty: the difficulty is the clock (ADR-0018)', async () => {
       // A Hard round of questions labelled easy and medium, and an Easy round of hard ones.
       const mixed = {
         ...entry(qs),

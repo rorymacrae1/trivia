@@ -275,8 +275,8 @@ describe('ApiViews', () => {
       { id: 'film', label: 'Film' },
       { id: 'sport', label: 'Sport' },
     ])
-    // ADR-0020: a difficulty counts its own questions, Mixed counts them all.
-    expect(await v.countUnlimited({ categories: ['geo', 'film'], difficulty: 'easy' })).toBe(7)
+    // ADR-0018: every question in the categories, whatever the difficulty.
+    expect(await v.countUnlimited({ categories: ['geo', 'film'], difficulty: 'easy' })).toBe(15)
     expect(await v.countUnlimited({ categories: ['geo', 'film'], difficulty: 'mixed' })).toBe(15)
     expect(await v.countUnlimited({ categories: [], difficulty: 'hard' })).toBe(0)
   })

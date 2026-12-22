@@ -99,7 +99,7 @@ describe('UnlimitedSetup', () => {
   })
 
   it('too few questions in the chosen categories blocks Start and says to add one', async () => {
-    // Every real category has at least 9 questions a difficulty, so stub a short pool.
+    // Every real category has plenty since ADR-0018 (any difficulty), so stub a short pool.
     const base = new LocalViews(questions, progress)
     const views = Object.create(base) as LocalViews
     views.countUnlimited = async () => 3

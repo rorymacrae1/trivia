@@ -256,26 +256,22 @@ describe('daily selection', () => {
     expect(selectDailyIds('2026-12-09', seedQuestions, opts)).not.toEqual(a)
   })
 
-  it('fills 6 per round from its own difficulty, with no question twice a day (ADR-0020)', () => {
+  it('fills 6 per round from one shared pool, whatever the label, with no question twice a day (ADR-0018)', () => {
     const ids = selectDailyIds('2026-12-08', seedQuestions, opts)
     for (const d of ['easy', 'medium', 'hard'] as const) {
       expect(ids[d]).toHaveLength(6)
       expect(new Set(ids[d]).size).toBe(6)
     }
     expect(new Set([...ids.easy, ...ids.medium, ...ids.hard]).size).toBe(18)
+    // Over a month, Medium and Hard rounds use questions labelled easy too: the label is ignored.
     const label = new Map(seedQuestions.map((q) => [q.id, q.difficulty]))
+    const hardLabels = new Set<string>()
     for (let day = 1; day <= 28; day++) {
-      const month = selectDailyIds(`2027-02-${String(day).padStart(2, '0')}`, seedQuestions, opts)
-      for (const d of ['easy', 'medium', 'hard'] as const)
-        expect(month[d].map((id) => label.get(id))).toEqual(Array(6).fill(d))
+      const key = `2027-02-${String(day).padStart(2, '0')}`
+      for (const id of selectDailyIds(key, seedQuestions, opts).hard)
+        hardLabels.add(label.get(id) ?? '')
     }
-  })
-
-  it('borrows from the other difficulties when its own runs short', () => {
-    const noHard = seedQuestions.filter((q) => q.difficulty !== 'hard')
-    const ids = selectDailyIds('2026-12-08', noHard, opts)
-    expect(ids.hard).toHaveLength(6)
-    expect(new Set([...ids.easy, ...ids.medium, ...ids.hard]).size).toBe(18)
+    expect(hardLabels.has('easy')).toBe(true)
   })
 
   it('does not reuse across rounds when the bank is big enough', () => {

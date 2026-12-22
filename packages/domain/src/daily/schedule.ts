@@ -39,12 +39,15 @@ export interface ExtendOptions {
 export const NO_REPEAT_MAX_DAYS = 60
 /** A pool that can't keep its questions out this long gets a warning: it needs more content. */
 export const NO_REPEAT_TARGET_DAYS = 30
+/** Questions a Daily uses: three rounds from one pool (ADR-0018). */
+export const DAILY_QUESTIONS_PER_DAY = DAILY_ROUND_SIZE * 3
+
 /**
- * Days a question stays out of the Daily after it is used, when its difficulty has `poolSize` eligible
- * questions: the longest window that still leaves a round of unused ones (6 × (W + 1) ≤ poolSize, ADR-0020).
+ * Days a question stays out of the Daily after it is used, for a pool of `poolSize` eligible questions: the
+ * longest window that still leaves a full day of unused questions (18 × (W + 1) ≤ poolSize).
  */
 export function noRepeatDays(poolSize: number, max: number = NO_REPEAT_MAX_DAYS): number {
-  return Math.max(0, Math.min(max, Math.floor(poolSize / DAILY_ROUND_SIZE) - 1))
+  return Math.max(0, Math.min(max, Math.floor(poolSize / DAILY_QUESTIONS_PER_DAY) - 1))
 }
 
 const daysBetween = (from: string, to: string) =>
@@ -95,19 +98,15 @@ export function extendSchedule(
   const entries = { ...file.entries }
   let key = latest ? addDays(latest, 1) : options.today
 
-  // ADR-0007 §4a with ADR-0020: a pool per difficulty and one window, the longest the smallest pool allows.
+  // ADR-0007 §4a with ADR-0018: one pool, so one window, the longest its size allows.
   const eligible = bank.filter((q) =>
     (statuses as readonly string[]).includes(q.verification.approvalStatus),
   )
-  const smallest = DIFFICULTIES.map((difficulty) => ({
-    difficulty,
-    size: eligible.filter((q) => q.difficulty === difficulty).length,
-  })).reduce((a, b) => (b.size < a.size ? b : a))
-  const window = noRepeatDays(smallest.size, options.noRepeatMaxDays)
+  const window = noRepeatDays(eligible.length, options.noRepeatMaxDays)
   if (options.days > 0 && window < NO_REPEAT_TARGET_DAYS) {
     options.warn?.(
-      `${smallest.size} eligible ${smallest.difficulty} questions, so a question can return after ${window + 1} days ` +
-        `(${DAILY_ROUND_SIZE * (NO_REPEAT_TARGET_DAYS + 1)} needed for ${NO_REPEAT_TARGET_DAYS})`,
+      `${eligible.length} eligible questions, so a question can return after ${window + 1} days ` +
+        `(${DAILY_QUESTIONS_PER_DAY * (NO_REPEAT_TARGET_DAYS + 1)} needed for ${NO_REPEAT_TARGET_DAYS})`,
     )
   }
   // When each question last appeared, from the existing entries (oldest first) and then each new one.

@@ -442,8 +442,7 @@ export function createRounds({
           eq(question.approvalStatus, 'verified'),
           eq(category.active, true),
           inArray(question.categoryId, categories),
-          // ADR-0020: a difficulty has its own questions; mixed draws from all of them.
-          body.difficulty === 'mixed' ? undefined : eq(question.difficulty, body.difficulty),
+          // ADR-0018: every question in the categories is eligible, whatever its difficulty label.
         ),
       )
     const candidates = rows.flatMap((q) =>

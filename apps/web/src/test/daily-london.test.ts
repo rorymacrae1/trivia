@@ -269,7 +269,7 @@ describe('extendSchedule (append-only)', () => {
   })
 })
 
-describe('extendSchedule: no-repeat window (ADR-0007 §4a, a pool per difficulty per ADR-0020)', () => {
+describe('extendSchedule: no-repeat window (ADR-0007 §4a, one pool per ADR-0018)', () => {
   const template = seedQuestions[0] as Question
   /** A bank of `n` draft questions per tier, two categories each, ids `<tier>-<i>`. */
   const bank = (sizes: Partial<Record<'easy' | 'medium' | 'hard', number>>): Question[] =>
@@ -301,35 +301,35 @@ describe('extendSchedule: no-repeat window (ADR-0007 §4a, a pool per difficulty
 
   it.each([
     [0, 0],
-    [6, 0],
-    [12, 1],
-    [36, 5],
-    [186, 30],
-    [330, 54],
+    [18, 0],
+    [36, 1],
+    [108, 5],
+    [558, 30],
+    [1000, 54],
     [5000, 60],
   ])('a pool of %i questions rests each for %i days', (size, days) => {
     expect(noRepeatDays(size)).toBe(days)
   })
 
-  it('never brings a question back inside the window, across separate runs', () => {
-    const questions = bank({ easy: 100, medium: 50, hard: 30 }) // smallest pool 30: window 4
+  it('never brings a question back inside the window, across separate runs, whatever the labels', () => {
+    const questions = bank({ easy: 100, medium: 50, hard: 30 }) // 180 questions: window 9
     const first = extendSchedule(emptySchedule(), questions, { ...opts, days: 20 })
     const both = extendSchedule(first, questions, { ...opts, days: 20 })
-    expect(minGap(both)).toBeGreaterThan(4)
+    expect(minGap(both)).toBeGreaterThan(9)
   })
 
   it('warns about a pool too small for a month without repeats, and stays quiet otherwise', () => {
     const warnings: string[] = []
-    extendSchedule(emptySchedule(), bank({ easy: 200, medium: 12, hard: 200 }), {
+    extendSchedule(emptySchedule(), bank({ easy: 20 }), {
       ...opts,
       days: 3,
       warn: (m) => warnings.push(m),
     })
     expect(warnings).toEqual([
-      expect.stringMatching(/^12 eligible medium questions, so a question can return after 2 days/),
+      expect.stringMatching(/^20 eligible questions, so a question can return after 1 days/),
     ])
     const quiet: string[] = []
-    extendSchedule(emptySchedule(), bank({ easy: 186, medium: 186, hard: 186 }), {
+    extendSchedule(emptySchedule(), bank({ easy: 600 }), {
       ...opts,
       days: 3,
       warn: (m) => quiet.push(m),

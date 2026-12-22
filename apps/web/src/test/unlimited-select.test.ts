@@ -20,12 +20,12 @@ const bank = [
 ]
 const ids = (qs: readonly UnlimitedCandidate[]) => qs.map((q) => q.id).sort()
 
-describe('unlimitedPool (ADR-0020: each difficulty has its own questions, Mixed has all)', () => {
+describe('unlimitedPool (ADR-0018: the difficulty sets the clock, never the pool)', () => {
   it.each([
-    [['geo'], 'easy', ['a1', 'a2']],
+    [['geo'], 'easy', ['a1', 'a2', 'a3']],
     [['geo'], 'mixed', ['a1', 'a2', 'a3']],
-    [['geo', 'film'], 'easy', ['a1', 'a2', 'b1']],
-    [['film'], 'hard', []],
+    [['geo', 'film'], 'easy', ['a1', 'a2', 'a3', 'b1', 'b2']],
+    [['film'], 'hard', ['b1', 'b2']],
     [[], 'mixed', []],
   ] as const)('%j %s → %j', (categories, difficulty, expected) => {
     expect(ids(unlimitedPool(bank, { categories, difficulty }))).toEqual(expected)
