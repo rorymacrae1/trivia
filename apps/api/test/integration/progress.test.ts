@@ -93,9 +93,10 @@ describe.skipIf(templateUrl === null)(
       await admin.end()
     })
 
-    async function make(): Promise<FastifyInstance> {
+    async function make(extra: Record<string, string> = {}): Promise<FastifyInstance> {
       const app = await buildApp({
         config: loadConfig({
+          ...extra,
           NODE_ENV: 'test',
           DATABASE_URL: appUrl,
           SESSION_TOKEN_PEPPER: PEPPER,
@@ -296,6 +297,7 @@ describe.skipIf(templateUrl === null)(
         date: TODAY,
         difficulty: 'easy',
         max: 60,
+        minCohort: 50,
         cohort: null,
         buckets: null,
         you: null,
@@ -342,6 +344,25 @@ describe.skipIf(templateUrl === null)(
         topPercent: 5,
         detail: 'banded',
       })
+    })
+
+    it('a lowered minimum (staging, ADR-0017 §10) shows the curve from that many finishers, and says so', async () => {
+      const app = await make({ DISTRIBUTION_MIN_COHORT: '3' })
+      const a = await guest(app)
+      const easy = await playDaily(app, a.token, 'easy', 5)
+      const alone = ScoreDistribution.parse(
+        (await distribution(app, 'difficulty=easy', a.token)).json(),
+      )
+      expect(alone).toMatchObject({ minCohort: 3, cohort: null, buckets: null })
+      expect(alone.you).toMatchObject({ score: easy.score, detail: 'none' })
+      // Two more finishers on score 0: the cohort is 3.
+      await owner.query(`insert into daily_score_bucket values ($1, 'easy', 0, 2)`, [TODAY])
+      const three = ScoreDistribution.parse(
+        (await distribution(app, 'difficulty=easy', a.token)).json(),
+      )
+      expect(three).toMatchObject({ minCohort: 3, cohort: 3 })
+      expect(three.buckets?.[0]).toBe(2)
+      expect(three.you?.detail).toBe('banded')
     })
 
     it('combined appears only after all three difficulties, and a past date is readable', async () => {

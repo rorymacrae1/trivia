@@ -88,6 +88,20 @@ describe('placeScore (ADR-0017 §3–§4)', () => {
   })
 })
 
+describe('a lowered minimum cohort (staging only, ADR-0017 §10)', () => {
+  const counts = (at: Record<number, number>) => Array.from({ length: 61 }, (_, s) => at[s] ?? 0)
+
+  it('shows the placement and counts from the lowered minimum, and nothing below it', () => {
+    const three = counts({ 10: 1, 20: 1, 30: 1 })
+    expect(placeScore(three, 30).detail).toBe('none')
+    expect(placeScore(three, 30, 3)).toMatchObject({ cohort: 3, detail: 'banded', beatPercent: 80 })
+    expect(visibleBuckets(three)).toBeNull()
+    expect(visibleBuckets(three, 3)).toEqual(three)
+    expect(placeScore(counts({ 10: 1, 20: 1 }), 20, 3).detail).toBe('none')
+    expect(visibleBuckets(counts({ 10: 1, 20: 1 }), 3)).toBeNull()
+  })
+})
+
 describe('visibleBuckets and binBuckets', () => {
   it('hides the counts below the minimum cohort and shows a copy above it', () => {
     expect(visibleBuckets(counts(60, { 5: MIN_COHORT - 1 }))).toBeNull()

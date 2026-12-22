@@ -239,7 +239,14 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     loadQuestions,
     importLimit: createKeyedLimit(app, 'import', config.RATE_LIMIT_IMPORT_PER_DAY, 86_400_000),
   })
-  const progress = createProgress({ database, clock, identity, rounds, history })
+  const progress = createProgress({
+    database,
+    clock,
+    identity,
+    rounds,
+    history,
+    minCohort: config.DISTRIBUTION_MIN_COHORT,
+  })
   const leagues = createLeagues({ database, clock, identity, enabled: config.LEAGUES_ENABLED })
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PUBLIC_ORIGIN } = config
   const google =

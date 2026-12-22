@@ -16,6 +16,7 @@
     "dev:api": "npm run dev -w @t10/api",
     "staging": "npm run staging:server -w @t10/api --",
     "dev:staging": "npm run dev:staging -w @t10/web",
+    "staging:seed-buckets": "npm run staging:seed-buckets -w @t10/api --",
     "test:api": "npm run test:unit -w @t10/api",
     "test:api:integration": "npm run test:integration -w @t10/api",
     "db:up": "docker compose up -d --wait",

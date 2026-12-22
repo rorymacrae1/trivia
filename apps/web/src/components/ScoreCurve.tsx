@@ -1,5 +1,5 @@
 import type { ScoreDistribution } from '@t10/contracts'
-import { binBuckets, MIN_COHORT } from '@t10/domain'
+import { binBuckets } from '@t10/domain'
 import { cx } from './cx'
 import { Card } from './Card'
 import styles from './ScoreCurve.module.css'
@@ -7,11 +7,11 @@ import styles from './ScoreCurve.module.css'
 const MAX_BARS = 30
 
 /** What the curve says in words: also the chart's accessible name, so the chart is never the only carrier. */
-export function curveSummary({ you, difficulty }: ScoreDistribution): string {
+export function curveSummary({ you, difficulty, minCohort }: ScoreDistribution): string {
   if (!you) return ''
   const what = difficulty === 'combined' ? 'this Daily' : `this ${difficulty} round`
   if (you.beatPercent === null || you.topPercent === null) {
-    return `The score curve appears once ${MIN_COHORT} players have finished ${what}.`
+    return `The score curve appears once ${minCohort} players have finished ${what}.`
   }
   const about = you.detail === 'banded' ? 'about ' : ''
   return `You scored ${you.score}: better than ${about}${you.beatPercent}% of players.`

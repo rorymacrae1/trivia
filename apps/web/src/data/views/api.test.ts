@@ -191,6 +191,7 @@ describe('ApiViews', () => {
       date: TODAY,
       difficulty: 'easy',
       max: 60,
+      minCohort: 50,
       cohort: null,
       buckets: null,
       you: { score: 17, beatPercent: null, topPercent: null, detail: 'none' },
