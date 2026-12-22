@@ -64,6 +64,9 @@ export default defineConfig(({ mode }) => ({
       (process.env.VITE_DATA_SOURCE ?? loadEnv(mode, process.cwd()).VITE_DATA_SOURCE) === 'api',
     ),
   ],
+  // Vercel sets VERCEL=1 while building. Elsewhere (local, CI, e2e) the analytics script doesn't exist, so the
+  // component is left out and tree-shaken (ADR-0021).
+  define: { ANALYTICS: JSON.stringify(process.env.VERCEL === '1') },
   server: { port: 5317, strictPort: true, proxy: apiProxy(5318) },
   preview: { port: 4317, strictPort: true, proxy: apiProxy(4318) },
   test: {
