@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react'
-import type { SignInReturnTo } from '@t10/contracts'
+import type { SignInMethod, SignInReturnTo } from '@t10/contracts'
 import { useApp } from '../hooks/useApp'
 import { Button } from './Button'
+import { ProviderMark } from './ProviderMark'
+import { METHOD_LABEL } from './signInMethods'
 
-/** Leaves for Google and comes back to `returnTo` with `?signin=` (ADR-0019 §2). */
-export function SignInButton({ returnTo }: { returnTo: SignInReturnTo }) {
+interface Props {
+  method: Exclude<SignInMethod, 'email'>
+  returnTo: SignInReturnTo
+  /** Adds this login to the signed-in player, instead of signing in with it. */
+  link?: boolean
+}
+
+/** Leaves for Google or Apple and comes back to `returnTo` with `?signin=` (ADR-0019 §2). */
+export function SignInButton({ method, returnTo, link = false }: Props) {
   const { views } = useApp()
   const [state, setState] = useState<'idle' | 'leaving' | 'failed'>('idle')
-  // Back from Google: the browser may restore this page from its cache with the button still disabled.
+  // Back from the provider: the browser may restore this page from its cache with the button still disabled.
   useEffect(() => {
     const restore = (e: PageTransitionEvent) => {
       if (e.persisted) setState('idle')
@@ -18,15 +27,21 @@ export function SignInButton({ returnTo }: { returnTo: SignInReturnTo }) {
   const go = async () => {
     setState('leaving')
     try {
-      window.location.assign(await views.startSignIn(returnTo))
+      window.location.assign(await views.startSignIn(method, returnTo, link))
     } catch {
       setState('failed')
     }
   }
+  const label = METHOD_LABEL[method]
   return (
     <>
-      <Button onClick={go} disabled={state === 'leaving'}>
-        {state === 'leaving' ? 'Opening Google…' : 'Continue with Google'}
+      <Button variant="light" fullWidth onClick={go} disabled={state === 'leaving'}>
+        <ProviderMark method={method} />
+        {state === 'leaving'
+          ? `Opening ${label}…`
+          : link
+            ? `Add ${label}`
+            : `Continue with ${label}`}
       </Button>
       {state === 'failed' ? (
         <p role="alert">Couldn't reach sign-in. Try again in a moment.</p>

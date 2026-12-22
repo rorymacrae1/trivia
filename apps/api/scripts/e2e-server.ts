@@ -5,6 +5,7 @@
  * TEST DATA ONLY: every seed question is still a draft and the schedule is a prototype, which the importer never
  * publishes (ADR-0011, ADR-0014 §8). Here they are promoted to verified so Daily and Unlimited have content.
  */
+import { generateKeyPairSync } from 'node:crypto'
 import pg from 'pg'
 import { buildApp } from '../src/app'
 import { importContent } from '../src/modules/content/import'
@@ -47,17 +48,30 @@ await importContent(db, {
 await pool.end()
 
 /**
- * Google's token endpoint, faked: the test plays Google in the browser and packs who signed in, and the nonce it was
- * sent, into the authorisation code. Everything else on the way is the real code.
+ * Google's and Apple's token endpoints, faked: the test plays the provider in the browser and packs who signed in, and
+ * the nonce it was sent, into the authorisation code. The email vendor is faked too, and its last email to each address
+ * can be read at `/__test/email`. Everything else on the way is the real code.
  */
 const CLIENT_ID = 'e2e-client'
-const fakeGoogle: typeof fetch = async (_url, init) => {
+const emails = new Map<string, string>()
+const fakeOutside: typeof fetch = async (url, init) => {
+  if (String(url).startsWith('https://api.brevo.com/')) {
+    const { to, textContent } = JSON.parse(String(init?.body)) as {
+      to: { email: string }[]
+      textContent: string
+    }
+    emails.set(to[0]?.email ?? '', textContent)
+    return new Response('{}', { status: 201 })
+  }
   const code = new URLSearchParams(String(init?.body)).get('code') ?? ''
   const { sub, nonce } = JSON.parse(Buffer.from(code, 'base64url').toString()) as {
     sub: string
     nonce: string
   }
-  const claims = { iss: 'https://accounts.google.com', aud: CLIENT_ID, sub, nonce, exp: 4e9 }
+  const iss = String(url).startsWith('https://appleid.apple.com/')
+    ? 'https://appleid.apple.com'
+    : 'https://accounts.google.com'
+  const claims = { iss, aud: CLIENT_ID, sub, nonce, exp: 4e9 }
   const payload = Buffer.from(JSON.stringify(claims)).toString('base64url')
   return new Response(JSON.stringify({ id_token: `e30.${payload}.e2e` }), { status: 200 })
 }
@@ -81,12 +95,23 @@ const config = loadConfig({
   PUBLIC_ORIGIN: 'http://localhost:4317',
   GOOGLE_CLIENT_ID: CLIENT_ID,
   GOOGLE_CLIENT_SECRET: 'e2e-secret',
+  APPLE_SERVICES_ID: CLIENT_ID,
+  APPLE_TEAM_ID: 'E2ETEAM000',
+  APPLE_KEY_ID: 'E2EKEY0000',
+  APPLE_PRIVATE_KEY: generateKeyPairSync('ec', { namedCurve: 'P-256' })
+    .privateKey.export({ type: 'pkcs8', format: 'pem' })
+    .toString(),
+  BREVO_API_KEY: 'e2e-key',
+  EMAIL_FROM: 'play@example.com',
   LEAGUES_ENABLED: 'true',
   // The frozen test clock drives expiry; background loops would race the tests.
   ROUND_SWEEP_INTERVAL_MS: '0',
   JOB_POLL_INTERVAL_MS: '0',
 })
-const app = await buildApp({ config, signInFetch: fakeGoogle })
+const app = await buildApp({ config, signInFetch: fakeOutside })
+app.get('/__test/email', async (request) => ({
+  text: emails.get((request.query as { to?: string }).to ?? '') ?? null,
+}))
 // The job loop is off, so tests run the due jobs (league places, settling) when they need them.
 app.post('/__test/jobs', { config: { csrf: false } }, async () => {
   await app.jobs.schedulePeriodic()

@@ -2,7 +2,7 @@ import type { SignInReturnTo } from '@t10/contracts'
 import { useAccount } from '../hooks/useAccount'
 import { Card } from './Card'
 import { cx } from './cx'
-import { SignInButton } from './SignInButton'
+import { SignInOptions } from './SignInOptions'
 import styles from './SaveProgressCard.module.css'
 
 interface Props {
@@ -25,7 +25,7 @@ export function SaveProgressCard({ returnTo, className }: Props) {
         {features.leagues ? ' Signed-in players also compete in weekly leagues.' : ''}
       </p>
       <div className={styles.actions}>
-        <SignInButton returnTo={returnTo} />
+        <SignInOptions returnTo={returnTo} />
       </div>
     </Card>
   )

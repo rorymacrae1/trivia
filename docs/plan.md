@@ -17,6 +17,7 @@
 | M6b local review app (ADR-0014 §3) | Done, uncommitted: `packages/content/review` (`npm run content:review`, 127.0.0.1:5320, loopback only, no new dependencies). Queue, quota, review with checklist, request changes, reject, JSON edit. Axe clean on all three views; keyboard-only approve verified | — |
 | M11 Daily score distribution (ADR-0017) | M11a (`packages/domain/src/stats/distribution.ts`), M11b (`daily_score_bucket`, migrations 0013–0014, finaliser write, `progress.reconcile_buckets` job) M11c (`GET /api/v1/daily/distribution`, contracts, OpenAPI) and M11d (`ScoreCurve`, `PlayerViews.distribution()`, on the Daily round results and summary) done, uncommitted. M11e (`GET /api/v1/me/percentiles`, `PercentileTrend` on Stats, `Top P%` in the share text) done, uncommitted; the threshold review waits for real data | — |
 | Sign-in and weekly leagues (ADR-0019) | Built and off by default: Google sign-in linked to the guest, `leagues` module (migrations 0017–0018), League screen. Waiting on: a Google OAuth client, `LEAGUES_ENABLED`, and the ADR-0019 checks before a public opening | — |
+| More ways to sign in (ADR-0022) | Built and off by default: Apple, a code by email, and adding a second login (migrations 0021–0022). Waiting on: an Apple developer membership, and our own domain with a Brevo account | — |
 | M6c drafting; M7–M10 PWA, launch, native | Not started | — |
 
 - Seed content: 126 questions in `packages/content/src/questions.seed.json`, all `draft`. The launch gate needs 1,080 verified (M8).

@@ -19,22 +19,29 @@ function open(account: AccountView | null, features: Features | null = ON) {
 
 describe('SaveProgressCard', () => {
   it('names a streak worth saving', () => {
-    open({ kind: 'guest', name: 'BraveOtter42', streak: 3 })
+    open({ kind: 'guest', name: 'BraveOtter42', streak: 3, logins: [] })
     expect(screen.getByRole('heading', { name: 'Save your 3-day streak' })).toBeInTheDocument()
     expect(screen.getByText(/weekly leagues/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
   })
 
   it('says progress with no streak yet, and leaves leagues out when they are off', () => {
-    open({ kind: 'guest', name: 'BraveOtter42', streak: 1 }, { leagues: false, signIn: ['google'] })
+    open(
+      { kind: 'guest', name: 'BraveOtter42', streak: 1, logins: [] },
+      { leagues: false, signIn: ['google'] },
+    )
     expect(screen.getByRole('heading', { name: 'Save your progress' })).toBeInTheDocument()
     expect(screen.queryByText(/weekly leagues/)).not.toBeInTheDocument()
   })
 
   const OFF: Features = { leagues: false, signIn: [] }
   it.each<[string, AccountView | null, Features]>([
-    ['a signed-in player', { kind: 'registered', name: 'Quiz_Rory', streak: 5 }, ON],
-    ['no sign-in on the server', { kind: 'guest', name: null, streak: 0 }, OFF],
+    [
+      'a signed-in player',
+      { kind: 'registered', name: 'Quiz_Rory', streak: 5, logins: ['google'] },
+      ON,
+    ],
+    ['no sign-in on the server', { kind: 'guest', name: null, streak: 0, logins: [] }, OFF],
     ['an account still loading', null, ON],
   ])('shows nothing for %s', (_, account, features) => {
     open(account, features)

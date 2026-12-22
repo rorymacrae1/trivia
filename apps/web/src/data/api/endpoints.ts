@@ -1,6 +1,8 @@
 import {
   CategoriesResponse,
   DailyToday,
+  EmailCodeResponse,
+  EmailVerifyResponse,
   Features,
   HistoryPage,
   ImportResponse,
@@ -12,10 +14,12 @@ import {
   RoundView,
   ScoreDistribution,
   SignInStartResponse,
+  type EmailVerifyRequest,
   type ImportRequest,
   type ProfileUpdateRequest,
   type RoundActionRequest,
-  type SignInReturnTo,
+  type SignInMethod,
+  type SignInStartRequest,
   type StartRoundRequest,
 } from '@t10/contracts'
 import type { DistributionKey } from '@t10/domain'
@@ -27,6 +31,9 @@ export const ACTION_TIMEOUT_MS = 6_000
 
 /** Per-attempt limit for a history import body. */
 export const IMPORT_TIMEOUT_MS = 30_000
+
+/** Per-attempt limit for sending a sign-in code. */
+export const EMAIL_TIMEOUT_MS = 15_000
 
 /** Typed /api/v1 calls (packages/contracts). Writes take the Idempotency-Key the caller generated. */
 export function createApi(client: ApiClient = new ApiClient()) {
@@ -80,8 +87,15 @@ export function createApi(client: ApiClient = new ApiClient()) {
       client.send('PATCH', '/me/profile', body, MeResponse),
     /** ADR-0019: what the server has switched on. */
     features: () => client.get('/features', Features),
-    startSignIn: (returnTo: SignInReturnTo) =>
-      client.send('POST', '/auth/google/start', { returnTo }, SignInStartResponse),
+    startSignIn: (provider: Exclude<SignInMethod, 'email'>, body: SignInStartRequest) =>
+      client.send('POST', `/auth/${provider}/start`, body, SignInStartResponse),
+    /** Longer than the server's own wait for the email vendor. */
+    sendEmailCode: (email: string) =>
+      client.send('POST', '/auth/email/start', { email }, EmailCodeResponse, {
+        timeoutMs: EMAIL_TIMEOUT_MS,
+      }),
+    verifyEmailCode: (body: EmailVerifyRequest) =>
+      client.send('POST', '/auth/email/verify', body, EmailVerifyResponse),
     signOut: () => client.sendEmpty('DELETE', '/session'),
     league: () => client.get('/league', LeagueView),
     joinLeague: () => client.send('POST', '/league/join', {}, LeagueView),

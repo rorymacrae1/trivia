@@ -3,7 +3,7 @@ import { Link, type LinkProps } from 'react-router'
 import { cx } from './cx'
 import styles from './Button.module.css'
 
-type Variant = 'primary' | 'gold' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'gold' | 'secondary' | 'ghost' | 'danger' | 'light'
 
 interface Shared {
   variant?: Variant

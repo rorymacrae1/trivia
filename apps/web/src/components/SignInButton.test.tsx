@@ -15,7 +15,7 @@ describe('SignInButton', () => {
     )
     render(
       <AppContext.Provider value={{ ...defaultServices, views }}>
-        <SignInButton returnTo="league" />
+        <SignInButton method="google" returnTo="league" />
       </AppContext.Provider>,
     )
     await userEvent.setup().click(screen.getByRole('button', { name: 'Continue with Google' }))

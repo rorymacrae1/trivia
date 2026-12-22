@@ -3,12 +3,15 @@ import { account, player, playerProfile, playerSession } from './tables'
 
 export { createIdentity, SESSION_COOKIE, type Identity, type SessionContext } from './service'
 export { identityRoutes } from './routes'
-export { createGoogleSignIn, type GoogleSignIn } from './google'
+export { createAppleSignIn } from './apple'
+export { createEmailCodes } from './emailCode'
+export { createGoogleSignIn } from './google'
 export { signInRoutes } from './signInRoutes'
 export { player, playerProfile } from './tables'
 export {
   deleteExpiredSessions,
   deleteInactiveGuests,
+  deleteOldEmailCodes,
   type RetentionPolicy,
   type RetentionResult,
 } from './retention'

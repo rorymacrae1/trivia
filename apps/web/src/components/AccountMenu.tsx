@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router'
-import type { SignInReturnTo } from '@t10/contracts'
+import type { SignInMethod, SignInReturnTo } from '@t10/contracts'
 import { useAccount } from '../hooks/useAccount'
 import { useApp } from '../hooks/useApp'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
-import { SignInButton } from './SignInButton'
+import { SignInOptions } from './SignInOptions'
+import { METHOD_LABEL } from './signInMethods'
 import { UsernameField, checkUsername, usernameMessage } from './UsernameField'
 import styles from './AccountMenu.module.css'
 
-/** The listed page nearest to where the player is, to come back to after Google. */
+/** The listed page nearest to where the player is, to come back to after signing in. */
 export function returnToFor(pathname: string): SignInReturnTo {
   if (pathname.startsWith('/stats')) return 'stats'
   if (pathname.startsWith('/league')) return 'league'
@@ -62,7 +63,11 @@ export function AccountMenu() {
       <Dialog open={open} onClose={() => setOpen(false)} titleId="account-title">
         {open ? (
           registered ? (
-            <Signed name={account.name ?? ''} onDone={() => setOpen(false)} />
+            <Signed
+              name={account.name ?? ''}
+              logins={account.logins}
+              onDone={() => setOpen(false)}
+            />
           ) : (
             <Guest leagues={features.leagues} onDone={() => setOpen(false)} />
           )
@@ -84,19 +89,54 @@ function Guest({ leagues, onDone }: { leagues: boolean; onDone: () => void }) {
         {leagues ? ' Signed-in players also compete in weekly leagues.' : ''}
       </p>
       <p className={styles.body}>
-        Played before on another device? Sign in with the same Google account to carry on.
+        Played before on another device? Sign in the same way as you did there to carry on.
       </p>
+      <SignInOptions returnTo={returnToFor(pathname)} />
       <div className={styles.actions}>
         <Button variant="ghost" onClick={onDone}>
           Not now
         </Button>
-        <SignInButton returnTo={returnToFor(pathname)} />
       </div>
     </div>
   )
 }
 
-function Signed({ name, onDone }: { name: string; onDone: () => void }) {
+/** What the player can sign in with, and the ways they could add (ADR-0022 §4). */
+function Logins({ logins }: { logins: readonly SignInMethod[] }) {
+  const { features } = useAccount()
+  const { pathname } = useLocation()
+  const more = features?.signIn.some((m) => !logins.includes(m)) ?? false
+  const names = logins.map((m) => METHOD_LABEL[m])
+  return (
+    <section className={styles.form} aria-labelledby="account-logins">
+      <h3 id="account-logins" className={styles.subtitle}>
+        Ways to sign in
+      </h3>
+      {names.length > 0 ? (
+        <p className={styles.body}>
+          You sign in with {new Intl.ListFormat('en-GB').format(names)}. Do the same on another
+          device to carry on there.
+        </p>
+      ) : null}
+      {more ? (
+        <>
+          <p className={styles.body}>Add another way, so you can always get back in.</p>
+          <SignInOptions returnTo={returnToFor(pathname)} link except={logins} />
+        </>
+      ) : null}
+    </section>
+  )
+}
+
+function Signed({
+  name,
+  logins,
+  onDone,
+}: {
+  name: string
+  logins: readonly SignInMethod[]
+  onDone: () => void
+}) {
   const { views } = useApp()
   const { setName } = useAccount()
   const [value, setValue] = useState(name)
@@ -193,9 +233,7 @@ function Signed({ name, onDone }: { name: string; onDone: () => void }) {
           ) : null}
         </div>
       </form>
-      <p className={styles.body}>
-        Use the same Google account on another device to carry on there.
-      </p>
+      <Logins logins={logins} />
       <div className={styles.actions}>
         <Button variant="ghost" onClick={() => setState('confirm')}>
           Sign out

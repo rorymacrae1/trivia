@@ -65,6 +65,22 @@
   background: var(--charcoal-600);
 }
 
+/* White with dark words: Google and Apple both allow it, so the sign-in buttons can match. */
+.light {
+  background: #fff;
+  color: #000;
+}
+
+.light:disabled {
+  background: var(--charcoal-600);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.light:hover:enabled {
+  background: #e8e8ee;
+}
+
 .ghost {
   background: transparent;
   color: var(--text-muted);

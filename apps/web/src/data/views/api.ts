@@ -3,6 +3,7 @@ import type {
   HistoryItem,
   RoundResultQuestion,
   RoundResults,
+  SignInMethod,
   SignInReturnTo,
 } from '@t10/contracts'
 import {
@@ -23,6 +24,7 @@ import type { UnlimitedFilter } from '../repositories/types'
 import type {
   AccountView,
   DailyView,
+  EmailCodeProblem,
   HistoryRow,
   PlayerViews,
   RoundReveal,
@@ -122,6 +124,16 @@ const scoredOf = (r: RoundResults): ScoredRound => ({
 })
 
 /** The /api/v1 backend (plan M5f). Finished results never change, so they are cached for the session. */
+/** The problems the player can do something about; anything else is thrown on. */
+function emailCodeProblem(e: unknown): EmailCodeProblem {
+  if (e instanceof ApiError) {
+    if (e.type === 'code_wrong') return 'wrong'
+    if (e.type === 'code_expired') return 'expired'
+    if (e.status === 429) return 'busy'
+  }
+  throw e
+}
+
 export class ApiViews implements PlayerViews {
   private readonly resultsCache = new Map<string, Promise<RoundResults>>()
   private categoriesCache: ReturnType<Api['categories']> | null = null
@@ -308,12 +320,39 @@ export class ApiViews implements PlayerViews {
   async account(): Promise<AccountView> {
     const me = await this.api.me()
     return me
-      ? { kind: me.kind, name: me.profile.username, streak: me.streak?.current ?? 0 }
-      : { kind: 'none', name: null, streak: 0 }
+      ? {
+          kind: me.kind,
+          name: me.profile.username,
+          streak: me.streak?.current ?? 0,
+          logins: me.logins,
+        }
+      : { kind: 'none', name: null, streak: 0, logins: [] }
   }
 
-  async startSignIn(returnTo: SignInReturnTo) {
-    return (await this.api.startSignIn(returnTo)).url
+  async startSignIn(
+    provider: Exclude<SignInMethod, 'email'>,
+    returnTo: SignInReturnTo,
+    link: boolean,
+  ) {
+    return (await this.api.startSignIn(provider, { returnTo, link })).url
+  }
+
+  async sendEmailCode(email: string) {
+    try {
+      await this.api.sendEmailCode(email)
+      return { ok: true as const }
+    } catch (e) {
+      return { ok: false as const, reason: emailCodeProblem(e) }
+    }
+  }
+
+  async verifyEmailCode(code: string, returnTo: SignInReturnTo, link: boolean) {
+    try {
+      const { location } = await this.api.verifyEmailCode({ code, returnTo, link })
+      return { ok: true as const, location }
+    } catch (e) {
+      return { ok: false as const, reason: emailCodeProblem(e) }
+    }
   }
 
   async signOut() {

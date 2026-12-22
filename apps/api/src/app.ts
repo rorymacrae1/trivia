@@ -20,11 +20,15 @@ import { registerCsrfGuard } from './platform/csrf'
 import { createKeyedLimit, createLimit, registerRateLimit } from './platform/rateLimit'
 import { startTicker } from './platform/ticker'
 import { contentRoutes, createQuestionLoader } from './modules/content'
+import { createBrevoSender } from './platform/email'
 import {
+  createAppleSignIn,
+  createEmailCodes,
   createGoogleSignIn,
   createIdentity,
   deleteExpiredSessions,
   deleteInactiveGuests,
+  deleteOldEmailCodes,
   identityRoutes,
   signInRoutes,
   type Identity,
@@ -64,7 +68,7 @@ export interface BuildAppOptions {
   clock?: Clock
   logStream?: LogStream
   logger?: boolean
-  /** Calls to Google's token endpoint; tests replace it. */
+  /** Calls to Google's and Apple's token endpoints and the email vendor; tests replace it. */
   signInFetch?: typeof fetch
 }
 
@@ -165,6 +169,9 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       'retention.guests': async (_j, { db, now }) => ({
         guestsDeleted: (await deleteInactiveGuests(db, now, retention)).deleted,
       }),
+      'retention.email_codes': async (_j, { db, now }) => ({
+        emailCodesDeleted: (await deleteOldEmailCodes(db, now, retention)).deleted,
+      }),
       'round_action.partitions': async (_j, { db, now }) => {
         const res = await db.execute<{ created: number }>(
           sql`select t10_create_round_action_partitions(${new Date(now)}, 9) as created`,
@@ -183,6 +190,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     periodic: [
       { name: 'retention.sessions', every: 'day' },
       { name: 'retention.guests', every: 'month' },
+      { name: 'retention.email_codes', every: 'hour' },
       { name: 'round_action.partitions', every: 'week' },
       { name: 'progress.reconcile_buckets', every: 'day' },
       { name: 'jobs.purge_failed', every: 'day' },
@@ -249,6 +257,9 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   })
   const leagues = createLeagues({ database, clock, identity, enabled: config.LEAGUES_ENABLED })
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PUBLIC_ORIGIN } = config
+  const { APPLE_SERVICES_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY } = config
+  const { BREVO_API_KEY, EMAIL_FROM } = config
+  const outbound = options.signInFetch ? { fetch: options.signInFetch } : {}
   const google =
     GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET && PUBLIC_ORIGIN
       ? createGoogleSignIn({
@@ -256,9 +267,34 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
           clientSecret: GOOGLE_CLIENT_SECRET,
           publicOrigin: PUBLIC_ORIGIN,
           clock,
-          ...(options.signInFetch && { fetch: options.signInFetch }),
+          ...outbound,
         })
       : null
+  const apple =
+    APPLE_SERVICES_ID && APPLE_TEAM_ID && APPLE_KEY_ID && APPLE_PRIVATE_KEY && PUBLIC_ORIGIN
+      ? createAppleSignIn({
+          clientId: APPLE_SERVICES_ID,
+          key: { teamId: APPLE_TEAM_ID, keyId: APPLE_KEY_ID, privateKey: APPLE_PRIVATE_KEY },
+          publicOrigin: PUBLIC_ORIGIN,
+          clock,
+          ...outbound,
+        })
+      : null
+  const email =
+    BREVO_API_KEY && EMAIL_FROM
+      ? createEmailCodes({
+          database,
+          clock,
+          pepper: sessionTokenPepper(config),
+          send: createBrevoSender({
+            apiKey: BREVO_API_KEY,
+            from: { name: 'Top 10 Trivia', email: EMAIL_FROM },
+            ...outbound,
+          }),
+        })
+      : null
+  const perIp = (name: string) =>
+    createLimit(app, name, config.RATE_LIMIT_SIGN_IN_PER_HOUR, 3_600_000, (r) => r.ip)
 
   // Stage 1 (ADR-0012 §6): sweeper and jobs run in this process. Instances coordinate through SKIP LOCKED.
   if (database) {
@@ -277,15 +313,13 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   await app.register(
     signInRoutes({
       identity,
-      google,
+      providers: { google, apple },
       leagues: config.LEAGUES_ENABLED,
-      limit: createLimit(
-        app,
-        'sign-in',
-        config.RATE_LIMIT_SIGN_IN_PER_HOUR,
-        3_600_000,
-        (r) => r.ip,
-      ),
+      limit: perIp('sign-in'),
+      email,
+      emailLimit: perIp('email-start'),
+      // Several tries at one code is normal, so checking has its own allowance.
+      verifyLimit: perIp('email-verify'),
     }),
   )
   await app.register(contentRoutes(database))

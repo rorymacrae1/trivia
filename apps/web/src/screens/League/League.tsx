@@ -5,7 +5,7 @@ import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { LeagueTable } from '../../components/LeagueTable'
-import { SignInButton } from '../../components/SignInButton'
+import { SignInOptions } from '../../components/SignInOptions'
 import { UsernameField, checkUsername, usernameMessage } from '../../components/UsernameField'
 import { useAccount } from '../../hooks/useAccount'
 import { useApp } from '../../hooks/useApp'
@@ -136,7 +136,7 @@ function Content({
           <Rules />
           <p className={styles.muted}>Sign in to join. Your rounds and streak are saved too.</p>
           <div className={styles.actions}>
-            <SignInButton returnTo="league" />
+            <SignInOptions returnTo="league" />
           </div>
         </Card>
       )
