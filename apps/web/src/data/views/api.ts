@@ -20,7 +20,14 @@ import {
 import { ApiError } from '../api/client'
 import type { Api } from '../api/endpoints'
 import type { UnlimitedFilter } from '../repositories/types'
-import type { AccountView, DailyView, HistoryRow, PlayerViews, RoundReveal } from './types'
+import type {
+  AccountView,
+  DailyView,
+  HistoryRow,
+  PlayerViews,
+  RoundReveal,
+  UsernameChange,
+} from './types'
 
 /** First page of the Stats history list; the rest comes in MORE_PAGE pages. */
 export const HISTORY_FIRST_PAGE = 10
@@ -300,7 +307,9 @@ export class ApiViews implements PlayerViews {
 
   async account(): Promise<AccountView> {
     const me = await this.api.me()
-    return me ? { kind: me.kind, name: me.profile.username } : { kind: 'none', name: null }
+    return me
+      ? { kind: me.kind, name: me.profile.username, streak: me.streak?.current ?? 0 }
+      : { kind: 'none', name: null, streak: 0 }
   }
 
   async startSignIn(returnTo: SignInReturnTo) {
@@ -310,6 +319,20 @@ export class ApiViews implements PlayerViews {
   async signOut() {
     await this.api.signOut()
     this.resultsCache.clear()
+  }
+
+  async updateUsername(username: string): Promise<UsernameChange> {
+    try {
+      const me = await this.api.updateProfile({ username })
+      return { ok: true, name: me.profile.username }
+    } catch (e) {
+      if (e instanceof ApiError) {
+        if (e.type === 'username_taken') return { ok: false, reason: 'taken' }
+        if (e.type === 'username_not_allowed') return { ok: false, reason: 'not-allowed' }
+        if (e.status === 400) return { ok: false, reason: 'invalid' }
+      }
+      throw e
+    }
   }
 
   league() {

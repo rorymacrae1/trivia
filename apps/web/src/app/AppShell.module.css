@@ -30,8 +30,34 @@
   padding: var(--s-3) var(--gutter);
 }
 
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+@media (max-width: 359px) {
+  .end {
+    gap: var(--s-1);
+  }
+
+  .helpMobile {
+    padding: 0 var(--s-1);
+  }
+}
+
+/* League's place while the server says whether leagues are on. */
+.reserved {
+  visibility: hidden;
+}
+
+.notice {
+  margin-bottom: var(--s-4);
+}
+
 .helpMobile {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   min-height: 44px;
   padding: 0 var(--s-2);
@@ -120,6 +146,10 @@
 
   .helpDesktop {
     display: block;
+  }
+
+  .end {
+    order: 3;
   }
 
   .nav {

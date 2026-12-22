@@ -1,5 +1,6 @@
 import { useParams } from 'react-router'
 import { LinkButton } from '../../components/Button'
+import { SaveProgressCard } from '../../components/SaveProgressCard'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { NextDaily } from '../../components/NextDaily'
@@ -122,6 +123,7 @@ export function DailySummary() {
             View stats
           </LinkButton>
         </div>
+        <SaveProgressCard returnTo="daily" />
         <NextDaily className={styles.reset} />
       </div>
     </div>

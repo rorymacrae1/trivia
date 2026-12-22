@@ -1,44 +1,47 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
+import type { AccountView } from '../../data/views/types'
+import { AccountContext } from '../../hooks/useAccount'
 import { AppContext, defaultServices } from '../../hooks/useApp'
 import { Stats } from './Stats'
 
 afterEach(cleanup)
 
-async function open(rounds: number, path: string) {
+async function open(rounds: number, account: AccountView) {
   const base = await defaultServices.views.stats('2026-12-23')
   const views = Object.assign(
     Object.create(defaultServices.views) as typeof defaultServices.views,
-    { stats: async () => ({ ...base, stats: { ...base.stats, rounds } }) },
+    {
+      stats: async () => ({ ...base, stats: { ...base.stats, rounds } }),
+      account: async () => account,
+    },
   )
   render(
     <AppContext.Provider value={{ ...defaultServices, views }}>
-      <MemoryRouter initialEntries={[path]}>
-        <Stats />
-      </MemoryRouter>
+      <AccountContext.Provider
+        value={{ account, features: { leagues: false, signIn: ['google'] }, setName: () => {} }}
+      >
+        <MemoryRouter initialEntries={['/stats']}>
+          <Stats />
+        </MemoryRouter>
+      </AccountContext.Provider>
     </AppContext.Provider>,
   )
 }
 
-describe('Stats: coming back from Google (ADR-0019 §2)', () => {
-  it.each([
-    ['linked', /You're signed in\. Your rounds/],
-    ['existing', /Rounds played here as a guest weren't added/],
-    ['cancelled', /Sign-in was cancelled/],
-    ['busy', /Lots of people are signing in/],
-    ['failed', /Sign-in didn't work/],
-  ])('says how sign-in went (%s), with and without rounds', async (result, text) => {
+describe('Stats: saving progress (ADR-0019)', () => {
+  it('asks a guest to sign in, with and without rounds', async () => {
     for (const rounds of [0, 3]) {
-      await open(rounds, `/stats?signin=${result}`)
-      expect(await screen.findByRole('status')).toHaveTextContent(text)
+      await open(rounds, { kind: 'guest', name: 'BraveOtter42', streak: 0 })
+      expect(await screen.findByRole('heading', { name: 'Save your progress' })).toBeInTheDocument()
       cleanup()
     }
   })
 
-  it('shows no notice without ?signin=', async () => {
-    await open(0, '/stats')
+  it('leaves a signed-in player alone: their account is in the header', async () => {
+    await open(3, { kind: 'registered', name: 'Quiz_Rory', streak: 2 })
     await screen.findByRole('heading', { name: 'Stats' })
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /^Save your/ })).not.toBeInTheDocument()
   })
 })

@@ -5222,6 +5222,8 @@
                   "returnTo": {
                     "type": "string",
                     "enum": [
+                      "home",
+                      "daily",
                       "league",
                       "stats"
                     ]

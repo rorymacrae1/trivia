@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { AccountMenu } from '../components/AccountMenu'
 import { Icon, type IconName } from '../components/Icon'
 import { Logo } from '../components/Logo'
-import { useApp } from '../hooks/useApp'
+import { SignInNotice } from '../components/SignInNotice'
+import { DATA_SOURCE } from '../data/source'
+import { AccountContext, useAccountState } from '../hooks/useAccount'
 import styles from './AppShell.module.css'
 
 interface NavItem {
@@ -25,18 +28,9 @@ export function AppShell() {
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
   const first = useRef(true)
-  const { views } = useApp()
-  const [leagues, setLeagues] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    void views.features().then((f) => {
-      if (!cancelled) setLeagues(f.leagues)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [views])
+  const account = useAccountState()
+  // Until the server answers, an API build keeps League's place so the bar doesn't shift when it appears.
+  const leagues = account.features ? account.features.leagues : DATA_SOURCE === 'api' ? null : false
 
   // Move focus to the page on navigation so keyboard and screen reader users start at the top.
   useEffect(() => {
@@ -48,36 +42,51 @@ export function AppShell() {
   }, [pathname])
 
   return (
-    <div className={styles.shell}>
-      <a className={styles.skip} href="#main">
-        Skip to content
-      </a>
-      <header className={styles.header}>
-        <Logo />
-        <NavLink to="/how-to-play" className={styles.helpMobile}>
-          How to play
-        </NavLink>
-        <nav className={styles.nav} aria-label="Main">
-          <ul className={styles.list}>
-            {(leagues ? [...items, league] : items).map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} end={item.end} className={styles.link}>
-                  <Icon name={item.icon} />
-                  <span>{item.label}</span>
+    <AccountContext.Provider value={account}>
+      <div className={styles.shell}>
+        <a className={styles.skip} href="#main">
+          Skip to content
+        </a>
+        <header className={styles.header}>
+          <Logo />
+          <div className={styles.end}>
+            <NavLink to="/how-to-play" className={styles.helpMobile}>
+              How to play
+            </NavLink>
+            <AccountMenu />
+          </div>
+          <nav className={styles.nav} aria-label="Main">
+            <ul className={styles.list}>
+              {(leagues === false ? items : [...items, league]).map((item) =>
+                item === league && leagues === null ? (
+                  <li key={item.to} className={styles.reserved} aria-hidden="true">
+                    <span className={styles.link}>
+                      <Icon name={item.icon} />
+                      <span>{item.label}</span>
+                    </span>
+                  </li>
+                ) : (
+                  <li key={item.to}>
+                    <NavLink to={item.to} end={item.end} className={styles.link}>
+                      <Icon name={item.icon} />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  </li>
+                ),
+              )}
+              <li className={styles.helpDesktop}>
+                <NavLink to="/how-to-play" className={styles.link}>
+                  <span>How to play</span>
                 </NavLink>
               </li>
-            ))}
-            <li className={styles.helpDesktop}>
-              <NavLink to="/how-to-play" className={styles.link}>
-                <span>How to play</span>
-              </NavLink>
-            </li>
-          </ul>
-        </nav>
-      </header>
-      <main id="main" ref={main} tabIndex={-1} className={styles.main}>
-        <Outlet />
-      </main>
-    </div>
+            </ul>
+          </nav>
+        </header>
+        <main id="main" ref={main} tabIndex={-1} className={styles.main}>
+          <SignInNotice className={styles.notice} />
+          <Outlet />
+        </main>
+      </div>
+    </AccountContext.Provider>
   )
 }

@@ -5,6 +5,7 @@ import {
   SignInStartRequest,
   SignInStartResponse,
   type SignInResult,
+  type SignInReturnTo,
 } from '@t10/contracts'
 import { readCookie } from '../../platform/cookies'
 import { ProblemError, UNSAFE_PROBLEMS, problemResponses } from '../../platform/problem'
@@ -21,6 +22,17 @@ import { putCookie, type Identity } from './service'
 export const SIGN_IN_COOKIE = '__Host-t10_signin'
 /** Long enough to pick an account and pass a second factor. */
 const SIGN_IN_SECONDS = 600
+
+const RETURN_PATH: Record<SignInReturnTo, string> = {
+  home: '/',
+  daily: '/daily',
+  league: '/league',
+  stats: '/stats',
+}
+
+/** Where the callback sends the browser back to; home when the attempt cookie is missing. */
+export const returnPath = (returnTo: SignInReturnTo | undefined) =>
+  returnTo ? RETURN_PATH[returnTo] : '/'
 
 export interface SignInRoutesDeps {
   identity: Identity
@@ -105,7 +117,7 @@ export function signInRoutes({
         const back = (result: SignInResult) =>
           reply
             .header('cache-control', 'no-store')
-            .redirect(`/${attempt?.returnTo ?? ''}?signin=${result}`, 303)
+            .redirect(`${returnPath(attempt?.returnTo)}?signin=${result}`, 303)
         // The state must match this browser's own attempt, or someone could sign it in to their account.
         if (!google || !attempt || !state || !sameState(state, attempt.state)) return back('failed')
         if (error !== undefined || !code)

@@ -106,21 +106,25 @@ test('a guest signs in, keeps their round, joins a league and moves up on Monday
   await expect(page).toHaveURL('/league?signin=linked')
   await expect(page.getByText(/Your rounds and streak are saved/)).toBeVisible()
   await axe(page)
+  // Joining is where the name becomes public, so it can be changed there.
+  const name = `Tester_${randomUUID().slice(0, 8)}`
+  await page.getByRole('textbox', { name: 'Your name in the league' }).fill(name)
   await page.getByRole('button', { name: 'Join' }).click()
+  await expect(page.getByRole('button', { name: 'Join' })).toBeHidden()
 
   // The 53 points from earlier today count. Three rivals have more, so this is 4th, in the top 7.
   await runJobs(request)
   await page.goto('/league')
   await expect(page.getByRole('heading', { name: 'Bronze League' })).toBeVisible()
   const you = page.locator('tr[aria-current="true"]')
-  await expect(you).toContainText('(you)')
+  await expect(you).toContainText(`${name} (you)`)
   await expect(you).toContainText('53')
   await expect(you).toContainText('going up')
   await axe(page)
 
   await page.goto('/stats')
   await expect(page.getByText('Stats are kept with your account.')).toBeVisible()
-  await expect(page.getByRole('heading', { name: /^Signed in as/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: `Account: ${name}` })).toBeVisible()
 
   await setClock(page, request, NEXT_MONDAY)
   await runJobs(request)
@@ -130,11 +134,38 @@ test('a guest signs in, keeps their round, joins a league and moves up on Monday
     page.getByText(/^Last week you came .+ in Bronze with 53 points and moved up\.$/),
   ).toBeVisible()
 
-  await page.goto('/stats')
+  await page.getByRole('button', { name: `Account: ${name}` }).click()
   await page.getByRole('button', { name: 'Sign out' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('heading', { name: 'Sign out?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL('/?account=signed-out')
+  await expect(page.getByText(/^You're signed out\./)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
   await page.getByRole('link', { name: 'League' }).click()
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+})
+
+test('after a Daily, a guest is asked to save their progress and comes back to the Daily signed in', async ({
+  page,
+  request,
+}) => {
+  await setClock(page, request, NOW)
+  await playGoogle(page, `player-${randomUUID()}`)
+  await page.goto('/')
+  await startDaily(page, 'Easy')
+  await playRound(page, [10, 9, 8, 7, 10, 9])
+  await page.goto(`/daily/${TUESDAY}/summary`)
+  const card = page.getByRole('region', { name: 'Save your progress' })
+  await expect(card).toBeVisible()
+  await axe(page)
+  await card.getByRole('button', { name: 'Continue with Google' }).click()
+  await expect(page).toHaveURL('/daily?signin=linked')
+  await expect(page.getByText(/Your rounds and streak are saved/)).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Account: / })).toBeVisible()
+  await page.goto(`/daily/${TUESDAY}/summary`)
+  await expect(page.getByRole('heading', { level: 1, name: /^Daily · / })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Account: / })).toBeVisible()
+  await expect(page.getByRole('region', { name: /^Save your/ })).toHaveCount(0)
 })
 
 test('cancelling at Google changes nothing', async ({ page, request }) => {

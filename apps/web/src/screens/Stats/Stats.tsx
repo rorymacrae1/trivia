@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { AccountCard } from '../../components/AccountCard'
 import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { PercentileTrend } from '../../components/PercentileTrend'
 import { RoundHistoryList } from '../../components/RoundHistoryList'
-import { SignInNotice } from '../../components/SignInNotice'
+import { SaveProgressCard } from '../../components/SaveProgressCard'
 import type { HistoryRow, StatsView } from '../../data/views/types'
 import { DIFFICULTIES, durationFor } from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
@@ -48,20 +47,19 @@ export function Stats() {
   const [confirming, setConfirming] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const loaded = useAsync(async () => {
-    const [view, cats, percentiles, features, account] = await Promise.all([
+    const [view, cats, percentiles, account] = await Promise.all([
       app.views.stats(today),
       app.views.categories(),
       app.views.percentiles(),
-      app.views.features(),
       app.views.account(),
     ])
-    return { view, cats, percentiles, account, canSignIn: features.signIn.length > 0 }
+    return { view, cats, percentiles, account }
   }, `${today}|${tick}`)
   const [more, setMore] = useState<{ from: StatsView; rows: HistoryRow[] } | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
 
   if (!loaded.data) return null
-  const { view, cats, percentiles, account, canSignIn } = loaded.data
+  const { view, cats, percentiles, account } = loaded.data
   const { stats, dailiesCompleted: completedDays } = view
   const entries = more?.from === view ? [...view.history, ...more.rows] : view.history
 
@@ -86,15 +84,12 @@ export function Stats() {
     }
   }
 
-  const accountCard = canSignIn ? (
-    <AccountCard account={account} className={styles.account} />
-  ) : null
+  const accountCard = <SaveProgressCard returnTo="stats" className={styles.account} />
 
   if (stats.rounds === 0) {
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>Stats</h1>
-        <SignInNotice />
         <EmptyState
           className={styles.empty}
           level="h2"
@@ -137,7 +132,6 @@ export function Stats() {
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Stats</h1>
-      <SignInNotice />
 
       <dl className={styles.tiles}>
         {tiles.map((t, i) => (

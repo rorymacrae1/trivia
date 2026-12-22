@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import type { LastLeagueWeek, LeagueTier, LeagueView } from '@t10/contracts'
 import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
@@ -6,7 +6,8 @@ import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { LeagueTable } from '../../components/LeagueTable'
 import { SignInButton } from '../../components/SignInButton'
-import { SignInNotice } from '../../components/SignInNotice'
+import { UsernameField, checkUsername, usernameMessage } from '../../components/UsernameField'
+import { useAccount } from '../../hooks/useAccount'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -101,7 +102,6 @@ export function League() {
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>League</h1>
-      <SignInNotice />
       {body}
     </div>
   )
@@ -134,10 +134,7 @@ function Content({
         <Card className={styles.panel}>
           <h2 className={styles.h2}>Play in a weekly league</h2>
           <Rules />
-          <p className={styles.muted}>
-            Sign in to join. Your rounds and streak come with you, unless you already have an
-            account: then you go back to that one.
-          </p>
+          <p className={styles.muted}>Sign in to join. Your rounds and streak are saved too.</p>
           <div className={styles.actions}>
             <SignInButton returnTo="league" />
           </div>
@@ -192,12 +189,30 @@ function Rules() {
   )
 }
 
+/** Joining is when the name becomes public, so it can be changed right here (amendment 2026-12-22). */
 function Join({ username, onJoined }: { username: string; onJoined: () => void }) {
   const { views } = useApp()
+  const { setName } = useAccount()
+  const [name, setValue] = useState(username)
+  const [saved, setSaved] = useState(username)
+  const [nameError, setNameError] = useState<string | null>(null)
   const [state, setState] = useState<'idle' | 'joining' | 'failed'>('idle')
-  const join = async () => {
+  const join = async (e: FormEvent) => {
+    e.preventDefault()
+    const problem = checkUsername(name)
+    if (problem) return setNameError(problem)
     setState('joining')
     try {
+      if (name !== saved) {
+        const result = await views.updateUsername(name)
+        if (!result.ok) {
+          setNameError(usernameMessage(result.reason))
+          setState('idle')
+          return
+        }
+        setSaved(result.name)
+        setName(result.name)
+      }
       await views.joinLeague()
       onJoined()
     } catch {
@@ -208,15 +223,24 @@ function Join({ username, onJoined }: { username: string; onJoined: () => void }
     <Card className={styles.panel}>
       <h2 className={styles.h2}>Join a weekly league</h2>
       <Rules />
-      <p>
-        Other players in your league will see you as <strong>{username}</strong>, with your points
-        and days played.
-      </p>
-      <div className={styles.actions}>
-        <Button onClick={join} disabled={state === 'joining'}>
-          Join
-        </Button>
-      </div>
+      <form className={styles.panel} onSubmit={join} noValidate>
+        <UsernameField
+          id="league-name"
+          label="Your name in the league"
+          value={name}
+          onChange={(v) => {
+            setValue(v)
+            setNameError(null)
+          }}
+          error={nameError}
+          disabled={state === 'joining'}
+        />
+        <div className={styles.actions}>
+          <Button type="submit" disabled={state === 'joining'}>
+            Join
+          </Button>
+        </div>
+      </form>
       {state === 'failed' ? <p role="alert">Couldn't join just now. Try again.</p> : null}
     </Card>
   )

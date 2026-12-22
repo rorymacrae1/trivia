@@ -1,0 +1,32 @@
+import type { SignInReturnTo } from '@t10/contracts'
+import { useAccount } from '../hooks/useAccount'
+import { Card } from './Card'
+import { cx } from './cx'
+import { SignInButton } from './SignInButton'
+import styles from './SaveProgressCard.module.css'
+
+interface Props {
+  returnTo: SignInReturnTo
+  className?: string | undefined
+}
+
+/** Asks a guest to sign in, when there is something to keep (ADR-0019, amendment 2026-12-22). Else nothing. */
+export function SaveProgressCard({ returnTo, className }: Props) {
+  const { account, features } = useAccount()
+  if (!features?.signIn.length || !account || account.kind === 'registered') return null
+  const streak = account.streak >= 2 ? `Save your ${account.streak}-day streak` : null
+  return (
+    <Card as="section" className={cx(styles.card, className)} aria-labelledby="save-title">
+      <h2 id="save-title" className={styles.title}>
+        {streak ?? 'Save your progress'}
+      </h2>
+      <p className={styles.body}>
+        Sign in to keep your rounds and streak, and play on any device.
+        {features.leagues ? ' Signed-in players also compete in weekly leagues.' : ''}
+      </p>
+      <div className={styles.actions}>
+        <SignInButton returnTo={returnTo} />
+      </div>
+    </Card>
+  )
+}

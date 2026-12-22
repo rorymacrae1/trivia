@@ -533,8 +533,11 @@ export const Features = z
   .meta({ id: 'Features' })
 export type Features = z.infer<typeof Features>
 
-/** The page to return to after signing in. A fixed list, so the callback can never redirect elsewhere. */
-export const SignInReturnTo = z.enum(['league', 'stats'])
+/**
+ * The page to return to after signing in. A fixed list, so the callback can never redirect elsewhere: `home` is
+ * `/`, `daily` is `/daily`, and the rest are `/<value>`.
+ */
+export const SignInReturnTo = z.enum(['home', 'daily', 'league', 'stats'])
 export type SignInReturnTo = z.infer<typeof SignInReturnTo>
 
 /** POST /api/v1/auth/google/start. The client then navigates to `url`, at the provider. */

@@ -92,7 +92,13 @@ export interface RoundReveal {
 export interface AccountView {
   kind: 'none' | 'guest' | 'registered'
   name: string | null
+  /** The current Daily streak in days; 0 without one. */
+  streak: number
 }
+
+/** A username change: saved, or why the server said no. Other failures (network, 5xx) throw. */
+export type UsernameChange =
+  { ok: true; name: string } | { ok: false; reason: 'taken' | 'not-allowed' | 'invalid' }
 
 export interface PlayerViews {
   categories(): Promise<CategoryInfo[]>
@@ -118,6 +124,8 @@ export interface PlayerViews {
   /** The address at the provider to send the browser to. */
   startSignIn(returnTo: SignInReturnTo): Promise<string>
   signOut(): Promise<void>
+  /** The name shown in leagues (ADR-0009 §1). */
+  updateUsername(username: string): Promise<UsernameChange>
   league(): Promise<LeagueView>
   joinLeague(): Promise<LeagueView>
   leaveLeague(): Promise<void>

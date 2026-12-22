@@ -326,6 +326,19 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         cookies: { [SIGN_IN_COOKIE]: cookieOf(started, SIGN_IN_COOKIE) ?? '' },
       })
       expect(cancelled.headers.location).toBe('/stats?signin=cancelled')
+      for (const [returnTo, path] of [
+        ['home', '/'],
+        ['daily', '/daily'],
+      ]) {
+        const again = await post(app, '/api/v1/auth/google/start', { returnTo })
+        const againState = new URL(again.json<{ url: string }>().url).searchParams.get('state')
+        const back = await app.inject({
+          method: 'GET',
+          url: `/api/v1/auth/google/callback?error=access_denied&state=${againState}`,
+          cookies: { [SIGN_IN_COOKIE]: cookieOf(again, SIGN_IN_COOKIE) ?? '' },
+        })
+        expect(back.headers.location).toBe(`${path}?signin=cancelled`)
+      }
       expect(tokenRequests).toHaveLength(0)
     })
 

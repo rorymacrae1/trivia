@@ -1,0 +1,44 @@
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import type { Features } from '@t10/contracts'
+import type { AccountView } from '../data/views/types'
+import { useApp } from './useApp'
+
+/** Who is signed in and what the server offers, shared by the header and the pages (ADR-0019). */
+export interface AccountState {
+  /** Null while loading, or when it couldn't be loaded. */
+  account: AccountView | null
+  /** Null while loading. */
+  features: Features | null
+  /** Shows a new name everywhere at once, after a save. */
+  setName: (name: string) => void
+}
+
+const NONE: AccountState = { account: null, features: null, setName: () => {} }
+
+export const AccountContext = createContext<AccountState>(NONE)
+
+export const useAccount = () => useContext(AccountContext)
+
+/** Loads the state once, for the shell to provide. Sign-in and sign-out reload the page, so once is enough. */
+export function useAccountState(): AccountState {
+  const { views } = useApp()
+  const [features, setFeatures] = useState<Features | null>(null)
+  const [account, setAccount] = useState<AccountView | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    void views.features().then((f) => {
+      if (!cancelled) setFeatures(f)
+    })
+    views.account().then(
+      (a) => {
+        if (!cancelled) setAccount(a)
+      },
+      () => {},
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [views])
+  const setName = useCallback((name: string) => setAccount((a) => (a ? { ...a, name } : a)), [])
+  return { account, features, setName }
+}

@@ -1,0 +1,102 @@
+.signIn,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.signIn {
+  padding: 0 var(--s-3);
+}
+
+@media (min-width: 1024px) {
+  .signIn {
+    padding: 0 var(--s-4);
+  }
+}
+
+.chip {
+  padding: 0 var(--s-2);
+}
+
+.signIn:hover,
+.chip:hover {
+  border-color: var(--text-muted);
+}
+
+.avatar {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold-500);
+  color: var(--navy-950);
+  font: 700 var(--fs-sm) / 1 var(--font-display);
+}
+
+/* On a phone the initial is enough; the name is in the label. */
+.name {
+  display: none;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet,
+.form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.title {
+  font-size: var(--fs-xl);
+}
+
+/* Focused on open so a phone keyboard doesn't pop up for the name field; not a control. */
+.title:focus {
+  outline: none;
+}
+
+.body {
+  color: var(--text-muted);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.saved {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+@media (min-width: 1024px) {
+  .chip {
+    padding-right: var(--s-4);
+  }
+
+  .name {
+    display: inline;
+  }
+}

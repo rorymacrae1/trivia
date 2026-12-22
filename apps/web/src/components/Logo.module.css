@@ -8,6 +8,7 @@
 
 .mark {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
@@ -22,4 +23,15 @@
 .word {
   font: 800 1.125rem / 1 var(--font-display);
   letter-spacing: -0.02em;
+}
+
+/* Wraps before "Trivia" only, when the header is crowded on a narrow phone. */
+.keep {
+  white-space: nowrap;
+}
+
+@media (max-width: 359px) {
+  .logo {
+    gap: var(--s-2);
+  }
 }

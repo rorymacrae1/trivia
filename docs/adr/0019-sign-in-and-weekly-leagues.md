@@ -2,6 +2,8 @@
 
 Status: Proposed · Date: 2026-12-21 · Implements: [PRD](../../PRD.md) §4.2, §6 (FR-017) · Builds on: [ADR-0009](0009-guest-identity-and-sessions.md) §5 (registration design), [ADR-0010](0010-server-authoritative-rounds.md) §5 (finalisation), [ADR-0015](0015-background-jobs.md) (jobs) · Related: [ADR-0012](0012-scale-and-capacity.md) §7, [ADR-0017](0017-daily-score-distribution.md) (named boards left to a separate ADR)
 
+> **Amendment 2026-12-22 (§7).** Sign-in has entry points in the header and after a Daily, and can return to `/` and `/daily` too. The name can be changed when joining and in the account menu. The "not merged" caveat is shown after sign-in only, not before.
+
 ## Context
 
 Every player is a guest tied to one browser. A league board in the style of Duolingo needs a lasting identity, names other players may see, and a score worth comparing. ADR-0009 already chose the providers (email magic link, Apple, Google) and the shape of the link; it left open which comes first and how a replayed Daily is kept off a board.
@@ -33,7 +35,7 @@ Points are not stored while a week runs. A read sums `daily_progress` for at mos
 - Authorisation code flow with PKCE, `state` and `nonce`, over plain `fetch`: no new dependency, and no Google script on the page, so the CSP is unchanged. The attempt lives for 10 minutes in `__Host-t10_signin`.
 - `account (provider, provider_subject)` holds the login. The email address Google sends is neither read nor stored.
 - A new login registers the **current guest**: same player id, so rounds, streak and Daily attempts carry over. With no guest it creates a player.
-- A login that already has a player signs in to that player. The guest that was on this browser is **not merged**; the screens say so before and after. Merging by the ADR-0009 §5 rules is later work.
+- A login that already has a player signs in to that player. The guest that was on this browser is **not merged**; the screen says so after sign-in (`?signin=existing`; before it as well until the §7 amendment). Merging by the ADR-0009 §5 rules is later work.
 - Every sign-in starts a new session and revokes the old one.
 - Off until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set.
 
@@ -61,6 +63,20 @@ Points, then the best single day, then whoever finished their last Daily first, 
 - Only Dailies from the day of joining count, so nobody can pick the best of several guests' weeks.
 - **Leave leagues** deletes the player's league rows. Export and deletion cover every table here (ADR-0009 §7).
 - Off until `LEAGUES_ENABLED=true`, which also requires sign-in to be configured.
+
+### 7. Where sign-in appears (amendment 2026-12-22)
+
+A design review found sign-in only at the bottom of Stats and on League, where a player rarely looks. A player wants to save progress right after a Daily, especially with a streak going. And once a name is public, they want to choose it.
+
+- **Header.** When the server offers sign-in, the header shows **Sign in** to guests and the player's initial (name too on desktop) once signed in. Both open a dialog: for guests, the reason to sign in and Google; once signed in, the name (editable), and **Sign out** behind a confirmation.
+- **After a Daily.** The Daily summary shows guests a card ("Save your N-day streak" from a two-day streak, otherwise "Save your progress"). Stats keeps the same card for guests; signed-in players see none there.
+- **Return pages.** `SignInReturnTo` becomes `home | daily | league | stats` → `/`, `/daily`, `/league`, `/stats`, still a fixed list mapped on the server. The header returns to the nearest of these to the current page.
+- **One notice, in the shell.** `?signin=<result>` and `?account=signed-out` are shown at the top of whichever page the browser lands on, not by each page.
+- **Copy.** Before sign-in, the benefit only (keep rounds and streak, play on any device; leagues when on). The "guest rounds are not added to an existing account" caveat is told only to the players it affects, by the `existing` notice.
+- **Names.** Join shows the generated name in an editable field and saves a change (`PATCH /api/v1/me/profile`, ADR-0009 §1, unchanged) before joining. Taken and blocked names are refused inline. The account dialog edits it later.
+- **Nav.** An API build reserves League's place in the bar, hidden, until `/features` answers, so the bar doesn't shift when leagues are on.
+
+No schema change and no new dependency.
 
 ## Consequences
 

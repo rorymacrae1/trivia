@@ -107,7 +107,7 @@ export class LocalViews implements PlayerViews {
   }
 
   async account(): Promise<AccountView> {
-    return { kind: 'none', name: null }
+    return { kind: 'none', name: null, streak: 0 }
   }
 
   async startSignIn(): Promise<string> {
@@ -115,6 +115,10 @@ export class LocalViews implements PlayerViews {
   }
 
   async signOut() {}
+
+  async updateUsername(): Promise<never> {
+    throw new Error('Usernames need the API')
+  }
 
   async league() {
     return { status: 'off' as const }

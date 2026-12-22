@@ -11,14 +11,24 @@ const TEXT: Record<SignInResult, string> = {
   failed: "Sign-in didn't work. Try again.",
 }
 
-/** How the last sign-in went, from `?signin=` on the page it returned to. */
-export function SignInNotice() {
+const SIGNED_OUT = "You're signed out. Sign in again to see your rounds and streak."
+
+/**
+ * How the last sign-in went (`?signin=`, set by the API's callback) or that the player signed out
+ * (`?account=signed-out`). Shown by the shell on whichever page the browser landed on.
+ */
+export function SignInNotice({ className }: { className?: string }) {
   const [params] = useSearchParams()
   const result = SignInResult.safeParse(params.get('signin'))
-  if (!result.success) return null
+  const text = result.success
+    ? TEXT[result.data]
+    : params.get('account') === 'signed-out'
+      ? SIGNED_OUT
+      : null
+  if (text === null) return null
   return (
-    <p className={styles.notice} role="status">
-      {TEXT[result.data]}
+    <p className={[styles.notice, className].filter(Boolean).join(' ')} role="status">
+      {text}
     </p>
   )
 }

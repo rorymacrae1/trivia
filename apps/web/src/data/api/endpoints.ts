@@ -13,6 +13,7 @@ import {
   ScoreDistribution,
   SignInStartResponse,
   type ImportRequest,
+  type ProfileUpdateRequest,
   type RoundActionRequest,
   type SignInReturnTo,
   type StartRoundRequest,
@@ -75,6 +76,8 @@ export function createApi(client: ApiClient = new ApiClient()) {
         timeoutMs: IMPORT_TIMEOUT_MS,
       }),
     deleteMe: () => client.sendEmpty('DELETE', '/me'),
+    updateProfile: (body: ProfileUpdateRequest) =>
+      client.send('PATCH', '/me/profile', body, MeResponse),
     /** ADR-0019: what the server has switched on. */
     features: () => client.get('/features', Features),
     startSignIn: (returnTo: SignInReturnTo) =>

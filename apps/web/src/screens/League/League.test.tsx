@@ -87,15 +87,6 @@ describe('League', () => {
     expect(await screen.findByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
   })
 
-  it('says how sign-in went, and ignores an unknown result', async () => {
-    open([{ status: 'sign-in' }], {}, '/league?signin=failed')
-    expect(await screen.findByText(/Sign-in didn't work/)).toBeInTheDocument()
-    cleanup()
-    open([{ status: 'sign-in' }], {}, '/league?signin=<b>')
-    await screen.findByRole('button', { name: 'Continue with Google' })
-    expect(screen.queryByText(/signed in/i)).toBeNull()
-  })
-
   it('shows the name others will see before joining, then the league', async () => {
     const joinLeague = vi.fn(async () => ({ status: 'off' }))
     open(
@@ -105,11 +96,69 @@ describe('League', () => {
       ],
       { joinLeague },
     )
-    expect(await screen.findByText('BraveOtter42')).toBeInTheDocument()
+    expect(await screen.findByRole('textbox', { name: 'Your name in the league' })).toHaveValue(
+      'BraveOtter42',
+    )
     await userEvent.click(screen.getByRole('button', { name: 'Join' }))
     expect(joinLeague).toHaveBeenCalledOnce()
     expect(await screen.findByRole('heading', { name: 'Bronze League' })).toBeInTheDocument()
     expect(screen.getByText('4 days left')).toBeInTheDocument()
+  })
+
+  it('saves a changed name before joining', async () => {
+    const calls: string[] = []
+    const updateUsername = vi.fn(async (name: string) => {
+      calls.push(`name:${name}`)
+      return { ok: true as const, name }
+    })
+    const joinLeague = vi.fn(async () => {
+      calls.push('join')
+      return { status: 'off' as const }
+    })
+    open(
+      [
+        { status: 'not-joined', username: 'BraveOtter42' },
+        { status: 'waiting', reason: 'play', tier: 'bronze', week, lastWeek: null },
+      ],
+      { updateUsername, joinLeague },
+    )
+    const input = await screen.findByRole('textbox', { name: 'Your name in the league' })
+    await userEvent.clear(input)
+    await userEvent.type(input, 'Quiz_Rory')
+    await userEvent.click(screen.getByRole('button', { name: 'Join' }))
+    await screen.findByRole('heading', { name: 'Bronze League' })
+    expect(calls).toEqual(['name:Quiz_Rory', 'join'])
+  })
+
+  it.each([
+    ['taken', 'Someone already has that name'],
+    ['not-allowed', "That name isn't allowed"],
+  ] as const)('stays on the form when the name is %s', async (reason, text) => {
+    const joinLeague = vi.fn()
+    open([{ status: 'not-joined', username: 'BraveOtter42' }], {
+      updateUsername: async () => ({ ok: false, reason }),
+      joinLeague,
+    })
+    const input = await screen.findByRole('textbox', { name: 'Your name in the league' })
+    await userEvent.clear(input)
+    await userEvent.type(input, 'Taken_Name')
+    await userEvent.click(screen.getByRole('button', { name: 'Join' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(text)
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(joinLeague).not.toHaveBeenCalled()
+  })
+
+  it('checks the name before sending it', async () => {
+    const updateUsername = vi.fn()
+    const joinLeague = vi.fn()
+    open([{ status: 'not-joined', username: 'BraveOtter42' }], { updateUsername, joinLeague })
+    const input = await screen.findByRole('textbox', { name: 'Your name in the league' })
+    await userEvent.clear(input)
+    await userEvent.type(input, 'no spaces!')
+    await userEvent.click(screen.getByRole('button', { name: 'Join' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('3 to 20 letters')
+    expect(updateUsername).not.toHaveBeenCalled()
+    expect(joinLeague).not.toHaveBeenCalled()
   })
 
   it('lists the league in order, says who is moving, and marks the player', async () => {
