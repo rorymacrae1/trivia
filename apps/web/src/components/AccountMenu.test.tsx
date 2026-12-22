@@ -49,8 +49,8 @@ function open(account: AccountView | null, features: Features | null = ON, over:
   )
 }
 
-const guest: AccountView = { kind: 'guest', name: 'BraveOtter42', streak: 0 }
-const signed: AccountView = { kind: 'registered', name: 'Quiz_Rory', streak: 3 }
+const guest: AccountView = { kind: 'guest', name: 'BraveOtter42', streak: 0, logins: [] }
+const signed: AccountView = { kind: 'registered', name: 'Quiz_Rory', streak: 3, logins: ['google'] }
 
 describe('AccountMenu', () => {
   it('shows nothing without sign-in on the server, or before the account loads', () => {
@@ -68,7 +68,7 @@ describe('AccountMenu', () => {
     expect(screen.getByRole('heading', { name: 'Save your progress' })).toBeVisible()
     expect(screen.getByText(/weekly leagues/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Continue with Google' }))
-    expect(startSignIn).toHaveBeenCalledWith('stats')
+    expect(startSignIn).toHaveBeenCalledWith('google', 'stats', false)
   })
 
   it('shows the signed-in name and saves a new one everywhere', async () => {
@@ -85,6 +85,27 @@ describe('AccountMenu', () => {
     expect(await screen.findByText('Saved.')).toHaveAttribute('role', 'status')
     expect(updateUsername).toHaveBeenCalledWith('Trivia_Ace')
     expect(screen.getByLabelText('Header name')).toHaveTextContent('Trivia_Ace')
+  })
+
+  it('says how the player signs in, and adds only the ways they lack', async () => {
+    const startSignIn = vi.fn(() => new Promise<string>(() => {}))
+    open(signed, { leagues: true, signIn: ['google', 'apple', 'email'] }, { startSignIn })
+    await userEvent.click(screen.getByRole('button', { name: 'Account: Quiz_Rory' }))
+    expect(screen.getByText(/^You sign in with Google\./)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add Google' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add email' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Add Apple' }))
+    expect(startSignIn).toHaveBeenCalledWith('apple', 'stats', true)
+  })
+
+  it('offers nothing to add once every way is there', async () => {
+    open(
+      { ...signed, logins: ['google', 'apple', 'email'] },
+      { leagues: true, signIn: ['google', 'apple', 'email'] },
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Account: Quiz_Rory' }))
+    expect(screen.getByText(/^You sign in with Google, Apple and email\./)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Add / })).not.toBeInTheDocument()
   })
 
   it('says why a name was refused', async () => {

@@ -2053,7 +2053,9 @@
             "items": {
               "type": "string",
               "enum": [
-                "google"
+                "google",
+                "apple",
+                "email"
               ]
             }
           }
@@ -4450,7 +4452,9 @@
             "items": {
               "type": "string",
               "enum": [
-                "google"
+                "google",
+                "apple",
+                "email"
               ]
             }
           }
@@ -4928,13 +4932,26 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "logins": {
+                      "default": [],
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "google",
+                          "apple",
+                          "email"
+                        ]
+                      }
                     }
                   },
                   "required": [
                     "playerId",
                     "kind",
                     "profile",
-                    "streak"
+                    "streak",
+                    "logins"
                   ],
                   "additionalProperties": false
                 }
@@ -5111,13 +5128,26 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "logins": {
+                      "default": [],
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "google",
+                          "apple",
+                          "email"
+                        ]
+                      }
                     }
                   },
                   "required": [
                     "playerId",
                     "kind",
                     "profile",
-                    "streak"
+                    "streak",
+                    "logins"
                   ],
                   "additionalProperties": false
                 }
@@ -5375,7 +5405,7 @@
     },
     "/api/v1/auth/google/start": {
       "post": {
-        "summary": "Begin Google sign-in: sets a 10-minute cookie and returns the address to navigate to (ADR-0019 §2). 404 sign_in_off when it is not configured.",
+        "summary": "Begin Google sign-in: sets a 10-minute cookie and returns the address to navigate to (ADR-0019 §2). With `link`, adds the login to the signed-in player (ADR-0022 §4). 404 sign_in_off when it is not configured.",
         "tags": [
           "identity"
         ],
@@ -5394,6 +5424,10 @@
                       "league",
                       "stats"
                     ]
+                  },
+                  "link": {
+                    "default": false,
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -5419,6 +5453,392 @@
                   },
                   "required": [
                     "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request validation failed (`validation_failed`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session (`no_session`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Body is not application/json (`unsupported_media_type`, ADR-0009 §3)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (`rate_limited`); see Retry-After (ADR-0009 §4)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a retry may succeed",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/google/callback": {
+      "get": {
+        "summary": "Where Google returns the browser. Always redirects to the page sign-in started from, with `?signin=linked|existing|added|taken|cancelled|busy|failed`.",
+        "tags": [
+          "identity"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "in": "query",
+            "name": "code",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "in": "query",
+            "name": "state",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "in": "query",
+            "name": "error",
+            "required": false
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Back to the app"
+          },
+          "400": {
+            "description": "Request validation failed (`validation_failed`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (`rate_limited`); see Retry-After (ADR-0009 §4)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a retry may succeed",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/apple/start": {
+      "post": {
+        "summary": "Begin Apple sign-in: sets a 10-minute cookie and returns the address to navigate to (ADR-0019 §2). With `link`, adds the login to the signed-in player (ADR-0022 §4). 404 sign_in_off when it is not configured.",
+        "tags": [
+          "identity"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "returnTo": {
+                    "type": "string",
+                    "enum": [
+                      "home",
+                      "daily",
+                      "league",
+                      "stats"
+                    ]
+                  },
+                  "link": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "returnTo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request validation failed (`validation_failed`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session (`no_session`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Body is not application/json (`unsupported_media_type`, ADR-0009 §3)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (`rate_limited`); see Retry-After (ADR-0009 §4)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a retry may succeed",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/apple/callback": {
+      "get": {
+        "summary": "Where Apple returns the browser. Always redirects to the page sign-in started from, with `?signin=linked|existing|added|taken|cancelled|busy|failed`.",
+        "tags": [
+          "identity"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "in": "query",
+            "name": "code",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "in": "query",
+            "name": "state",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "in": "query",
+            "name": "error",
+            "required": false
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Back to the app"
+          },
+          "400": {
+            "description": "Request validation failed (`validation_failed`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (`rate_limited`); see Retry-After (ADR-0009 §4)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a retry may succeed",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/email/start": {
+      "post": {
+        "summary": "Send a six-digit sign-in code (ADR-0022 §3): sets a 10-minute cookie, and the code only works with it. The answer never says whether the address has an account. 404 sign_in_off when it is not configured.",
+        "tags": [
+          "identity"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "expiresInSeconds": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "expiresInSeconds"
                   ],
                   "additionalProperties": false
                 }
@@ -5482,51 +5902,122 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/api/v1/auth/google/callback": {
-      "get": {
-        "summary": "Where Google returns the browser. Always redirects to the page sign-in started from, with `?signin=linked|existing|cancelled|busy|failed`.",
+    "/api/v1/auth/email/verify": {
+      "post": {
+        "summary": "Sign in with the code from the email (ADR-0022 §3). 400 code_wrong may be tried again; 400 code_expired needs a new code. With `link`, adds the address to the signed-in player.",
         "tags": [
           "identity"
         ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 2048
-            },
-            "in": "query",
-            "name": "code",
-            "required": false
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 256
-            },
-            "in": "query",
-            "name": "state",
-            "required": false
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 256
-            },
-            "in": "query",
-            "name": "error",
-            "required": false
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  },
+                  "returnTo": {
+                    "type": "string",
+                    "enum": [
+                      "home",
+                      "daily",
+                      "league",
+                      "stats"
+                    ]
+                  },
+                  "link": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "code",
+                  "returnTo"
+                ],
+                "additionalProperties": false
+              }
+            }
           }
-        ],
+        },
         "responses": {
-          "303": {
-            "description": "Back to the app"
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "location": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "location"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           },
           "400": {
             "description": "Request validation failed (`validation_failed`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session (`no_session`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Body is not application/json (`unsupported_media_type`, ADR-0009 §3)",
             "content": {
               "application/problem+json": {
                 "schema": {

@@ -15,6 +15,11 @@ export const REDACT_PATHS = [
   'headers["set-cookie"]',
   'req.body.text',
   'body.text',
+  // Sign-in by email (ADR-0022).
+  'req.body.email',
+  'body.email',
+  'req.body.code',
+  'body.code',
 ]
 
 export function loggerOptions(config: Config, stream?: LogStream): FastifyServerOptions['logger'] {

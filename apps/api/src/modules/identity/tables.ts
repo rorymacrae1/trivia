@@ -5,6 +5,7 @@ import {
   index,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -87,8 +88,9 @@ export const playerProfile = pgTable(
 )
 
 /**
- * A login attached to a player (ADR-0009 §5, ADR-0019 §2). The provider's stable subject id and nothing else: no
- * email address, no name. The player id never depends on it.
+ * A login attached to a player (ADR-0009 §5, ADR-0019 §2). For Google and Apple, the provider's stable subject id and
+ * nothing else: no email address, no name. For `email` the subject is the address itself, in lower case (ADR-0022 §3).
+ * The player id never depends on it.
  */
 export const account = pgTable(
   'account',
@@ -104,7 +106,38 @@ export const account = pgTable(
   (t) => [
     primaryKey({ columns: [t.provider, t.providerSubject] }),
     uniqueIndex('account_player_id_provider_key').on(t.playerId, t.provider),
-    check('account_provider_check', sql`${t.provider} in ('google')`),
+    check('account_provider_check', sql`${t.provider} in ('google','apple','email')`),
     check('account_subject_length_check', sql`length(${t.providerSubject}) between 1 and 255`),
+  ],
+)
+
+/**
+ * Sign-in codes sent by email (ADR-0022 §3). Not player data: a row exists before anyone has proved who they are. It
+ * holds an address, so rows are deleted a day after they were made (`retention.email_codes`), the longest limit's window.
+ */
+export const emailCode = pgTable(
+  'email_code',
+  {
+    id: uuid('id').primaryKey(),
+    /** HMAC of the token in the asking browser's cookie. */
+    tokenHash: bytea('token_hash').notNull(),
+    /** HMAC of the row id and the code. */
+    codeHash: bytea('code_hash').notNull(),
+    email: text('email').notNull(),
+    attempts: smallint('attempts').notNull().default(0),
+    createdAt: timestamptz('created_at').notNull(),
+    expiresAt: timestamptz('expires_at').notNull(),
+    usedAt: timestamptz('used_at'),
+  },
+  (t) => [
+    uniqueIndex('email_code_token_hash_key').on(t.tokenHash),
+    index('email_code_email_created_at_idx').on(t.email, t.createdAt),
+    index('email_code_created_at_idx').on(t.createdAt),
+    check(
+      'email_code_hashes_check',
+      sql`octet_length(${t.tokenHash}) = 32 and octet_length(${t.codeHash}) = 32`,
+    ),
+    check('email_code_attempts_check', sql`${t.attempts} between 0 and 5`),
+    check('email_code_email_length_check', sql`length(${t.email}) between 3 and 254`),
   ],
 )

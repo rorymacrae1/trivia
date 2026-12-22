@@ -1,6 +1,6 @@
-import { and, eq, gt, isNull } from 'drizzle-orm'
+import { and, eq, gt, inArray, isNull } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import type { MeResponse, PlayerExport, ProfileUpdateRequest } from '@t10/contracts'
+import type { MeResponse, PlayerExport, ProfileUpdateRequest, SignInMethod } from '@t10/contracts'
 import type { Clock } from '../../platform/clock'
 import { hostCookie, readCookie } from '../../platform/cookies'
 import type { Database, Db } from '../../platform/db'
@@ -8,7 +8,7 @@ import { uuidv7 } from '../../platform/ids'
 import type { PlayerOwnedTable } from '../../platform/playerData'
 import { ProblemError } from '../../platform/problem'
 import type { KeyedRateLimitCheck, RateLimitCheck } from '../../platform/rateLimit'
-import { account, player, playerProfile, playerSession } from './tables'
+import { account, emailCode, player, playerProfile, playerSession } from './tables'
 import { isUsernameDisallowed } from './usernamePolicy'
 import {
   generatePlayerCode,
@@ -40,6 +40,12 @@ export interface IdentityDeps {
   playerData: readonly PlayerOwnedTable[]
 }
 
+/** A login a provider, or a code sent by email, has just proved. */
+export interface Login {
+  provider: SignInMethod
+  subject: string
+}
+
 export interface Identity {
   /** The current session, or null. Never creates a player. Refreshes a session older than a day. */
   currentSession(request: FastifyRequest, reply: FastifyReply): Promise<SessionContext | null>
@@ -59,11 +65,19 @@ export interface Identity {
    * rounds and streak, or creates a player when there is none. A known login signs in to its player; the guest
    * that was here stays as it was and is not merged. Always starts a new session and revokes the old one.
    */
-  signIn(
+  signIn(request: FastifyRequest, reply: FastifyReply, login: Login): Promise<'linked' | 'existing'>
+  /**
+   * Adds a proved login to the signed-in player, who must still be `playerId` (ADR-0022 §4). `taken`: it already
+   * opens another player, and nothing changes. The session stays.
+   */
+  addLogin(
     request: FastifyRequest,
     reply: FastifyReply,
-    login: { provider: 'google'; subject: string },
-  ): Promise<'linked' | 'existing'>
+    playerId: string,
+    login: Login,
+  ): Promise<'added' | 'taken'>
+  /** The current session's player, if registered. Adding a login needs one. */
+  registeredPlayer(request: FastifyRequest, reply: FastifyReply): Promise<string | null>
   /** Every player-owned row, from one snapshot. */
   exportData(playerId: string): Promise<PlayerExport>
   /** Hard-deletes the current player (cascading to every owned row) and clears the cookie. Idempotent. */
@@ -220,7 +234,7 @@ export function createIdentity({
   async function signIn(
     request: FastifyRequest,
     reply: FastifyReply,
-    login: { provider: 'google'; subject: string },
+    login: Login,
   ): Promise<'linked' | 'existing'> {
     const current = await currentSession(request, reply)
     const { session, token, result } = await retryCollisions(async (tx) => {
@@ -267,6 +281,48 @@ export function createIdentity({
     return result
   }
 
+  async function registeredPlayer(
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<string | null> {
+    const session = await currentSession(request, reply)
+    if (!session) return null
+    const [row] = await db()
+      .select({ id: player.id })
+      .from(player)
+      .where(and(eq(player.id, session.playerId), eq(player.kind, 'registered')))
+    return row?.id ?? null
+  }
+
+  async function addLogin(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    playerId: string,
+    login: Login,
+  ): Promise<'added' | 'taken'> {
+    // The browser may have signed out, or in as someone else, while the player was away at the provider.
+    if ((await registeredPlayer(request, reply)) !== playerId)
+      throw new Error('the player adding a login is no longer signed in')
+    const now = new Date(clock.now())
+    // Either unique key may stop this: the login opens a player already, or this player has one of its kind.
+    await db()
+      .insert(account)
+      .values({
+        provider: login.provider,
+        providerSubject: login.subject,
+        playerId,
+        createdAt: now,
+        lastSignInAt: now,
+      })
+      .onConflictDoNothing()
+    const [owner] = await db()
+      .select({ playerId: account.playerId })
+      .from(account)
+      .where(and(eq(account.provider, login.provider), eq(account.providerSubject, login.subject)))
+    if (!owner) throw new Error(`the player already has another ${login.provider} login`)
+    return owner.playerId === playerId ? 'added' : 'taken'
+  }
+
   async function ensurePlayer(
     request: FastifyRequest,
     reply: FastifyReply,
@@ -295,11 +351,17 @@ export function createIdentity({
       .where(eq(player.id, playerId))
       .limit(1)
     if (!row) return null
+    const logins = await db()
+      .select({ provider: account.provider })
+      .from(account)
+      .where(eq(account.playerId, playerId))
+      .orderBy(account.createdAt)
     return {
       playerId: row.playerId,
       kind: row.kind === 'registered' ? 'registered' : 'guest',
       profile: { username: row.username, playerCode: row.playerCode, avatarId: row.avatarId },
       streak: null,
+      logins: logins.map((l) => l.provider as SignInMethod),
     }
   }
 
@@ -384,8 +446,20 @@ export function createIdentity({
   async function deletePlayer(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const session = await currentSession(request, reply)
     if (session) {
-      // One statement, one transaction: every owned table cascades from player (fitness-tested).
-      await db().delete(player).where(eq(player.id, session.playerId))
+      await db().transaction(async (tx) => {
+        // Codes waiting for the daily clean-up hold the player's address, so they go now.
+        await tx.delete(emailCode).where(
+          inArray(
+            emailCode.email,
+            tx
+              .select({ email: account.providerSubject })
+              .from(account)
+              .where(and(eq(account.playerId, session.playerId), eq(account.provider, 'email'))),
+          ),
+        )
+        // Every owned table cascades from player (fitness-tested).
+        await tx.delete(player).where(eq(player.id, session.playerId))
+      })
       request.log.info({ playerId: session.playerId }, 'player deleted')
     }
     resolved.set(request, Promise.resolve(null))
@@ -399,6 +473,8 @@ export function createIdentity({
     logout,
     updateProfile,
     signIn,
+    addLogin,
+    registeredPlayer,
     exportData,
     deletePlayer,
   }

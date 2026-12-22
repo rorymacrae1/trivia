@@ -3,6 +3,7 @@ import type {
   LeagueView,
   PercentileHistory,
   ScoreDistribution,
+  SignInMethod,
   SignInReturnTo,
 } from '@t10/contracts'
 import type {
@@ -94,7 +95,12 @@ export interface AccountView {
   name: string | null
   /** The current Daily streak in days; 0 without one. */
   streak: number
+  /** The ways this player can sign in; empty for a guest. */
+  logins: readonly SignInMethod[]
 }
+
+/** Why a code wasn't sent or didn't sign the player in. */
+export type EmailCodeProblem = 'wrong' | 'expired' | 'busy'
 
 /** A username change: saved, or why the server said no. Other failures (network, 5xx) throw. */
 export type UsernameChange =
@@ -122,7 +128,19 @@ export interface PlayerViews {
   features(): Promise<Features>
   account(): Promise<AccountView>
   /** The address at the provider to send the browser to. */
-  startSignIn(returnTo: SignInReturnTo): Promise<string>
+  startSignIn(
+    provider: Exclude<SignInMethod, 'email'>,
+    returnTo: SignInReturnTo,
+    link: boolean,
+  ): Promise<string>
+  /** ADR-0022 §3. Throws when the code couldn't be sent. */
+  sendEmailCode(email: string): Promise<{ ok: true } | { ok: false; reason: EmailCodeProblem }>
+  /** `location`: the page to load next, which says how it went. */
+  verifyEmailCode(
+    code: string,
+    returnTo: SignInReturnTo,
+    link: boolean,
+  ): Promise<{ ok: true; location: string } | { ok: false; reason: EmailCodeProblem }>
   signOut(): Promise<void>
   /** The name shown in leagues (ADR-0009 §1). */
   updateUsername(username: string): Promise<UsernameChange>

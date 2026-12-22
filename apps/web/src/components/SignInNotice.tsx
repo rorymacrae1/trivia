@@ -6,6 +6,9 @@ const TEXT: Record<SignInResult, string> = {
   linked: "You're signed in. Your rounds and streak are saved to your account.",
   existing:
     "You're signed in to your existing account. Rounds played here as a guest weren't added to it.",
+  added: 'Added. You can use it to sign in to this account from now on.',
+  taken:
+    'That sign-in already belongs to another account, so it was not added. Nothing has changed.',
   cancelled: 'Sign-in was cancelled. Nothing has changed.',
   busy: 'Lots of people are signing in from your network right now. Try again in a little while.',
   failed: "Sign-in didn't work. Try again.",

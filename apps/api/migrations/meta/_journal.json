@@ -148,6 +148,20 @@
       "when": 1797938978009,
       "tag": "0020_difficulty_rules_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797951055280,
+      "tag": "0021_more_sign_in_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797951056272,
+      "tag": "0022_more_sign_in_methods_grants",
+      "breakpoints": true
     }
   ]
 }
