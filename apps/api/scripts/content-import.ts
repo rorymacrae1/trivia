@@ -51,10 +51,11 @@ try {
     console.log(`Promoting drafts to verified in ${name} (staging only).`)
   }
   const content = loadCommittedContent()
+  const today = dailyKeyFromInstant(Date.now())
   const summary = await importContent(db, {
     // A fixed date, so re-runs find the promoted questions unchanged.
-    ...(promote ? promoteDrafts(content, '2026-12-08', 'staging') : content),
-    today: dailyKeyFromInstant(Date.now()),
+    ...(promote ? promoteDrafts(content, '2026-12-08', 'staging', today) : content),
+    today,
     gitSha: process.env.GIT_SHA ?? gitSha(),
     dryRun,
     replaceFutureDays,

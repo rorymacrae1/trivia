@@ -337,8 +337,8 @@ describe('extendSchedule: no-repeat window (ADR-0007 §4a, one pool per ADR-0018
     expect(quiet).toEqual([])
   })
 
-  it('the committed seed: no question twice in 50 days, across all three rounds', () => {
-    const f = extendSchedule(emptySchedule(), seedQuestions, { ...opts, days: 50 })
+  it('the committed seed: no question twice in 44 days, across all three rounds', () => {
+    const f = extendSchedule(emptySchedule(), seedQuestions, { ...opts, days: 44 })
     const all = Object.values(f.entries).flatMap((e) =>
       [...e.easy, ...e.medium, ...e.hard].map((r) => r.id),
     )

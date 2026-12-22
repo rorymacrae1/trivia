@@ -53,7 +53,7 @@ await owner.end()
 const { pool, db } = createDatabase({ url: databaseUrl, poolMax: 1 })
 await importContent(db, {
   // A fixed date, so a re-run finds the questions unchanged instead of re-stamping them daily.
-  ...promoteDrafts(loadCommittedContent(), '2026-12-08', 'staging'),
+  ...promoteDrafts(loadCommittedContent(), '2026-12-08', 'staging', today),
   today,
   gitSha: null,
   // Like the hosted staging deploy: future prototype days follow a regenerated schedule (ADR-0007 §4b).
