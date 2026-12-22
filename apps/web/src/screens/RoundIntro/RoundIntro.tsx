@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { durationFor } from '@t10/domain'
+import { BOT_CHECK_FAILED } from '../../hooks/botCheck'
 import type { StartOutcome } from '../../hooks/rounds/types'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
@@ -17,6 +18,7 @@ const FAILURE: Record<StartFailure, string> = {
   pool: 'Not enough questions for that mix. Go back and change your choices.',
   played: "You've already played this round today.",
   unavailable: "Today's round isn't out yet. Try again in a minute.",
+  bot: BOT_CHECK_FAILED,
   error: "Couldn't start the round. Check your connection and try again.",
 }
 

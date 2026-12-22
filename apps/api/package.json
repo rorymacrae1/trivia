@@ -14,6 +14,7 @@
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "content:import": "tsx --env-file-if-exists=.env scripts/content-import.ts",
     "e2e:server": "tsx scripts/e2e-server.ts",
+    "leagues:review": "tsx --env-file-if-exists=.env scripts/league-review.ts",
     "retention": "tsx --env-file-if-exists=.env scripts/retention.ts",
     "openapi:generate": "tsx scripts/openapi.ts",
     "openapi:check": "tsx scripts/openapi.ts --check",

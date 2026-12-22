@@ -30,6 +30,11 @@ const ConfigSchema = z
     // Proxy hops in front of the API (0 = none). Never `true`: that trusts a client-supplied X-Forwarded-For.
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
     PUBLIC_ORIGIN: z.url().optional(),
+    // ADR-0024 §1: the secret the site adds to every request it forwards. When set, requests without it are refused.
+    ORIGIN_SECRET: z.string().min(32).optional(),
+    // ADR-0024 §2: Cloudflare Turnstile before a guest is created and before sign-in. On when both are set.
+    TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+    TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
     ENABLE_TEST_CLOCK: z.stringbool().default(false),
     // Set to `staging` on the staging deploy (render.yaml). Gates settings that production must refuse.
     DEPLOY_ENV: z.string().optional(),
@@ -123,6 +128,10 @@ const ConfigSchema = z
   .refine((c) => new Set(APPLE_KEYS.map((k) => c[k] === undefined)).size === 1, {
     path: ['APPLE_SERVICES_ID'],
     message: `${APPLE_KEYS.join(', ')} are set together or not at all`,
+  })
+  .refine((c) => (c.TURNSTILE_SITE_KEY === undefined) === (c.TURNSTILE_SECRET_KEY === undefined), {
+    path: ['TURNSTILE_SECRET_KEY'],
+    message: 'TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are set together or not at all',
   })
   .refine((c) => (c.BREVO_API_KEY === undefined) === (c.EMAIL_FROM === undefined), {
     path: ['EMAIL_FROM'],

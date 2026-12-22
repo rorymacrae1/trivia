@@ -541,9 +541,14 @@ export const Problem = z
     roundId: z.uuid().optional(),
     /** `stale_position`, `round_expired`, `round_finished`: the round as it is now, for the client to adopt. */
     round: RoundView.optional(),
+    /** `bot_check_required`: the public Turnstile key to run the check with (ADR-0024). */
+    siteKey: z.string().optional(),
   })
   .meta({ id: 'Problem' })
 export type Problem = z.infer<typeof Problem>
+
+/** Carries the token that answers a 403 `bot_check_required`. Each token works once. */
+export const BOT_CHECK_HEADER = 'x-bot-check'
 
 // Sign-in and leagues (ADR-0019).
 
@@ -645,6 +650,8 @@ export const LastLeagueWeek = z.object({
   rank: z.number().int().min(1),
   points: z.number().int().min(0),
   outcome: LeagueOutcome,
+  /** ADR-0024 §3. `held`: the score is being checked and hasn't moved the player yet. `upheld`: it didn't count. */
+  review: z.enum(['held', 'upheld']).optional(),
 })
 export type LastLeagueWeek = z.infer<typeof LastLeagueWeek>
 

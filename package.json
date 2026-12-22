@@ -25,6 +25,7 @@
     "db:generate": "npm run db:generate -w @t10/api",
     "db:check": "npm run db:check -w @t10/api",
     "content:import": "npm run content:import -w @t10/api --",
+    "leagues:review": "npm run leagues:review -w @t10/api --",
     "retention": "npm run retention -w @t10/api --",
     "openapi:generate": "npm run openapi:generate -w @t10/api",
     "openapi:check": "npm run openapi:check -w @t10/api",

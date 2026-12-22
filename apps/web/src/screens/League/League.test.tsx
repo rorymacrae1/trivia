@@ -239,5 +239,12 @@ describe('League text', () => {
     expect(lastWeekText({ tier: 'gold', rank: 28, points: 0, outcome: 'relegated' })).toBe(
       'Last week you came 28th in Gold with 0 points and moved down.',
     )
+    const first = { tier: 'gold', rank: 1, points: 400, outcome: 'stayed' } as const
+    expect(lastWeekText({ ...first, review: 'held' })).toBe(
+      "Last week you came 1st in Gold with 400 points. We're checking that score, so you haven't changed league yet.",
+    )
+    expect(lastWeekText({ ...first, review: 'upheld' })).toBe(
+      "Last week you came 1st in Gold with 400 points. We checked that score and it didn't count.",
+    )
   })
 })

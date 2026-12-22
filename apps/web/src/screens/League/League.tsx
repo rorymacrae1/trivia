@@ -41,8 +41,11 @@ export function timeLeft(endsAt: string, now: number): string {
   return hours >= 1 ? `${hours} ${hours === 1 ? 'hour' : 'hours'} left` : 'Under an hour left'
 }
 
-export function lastWeekText({ tier, rank, points, outcome }: LastLeagueWeek): string {
+export function lastWeekText({ tier, rank, points, outcome, review }: LastLeagueWeek): string {
   const place = `Last week you came ${ordinal(rank)} in ${TIER[tier]} with ${points} points`
+  if (review === 'held')
+    return `${place}. We're checking that score, so you haven't changed league yet.`
+  if (review === 'upheld') return `${place}. We checked that score and it didn't count.`
   if (outcome === 'promoted') return `${place} and moved up.`
   if (outcome === 'relegated') return `${place} and moved down.`
   return `${place} and stayed.`

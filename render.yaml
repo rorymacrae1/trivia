@@ -61,3 +61,11 @@ services:
       # Entered in the dashboard: the staging site's origin, https://trivia-staging-one.vercel.app
       - key: PUBLIC_ORIGIN
         sync: false
+      # Entered in the dashboard (docs/bots.md). Each protection is off until its values are set. Set ORIGIN_SECRET in
+      # Vercel before here, or the site can't reach the API.
+      - key: ORIGIN_SECRET
+        sync: false
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false

@@ -100,7 +100,7 @@ export interface AccountView {
 }
 
 /** Why a code wasn't sent or didn't sign the player in. */
-export type EmailCodeProblem = 'wrong' | 'expired' | 'busy'
+export type EmailCodeProblem = 'wrong' | 'expired' | 'busy' | 'bot'
 
 /** A username change: saved, or why the server said no. Other failures (network, 5xx) throw. */
 export type UsernameChange =

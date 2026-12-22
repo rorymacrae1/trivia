@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 import pg from 'pg'
 import type { APIRequestContext, Page } from '@playwright/test'
-import { expect, playRound, startDaily, test } from '../fixtures'
+import { answerStep, expect, playRound, startDaily, test } from '../fixtures'
 
 /** Sign-in and a league week in the browser (ADR-0019). The test plays Google; the token exchange is faked in
  * `apps/api/scripts/e2e-server.ts`. */
@@ -97,7 +97,17 @@ test('a guest signs in, keeps their round, joins a league and moves up on Monday
 
   await page.goto('/')
   await startDaily(page, 'Easy')
-  await playRound(page, [10, 9, 8, 7, 10, 9])
+  // At a person's pace: answers given in no time are held for review (ADR-0024 §3).
+  for (const [i, rank] of [10, 9, 8, 7, 10, 9].entries()) {
+    await expect(page.getByText(`Question ${i + 1} of 6`, { exact: true })).toBeVisible()
+    await setClock(page, request, NOW + (i + 1) * 8_000)
+    // The clock may only move once the server knows the pause is over, or it counts the wait as part of the pause.
+    const resumed =
+      i < 5 && page.waitForResponse((r) => r.request().postData()?.includes('"CONTINUE"') === true)
+    await answerStep(page, rank)
+    await resumed
+  }
+  await expect(page).toHaveURL(/\/results$/)
   // A full load: the round is a full-screen page without the main menu.
   await page.goto('/')
   await page.getByRole('link', { name: 'League' }).click()

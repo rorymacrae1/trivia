@@ -11,7 +11,7 @@ export const PROBLEM_CONTENT_TYPE = 'application/problem+json; charset=utf-8'
 const PROBLEM_DESCRIPTIONS: Record<string, string> = {
   400: 'Request validation failed (`validation_failed`)',
   401: 'No session (`no_session`)',
-  403: 'Cross-site request refused (`cross_site_request`, ADR-0009 §3)',
+  403: 'Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)',
   404: 'Not found',
   409: 'Conflict, for example `username_taken`',
   415: 'Body is not application/json (`unsupported_media_type`, ADR-0009 §3)',
@@ -69,7 +69,7 @@ export class ProblemError extends Error {
     readonly detail?: string,
     readonly headers: Record<string, string> = {},
     /** RFC 9457 extension members declared on the Problem contract. */
-    readonly extensions: Pick<Problem, 'roundId' | 'round'> = {},
+    readonly extensions: Pick<Problem, 'roundId' | 'round' | 'siteKey'> = {},
   ) {
     super(detail ?? title)
     this.name = 'ProblemError'

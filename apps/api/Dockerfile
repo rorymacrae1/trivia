@@ -5,6 +5,7 @@
 #   node dist/bin/migrate.mjs                                migrations + partitions, owner role (pre-deploy)
 #   node dist/bin/content-import.mjs [--promote-drafts]     seed import (--promote-drafts: staging only, guarded)
 #   node dist/bin/retention.mjs                              ADR-0009 §7 retention (also run by the job loop)
+#   node dist/bin/league-review.mjs                          league scores held for review (docs/alerts.md)
 
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
