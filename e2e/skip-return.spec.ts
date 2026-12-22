@@ -284,30 +284,30 @@ test.describe('Clocks by difficulty', () => {
     expect(daily['2026-12-08']?.easy).toMatchObject({ durationMs: 120_000, endReason: 'expired' })
   })
 
-  test('Daily Medium lasts 1:30', async ({ page }) => {
+  test('Daily Medium lasts 2:00', async ({ page }) => {
     await dailyRound(page, 'Medium')
-    await expect(page.getByRole('timer')).toHaveText('01:30')
-    await page.clock.runFor(89_000)
+    await expect(page.getByRole('timer')).toHaveText('02:00')
+    await page.clock.runFor(119_000)
     await expect(page.getByRole('timer')).toHaveText('00:01')
     await expect(input(page)).toBeVisible()
     await page.clock.runFor(1_000)
     await expect(page.getByRole('heading', { name: "Time's up." })).toBeVisible()
     const daily = (await storedKey(page, 'daily')) as Record<string, Record<string, unknown>>
-    expect(daily['2026-12-08']?.medium).toMatchObject({ durationMs: 90_000, endReason: 'expired' })
+    expect(daily['2026-12-08']?.medium).toMatchObject({ durationMs: 120_000, endReason: 'expired' })
   })
 
-  test('Daily Hard expires at exactly 1:00 and drops the draft, so the clock cannot wipe the round (ADR-0020)', async ({
+  test('Daily Hard expires at exactly 2:00 and drops the draft, so the clock cannot wipe the round (ADR-0020)', async ({
     page,
   }) => {
     await dailyRound(page, 'Hard')
-    await expect(page.getByRole('timer')).toHaveText('01:00')
+    await expect(page.getByRole('timer')).toHaveText('02:00')
     await answerStep(page, 'skip')
     let expected = 0
     for (const rank of [1, 2, 3, 4, 5]) expected += await answerStep(page, rank)
     await expect(question(page, 1)).toBeVisible()
     await input(page).fill('half an ans')
 
-    await page.clock.runFor(59_000)
+    await page.clock.runFor(119_000)
     await expect(page.getByRole('timer')).toHaveText('00:01')
     await expect(input(page)).toHaveValue('half an ans')
     await page.clock.runFor(1_000)
@@ -321,7 +321,7 @@ test.describe('Clocks by difficulty', () => {
     >
     expect(daily['2026-12-08']?.hard).toMatchObject({
       endReason: 'expired',
-      durationMs: 60_000,
+      durationMs: 120_000,
       score: expected,
     })
   })
@@ -334,17 +334,15 @@ test.describe('Copy and share', () => {
     await expect(page.locator('body')).not.toContainText(/sixty|60 seconds|60-second/i)
 
     await page.goto('/how-to-play')
-    await expect(
-      page.getByText('Easy 2:00, Medium 1:30, Hard 1:00 for all six questions'),
-    ).toBeVisible()
+    await expect(page.getByText('2:00 for all six questions, at every level')).toBeVisible()
     await expect(page.getByText(/^Skipped questions return while time remains/)).toBeVisible()
-    await expect(page.getByText('A Daily has three rounds and 4:30 on the clock.')).toBeVisible()
+    await expect(page.getByText('A Daily has three rounds and 6:00 on the clock.')).toBeVisible()
     await expect(page.getByText('Max score: 60 per round.')).toBeVisible()
 
     for (const [roundId, copy] of [
       ['unl-easy', '2:00'],
-      ['unl-medium', '1:30'],
-      ['unl-hard', '1:00'],
+      ['unl-medium', '2:00'],
+      ['unl-hard', '2:00'],
       ['unl-mixed', '1:30'],
       ['daily-easy', '2:00'],
     ] as const) {
@@ -375,7 +373,7 @@ test.describe('Copy and share', () => {
     await page.getByRole('link', { name: 'See Daily summary' }).click()
 
     await expect(page.getByText('62 / 180', { exact: true })).toBeVisible()
-    await expect(page.getByText('4:30 on the clock')).toBeVisible()
+    await expect(page.getByText('6:00 on the clock')).toBeVisible()
     const text = (await page.getByLabel('Share text preview').textContent()) ?? ''
     expect(text).toContain('Top 10 Trivia · Daily · 8 Dec 2026')
     expect(text).toContain('Total 62 / 180 · 3 of 3 played · 1-day streak')

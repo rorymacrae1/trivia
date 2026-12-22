@@ -18,6 +18,7 @@ import {
   type RoundConfig,
   type RoundSnapshot,
   type RoundState,
+  durationFor,
 } from '@t10/domain'
 
 // ADR-0020: what makes Easy, Medium and Hard different games.
@@ -188,7 +189,7 @@ describe('Hard: all or nothing', () => {
       submit('Alaska'),
       { type: 'CONTINUE', now: 1000 },
       { type: 'SET_DRAFT', text: 'nonsen' },
-      { type: 'EXPIRE', now: 60_000 },
+      { type: 'EXPIRE', now: durationFor('hard') },
     )
     expect(s.endReason).toBe('expired')
     expect(roundScore(s)).toBe(1)

@@ -6,8 +6,8 @@ export const QUESTIONS_PER_ROUND = 6
 
 export const ROUND_DURATION_MS = {
   easy: 120_000,
-  medium: 90_000,
-  hard: 60_000,
+  medium: 120_000,
+  hard: 120_000,
   mixed: 90_000,
 } as const
 /**
@@ -17,7 +17,7 @@ export const ROUND_DURATION_MS = {
 export const REST_MAX_MS = 15_000
 
 /** Easy + Medium + Hard. */
-export const DAILY_TOTAL_MS = 270_000
+export const DAILY_TOTAL_MS = 360_000
 export const durationFor = (difficulty: Difficulty | 'mixed'): number =>
   ROUND_DURATION_MS[difficulty]
 

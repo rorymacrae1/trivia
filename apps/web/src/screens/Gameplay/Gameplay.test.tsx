@@ -327,8 +327,8 @@ describe('Gameplay: timer length', () => {
   const C = 2 * Math.PI * 46
   it.each([
     ['easy', 120_000, '01:00'],
-    ['medium', 90_000, '00:45'],
-    ['hard', 60_000, '00:30'],
+    ['medium', 120_000, '01:00'],
+    ['hard', 120_000, '01:00'],
     ['mixed', 90_000, '00:45'],
   ] as const)('%s: half-way through shows half of a %s ms ring', async (difficulty, ms, text) => {
     await open(started(config({ roundId: `unl-${difficulty}`, difficulty }), ms / 2))

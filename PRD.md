@@ -124,7 +124,7 @@ Players can choose an untimed Relaxed mode for Unlimited rounds. It exists for p
 
 Every round contains exactly six questions.
 
-The player has one round countdown to answer all six questions. Its length depends on difficulty (see §3.5): Easy 120 seconds, Medium 90 seconds, Hard 60 seconds.
+The player has one round countdown to answer all six questions. Its length depends on difficulty (see §3.5): Easy, Medium and Hard 120 seconds each.
 
 The timer does not reset between questions.
 
@@ -201,8 +201,8 @@ The timer covers the whole round. Its duration is set by difficulty:
 | Round | Duration |
 |---|---:|
 | Easy | 120 seconds |
-| Medium | 90 seconds |
-| Hard | 60 seconds |
+| Medium | 120 seconds |
+| Hard | 120 seconds |
 | Mixed difficulty (Unlimited only) | 90 seconds |
 | Relaxed (Unlimited only) | Untimed |
 

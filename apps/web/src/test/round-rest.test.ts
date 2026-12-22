@@ -11,6 +11,7 @@ import {
   toSnapshot,
   type RoundAction,
   type RoundState,
+  durationFor,
 } from '@t10/domain'
 import { seedQuestions } from '../data/seedQuestions'
 
@@ -19,7 +20,7 @@ import { seedQuestions } from '../data/seedQuestions'
 const six = seedQuestions.slice(0, 6)
 const q0 = six[0]
 const hit = q0?.answers.find((a) => a.rank === 4)?.canonical ?? ''
-const DURATION = 90_000
+const DURATION = durationFor('medium')
 
 function start(timing: 'timed' | 'relaxed' = 'timed'): RoundState {
   const s = createRound({
@@ -73,9 +74,11 @@ describe('rest after an answer (ADR-0010 §3a)', () => {
   it('the clock is frozen during the rest, then runs again after the cap', () => {
     const s = run(start(), submit(hit, 5000))
     expect([0, 1000, REST_MAX_MS].map((d) => remainingMs(s, 5000 + d))).toEqual([
-      85_000, 85_000, 85_000,
+      DURATION - 5000,
+      DURATION - 5000,
+      DURATION - 5000,
     ])
-    expect(remainingMs(s, 5000 + REST_MAX_MS + 1000)).toBe(84_000)
+    expect(remainingMs(s, 5000 + REST_MAX_MS + 1000)).toBe(DURATION - 6000)
     expect(deadlineAt(s, 5000 + 3000)).toBe(DURATION + 3000)
   })
 

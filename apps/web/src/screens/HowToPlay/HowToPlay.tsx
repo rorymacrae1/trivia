@@ -1,7 +1,7 @@
 import { LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { durationFor } from '@t10/domain'
+import { DAILY_TOTAL_MS, durationFor } from '@t10/domain'
 import { formatDuration } from '../../lib/format'
 import styles from './HowToPlay.module.css'
 
@@ -16,7 +16,9 @@ const steps = [
   ],
   [
     'Beat one clock.',
-    `Easy ${t('easy')}, Medium ${t('medium')}, Hard ${t('hard')} for all six questions. It doesn't pause.`,
+    t('easy') === t('medium') && t('medium') === t('hard')
+      ? `${t('easy')} for all six questions, at every level. It doesn't pause.`
+      : `Easy ${t('easy')}, Medium ${t('medium')}, Hard ${t('hard')} for all six questions. It doesn't pause.`,
   ],
   [
     'Pick your level.',
@@ -51,7 +53,9 @@ export function HowToPlay() {
       <aside className={styles.side}>
         <Card tone="gold" className={styles.callout}>
           <p className={styles.max}>Max score: 60 per round.</p>
-          <p className={styles.body}>A Daily has three rounds and 4:30 on the clock.</p>
+          <p className={styles.body}>
+            A Daily has three rounds and {formatDuration(DAILY_TOTAL_MS)} on the clock.
+          </p>
         </Card>
         <section>
           <h2 className={styles.h2}>Typing answers</h2>

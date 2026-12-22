@@ -1,6 +1,7 @@
 # ADR-0020: Easy, Medium and Hard are three different games
 
 - Status: Accepted (2026-12-22)
+- Amendment 2026-12-22: the clock is 2:00 for Easy, Medium and Hard alike (Daily total 6:00). Mixed stays 1:30. The levels now differ by rules only. Rounds already started keep the length stored on them.
 - Amends: ADR-0006 (one locked answer), ADR-0010 §3 (actions, grace), ADR-0011 (`round`), ADR-0018 (difficulty is no longer only the clock; its shared pool stays)
 
 ## Context
@@ -9,11 +10,11 @@ Under ADR-0018 the three levels were one game on three clocks. The owner wants e
 
 ## Decision
 
-|                   | Easy                                          | Medium                   | Hard                        | Mixed (Unlimited) |
-| ----------------- | --------------------------------------------- | ------------------------ | --------------------------- | ----------------- |
-| Clock (unchanged) | 2:00                                          | 1:30                     | 1:00                        | 1:30              |
-| Help              | One a round: +30 s, a clue, or a second guess | One second guess a round | None                        | None              |
-| A miss            | 0 points                                      | 0 points                 | The round scores 0 and ends | 0 points          |
+|                 | Easy                                          | Medium                   | Hard                        | Mixed (Unlimited) |
+| --------------- | --------------------------------------------- | ------------------------ | --------------------------- | ----------------- |
+| Clock (amended) | 2:00                                          | 2:00                     | 2:00                        | 1:30              |
+| Help            | One a round: +30 s, a clue, or a second guess | One second guess a round | None                        | None              |
+| A miss          | 0 points                                      | 0 points                 | The round scores 0 and ends | 0 points          |
 
 1. **Second guess.** Offered after a miss (outside the Top 10, ambiguous included). The question stays open until the player guesses again or moves on; moving on keeps the help. The second guess replaces the first and is final.
 2. **Extra time** adds 30 s to the clock and to the stored `duration_ms`. Not offered in Relaxed rounds.

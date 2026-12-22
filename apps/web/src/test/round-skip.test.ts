@@ -49,8 +49,8 @@ const statuses = (s: RoundState) => s.slots.map((x) => x.status[0]).join('')
 describe('durations', () => {
   it.each([
     ['easy', 120_000],
-    ['medium', 90_000],
-    ['hard', 60_000],
+    ['medium', 120_000],
+    ['hard', 120_000],
     ['mixed', 90_000],
   ] as const)('%s lasts %s ms', (difficulty, ms) => {
     expect(durationFor(difficulty)).toBe(ms)
@@ -154,7 +154,7 @@ describe('skip and return', () => {
     s = skip(s)
     for (let i = 0; i < 5; i++) s = submit(s, 'x')
     s = roundReducer(s, { type: 'SET_DRAFT', text: 'alaska' })
-    s = roundReducer(s, { type: 'EXPIRE', now: 90_000 })
+    s = roundReducer(s, { type: 'EXPIRE', now: durationFor('medium') })
     expect(s.endReason).toBe('expired')
     expect(toFinalRecords(s)[0]).toMatchObject({ points: 1, skips: 1 })
   })

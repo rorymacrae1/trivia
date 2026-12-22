@@ -19,7 +19,12 @@ import {
   type RoundResult,
   type RoundSnapshot,
   type RoundState,
+  durationFor,
 } from '@t10/domain'
+
+/** Start() plays Medium; the deadline is its clock, not a number of this file's own. */
+const MEDIUM_MS = durationFor('medium')
+const HARD_MS = durationFor('hard')
 
 const byId = (id: string) => seedQuestions.find((x) => x.id === id) as Question
 const six = [
@@ -102,7 +107,7 @@ describe('completion and final records', () => {
     ])
     expect(recs[0]).toMatchObject({ points: 1, atMs: 1000, skips: 0 })
     expect(recs[1]).toMatchObject({ points: 0, atMs: 3000, skips: 1 })
-    expect(recs.slice(2).map((r) => r.atMs)).toEqual([90_000, 90_000, 90_000, 90_000])
+    expect(recs.slice(2).map((r) => r.atMs)).toEqual([MEDIUM_MS, MEDIUM_MS, MEDIUM_MS, MEDIUM_MS])
   })
 
   it('relaxed: unanswered atMs is the time played', () => {
@@ -113,7 +118,7 @@ describe('completion and final records', () => {
 })
 
 describe('EXPIRE with a draft', () => {
-  const EXPIRY = 90_000
+  const EXPIRY = MEDIUM_MS
 
   it('scores the draft on the frontier and leaves the rest unanswered', () => {
     let s = start()
@@ -158,7 +163,7 @@ describe('EXPIRE with a draft', () => {
 })
 
 describe('actions after the deadline behave as EXPIRE', () => {
-  const late = 90_000
+  const late = MEDIUM_MS
 
   it('SUBMIT scores the submitted text and finishes as expired', () => {
     const s = submit(start(), 'Alaska', late)
@@ -282,20 +287,20 @@ describe('resumeRound outcomes', () => {
     const snap = snapshot(
       midRound({ mode: 'daily', dateKey: '2026-12-08', roundId: 'daily-medium' }),
     )
-    const out = resumeRound(snap, six, 90_001)
+    const out = resumeRound(snap, six, MEDIUM_MS + 1)
     expect(out.kind).toBe('finalised')
     if (out.kind !== 'finalised') return
     expect(out.state.endReason).toBe('expired')
-    expect(out.state.finishedAt).toBe(90_000)
+    expect(out.state.finishedAt).toBe(MEDIUM_MS)
     expect(roundScore(out.state)).toBe(3)
   })
 
   it('past the deadline an Unlimited round is discarded', () => {
-    expect(resumeRound(snapshot(midRound()), six, 90_000).kind).toBe('discarded')
+    expect(resumeRound(snapshot(midRound()), six, MEDIUM_MS).kind).toBe('discarded')
   })
 
   it('one millisecond before the deadline it resumes with the draft', () => {
-    const out = resumeRound(snapshot(midRound()), six, 89_999)
+    const out = resumeRound(snapshot(midRound()), six, MEDIUM_MS - 1)
     expect(out.kind).toBe('resumed')
     if (out.kind === 'resumed') expect(out.state).toMatchObject({ current: 1, draft: 'jupiter' })
   })
@@ -389,7 +394,7 @@ describe('stats with difficulty clocks', () => {
     const history = [
       play('easy', { how: 'complete', at: 30_000 }), // used 30 s of 120 s
       play('easy', { how: 'expire', at: 120_000 }), // used all 120 s
-      play('hard', { how: 'end', at: 20_000 }), // used 20 s of 60 s
+      play('hard', { how: 'end', at: 20_000 }), // used 20 s of 120 s
       play('medium', { how: 'complete', at: 10_000 }, { timing: 'relaxed' }),
     ]
     const stats = computeStats(history, '2026-12-08')
@@ -401,7 +406,7 @@ describe('stats with difficulty clocks', () => {
     expect(stats.byDifficulty.hard).toMatchObject({
       rounds: 1,
       averageTimeUsedMs: 20_000,
-      averageTimeLeftMs: 40_000,
+      averageTimeLeftMs: 100_000,
     })
     expect(stats.byDifficulty.medium).toMatchObject({
       rounds: 0,
@@ -413,8 +418,8 @@ describe('stats with difficulty clocks', () => {
   })
 
   it('time used never exceeds the stored duration', () => {
-    const r = { ...play('hard', { how: 'expire', at: 60_000 }), finishedAt: 999_999 }
-    expect(timeUsedMs(r)).toBe(60_000)
+    const r = { ...play('hard', { how: 'expire', at: HARD_MS }), finishedAt: 999_999 }
+    expect(timeUsedMs(r)).toBe(HARD_MS)
   })
 
   it('ranks by score, then time left, then fewer skips', () => {
