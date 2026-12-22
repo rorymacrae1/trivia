@@ -49,11 +49,10 @@ function fillRound(round: Question[], candidates: readonly Question[], size: num
 /**
  * Deterministic selection for one date. Pure: same inputs give same ids regardless of bank order.
  *
- * ADR-0018: difficulty is the clock, not the question. All three rounds draw from one pool, whatever a
- * question's `difficulty` label says, and no question appears twice on a day. Each round takes unused
- * questions first (distinct categories where possible), then `exclude`d ones if it is still short. Only a
- * pool smaller than three rounds reuses a question from another round that day. A round never contains the
- * same question twice, so it can be shorter than `size` if the whole pool is.
+ * ADR-0020: each round draws from the questions of its own difficulty, unused ones first (distinct categories
+ * where possible), then `exclude`d ones if it is still short. Only when a difficulty has too few questions does a
+ * round borrow from the others. No question appears twice on a day unless the whole pool is smaller than three
+ * rounds. A round never contains the same question twice, so it can be shorter than `size` if the whole pool is.
  */
 export function selectDailyIds(
   dateKey: string,
@@ -70,23 +69,29 @@ export function selectDailyIds(
   const rounds = { easy: [], medium: [], hard: [] } as DailyRounds<Question>
   const used = new Set<string>()
 
-  for (const d of DIFFICULTIES) {
-    const order = shuffled(pool, rngFor(dateKey, d, 'own')).filter((q) => !used.has(q.id))
-    // Fresh questions fill the round first (category spread among them); excluded ones only if still short.
-    // One pass over both would let a category spread pull in an excluded question ahead of a fresh one.
+  // Fresh questions fill a round first (category spread among them); excluded ones only if still short.
+  // One pass over both would let a category spread pull in an excluded question ahead of a fresh one.
+  const fill = (d: Difficulty, order: readonly Question[]) => {
+    const free = order.filter((q) => !used.has(q.id))
     fillRound(
       rounds[d],
-      order.filter((q) => !exclude.has(q.id)),
+      free.filter((q) => !exclude.has(q.id)),
       size,
     )
     fillRound(
       rounds[d],
-      order.filter((q) => exclude.has(q.id)),
+      free.filter((q) => exclude.has(q.id)),
       size,
     )
     rounds[d].forEach((q) => used.add(q.id))
   }
-
+  for (const d of DIFFICULTIES) {
+    const own = pool.filter((q) => q.difficulty === d)
+    fill(d, shuffled(own, rngFor(dateKey, d, 'own')))
+  }
+  for (const d of DIFFICULTIES) {
+    if (rounds[d].length < size) fill(d, shuffled(pool, rngFor(dateKey, d, 'borrow')))
+  }
   for (const d of DIFFICULTIES) {
     if (rounds[d].length >= size) continue
     fillRound(rounds[d], shuffled(pool, rngFor(dateKey, d, 'reuse')), size)

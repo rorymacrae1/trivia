@@ -106,7 +106,11 @@ export function RoundResults() {
         <h1 className={styles.score} ref={heading} tabIndex={-1}>
           {result.score} / {result.maxScore}
         </h1>
-        <p className={styles.sub}>{headline(result.score)}</p>
+        <p className={styles.sub}>
+          {result.endReason === 'busted'
+            ? 'One miss wiped the round. Skipping is safe.'
+            : headline(result.score)}
+        </p>
         <ResultBreakdown result={result} />
         {placed ? <ScoreCurve distribution={placed} className={styles.curve} /> : null}
         <div className={styles.actions}>

@@ -17,9 +17,15 @@ import { TimerRing } from '../../components/TimerRing'
 import {
   QUESTIONS_PER_ROUND,
   REST_MAX_MS,
+  CLUE_RANK,
+  EXTRA_TIME_MS,
   canSkip,
+  canUseHelp,
+  helpsFor,
+  isAllOrNothing,
   pendingCount,
   remainingMs,
+  retryOffered,
   roundDurationMs,
   roundScore,
   type RoundAction,
@@ -97,6 +103,8 @@ function Round({ session }: { session: RoundSession }) {
   useEffect(() => session.connect(), [session])
   const [notice, setNotice] = useState<FeedbackVM | null>(null)
   const [noticeSeq, setNoticeSeq] = useState(0)
+  /** Said once a help is used, until the next action. */
+  const [helpNote, setHelpNote] = useState('')
   /** Set from Lock in until the answer's reveal closes; `record` arrives with the server's feedback. */
   const [reveal, setReveal] = useState<(PendingReveal & { record: AnswerRecord | null }) | null>(
     null,
@@ -119,8 +127,7 @@ function Round({ session }: { session: RoundSession }) {
   // A finished round goes to its results once they are stored, after any reveal. Time's up stays on screen.
   useEffect(() => {
     if (state.phase !== 'finished' || !settled || revealing) return
-    if (state.endReason === 'completed' || state.endReason === 'ended')
-      navigate(session.resultsPath, { replace: true })
+    if (state.endReason !== 'expired') navigate(session.resultsPath, { replace: true })
   }, [state.phase, state.endReason, settled, revealing, navigate, session.resultsPath])
 
   const expireIfDue = useCallback(() => {
@@ -168,6 +175,7 @@ function Round({ session }: { session: RoundSession }) {
     }
     revealingRef.current = true
     setNotice(null)
+    setHelpNote('')
     setReveal({ ...pending, record: null })
     void session.submit(state.draft, now).then((record) => {
       if (record) {
@@ -181,14 +189,28 @@ function Round({ session }: { session: RoundSession }) {
     })
   }
 
+  const addTime = () => {
+    act({ type: 'HELP', kind: 'time', now: app.clock.now() })
+    setHelpNote(`${EXTRA_TIME_MS / 1000} seconds added.`)
+    inputRef.current?.focus()
+  }
+
+  const showClue = () => {
+    act({ type: 'HELP', kind: 'clue', now: app.clock.now() })
+    setHelpNote('')
+    inputRef.current?.focus()
+  }
+
   const skip = () => {
     setNotice(null)
+    setHelpNote('')
     act({ type: 'SKIP', now: app.clock.now() })
     inputRef.current?.focus()
   }
 
   const goBack = (target: number) => {
     setNotice(null)
+    setHelpNote('')
     act({ type: 'GOTO', index: target, now: app.clock.now() })
     inputRef.current?.focus()
   }
@@ -229,13 +251,38 @@ function Round({ session }: { session: RoundSession }) {
   const lastOne = 'Last one: answer it or end the round.'
 
   const revealComplete = useCallback(() => {
-    if (!revealingRef.current) return
     revealingRef.current = false
     setReveal(null)
     queueMicrotask(() => inputRef.current?.focus())
     // Ends the rest: the clock runs again, crediting at most REST_MAX_MS. A no-op once the round is over.
     act({ type: 'CONTINUE', now: app.clock.now() })
   }, [act, app.clock])
+
+  const offered = retryOffered(state)
+  /** Takes the second guess: the question opens again. */
+  const guessAgain = useCallback(() => {
+    revealingRef.current = false
+    setReveal(null)
+    act({ type: 'RETRY', now: app.clock.now() })
+    setHelpNote('Second guess. This one is final.')
+    queueMicrotask(() => inputRef.current?.focus())
+  }, [act, app.clock])
+
+  const allOrNothing = isAllOrNothing(state.config)
+  const helps = helpsFor(state.config)
+  const canTime = canUseHelp(state, 'time')
+  const canClue = canUseHelp(state, 'clue')
+  const clue =
+    state.help?.kind === 'clue' && state.help.position === index ? state.help.clue : undefined
+  const helpLine = allOrNothing
+    ? 'A miss wipes your round to 0. Skipping is safe.'
+    : helps.length === 0
+      ? ''
+      : state.help
+        ? "You've used your help for this round."
+        : helps.length === 1
+          ? 'Miss once and you can guess again. One second guess per round.'
+          : 'One help per round: extra time, a clue, or a second guess after a miss.'
 
   // The rest is capped: when it runs out the reveal closes and the clock restarts (ADR-0010 §3a).
   const pausedAt = state.pausedAt
@@ -284,7 +331,7 @@ function Round({ session }: { session: RoundSession }) {
             </Chip>
           ) : (
             <TimerRing
-              remainingMs={playing ? ((reveal ? reveal.frozenRemaining : remaining) ?? 0) : 0}
+              remainingMs={(reveal ? reveal.frozenRemaining : playing ? remaining : 0) ?? 0}
               totalMs={duration ?? 0}
             />
           )}
@@ -351,11 +398,29 @@ function Round({ session }: { session: RoundSession }) {
             )}
           </div>
         ) : reveal?.record ? (
-          <AnswerReveal record={reveal.record} onComplete={revealComplete} />
+          <AnswerReveal
+            record={reveal.record}
+            onComplete={revealComplete}
+            onRetry={offered ? guessAgain : undefined}
+            lostPoints={state.endReason === 'busted' ? reveal.previousScore : undefined}
+          />
         ) : reveal || checking ? (
           <p className={styles.checking} role="status">
             <Chip tone="blue">Checking…</Chip>
           </p>
+        ) : offered ? (
+          // Back on the round with a miss still open (a reload): the same choice, without the reveal.
+          <div className={styles.offer}>
+            <p>Your last answer missed. Use your second guess?</p>
+            <div className={styles.actions}>
+              <Button variant="secondary" size="lg" onClick={revealComplete}>
+                Move on
+              </Button>
+              <Button variant="gold" size="lg" onClick={guessAgain}>
+                Guess again
+              </Button>
+            </div>
+          </div>
         ) : (
           <form className={styles.form} onSubmit={lockIn} noValidate>
             <AnswerFeedback feedback={feedback} token={noticeSeq + index} />
@@ -369,8 +434,38 @@ function Round({ session }: { session: RoundSession }) {
               inputRef={inputRef}
             />
             <p className={styles.helper} id="answer-help">
-              One guess per question. Position N scores N points.{' '}
-              {mayUseSkip ? 'Skipped questions come back.' : lastOne}
+              {allOrNothing || helps.length > 0 ? '' : 'One guess per question. '}Position N scores
+              N points. {mayUseSkip ? 'Skipped questions come back.' : lastOne}
+            </p>
+            {helpLine ? (
+              <p className={allOrNothing ? styles.danger : styles.helper}>{helpLine}</p>
+            ) : null}
+            {canTime || canClue ? (
+              <div className={styles.helps} role="group" aria-label="Use your help">
+                {canTime ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onMouseDown={keepFocus}
+                    onClick={addTime}
+                  >
+                    Add {EXTRA_TIME_MS / 1000} seconds
+                  </Button>
+                ) : null}
+                {canClue ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onMouseDown={keepFocus}
+                    onClick={showClue}
+                  >
+                    Show a clue
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+            <p className={styles.clue} role="status">
+              {clue ? `Clue: the #${CLUE_RANK} answer starts with ${clue}.` : helpNote}
             </p>
             <div className={styles.actions}>
               <Button

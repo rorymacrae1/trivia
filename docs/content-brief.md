@@ -133,7 +133,7 @@ Layout labels:
 - Rank hint: `rankHint` from data, shown under the prompt, e.g. `Ranked by worldwide box office, highest first. #10 scores 10.` Always visible. See Question wording.
 - Input label: `Your answer`
 - Input placeholder: `Type an answer`
-- Helper: `One guess per question. Position N scores N points.`
+- Helper: `Position N scores N points.` Mixed adds `One guess per question.`; each level adds its rule (ADR-0020).
 - Buttons: Lock in · Skip
 
 Timer milestones (announced politely, not on every second):
@@ -219,7 +219,7 @@ Hard    15 / 60   ▯▯▮▯▯▯
 - H1: How to play
 - Steps:
   1. **Read the prompt.** Each question asks for one item from a ranked Top 10. The line under it says how the list is ranked.
-  2. **Type one answer.** You get one guess per question.
+  2. **Type one answer.** You get one guess per question, unless your level gives you a second.
   3. **Position is points.** An answer at #7 scores 7. #1 scores 1. Anything outside the Top 10 scores 0.
   4. **Beat one clock.** 60 seconds covers all six questions. It doesn't pause.
 - Callout: `Max score: 60 per round.`

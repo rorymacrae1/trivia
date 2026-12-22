@@ -115,6 +115,14 @@ export const Feedback = z.discriminatedUnion('kind', [
 ])
 export type Feedback = z.infer<typeof Feedback>
 
+/** The one help an Easy or Medium round has used (ADR-0020). `clue` is the first letter of the #5 answer. */
+export const RoundHelp = z.object({
+  kind: z.enum(['retry', 'time', 'clue']),
+  position: z.number().int().min(0).max(5),
+  clue: z.string().max(2).optional(),
+})
+export type RoundHelp = z.infer<typeof RoundHelp>
+
 /**
  * A round as the player may see it before the end (ADR-0010 §2, §8): prompts, rank hints, categories and the
  * player's own feedback only. No answers, rankings, aliases or sources; serialisation strips anything else.
@@ -138,7 +146,7 @@ export const RoundView = z
     restMaxMs: z.number().int().positive(),
     serverNow: z.iso.datetime(),
     status: z.enum(['playing', 'finished', 'abandoned']),
-    endReason: z.enum(['completed', 'expired', 'ended']).nullable(),
+    endReason: z.enum(['completed', 'expired', 'ended', 'busted']).nullable(),
     current: z.number().int().min(0).max(5),
     questions: z.array(
       z.object({
@@ -159,7 +167,13 @@ export const RoundView = z
         feedback: Feedback.nullable(),
       }),
     ),
+    /** 0 for a round a miss wiped (`endReason` `busted`), whatever its slots scored. */
     score: z.number().int().min(0).max(60),
+    /**
+     * Null until a help is used; absent in responses stored before ADR-0020. While playing, an answered slot at
+     * `current` is a miss held open: RETRY takes the second guess, CONTINUE moves on.
+     */
+    help: RoundHelp.nullable().optional(),
   })
   .meta({ id: 'RoundView' })
 export type RoundView = z.infer<typeof RoundView>
@@ -182,6 +196,10 @@ export const RoundActionRequest = z
     z.strictObject({ type: z.literal('FINISH') }),
     /** Ends the rest after an answer (ADR-0010 §3a). Any other action ends it too. */
     z.strictObject({ type: z.literal('CONTINUE'), position: Position }),
+    /** Uses the round's one help on this question (ADR-0020). */
+    z.strictObject({ type: z.literal('HELP'), position: Position, kind: z.enum(['time', 'clue']) }),
+    /** Takes the second guess a held miss offers (ADR-0020). */
+    z.strictObject({ type: z.literal('RETRY'), position: Position }),
     z.strictObject({ type: z.literal('EXPIRE'), position: Position, draft: AnswerText.optional() }),
   ])
   .meta({ id: 'RoundActionRequest' })
@@ -230,7 +248,7 @@ export const RoundResults = z
     timing: z.enum(['timed', 'relaxed']),
     durationMs: z.number().int().positive().nullable(),
     startedAt: z.iso.datetime(),
-    endReason: z.enum(['completed', 'expired', 'ended']),
+    endReason: z.enum(['completed', 'expired', 'ended', 'busted']),
     score: z.number().int().min(0).max(60),
     finishedAt: z.iso.datetime(),
     /** Rest after answers (ADR-0010 §3a), which does not count as time used. */
@@ -367,7 +385,7 @@ export const HistoryItem = z.object({
   durationMs: z.number().int().positive().nullable(),
   startedAt: z.iso.datetime(),
   finishedAt: z.iso.datetime(),
-  endReason: z.enum(['completed', 'expired', 'ended']),
+  endReason: z.enum(['completed', 'expired', 'ended', 'busted']),
   score: z.number().int().min(0).max(60),
   maxScore: z.number().int().min(0).max(60),
   /** As `roundBreakdown` in packages/domain. */
@@ -452,7 +470,7 @@ export const ImportRoundResult = z.object({
   startedAt: z.number(),
   finishedAt: z.number(),
   pausedMs: z.number().optional(),
-  endReason: z.enum(['completed', 'expired', 'ended']),
+  endReason: z.enum(['completed', 'expired', 'ended', 'busted']),
   score: z.number(),
   maxScore: z.number(),
   questionIds: z.array(z.string().max(100)).max(10),

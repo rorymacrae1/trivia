@@ -36,8 +36,11 @@ const play = (roundId: string, difficulty: Difficulty, dateKey: string, answers:
   answers.forEach((text, i) => {
     s = roundReducer(s, { type: 'SUBMIT', text, now: T0 + 1000 * (i + 1) })
   })
-  while (s.phase === 'playing')
+  while (s.phase === 'playing') {
     s = roundReducer(s, { type: 'SUBMIT', text: 'nonsense', now: T0 + 30_000 })
+    // A miss holds the question while a second guess is on offer (ADR-0020).
+    s = roundReducer(s, { type: 'CONTINUE', now: T0 + 30_000 })
+  }
   return toRoundResult(s) as RoundResult
 }
 
@@ -198,33 +201,33 @@ describe('daily determinism', () => {
   })
 
   // Published Dailies are pinned in daily-schedule.json, so this guards the fallback and the generator. Changed
-  // on purpose once: ADR-0018 (one pool for all three difficulties).
+  // on purpose twice: ADR-0018 (one pool) and ADR-0020 (a pool per difficulty).
   it('pins the selection for one date (changing it breaks published Dailies)', () => {
     expect(selectDailyIds('2026-12-08', seedQuestions, { statuses })).toMatchInlineSnapshot(`
       {
         "easy": [
-          "geo-most-populous-scottish-islands",
-          "sport-beijing-2008-total-medals-by-country",
-          "art-most-popular-baby-girl-names-united-states-1980",
-          "nature-countries-most-threatened-fish-species-2018",
-          "food-wheat-producing-countries-2022",
-          "tv-uk-programmes-highest-audiences",
+          "tv-uk-channels-by-viewing-share-2024",
+          "music-best-selling-albums-2000s-uk",
+          "food-avocado-producing-countries-2023",
+          "geo-largest-economies-nominal-gdp-2024",
+          "art-most-popular-baby-boy-names-united-states-1990",
+          "film-highest-grossing-live-action-animated-hybrid-films",
         ],
         "hard": [
-          "film-highest-grossing-musical-films-worldwide",
-          "hist-most-common-surnames-hungary",
-          "sport-odi-cricket-career-run-scorers",
-          "geo-countries-international-tourist-arrivals-2024",
-          "music-billboard-year-end-hot-100-1997",
-          "econ-largest-manufacturing-companies-by-revenue",
+          "tv-eurovision-2025-semi-final-2-points",
+          "art-tallest-buildings-seattle",
+          "lit-target-languages-most-translated-into",
+          "hist-japan-top-100-historical-persons-2006",
+          "tech-countries-largest-microchip-exports-2024",
+          "music-billboard-year-end-hot-100-1981",
         ],
         "medium": [
-          "music-billboard-year-end-hot-100-1988",
-          "sport-nba-career-steals-leaders",
-          "art-largest-museums-by-floor-area",
-          "nature-longest-caves-by-surveyed-length",
-          "tv-uk-channels-by-viewing-share-2024",
-          "film-afi-100-greatest-american-films-2007",
+          "food-countries-cereal-production-2024",
+          "sci-highest-electricity-use-per-person-2014",
+          "geo-german-states-by-population-2025",
+          "film-afi-100-songs-greatest-film-songs",
+          "music-uk-best-selling-albums-1960s",
+          "sport-f1-2012-drivers-championship-points",
         ],
       }
     `)

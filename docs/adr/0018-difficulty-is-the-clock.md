@@ -1,6 +1,6 @@
 # ADR-0018: Difficulty is the clock, not the question
 
-- Status: Accepted (2026-12-21), interim until difficulty can be measured
+- Status: Superseded by [ADR-0020](0020-three-games-easy-medium-hard.md) (2026-12-22). Accepted 2026-12-21, interim until difficulty can be measured
 - Amends: ADR-0007 §4 and §4a (Daily selection), ADR-0011 (schedule pins), Unlimited selection
 
 ## Context

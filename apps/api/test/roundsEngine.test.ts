@@ -32,12 +32,13 @@ const rank3 = q0.answers.find((a) => a.rank === 3)?.canonical ?? ''
 function started(
   timing: 'timed' | 'relaxed' = 'timed',
   mode: 'daily' | 'unlimited' = 'daily',
+  difficulty: RoundState['config']['difficulty'] = 'easy',
 ): RoundState {
   const config = {
     roundId: '00000000-0000-7000-8000-000000000001',
     mode,
     ...(mode === 'daily' && { dateKey: '2026-12-09' }),
-    difficulty: 'easy' as const,
+    difficulty,
     timing,
     durationMs: timing === 'timed' ? 120_000 : null,
     questions: QUESTIONS,
@@ -194,6 +195,8 @@ function rowsOf(state: RoundState): { r: RoundRow; answers: AnswerRow[] } {
     endsAt: state.endsAt === null ? null : new Date(state.endsAt),
     pausedAt: state.pausedAt === null ? null : new Date(state.pausedAt),
     pausedMs: state.pausedMs,
+    helpKind: state.help?.kind ?? null,
+    helpPosition: state.help?.position ?? null,
     finishedAt: state.finishedAt === null ? null : new Date(state.finishedAt),
     lastActionAt: new Date(state.startedAt ?? 0),
     status: state.phase === 'playing' ? 'playing' : 'finished',
@@ -226,7 +229,9 @@ function randomRequest(rand: () => number, s: RoundState): RoundActionRequest {
   const pick = rand()
   if (pick < 0.5)
     return { type: 'SUBMIT', position, text: texts[Math.floor(rand() * texts.length)] ?? '' }
-  if (pick < 0.75) return { type: 'SKIP', position }
+  if (pick < 0.6) return { type: rand() < 0.5 ? 'RETRY' : 'CONTINUE', position }
+  if (pick < 0.65) return { type: 'HELP', position, kind: rand() < 0.5 ? 'time' : 'clue' }
+  if (pick < 0.78) return { type: 'SKIP', position }
   if (pick < 0.92) return { type: 'GOTO', position, target: Math.floor(rand() * 6) }
   if (pick < 0.97) return { type: 'EXPIRE', position, draft: texts[0] ?? '' }
   return { type: 'FINISH' }
@@ -236,7 +241,12 @@ describe('reducer parity (pure, seeded)', () => {
   it('for 1000 sequences: within the deadline decide == reducer, and rows round-trip to the same state', () => {
     for (let seed = 1; seed <= 1000; seed++) {
       const rand = mulberry32(seed)
-      let state = started(rand() < 0.3 ? 'relaxed' : 'timed', rand() < 0.5 ? 'daily' : 'unlimited')
+      const levels = ['easy', 'medium', 'hard', 'mixed'] as const
+      let state = started(
+        rand() < 0.3 ? 'relaxed' : 'timed',
+        rand() < 0.5 ? 'daily' : 'unlimited',
+        levels[seed % 4],
+      )
       let now = T0
       for (let step = 0; step < 20 && state.phase === 'playing'; step++) {
         now += Math.floor(rand() * 15_000)
@@ -250,7 +260,9 @@ describe('reducer parity (pure, seeded)', () => {
                 ? { type: 'SUBMIT' as const, text: req.text, now }
                 : req.type === 'EXPIRE'
                   ? { type: 'EXPIRE' as const, now, draft: req.draft ?? '' }
-                  : { type: req.type, now }
+                  : req.type === 'HELP'
+                    ? { type: 'HELP' as const, kind: req.kind, now }
+                    : { type: req.type, now }
           expect(d.state, `seed ${seed} step ${step}`).toEqual(roundReducer(state, action))
         }
         state = d.state
@@ -258,8 +270,31 @@ describe('reducer parity (pure, seeded)', () => {
         expect(toState(r, QUESTIONS, answers), `seed ${seed} step ${step}`).toEqual({
           ...state,
           draft: '',
+          // The clue's letter is not stored; views read it from the pinned question.
+          help: state.help && { kind: state.help.kind, position: state.help.position },
         })
       }
+    }
+  })
+})
+
+describe('decide: Hard in the grace period (ADR-0020)', () => {
+  const hard = () => started('timed', 'daily', 'hard')
+  const inGrace = T0 + 120_000 + 500
+
+  it('a locked-in answer scores, or wipes the round when it misses', () => {
+    const hit = decide(hard(), submit(rank3), inGrace, GRACE)
+    expect(hit).toMatchObject({ outcome: 'grace', state: { endReason: 'expired' } })
+    expect(hit.state.slots[0]?.record?.points).toBe(3)
+    const miss = decide(hard(), submit('definitely not an answer'), inGrace, GRACE)
+    expect(miss).toMatchObject({ outcome: 'grace', problem: null, state: { endReason: 'busted' } })
+  })
+
+  it('a half-typed answer is dropped, not scored', () => {
+    for (const draft of [rank3, 'definitely not']) {
+      const d = decide(hard(), { type: 'EXPIRE', position: 0, draft }, inGrace, GRACE)
+      expect(d).toMatchObject({ problem: null, state: { endReason: 'expired' } })
+      expect(d.state.slots[0]?.record).toBeNull()
     }
   })
 })

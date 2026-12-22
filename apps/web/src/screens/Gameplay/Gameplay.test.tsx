@@ -156,6 +156,98 @@ describe('Gameplay: skip availability', () => {
   })
 })
 
+describe('Gameplay: level rules (ADR-0020)', () => {
+  const box = () => screen.getByRole('textbox', { name: 'Your answer' })
+  const lockIn = async (user: ReturnType<typeof userEvent.setup>, text: string) => {
+    await user.type(box(), text)
+    await user.click(screen.getByRole('button', { name: 'Lock in' }))
+    return screen.findByRole('dialog')
+  }
+  const level = (difficulty: RoundConfig['difficulty'], over: Partial<RoundConfig> = {}) =>
+    started(config({ roundId: `unl-${difficulty}`, difficulty, ...over }))
+  const button = (name: RegExp) => screen.queryByRole('button', { name })
+
+  it('Medium: a miss offers a second guess on the same question, once', async () => {
+    const user = userEvent.setup()
+    await open(level('medium'))
+    expect(button(/30 seconds/)).toBeNull()
+    expect(button(/clue/i)).toBeNull()
+    let dialog = await lockIn(user, 'nonsense')
+    await user.click(within(dialog).getByRole('button', { name: 'Guess again' }))
+    expect(screen.getByText('Question 1 of 6')).toBeInTheDocument()
+    expect(box()).toHaveValue('')
+    dialog = await lockIn(user, 'nonsense again')
+    expect(within(dialog).queryByRole('button', { name: 'Guess again' })).toBeNull()
+    await user.click(within(dialog).getByRole('button', { name: 'Continue' }))
+    expect(screen.getByText('Question 2 of 6')).toBeInTheDocument()
+  })
+
+  it('moving on from a miss keeps the second guess', async () => {
+    const user = userEvent.setup()
+    await open(level('medium'))
+    const dialog = await lockIn(user, 'nonsense')
+    await user.click(within(dialog).getByRole('button', { name: 'Move on' }))
+    expect(screen.getByText('Question 2 of 6')).toBeInTheDocument()
+    const next = await lockIn(user, 'nonsense')
+    expect(within(next).getByRole('button', { name: 'Guess again' })).toBeInTheDocument()
+  })
+
+  it('a second guess still on offer is there after a reload', async () => {
+    const user = userEvent.setup()
+    await progress.saveActive(
+      toSnapshot(submit(level('easy'), 'nonsense')) as NonNullable<ReturnType<typeof toSnapshot>>,
+    )
+    render(
+      <AppContext.Provider value={services}>
+        <MemoryRouter initialEntries={['/play/unl-easy']}>
+          <Routes>
+            <Route path="/play/:roundId" element={<Gameplay />} />
+          </Routes>
+        </MemoryRouter>
+      </AppContext.Provider>,
+    )
+    await user.click(await screen.findByRole('button', { name: 'Guess again' }))
+    expect(box()).toHaveValue('')
+    expect(screen.getByText('Question 1 of 6')).toBeInTheDocument()
+  })
+
+  it('Easy: extra time adds 30 seconds and uses up the help', async () => {
+    const user = userEvent.setup()
+    await open(level('easy'))
+    expect(screen.getByRole('timer')).toHaveTextContent('01:59')
+    await user.click(button(/30 seconds/)!)
+    expect(screen.getByRole('timer')).toHaveTextContent('02:29')
+    expect(button(/clue/i)).toBeNull()
+    const dialog = await lockIn(user, 'nonsense')
+    expect(within(dialog).queryByRole('button', { name: 'Guess again' })).toBeNull()
+  })
+
+  it('Easy: the clue is the first letter of the #5 answer, and keeps what was typed', async () => {
+    const user = userEvent.setup()
+    await open(level('easy'))
+    await user.type(box(), 'Tex')
+    await user.click(button(/clue/i)!)
+    const fifth = six[0]!.answers.find((a) => a.rank === 5)!.canonical
+    expect(screen.getByText(/#5 answer starts with/)).toHaveTextContent(fifth[0]!)
+    expect(box()).toHaveValue('Tex')
+  })
+
+  it('Hard: a miss says what was lost and ends the round on 0', async () => {
+    const user = userEvent.setup()
+    await open(submit(submit(level('hard'), 'Alaska'), 'Sun'))
+    const dialog = await lockIn(user, 'nonsense')
+    expect(dialog).toHaveTextContent('That wipes your 2 points. Round over.')
+    await user.click(within(dialog).getByRole('button', { name: 'See results' }))
+    expect(await screen.findByText('results page')).toBeInTheDocument()
+    expect((await progress.getHistory())[0]).toMatchObject({ endReason: 'busted', score: 0 })
+  })
+
+  it('Hard: says that skipping is safe', async () => {
+    await open(level('hard'))
+    expect(document.body).toHaveTextContent('A miss wipes your round to 0. Skipping is safe.')
+  })
+})
+
 describe('Gameplay: End round dialog', () => {
   it('asks first, names the unfinished count and says the clock keeps running', async () => {
     const user = userEvent.setup()

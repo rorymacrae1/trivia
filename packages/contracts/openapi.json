@@ -186,7 +186,8 @@
                 "enum": [
                   "completed",
                   "expired",
-                  "ended"
+                  "ended",
+                  "busted"
                 ]
               },
               {
@@ -352,6 +353,39 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 60
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "retry",
+                      "time",
+                      "clue"
+                    ]
+                  },
+                  "position": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "clue": {
+                    "type": "string",
+                    "maxLength": 2
+                  }
+                },
+                "required": [
+                  "kind",
+                  "position"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -481,6 +515,52 @@
             "properties": {
               "type": {
                 "type": "string",
+                "const": "HELP"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "time",
+                  "clue"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "position",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "RETRY"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              }
+            },
+            "required": [
+              "type",
+              "position"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
                 "const": "EXPIRE"
               },
               "position": {
@@ -566,7 +646,8 @@
             "enum": [
               "completed",
               "expired",
-              "ended"
+              "ended",
+              "busted"
             ]
           },
           "score": {
@@ -1373,7 +1454,8 @@
                   "enum": [
                     "completed",
                     "expired",
-                    "ended"
+                    "ended",
+                    "busted"
                   ]
                 },
                 "score": {
@@ -1753,7 +1835,8 @@
                   "enum": [
                     "completed",
                     "expired",
-                    "ended"
+                    "ended",
+                    "busted"
                   ]
                 },
                 "score": {
@@ -2454,7 +2537,8 @@
                 "enum": [
                   "completed",
                   "expired",
-                  "ended"
+                  "ended",
+                  "busted"
                 ]
               },
               {
@@ -2625,6 +2709,40 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 60
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "retry",
+                      "time",
+                      "clue"
+                    ]
+                  },
+                  "position": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "clue": {
+                    "type": "string",
+                    "maxLength": 2
+                  }
+                },
+                "required": [
+                  "kind",
+                  "position"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -2755,6 +2873,52 @@
             "properties": {
               "type": {
                 "type": "string",
+                "const": "HELP"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "time",
+                  "clue"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "position",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "RETRY"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              }
+            },
+            "required": [
+              "type",
+              "position"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
                 "const": "EXPIRE"
               },
               "position": {
@@ -2840,7 +3004,8 @@
             "enum": [
               "completed",
               "expired",
-              "ended"
+              "ended",
+              "busted"
             ]
           },
           "score": {
@@ -3670,7 +3835,8 @@
                   "enum": [
                     "completed",
                     "expired",
-                    "ended"
+                    "ended",
+                    "busted"
                   ]
                 },
                 "score": {
@@ -4060,7 +4226,8 @@
                   "enum": [
                     "completed",
                     "expired",
-                    "ended"
+                    "ended",
+                    "busted"
                   ]
                 },
                 "score": {

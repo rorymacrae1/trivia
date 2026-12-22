@@ -42,7 +42,9 @@ const ids = (category: string, difficulty: Difficulty) =>
   BANK.filter((q) => q.categoryId === category && q.difficulty === difficulty).map((q) => q.id)
 const categoryOf = (id: string) => byId.get(id)?.categoryId
 
-type Step = { at: number } & ({ type: 'SUBMIT'; text: string } | { type: 'SKIP' | 'FINISH' })
+type Step = { at: number } & (
+  { type: 'SUBMIT'; text: string } | { type: 'SKIP' | 'CONTINUE' | 'FINISH' }
+)
 
 /** The pure reducer's result for a round played with `steps` (ms after `startedAt`): the oracle. */
 function oracle(o: {
@@ -244,8 +246,8 @@ describe.skipIf(templateUrl === null)('history, stats and import (Postgres, as t
       const action =
         step.type === 'SUBMIT'
           ? { type: 'SUBMIT', position: view.current, text: step.text }
-          : step.type === 'SKIP'
-            ? { type: 'SKIP', position: view.current }
+          : step.type !== 'FINISH'
+            ? { type: step.type, position: view.current }
             : { type: 'FINISH' }
       const acted = await post(app, `/api/v1/rounds/${view.roundId}/actions`, action, token)
       expect(acted.statusCode).toBe(200)
@@ -281,6 +283,8 @@ describe.skipIf(templateUrl === null)('history, stats and import (Postgres, as t
       const daily = await playLive(app, token, { mode: 'daily', difficulty: 'easy' }, [
         { type: 'SUBMIT', text: rank(7), at: 1000 },
         { type: 'SUBMIT', text: 'definitely not an answer', at: 2000 },
+        // Declines the second guess (ADR-0020).
+        { type: 'CONTINUE', at: 3000 },
         { type: 'SKIP', at: 3000 },
         { type: 'FINISH', at: 5000 },
       ])

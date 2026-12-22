@@ -173,7 +173,7 @@ The maximum score for a round is 60.
 ## 3.4 Answer submission
 
 Requirements:
-- Only one answer can be submitted per question.
+- Only one answer can be submitted per question. Easy and Medium allow one second guess per round, after a miss (§3.5).
 - The player cannot edit an answer after submission.
 - The player can skip a question.
 - Submitted answers receive immediate acknowledgement.
@@ -205,6 +205,12 @@ The timer covers the whole round. Its duration is set by difficulty:
 | Hard | 60 seconds |
 | Mixed difficulty (Unlimited only) | 90 seconds |
 | Relaxed (Unlimited only) | Untimed |
+
+The levels also play differently (ADR-0020):
+
+- **Easy:** familiar topics, and one help per round: 30 more seconds, a clue (the first letter of the #5 answer), or a second guess after a miss.
+- **Medium:** one second guess per round, after a miss.
+- **Hard:** specialist topics, all or nothing. One miss ends the round on 0. Skipping is safe.
 
 A full Daily Challenge (all three difficulties) has 270 seconds of play time.
 
@@ -614,7 +620,7 @@ The initial product should include:
 | FR-004 | Provide Unlimited Trivia | Must |
 | FR-005 | Six questions per round | Must |
 | FR-006 | One timer per round, set by difficulty: Easy 120 s, Medium 90 s, Hard 60 s, Mixed (Unlimited) 90 s | Must |
-| FR-007 | One answer per question | Must |
+| FR-007 | One answer per question, plus one second guess per round on Easy and Medium (ADR-0020) | Must |
 | FR-008 | Support skipping questions and returning to skipped questions while time remains | Must |
 | FR-009 | Validate answers against accepted answer sets | Must |
 | FR-010 | Calculate scores using ranking position | Must |
@@ -982,7 +988,7 @@ The following items still require decisions before or during implementation.
 | Branding | Final logo, typography and visual identity |
 | Categories | Which categories launch initially? |
 | Question library | ~~How many verified questions are required for launch?~~ Recommended: 540 verified for closed beta, 1,080 for public launch (ADR-0014 §8); confirm |
-| Difficulty | How should Easy, Medium and Hard be objectively differentiated? (Round durations are decided; content criteria are not.) |
+| Difficulty | Rules decided in ADR-0020 (§3.5). Open: replace the judgement-based question sort with measured hit rates once there is enough play. |
 | Social privacy | Are player profiles public by default or private by default? |
 | Leaderboards | Should Unlimited leaderboards rank by total points or average score as well? |
 | Monetisation | Advertising, premium subscription or both? (In store apps, subscriptions and ad removal must use App Store / Play billing, ADR-0013 §5) |

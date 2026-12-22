@@ -12,16 +12,19 @@ import {
   type StartRoundRequest,
 } from '@t10/contracts'
 import {
+  CLUE_RANK,
   DIFFICULTIES,
   QUESTIONS_PER_ROUND,
   REST_MAX_MS,
   dailyKeyFromInstant,
   durationFor,
+  firstLetterOf,
   mulberry32,
   roundReducer,
   roundScore,
   selectUnlimited,
   type Difficulty,
+  type EndReason,
   type Question,
   type RoundState,
 } from '@t10/domain'
@@ -43,6 +46,7 @@ import type { Identity } from '../identity'
 import {
   decide,
   expireAtDeadline,
+  helpOf,
   type AnswerRow,
   isOverdue,
   replayOf,
@@ -101,7 +105,7 @@ export interface FinishedRound {
   dailyDate: string | null
   difficulty: string
   status: 'finished' | 'abandoned'
-  endReason: 'completed' | 'expired' | 'ended'
+  endReason: EndReason
   score: number
   finishedAt: Date
 }
@@ -330,6 +334,26 @@ async function readView(
     .where(eq(roundAnswer.roundId, roundId))
     .orderBy(asc(roundAnswer.position))
 
+  const help = helpOf(r)
+  let clue: string | undefined
+  if (help?.kind === 'clue') {
+    // The one answer a playing round may hint at: only its first letter leaves the server (ADR-0020).
+    const [fifth] = await tx
+      .select({ canonical: questionAnswer.canonical })
+      .from(roundQuestion)
+      .innerJoin(
+        questionAnswer,
+        and(
+          eq(questionAnswer.questionId, roundQuestion.questionId),
+          eq(questionAnswer.contentVersion, roundQuestion.contentVersion),
+          eq(questionAnswer.rank, CLUE_RANK),
+        ),
+      )
+      .where(and(eq(roundQuestion.roundId, roundId), eq(roundQuestion.position, help.position)))
+      .limit(1)
+    clue = firstLetterOf(fifth?.canonical ?? '')
+  }
+
   // Enum casts below are guaranteed by the table CHECK constraints; the response schema re-validates.
   return {
     roundId: r.id,
@@ -356,7 +380,8 @@ async function readView(
       skips: s.skips,
       feedback: feedbackOf(s),
     })),
-    score: slots.reduce((sum, s) => sum + s.points, 0),
+    score: r.endReason === 'busted' ? 0 : slots.reduce((sum, s) => sum + s.points, 0),
+    help: help && { ...help, ...(clue !== undefined && { clue }) },
   }
 }
 
@@ -417,7 +442,8 @@ export function createRounds({
           eq(question.approvalStatus, 'verified'),
           eq(category.active, true),
           inArray(question.categoryId, categories),
-          // ADR-0018: the difficulty sets the clock only; every question in the categories is eligible.
+          // ADR-0020: a difficulty has its own questions; mixed draws from all of them.
+          body.difficulty === 'mixed' ? undefined : eq(question.difficulty, body.difficulty),
         ),
       )
     const candidates = rows.flatMap((q) =>
@@ -863,6 +889,13 @@ export function createRounds({
           pausedAt: after.pausedAt === null ? null : new Date(after.pausedAt),
           pausedMs: after.pausedMs,
         }),
+        // ADR-0020: the help used. Extra time raises the duration, so ends_at = started_at + duration + rests holds.
+        ...(after.help !== before.help &&
+          after.help !== null && {
+            helpKind: after.help.kind,
+            helpPosition: after.help.position,
+            durationMs: after.config.durationMs ?? null,
+          }),
         ...(touch && { lastActionAt: at }),
         ...(finished && {
           status: finishedAs,

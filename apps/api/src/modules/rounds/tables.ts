@@ -57,6 +57,9 @@ export const round = pgTable(
     score: smallint('score'),
     source: text('source').notNull().default('live'),
     sourceRoundRef: text('source_round_ref'),
+    /** The round's one help and the question it was used on (ADR-0020). `time` also raises duration_ms. */
+    helpKind: text('help_kind'),
+    helpPosition: smallint('help_position'),
     leaderboardEligible: boolean('leaderboard_eligible').notNull().default(false),
     startIdempotencyKey: uuid('start_idempotency_key'),
   },
@@ -67,7 +70,7 @@ export const round = pgTable(
     check('round_status_check', sql`${t.status} in ('playing','finished','abandoned')`),
     check(
       'round_end_reason_check',
-      sql`${t.endReason} is null or ${t.endReason} in ('completed','expired','ended')`,
+      sql`${t.endReason} is null or ${t.endReason} in ('completed','expired','ended','busted')`,
     ),
     check('round_source_check', sql`${t.source} in ('live','import')`),
     check('round_daily_date_check', sql`(${t.mode} = 'daily') = (${t.dailyDate} is not null)`),
@@ -85,8 +88,8 @@ export const round = pgTable(
       'round_ends_at_check',
       sql`${t.endsAt} is null or ${t.endsAt} = ${t.startedAt} + (${t.durationMs} + ${t.pausedMs}) * interval '1 millisecond'`,
     ),
-    // At most REST_MAX_MS (15 s) per question, 6 questions; only a playing timed round rests.
-    check('round_paused_ms_check', sql`${t.pausedMs} between 0 and 90000`),
+    // At most REST_MAX_MS (15 s) per answer: 6 questions and one second guess (ADR-0020). Only a playing timed round rests.
+    check('round_paused_ms_check', sql`${t.pausedMs} between 0 and 105000`),
     check(
       'round_rest_check',
       sql`(${t.pausedAt} is null or (${t.status} = 'playing' and ${t.timing} = 'timed')) and (${t.timing} = 'timed' or ${t.pausedMs} = 0)`,
@@ -94,6 +97,14 @@ export const round = pgTable(
     check(
       'round_finished_check',
       sql`${t.status} = 'playing' or (${t.finishedAt} is not null and ${t.endReason} is not null and ${t.score} is not null)`,
+    ),
+    check(
+      'round_help_check',
+      sql`(${t.helpKind} is null) = (${t.helpPosition} is null) and (${t.helpKind} is null or (${t.helpKind} in ('retry','time','clue') and ${t.helpPosition} between 0 and 5 and (${t.difficulty} = 'easy' or (${t.difficulty} = 'medium' and ${t.helpKind} = 'retry'))))`,
+    ),
+    check(
+      'round_busted_check',
+      sql`${t.endReason} is distinct from 'busted' or (${t.difficulty} = 'hard' and ${t.score} = 0)`,
     ),
     check('round_score_check', sql`${t.score} between 0 and 60`),
     check('round_current_position_check', sql`${t.currentPosition} between 0 and 5`),
@@ -205,7 +216,10 @@ export const roundAction = pgTable(
     primaryKey({ columns: [t.id, t.receivedAt] }),
     // Not unique: uniqueness is enforced under the round row lock (ADR-0010 §3 amended).
     index('round_action_round_key_idx').on(t.roundId, t.idempotencyKey),
-    check('round_action_type_check', sql`${t.type} in ('SUBMIT','SKIP','GOTO','FINISH','EXPIRE','CONTINUE')`),
+    check(
+      'round_action_type_check',
+      sql`${t.type} in ('SUBMIT','SKIP','GOTO','FINISH','EXPIRE','CONTINUE','HELP','RETRY')`,
+    ),
     check(
       'round_action_outcome_check',
       sql`${t.outcome} in ('applied','grace','rejected_late','noop','stale')`,

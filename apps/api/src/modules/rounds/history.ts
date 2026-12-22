@@ -179,7 +179,8 @@ export function planImport(
         ? r.durationMs
         : durationFor(r.difficulty)
   // Prototype rests (ADR-0010 §3a), bounded as the round table bounds them.
-  const pausedMs = durationMs === null ? 0 : clampInt(r.pausedMs ?? 0, 0, QUESTIONS_PER_ROUND * REST_MAX_MS)
+  const pausedMs =
+    durationMs === null ? 0 : clampInt(r.pausedMs ?? 0, 0, QUESTIONS_PER_ROUND * REST_MAX_MS)
   const maxAtMs = Math.min(INT4_MAX, durationMs ?? finishedAt - startedAt)
   const id = uuidv7(startedAt)
   const pinned = r.questionIds.map((qid) => questions.get(qid) as Question) // every id checked above
@@ -212,6 +213,7 @@ export function planImport(
     answers.push({ roundId: id, position, ...slotColumns(slot, new Date(startedAt + atMs)) })
   }
 
+  const busted = r.endReason === 'busted' && r.difficulty === 'hard'
   const ref = `${r.roundId}@${startedAt}`
   return {
     ref,
@@ -231,9 +233,10 @@ export function planImport(
       finishedAt: new Date(finishedAt),
       lastActionAt: new Date(finishedAt),
       status: 'finished',
-      endReason: r.endReason,
+      // A wiped round scores 0 (ADR-0020). Only Hard has them; anything else keeps its points.
+      endReason: busted ? 'busted' : r.endReason === 'busted' ? 'completed' : r.endReason,
       currentPosition: 0,
-      score,
+      score: busted ? 0 : score,
       source: 'import',
       sourceRoundRef: ref,
       leaderboardEligible: false,

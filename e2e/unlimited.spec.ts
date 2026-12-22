@@ -21,7 +21,7 @@ const dropMiddleChar = (s: string) =>
   s.slice(0, Math.floor(s.length / 2)) + s.slice(Math.floor(s.length / 2) + 1)
 
 test.describe('Unlimited setup', () => {
-  // A short pool is covered by the UnlimitedSetup unit test: since ADR-0018 no real category is short.
+  // A short pool is covered by the UnlimitedSetup unit test: every real category has at least 9 questions a difficulty.
   test('requires a category', async ({ page }) => {
     await page.goto('/unlimited')
     await page.getByRole('button', { name: 'Select all' }).click()

@@ -152,6 +152,7 @@ export function stateOf(view: RoundView, memo: Memo): RoundState {
     slots,
     current: view.current,
     draft: '',
+    help: view.help ?? null,
   }
 }
 
@@ -167,6 +168,10 @@ function requestOf(action: Local, position: number, draft: string): RoundActionR
       return { type: 'FINISH' }
     case 'CONTINUE':
       return { type: 'CONTINUE', position }
+    case 'HELP':
+      return { type: 'HELP', position, kind: action.kind }
+    case 'RETRY':
+      return { type: 'RETRY', position }
     case 'EXPIRE':
       return draft.trim()
         ? { type: 'EXPIRE', position, draft: action.draft ?? draft }
@@ -339,7 +344,7 @@ export class ApiRoundSession implements RoundSession {
       this.memo.at.set(position, this.confirmed.config.durationMs ?? 0)
       this.checking++
     }
-    if (action.type !== 'CONTINUE') this.setDraft('')
+    if (action.type !== 'CONTINUE' && action.type !== 'HELP') this.setDraft('')
     const sent = this.send(request, step)
     this.emit()
     void sent.then((outcome) => {

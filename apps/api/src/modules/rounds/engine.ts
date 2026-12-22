@@ -4,9 +4,12 @@ import {
   REST_MAX_MS,
   deadlineAt,
   endRest,
+  isAllOrNothing,
   matchAnswer,
   roundReducer,
   type AnswerResult,
+  type HelpKind,
+  type RoundHelp,
   type MatchVia,
   type Question,
   type QuestionSlot,
@@ -31,6 +34,7 @@ export interface Decision {
   problem: ActionProblem | null
 }
 
+const HELP_KINDS: readonly HelpKind[] = ['retry', 'time', 'clue']
 const VIA: readonly MatchVia[] = ['exact', 'alias', 'fuzzy']
 const toVia = (v: string | null): MatchVia => VIA.find((x) => x === v) ?? 'exact'
 
@@ -55,6 +59,12 @@ function resultOf(row: AnswerRow, q: Question): AnswerResult {
     default:
       return { kind: 'none' }
   }
+}
+
+/** The help a round used. The clue's letter is not stored: views read it from the pinned question. */
+export function helpOf(r: Pick<RoundRow, 'helpKind' | 'helpPosition'>): RoundHelp | null {
+  const kind = HELP_KINDS.find((k) => k === r.helpKind)
+  return kind === undefined || r.helpPosition === null ? null : { kind, position: r.helpPosition }
 }
 
 /** Rebuilds the reducer state from the persisted round. The server never holds a draft. */
@@ -85,7 +95,10 @@ export function toState(
     }
   })
   const endReason =
-    r.endReason === 'completed' || r.endReason === 'expired' || r.endReason === 'ended'
+    r.endReason === 'completed' ||
+    r.endReason === 'expired' ||
+    r.endReason === 'ended' ||
+    r.endReason === 'busted'
       ? r.endReason
       : null
   return {
@@ -111,6 +124,7 @@ export function toState(
     slots,
     current: r.currentPosition,
     draft: '',
+    help: helpOf(r),
   }
 }
 
@@ -143,6 +157,13 @@ export function expireAtDeadline(state: RoundState, draft?: string): RoundState 
     now: rested.endsAt,
     ...(draft !== undefined && { draft }),
   })
+}
+
+/** A Hard answer locked in during the grace period: scored at the deadline, where a miss wipes the round. */
+function submitAtDeadline(state: RoundState, text: string): RoundState {
+  const rested = state.pausedAt === null ? state : endRest(state, state.pausedAt + REST_MAX_MS)
+  if (rested.endsAt === null) return state
+  return roundReducer(rested, { type: 'SUBMIT', text, now: rested.endsAt })
 }
 
 /** True when a timed, playing round is past its deadline (rest included) plus grace: nothing can score any more. */
@@ -194,6 +215,11 @@ export function decide(
   if (deadline !== null && t > deadline) {
     const text = textOf(req)
     if ((req.type === 'SUBMIT' || req.type === 'EXPIRE') && text) {
+      // Hard scores an answer the player locked in, never a half-typed one (ADR-0020).
+      if (isAllOrNothing(state.config)) {
+        if (req.type === 'EXPIRE') return late(expireAtDeadline(state))
+        return { state: submitAtDeadline(state, text), outcome: 'grace', problem: null }
+      }
       return { state: expireAtDeadline(state, text), outcome: 'grace', problem: null }
     }
     return late(expireAtDeadline(state))
@@ -214,6 +240,10 @@ function toAction(req: RoundActionRequest, now: number) {
       return { type: 'FINISH', now } as const
     case 'CONTINUE':
       return { type: 'CONTINUE', now } as const
+    case 'HELP':
+      return { type: 'HELP', kind: req.kind, now } as const
+    case 'RETRY':
+      return { type: 'RETRY', now } as const
     case 'EXPIRE':
       return { type: 'EXPIRE', now, ...(req.draft !== undefined && { draft: req.draft }) } as const
   }

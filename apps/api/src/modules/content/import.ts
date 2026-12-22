@@ -127,11 +127,12 @@ function answerRows(
 // Identity columns are not editorial: t10_content has no UPDATE grant on them (ADR-0011).
 const identityOf = (q: Question) => ({
   categoryId: q.categoryId,
-  difficulty: q.difficulty,
   contentType: q.contentType,
 })
 
 const editorialOf = (q: Question) => ({
+  // Which rounds draw the question; a Daily pins its questions, so moving one never changes a published day (ADR-0020).
+  difficulty: q.difficulty,
   approvalStatus: q.verification.approvalStatus,
   lastVerifiedOn: q.verification.lastVerifiedOn,
   verifiedBy: q.verification.verifiedBy ?? null,
@@ -145,11 +146,11 @@ const editorialOf = (q: Question) => ({
 
 const identityOfRow = (r: QuestionRow) => ({
   categoryId: r.categoryId,
-  difficulty: r.difficulty,
   contentType: r.contentType,
 })
 
 const editorialOfRow = (r: QuestionRow) => ({
+  difficulty: r.difficulty,
   approvalStatus: r.approvalStatus,
   lastVerifiedOn: r.lastVerifiedOn,
   verifiedBy: r.verifiedBy,
@@ -295,7 +296,7 @@ async function apply(
       const bumped = q.contentVersion > row.currentVersion
       problems.push(
         `${q.id}: ${identityChanged.join(', ')} changed ${bumped ? 'on a version bump' : 'without bumping contentVersion'}; ` +
-          'category, difficulty and content type of a published question are immutable (retire it and add a new question)',
+          'category and content type of a published question are immutable (retire it and add a new question)',
       )
       continue
     }

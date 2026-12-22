@@ -134,6 +134,20 @@
       "when": 1797895667066,
       "tag": "0018_sign_in_and_leagues_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797938976902,
+      "tag": "0019_difficulty_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797938978009,
+      "tag": "0020_difficulty_rules_grants",
+      "breakpoints": true
     }
   ]
 }

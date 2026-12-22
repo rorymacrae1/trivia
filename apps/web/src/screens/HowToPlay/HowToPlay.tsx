@@ -9,7 +9,7 @@ const t = (d: 'easy' | 'medium' | 'hard') => formatDuration(durationFor(d))
 
 const steps = [
   ['Read the prompt.', 'Each question asks for an item from a ranked Top 10.'],
-  ['Type one answer.', 'You get one guess per question.'],
+  ['Type one answer.', 'You get one guess per question, unless your level gives you a second.'],
   [
     'Position is points.',
     'An answer at #7 scores 7. #1 scores 1. Anything outside the Top 10 scores 0.',
@@ -18,7 +18,14 @@ const steps = [
     'Beat one clock.',
     `Easy ${t('easy')}, Medium ${t('medium')}, Hard ${t('hard')} for all six questions. It doesn't pause.`,
   ],
-  ['Skip and come back.', 'Skipped questions return while time remains. Answers are final.'],
+  [
+    'Pick your level.',
+    'Easy has familiar topics and one help per round. Medium gives one second guess. Hard has specialist topics, and one miss wipes the round to 0.',
+  ],
+  [
+    'Skip and come back.',
+    'Skipped questions return while time remains, and skipping is always safe. Answers are final.',
+  ],
 ] as const
 
 export function HowToPlay() {
