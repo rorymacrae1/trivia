@@ -143,10 +143,14 @@
 
 .name {
   flex: 1;
+  min-width: 0;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .value {
+  flex: none;
+  max-width: 45%;
   color: var(--text-muted);
   font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
