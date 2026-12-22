@@ -1,0 +1,78 @@
+import {
+  DAY1,
+  answerStep,
+  currentQuestion,
+  expect,
+  expectNoHorizontalOverflow,
+  input,
+  openAt,
+  scoreOf,
+  startDaily,
+  storedKey,
+  test,
+} from './fixtures'
+
+// ADR-0020: what makes Easy, Medium and Hard different games.
+test.use({ timezoneId: 'Europe/London', locale: 'en-GB' })
+
+const WRONG = 'zzzz nothing'
+
+test.describe('Level rules', () => {
+  test('Easy: extra time uses the one help, and a miss then moves on', async ({ page }) => {
+    await openAt(page, DAY1, '/')
+    await startDaily(page, 'Easy')
+    await expect(page.getByRole('timer')).toHaveText('02:00')
+    await expectNoHorizontalOverflow(page)
+    await page.getByRole('button', { name: 'Add 30 seconds' }).click()
+    await expect(page.getByRole('timer')).toHaveText('02:30')
+    await expect(input(page)).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Show a clue' })).toHaveCount(0)
+
+    await input(page).fill(WRONG)
+    await page.getByRole('button', { name: 'Lock in' }).click()
+    await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Guess again' })).toHaveCount(0)
+  })
+
+  test('Easy: the clue is the first letter of the #5 answer', async ({ page }) => {
+    await openAt(page, DAY1, '/')
+    await startDaily(page, 'Easy')
+    const fifth = (await currentQuestion(page)).answers.find((a) => a.rank === 5)?.canonical ?? ''
+    await page.getByRole('button', { name: 'Show a clue' }).click()
+    const letter = fifth.replace(/^the /i, '')[0]?.toUpperCase()
+    await expect(page.getByText(`Clue: the #5 answer starts with ${letter}.`)).toBeVisible()
+    await expect(page.locator('body')).not.toContainText(fifth)
+  })
+
+  test('Medium: one second guess after a miss', async ({ page }) => {
+    await openAt(page, DAY1, '/')
+    await startDaily(page, 'Medium')
+    await input(page).fill(WRONG)
+    await page.getByRole('button', { name: 'Lock in' }).click()
+    await page.getByRole('button', { name: 'Guess again' }).click()
+    await expect(page.getByText('Question 1 of 6', { exact: true })).toBeVisible()
+    await expect(input(page)).toBeFocused()
+    await answerStep(page, 8)
+    await expect(page.getByText('Question 2 of 6', { exact: true })).toBeVisible()
+    expect(await scoreOf(page)).toBe(8)
+  })
+
+  test('Hard: a miss wipes the round to 0, and the Daily is spent', async ({ page }) => {
+    await openAt(page, DAY1, '/')
+    await startDaily(page, 'Hard')
+    await answerStep(page, 9)
+    await answerStep(page, 'skip')
+    expect(await scoreOf(page)).toBe(9)
+    await input(page).fill(WRONG)
+    await page.getByRole('button', { name: 'Lock in' }).click()
+    await expect(page.getByText('That wipes your 9 points. Round over.')).toBeVisible()
+    await page.getByRole('button', { name: 'See results' }).click()
+    await expect(page).toHaveURL(/\/play\/daily-hard\/results$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 / 60')
+    const daily = (await storedKey(page, 'daily')) as Record<
+      string,
+      Record<string, { endReason: string; score: number }>
+    >
+    expect(daily['2026-12-08']?.hard).toMatchObject({ endReason: 'busted', score: 0 })
+  })
+})

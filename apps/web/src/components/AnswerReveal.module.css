@@ -338,6 +338,15 @@
   font: 900 var(--fs-xl) / 1 var(--font-display);
 }
 
+.lockNote {
+  margin-bottom: var(--s-4);
+  color: var(--text);
+}
+
+.moveOn {
+  margin-top: var(--s-3);
+}
+
 .continue {
   min-height: 44px;
   padding: 0 var(--s-4);

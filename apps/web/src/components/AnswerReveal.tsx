@@ -20,9 +20,13 @@ function prefersInstantReveal(): boolean {
 interface Props {
   record: AnswerRecord
   onComplete: () => void
+  /** Set when a miss can be guessed again (ADR-0020). Continue moves on. */
+  onRetry?: () => void
+  /** Points a Hard miss just wiped (ADR-0020). */
+  lostPoints?: number
 }
 
-export function AnswerReveal({ record, onComplete }: Props) {
+export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props) {
   const result = record.result
   const targetRank = result.kind === 'ranked' || result.kind === 'extra' ? result.rank : null
   const outside = result.kind === 'none' || result.kind === 'ambiguous'
@@ -70,6 +74,13 @@ export function AnswerReveal({ record, onComplete }: Props) {
     activeSlotRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [activeRank, instant])
 
+  const retry = () => {
+    if (completedRef.current) return
+    completedRef.current = true
+    clearTimers()
+    onRetry?.()
+  }
+
   const skipReveal = () => {
     clearTimers()
     setActiveRank(scanTo)
@@ -114,8 +125,29 @@ export function AnswerReveal({ record, onComplete }: Props) {
           <p className={styles.lockPoints}>
             {record.points} {record.points === 1 ? 'point' : 'points'}
           </p>
-          <Button variant="gold" size="lg" fullWidth onClick={complete}>
-            Continue
+          {lostPoints !== undefined ? (
+            <p className={styles.lockNote}>
+              {lostPoints > 0
+                ? `That wipes your ${lostPoints} ${lostPoints === 1 ? 'point' : 'points'}. Round over.`
+                : 'A miss on Hard ends the round.'}
+            </p>
+          ) : null}
+          {onRetry ? (
+            <>
+              <p className={styles.lockNote}>Use your second guess on this one?</p>
+              <Button variant="gold" size="lg" fullWidth onClick={retry}>
+                Guess again
+              </Button>
+            </>
+          ) : null}
+          <Button
+            variant={onRetry ? 'secondary' : 'gold'}
+            size="lg"
+            fullWidth
+            className={onRetry ? styles.moveOn : undefined}
+            onClick={complete}
+          >
+            {onRetry ? 'Move on' : lostPoints !== undefined ? 'See results' : 'Continue'}
           </Button>
         </Dialog>
       ) : null}

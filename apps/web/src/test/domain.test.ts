@@ -168,10 +168,12 @@ describe('round reducer', () => {
     s = roundReducer(s, { type: 'SUBMIT', text: 'Texas', now: 2000 })
     s = roundReducer(s, { type: 'SKIP', now: 3000 })
     s = roundReducer(s, { type: 'SUBMIT', text: 'nonsense', now: 4000 })
+    s = roundReducer(s, { type: 'CONTINUE', now: 4000 }) // no second guess
     // The skipped question comes back while time remains.
     expect(s.phase).toBe('playing')
     expect(s.current).toBe(1)
     s = roundReducer(s, { type: 'SUBMIT', text: 'nonsense', now: 5000 })
+    s = roundReducer(s, { type: 'CONTINUE', now: 5000 })
     expect(s.phase).toBe('finished')
     expect(s.endReason).toBe('completed')
     expect(roundScore(s)).toBe(2)

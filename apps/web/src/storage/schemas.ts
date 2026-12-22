@@ -56,6 +56,15 @@ export const snapshotSchema: z.ZodType<RoundSnapshot> = z.object({
   slots: z.array(slot),
   current: z.number(),
   draft: z.string(),
+  // Added with the helps (ADR-0020); snapshots saved before them used none.
+  help: z
+    .object({
+      kind: z.enum(['retry', 'time', 'clue']),
+      position: z.number(),
+      clue: z.string().optional(),
+    })
+    .nullable()
+    .default(null),
 })
 
 export const resultSchema: z.ZodType<RoundResult> = z.object({
@@ -63,7 +72,7 @@ export const resultSchema: z.ZodType<RoundResult> = z.object({
   records: z.array(record),
   finishedAt: z.number(),
   pausedMs: z.number().optional(),
-  endReason: z.enum(['completed', 'expired', 'ended']),
+  endReason: z.enum(['completed', 'expired', 'ended', 'busted']),
   score: z.number(),
   maxScore: z.number(),
 })

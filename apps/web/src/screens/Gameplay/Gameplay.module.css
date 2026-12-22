@@ -135,6 +135,32 @@
   font-size: var(--fs-sm);
 }
 
+.danger {
+  color: var(--danger-text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.helps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.clue {
+  color: var(--gold-300);
+  font-weight: 700;
+}
+
+.clue:empty {
+  display: none;
+}
+
+.offer {
+  display: grid;
+  gap: var(--s-4);
+}
+
 .actions {
   display: grid;
   grid-template-columns: 1fr 2fr;

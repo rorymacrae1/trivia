@@ -1,5 +1,6 @@
 import type { MatchResult } from '../matching/matchAnswer'
 import type { Difficulty, Question } from '../question'
+import type { RoundHelp } from './rules'
 
 export const QUESTIONS_PER_ROUND = 6
 
@@ -59,7 +60,8 @@ export interface QuestionSlot {
   record: AnswerRecord | null
 }
 
-export type EndReason = 'completed' | 'expired' | 'ended'
+/** `busted`: a miss on Hard, which ends the round at 0 (ADR-0020). */
+export type EndReason = 'completed' | 'expired' | 'ended' | 'busted'
 
 export interface RoundState {
   phase: 'intro' | 'playing' | 'finished'
@@ -75,9 +77,12 @@ export interface RoundState {
   endReason: EndReason | null
   /** Index = question position. */
   slots: readonly QuestionSlot[]
+  /** While playing, an answered `current` means its miss is held open for a second guess (ADR-0020). */
   current: number
   /** Belongs to `current` only. */
   draft: string
+  /** The round's one help, once used. */
+  help: RoundHelp | null
 }
 
 export type RoundAction =
@@ -86,6 +91,10 @@ export type RoundAction =
   | { type: 'SKIP'; now: number }
   | { type: 'GOTO'; index: number; now: number }
   | { type: 'FINISH'; now: number }
+  /** Uses the round's one help on the current question (ADR-0020). */
+  | { type: 'HELP'; kind: 'time' | 'clue'; now: number }
+  /** Takes the second guess a held miss offers. CONTINUE declines it. */
+  | { type: 'RETRY'; now: number }
   /** Ends the rest after an answer (ADR-0010 §3a). Any other timed action ends it too. */
   | { type: 'CONTINUE'; now: number }
   | { type: 'EXPIRE'; now: number; draft?: string }
@@ -106,6 +115,7 @@ export interface RoundSnapshot {
   slots: QuestionSlot[]
   current: number
   draft: string
+  help: RoundHelp | null
 }
 
 export interface RoundResult {

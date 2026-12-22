@@ -241,6 +241,9 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
 
       view = await step({ type: 'SUBMIT', position: 1, text: 'definitely not on the list' })
       expect(view.slots[1]?.feedback).toEqual({ kind: 'none', points: 0 })
+      // Easy holds a miss for the second guess (ADR-0020); CONTINUE declines it.
+      expect(view.current).toBe(1)
+      view = await step({ type: 'CONTINUE', position: 1 })
       // nextPending: the frontier (first unanswered) before skipped questions.
       expect(view.current).toBe(3)
 
@@ -256,6 +259,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       } else {
         view = await step({ type: 'SUBMIT', position: 4, text: 'nope' })
       }
+      view = await step({ type: 'CONTINUE', position: 4 })
       view = await step({ type: 'SUBMIT', position: 5, text: rank(10) })
       expect(view.current).toBe(2)
       view = await step({ type: 'SUBMIT', position: 2, text: rank(1) })
@@ -286,6 +290,8 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         'applied',
         'applied',
         'noop',
+        'applied',
+        'applied',
         'applied',
         'applied',
         'applied',
@@ -1011,10 +1017,11 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         const rand = mulberry32(seed)
         const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)] as T
         const relaxed = rand() < 0.25
+        const difficulty = pick(['mixed', 'easy', 'medium', 'hard'] as const)
         now = T0 + seed * 1000
         const v = await startRound(app, token, {
           mode: 'unlimited',
-          difficulty: 'mixed',
+          difficulty,
           categories: [MAIN, OTHER],
           relaxed,
         })
@@ -1023,7 +1030,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
           createRound({
             roundId: v.roundId,
             mode: 'unlimited',
-            difficulty: 'mixed',
+            difficulty,
             timing: v.timing,
             durationMs: v.durationMs,
             questions,
@@ -1047,7 +1054,11 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
                 : r < 0.76
                   ? { type: 'GOTO', position, target: Math.floor(rand() * 6) }
                   : r < 0.86
-                    ? { type: 'CONTINUE', position }
+                    ? rand() < 0.5
+                      ? { type: 'RETRY', position }
+                      : rand() < 0.5
+                        ? { type: 'CONTINUE', position }
+                        : { type: 'HELP', position, kind: pick(['time', 'clue']) }
                     : r < 0.94
                       ? { type: 'EXPIRE', position, ...(rand() < 0.5 && { draft: pick(texts) }) }
                       : { type: 'FINISH' }
@@ -1064,11 +1075,13 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
             expected = 409
           } else if (deadline !== null && now > deadline) {
             const scored = (body.type === 'SUBMIT' || body.type === 'EXPIRE') && text !== ''
-            oracle = roundReducer(oracle, {
-              type: 'EXPIRE',
-              now: deadline,
-              ...(scored && { draft: text }),
-            })
+            // Hard drops a draft but scores a locked-in answer, either way (ADR-0020).
+            oracle = roundReducer(
+              oracle,
+              difficulty === 'hard' && scored && body.type === 'SUBMIT'
+                ? { type: 'SUBMIT', text, now: deadline }
+                : { type: 'EXPIRE', now: deadline, ...(scored && { draft: text }) },
+            )
             expected = scored || body.type === 'EXPIRE' ? 200 : 409
           } else {
             const a: RoundAction =
@@ -1082,9 +1095,11 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
                         now,
                         ...(body.draft !== undefined && { draft: String(body.draft) }),
                       }
-                    : body.type === 'CONTINUE'
-                      ? { type: 'CONTINUE', now }
-                      : { type: body.type === 'SKIP' ? 'SKIP' : 'FINISH', now }
+                    : body.type === 'CONTINUE' || body.type === 'RETRY'
+                      ? { type: body.type, now }
+                      : body.type === 'HELP'
+                        ? { type: 'HELP', kind: body.kind as 'time' | 'clue', now }
+                        : { type: body.type === 'SKIP' ? 'SKIP' : 'FINISH', now }
             oracle = roundReducer(oracle, a)
             expected = 200
           }
@@ -1104,6 +1119,135 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         }
       }
       expect(actions).toBeGreaterThan(PROPERTY_SEQUENCES * 3)
+    })
+  })
+
+  describe('level rules (ADR-0020)', () => {
+    const unlimited = (difficulty: string, relaxed = false) => ({
+      mode: 'unlimited',
+      difficulty,
+      categories: [MAIN],
+      relaxed,
+    })
+    const row = async (id: string) =>
+      (
+        await owner.query(
+          `select status, end_reason, score, help_kind, help_position, duration_ms from round where id = $1`,
+          [id],
+        )
+      ).rows[0]
+
+    it.each(['easy', 'medium'])('%s: one second guess, stored with the round', async (level) => {
+      const app = await make()
+      const { token } = await guest(app)
+      const { roundId: id } = await startRound(app, token, { mode: 'daily', difficulty: level })
+      const missed = viewOf(
+        await act(app, id, { type: 'SUBMIT', position: 0, text: 'no such answer' }, token),
+      )
+      expect(missed).toMatchObject({ current: 0, help: null })
+      const again = viewOf(await act(app, id, { type: 'RETRY', position: 0 }, token))
+      expect(again).toMatchObject({ current: 0, help: { kind: 'retry', position: 0 } })
+      expect(again.slots[0]).toMatchObject({ status: 'unanswered', feedback: null })
+      const scored = viewOf(
+        await act(app, id, { type: 'SUBMIT', position: 0, text: rank(4) }, token),
+      )
+      expect(scored).toMatchObject({ current: 1, score: 4 })
+      // The next miss moves straight on, and there is nothing left to take back.
+      const second = viewOf(
+        await act(app, id, { type: 'SUBMIT', position: 1, text: 'no such answer' }, token),
+      )
+      expect(second.current).toBe(2)
+      const refused = await act(app, id, { type: 'RETRY', position: 2 }, token)
+      expect(viewOf(refused).slots).toEqual(second.slots)
+      expect(await row(id)).toMatchObject({ help_kind: 'retry', help_position: 0, score: 4 })
+    })
+
+    it('a second guess is a one-off in the database too', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const { roundId: id } = await startRound(app, token)
+      await act(app, id, { type: 'SUBMIT', position: 0, text: 'no such answer' }, token)
+      await act(app, id, { type: 'RETRY', position: 0 }, token)
+      await act(app, id, { type: 'SUBMIT', position: 0, text: 'still no such answer' }, token)
+      await expect(
+        owner.query(
+          `update round_answer set status = 'unanswered', input = null, result_kind = null, at_ms = null,
+           answered_at = null where round_id = $1 and position = 0`,
+          [id],
+        ),
+      ).rejects.toThrow(/answered and cannot change/)
+      await expect(
+        owner.query(`update round set help_kind = null, help_position = null where id = $1`, [id]),
+      ).rejects.toThrow(/already used its help/)
+    })
+
+    it('Easy: extra time moves the deadline by 30 s, once', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const { roundId: id } = await startRound(app, token)
+      const help = { type: 'HELP', position: 0, kind: 'time' }
+      const longer = viewOf(await act(app, id, help, token))
+      expect(longer).toMatchObject({
+        durationMs: EASY_MS + 30_000,
+        endsAt: new Date(T0 + EASY_MS + 30_000).toISOString(),
+      })
+      expect(viewOf(await act(app, id, help, token)).endsAt).toBe(longer.endsAt)
+      expect(await row(id)).toMatchObject({ help_kind: 'time', duration_ms: EASY_MS + 30_000 })
+      now = T0 + EASY_MS + 20_000
+      expect(
+        viewOf(await act(app, id, { type: 'SUBMIT', position: 0, text: rank(2) }, token)).score,
+      ).toBe(2)
+    })
+
+    it('Easy: the clue is one letter, and nothing else of the answer leaves the server', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const { roundId: id } = await startRound(app, token)
+      const res = await act(app, id, { type: 'HELP', position: 0, kind: 'clue' }, token)
+      const view = viewOf(res)
+      expect(view.help).toMatchObject({
+        kind: 'clue',
+        position: 0,
+        clue: rank(5)[0]?.toUpperCase(),
+      })
+      expectNoLeak(res.body, view)
+      // Still there after a reload.
+      expect(viewOf(await read(app, id, token)).help).toEqual(view.help)
+    })
+
+    it.each(['medium', 'hard', 'mixed'])('%s has no extra time or clue', async (level) => {
+      const app = await make()
+      const { token } = await guest(app)
+      const { roundId: id, endsAt } = await startRound(app, token, unlimited(level))
+      for (const kind of ['time', 'clue']) {
+        const view = viewOf(await act(app, id, { type: 'HELP', position: 0, kind }, token))
+        expect(view).toMatchObject({ help: null, endsAt })
+      }
+    })
+
+    it('Hard: a miss ends the Daily on 0, and it cannot be replayed', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const { roundId: id } = await startRound(app, token, { mode: 'daily', difficulty: 'hard' })
+      await act(app, id, { type: 'SUBMIT', position: 0, text: rank(9) }, token)
+      const lost = viewOf(
+        await act(app, id, { type: 'SUBMIT', position: 1, text: 'no such answer' }, token),
+      )
+      expect(lost).toMatchObject({ status: 'finished', endReason: 'busted', score: 0 })
+      expect(await row(id)).toMatchObject({ status: 'finished', end_reason: 'busted', score: 0 })
+      const again = await post(app, '/api/v1/rounds', { mode: 'daily', difficulty: 'hard' }, token)
+      expect(again.statusCode).toBe(409)
+    })
+
+    it('Hard: skipping keeps the points', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const { roundId: id } = await startRound(app, token, { mode: 'daily', difficulty: 'hard' })
+      await act(app, id, { type: 'SUBMIT', position: 0, text: rank(9) }, token)
+      for (let position = 1; position < 5; position++)
+        await act(app, id, { type: 'SKIP', position }, token)
+      const done = viewOf(await act(app, id, { type: 'FINISH' }, token))
+      expect(done).toMatchObject({ endReason: 'ended', score: 9 })
     })
   })
 
@@ -1197,16 +1341,21 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       ).rejects.toThrow(/round_ends_at_check/)
       await expect(
         asApp(
-          `update round set paused_ms = 100000, ends_at = ends_at + interval '100 seconds' where id = $1`,
+          `update round set paused_ms = 106000, ends_at = ends_at + interval '106 seconds' where id = $1`,
         ),
       ).rejects.toThrow(/round_paused_ms_check/)
       await expect(
         asApp(`update round set paused_at = started_at, status = 'abandoned', end_reason = 'ended',
                finished_at = started_at, score = 0 where id = $1`),
       ).rejects.toThrow(/round_rest_check/)
+      // Only the extra time help lengthens a round, once and by 30 s (ADR-0020).
       await expect(asApp(`update round set duration_ms = 1 where id = $1`)).rejects.toThrow(
-        /permission denied/,
+        /cannot change its duration/,
       )
+      await expect(
+        asApp(`update round set help_kind = 'time', help_position = 0, duration_ms = duration_ms + 60000,
+               ends_at = ends_at + interval '60 seconds' where id = $1`),
+      ).rejects.toThrow(/cannot change its duration/)
     })
   })
 

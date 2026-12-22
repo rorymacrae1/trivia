@@ -36,8 +36,11 @@ const play = (roundId: string, difficulty: Difficulty, dateKey: string, answers:
   answers.forEach((text, i) => {
     s = roundReducer(s, { type: 'SUBMIT', text, now: T0 + 1000 * (i + 1) })
   })
-  while (s.phase === 'playing')
+  while (s.phase === 'playing') {
     s = roundReducer(s, { type: 'SUBMIT', text: 'nonsense', now: T0 + 30_000 })
+    // A miss holds the question while a second guess is on offer (ADR-0020).
+    s = roundReducer(s, { type: 'CONTINUE', now: T0 + 30_000 })
+  }
   return toRoundResult(s) as RoundResult
 }
 

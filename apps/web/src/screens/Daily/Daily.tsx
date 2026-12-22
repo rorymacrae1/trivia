@@ -11,6 +11,12 @@ import { DAILY_TOTAL_MS, DIFFICULTIES, durationFor, type Difficulty } from '@t10
 import { formatDuration } from '../../lib/format'
 import styles from './Daily.module.css'
 
+const RULE: Record<Difficulty, string> = {
+  easy: 'One help',
+  medium: 'One second guess',
+  hard: 'One miss scores 0',
+}
+
 export function Daily() {
   useDocumentTitle('Daily · Top 10 Trivia')
   const app = useApp()
@@ -60,6 +66,7 @@ export function Daily() {
               <span className={styles.roundName}>
                 {label}
                 <span className={styles.roundTime}>{formatDuration(durationFor(d))}</span>
+                <span className={styles.roundRule}>{RULE[d]}</span>
               </span>
               <span className={styles.roundState}>
                 {result ? (

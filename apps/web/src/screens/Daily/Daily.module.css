@@ -68,6 +68,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+.roundRule {
+  display: block;
+  margin-top: var(--s-2);
+  color: var(--text-faint);
+  font: 700 var(--fs-sm) / 1.2 var(--font-body);
+  letter-spacing: 0;
+}
+
 .helper {
   grid-column: 2 / -1;
   color: var(--text-faint);

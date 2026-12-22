@@ -1,6 +1,7 @@
 import { matchAnswer } from '../matching/matchAnswer'
 import { pointsForResult } from '../scoring'
 import type { Question } from '../question'
+import { EXTRA_TIME_MS, clueFor, helpsFor, isAllOrNothing, isMiss, wipesRound } from './rules'
 import {
   REST_MAX_MS,
   durationFor,
@@ -33,6 +34,7 @@ export function createRound(config: RoundConfig): RoundState {
     })),
     current: 0,
     draft: '',
+    help: null,
   }
 }
 
@@ -80,6 +82,21 @@ export function canGoto(state: RoundState, index: number): boolean {
   )
 }
 
+/** A miss is held open: the player may take a second guess (RETRY) or move on (CONTINUE). ADR-0020. */
+export function retryOffered(state: Pick<RoundState, 'phase' | 'slots' | 'current'>): boolean {
+  return state.phase === 'playing' && state.slots[state.current]?.status === 'answered'
+}
+
+/** Extra time and the clue: one help a round, on an open question. */
+export function canUseHelp(state: RoundState, kind: 'time' | 'clue'): boolean {
+  return (
+    state.phase === 'playing' &&
+    state.help === null &&
+    !retryOffered(state) &&
+    helpsFor(state.config).includes(kind)
+  )
+}
+
 const restAt = (state: Pick<RoundState, 'pausedAt'>, now: number) =>
   state.pausedAt === null ? 0 : Math.min(REST_MAX_MS, Math.max(0, now - state.pausedAt))
 
@@ -112,7 +129,11 @@ export function endRest(state: RoundState, now: number): RoundState {
   }
 }
 
-export function roundScore(state: Pick<RoundState, 'slots'>): number {
+/** A busted Hard round scores 0, whatever its answers earned (ADR-0020). */
+export function roundScore(
+  state: Pick<RoundState, 'slots'> & Partial<Pick<RoundState, 'endReason'>>,
+): number {
+  if (state.endReason === 'busted') return 0
   return state.slots.reduce((sum, s) => sum + (s.record?.points ?? 0), 0)
 }
 
@@ -198,11 +219,15 @@ function moveOn(state: RoundState, slots: readonly QuestionSlot[], now: number):
   return { ...state, slots, current: next, draft: '' }
 }
 
-/** Scores the draft against `current` (if still open), then finalises the round. */
-function expire(state: RoundState, draft: string, endsAt: number): RoundState {
+/**
+ * Scores the draft against `current` (if still open), then finalises the round. On Hard a half-typed answer is
+ * dropped, so the clock can't wipe a round: only one the player locked in counts (ADR-0020).
+ */
+function expire(state: RoundState, draft: string, endsAt: number, lockedIn = false): RoundState {
   const question = state.config.questions[state.current]
   const slot = state.slots[state.current]
-  const text = draft.trim()
+  const allOrNothing = isAllOrNothing(state.config)
+  const text = allOrNothing && !lockedIn ? '' : draft.trim()
   let slots = state.slots
   if (question && slot && slot.status !== 'answered' && text) {
     const rec = record(
@@ -213,6 +238,7 @@ function expire(state: RoundState, draft: string, endsAt: number): RoundState {
       slot.skips,
     )
     slots = replaceSlot(slots, state.current, { ...slot, status: 'answered', record: rec })
+    if (allOrNothing && wipesRound(rec.result)) return finish(state, slots, endsAt, 'busted')
   }
   return finish(state, slots, endsAt, 'expired')
 }
@@ -221,7 +247,21 @@ export function roundReducer(state: RoundState, action: RoundAction): RoundState
   if (action.type === 'START' || action.type === 'SET_DRAFT') return apply(state, action)
   // Every timed action ends a running rest first (ADR-0010 §3a), so a lost CONTINUE costs nothing.
   const rested = state.phase === 'playing' ? endRest(state, action.now) : state
-  return action.type === 'CONTINUE' ? rested : apply(rested, action)
+  if (!retryOffered(rested)) return action.type === 'CONTINUE' ? rested : apply(rested, action)
+  // A held miss: only RETRY keeps the question. Skips, moves and answers wait for the choice.
+  switch (action.type) {
+    case 'RETRY':
+    case 'EXPIRE':
+      return apply(rested, action)
+    case 'CONTINUE':
+    case 'FINISH': {
+      if (isPastDeadline(rested, action.now)) return expire(rested, '', rested.endsAt as number)
+      const moved = moveOn(rested, rested.slots, action.now)
+      return action.type === 'FINISH' ? apply(moved, action) : moved
+    }
+    default:
+      return state
+  }
 }
 
 function apply(state: RoundState, action: Exclude<RoundAction, { type: 'CONTINUE' }>): RoundState {
@@ -247,7 +287,8 @@ function apply(state: RoundState, action: Exclude<RoundAction, { type: 'CONTINUE
       const slot = state.slots[state.current]
       const text = action.text.trim()
       if (!question || !slot || slot.status === 'answered' || !text) return state
-      if (isPastDeadline(state, action.now)) return expire(state, text, state.endsAt as number)
+      if (isPastDeadline(state, action.now))
+        return expire(state, text, state.endsAt as number, true)
       const rec = record(
         question,
         text,
@@ -260,7 +301,11 @@ function apply(state: RoundState, action: Exclude<RoundAction, { type: 'CONTINUE
         status: 'answered',
         record: rec,
       })
-      const next = moveOn(state, slots, action.now)
+      if (isAllOrNothing(state.config) && wipesRound(rec.result))
+        return finish(state, slots, action.now, 'busted')
+      const held =
+        isMiss(rec.result) && state.help === null && helpsFor(state.config).includes('retry')
+      const next = held ? { ...state, slots, draft: '' } : moveOn(state, slots, action.now)
       // The reveal of a scored answer is a rest on a timed round that goes on (ADR-0010 §3a).
       return next.phase === 'playing' && next.endsAt !== null
         ? { ...next, pausedAt: action.now }
@@ -280,6 +325,39 @@ function apply(state: RoundState, action: Exclude<RoundAction, { type: 'CONTINUE
         return expire(state, state.draft, state.endsAt as number)
       const slots = leave(state.slots, state.current, elapsed(state, action.now))
       return { ...state, slots, current: action.index, draft: '' }
+    }
+    case 'HELP': {
+      if (!canUseHelp(state, action.kind)) return state
+      if (isPastDeadline(state, action.now))
+        return expire(state, state.draft, state.endsAt as number)
+      const position = state.current
+      if (action.kind === 'clue') {
+        const clue = clueFor(state.config.questions[position] as Question)
+        return { ...state, help: { kind: 'clue', position, clue } }
+      }
+      const duration = roundDurationMs(state.config)
+      if (duration === null || state.endsAt === null) return state
+      return {
+        ...state,
+        config: { ...state.config, durationMs: duration + EXTRA_TIME_MS },
+        endsAt: state.endsAt + EXTRA_TIME_MS,
+        help: { kind: 'time', position },
+      }
+    }
+    case 'RETRY': {
+      const slot = state.slots[state.current]
+      if (!retryOffered(state) || !slot) return state
+      if (isPastDeadline(state, action.now)) return expire(state, '', state.endsAt as number)
+      return {
+        ...state,
+        slots: replaceSlot(state.slots, state.current, {
+          ...slot,
+          status: slot.skips > 0 ? 'skipped' : 'unanswered',
+          record: null,
+        }),
+        draft: '',
+        help: { kind: 'retry', position: state.current },
+      }
     }
     case 'FINISH': {
       if (state.phase !== 'playing') return state
@@ -313,6 +391,7 @@ export function toSnapshot(state: RoundState): RoundSnapshot | null {
     slots: [...state.slots],
     current: state.current,
     draft: state.draft,
+    help: state.help,
   }
 }
 
@@ -386,15 +465,23 @@ export function resumeRound(
     slots: snapshot.slots,
     current: snapshot.current,
     draft: snapshot.draft,
+    help: snapshot.help,
   }
-  if (pendingCount(snapshot.slots) === 0) {
+  const currentSlot = snapshot.slots[snapshot.current]
+  // A second guess still on offer survives a reload (ADR-0020).
+  const held =
+    currentSlot?.record != null &&
+    isMiss(currentSlot.record.result) &&
+    snapshot.help === null &&
+    helpsFor(base.config).includes('retry')
+  if (!held && pendingCount(snapshot.slots) === 0) {
     const lastAt = Math.max(0, ...snapshot.slots.map((s) => s.record?.atMs ?? 0))
     return {
       kind: 'finalised',
       state: finish(base, snapshot.slots, snapshot.startedAt + lastAt, 'completed'),
     }
   }
-  if (snapshot.slots[snapshot.current]?.status === 'answered') return { kind: 'invalid' }
+  if (!held && currentSlot?.status === 'answered') return { kind: 'invalid' }
   // A reload ends the rest after an answer (ADR-0010 §3a): the reveal is gone.
   const rested = endRest(base, now)
   if (rested.endsAt === null || now < rested.endsAt) return { kind: 'resumed', state: rested }

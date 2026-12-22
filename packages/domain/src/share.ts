@@ -37,6 +37,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 function completion(r: RoundResult): string {
   if (r.endReason === 'expired') return "Time's up"
   if (r.endReason === 'ended') return 'Ended early'
+  if (r.endReason === 'busted') return 'Wiped out'
   return 'Finished'
 }
 

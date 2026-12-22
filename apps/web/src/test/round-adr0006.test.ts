@@ -6,6 +6,7 @@ import {
   computeStats,
   createRound,
   resumeRound,
+  retryOffered,
   roundReducer,
   roundScore,
   timeUsedMs,
@@ -215,12 +216,17 @@ describe('invariants under random play', () => {
     expect(s.slots).toHaveLength(six.length)
     s.slots.forEach((slot) => expect(slot.record !== null).toBe(slot.status === 'answered'))
     expect(code(s)).toMatch(/^[as]*u*$/)
-    if (s.phase === 'playing') expect(s.slots[s.current]?.status).not.toBe('answered')
+    // Only a held miss (ADR-0020) leaves an answered question current.
+    if (s.phase === 'playing' && s.slots[s.current]?.status === 'answered') {
+      expect(retryOffered(s)).toBe(true)
+      expect(s.help).toBeNull()
+      expect(s.slots[s.current]?.record?.points).toBe(0)
+    }
     expect(roundScore(s)).toBe(s.slots.reduce((sum, x) => sum + (x.record?.points ?? 0), 0))
   }
 
   it.each([1, 2, 3, 4, 5, 6, 7, 8])(
-    'seed %s keeps invariants 1-4 and answered slots frozen',
+    'seed %s keeps invariants 1-4 and answered slots frozen, but for the second guess',
     (seed) => {
       const next = rng(seed)
       const pick = <T>(xs: readonly T[]) => xs[Math.floor(next() * xs.length)] as T
@@ -240,14 +246,19 @@ describe('invariants under random play', () => {
                   ? { type: 'GOTO', index: Math.floor(next() * 6), now }
                   : roll < 0.9
                     ? { type: 'SET_DRAFT', text: pick(ONE) }
-                    : roll < 0.95
+                    : roll < 0.92
                       ? { type: 'FINISH', now }
-                      : { type: 'EXPIRE', now }
+                      : roll < 0.94
+                        ? { type: 'EXPIRE', now }
+                        : roll < 0.98
+                          ? { type: 'CONTINUE', now }
+                          : { type: 'RETRY', now }
           const before = s
           s = act(s, action)
           invariants(s)
           before.slots.forEach((slot, i) => {
-            if (slot.status === 'answered') expect(s.slots[i]).toBe(slot)
+            const reopened = action.type === 'RETRY' && i === before.current
+            if (slot.status === 'answered' && !reopened) expect(s.slots[i]).toBe(slot)
           })
         }
         if (s.phase === 'finished') {

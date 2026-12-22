@@ -296,7 +296,7 @@ test.describe('Clocks by difficulty', () => {
     expect(daily['2026-12-08']?.medium).toMatchObject({ durationMs: 90_000, endReason: 'expired' })
   })
 
-  test('Daily Hard expires at exactly 1:00 and scores the draft on a revisited question', async ({
+  test('Daily Hard expires at exactly 1:00 and drops the draft, so the clock cannot wipe the round (ADR-0020)', async ({
     page,
   }) => {
     await dailyRound(page, 'Hard')
@@ -305,16 +305,15 @@ test.describe('Clocks by difficulty', () => {
     let expected = 0
     for (const rank of [1, 2, 3, 4, 5]) expected += await answerStep(page, rank)
     await expect(question(page, 1)).toBeVisible()
-    const draft = (await currentQuestion(page)).answers.find((a) => a.rank === 3)?.canonical ?? ''
-    await input(page).fill(draft)
+    await input(page).fill('half an ans')
 
     await page.clock.runFor(59_000)
     await expect(page.getByRole('timer')).toHaveText('00:01')
-    await expect(input(page)).toHaveValue(draft)
+    await expect(input(page)).toHaveValue('half an ans')
     await page.clock.runFor(1_000)
     await expect(page.getByRole('heading', { name: "Time's up." })).toBeVisible()
-    await expect(page.getByText('Your last answer was submitted.')).toBeVisible()
-    expect(await scoreOf(page)).toBe(expected + 3)
+    await expect(page.getByText('Your last answer was submitted.')).toHaveCount(0)
+    expect(await scoreOf(page)).toBe(expected)
 
     const daily = (await storedKey(page, 'daily')) as Record<
       string,
@@ -323,7 +322,7 @@ test.describe('Clocks by difficulty', () => {
     expect(daily['2026-12-08']?.hard).toMatchObject({
       endReason: 'expired',
       durationMs: 60_000,
-      score: expected + 3,
+      score: expected,
     })
   })
 })
@@ -338,7 +337,7 @@ test.describe('Copy and share', () => {
     await expect(
       page.getByText('Easy 2:00, Medium 1:30, Hard 1:00 for all six questions'),
     ).toBeVisible()
-    await expect(page.getByText('Skipped questions return while time remains.')).toBeVisible()
+    await expect(page.getByText(/^Skipped questions return while time remains/)).toBeVisible()
     await expect(page.getByText('A Daily has three rounds and 4:30 on the clock.')).toBeVisible()
     await expect(page.getByText('Max score: 60 per round.')).toBeVisible()
 
