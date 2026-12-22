@@ -66,7 +66,13 @@ export default defineConfig(({ mode }) => ({
   ],
   // Vercel sets VERCEL=1 while building. Elsewhere (local, CI, e2e) the analytics script doesn't exist, so the
   // component is left out and tree-shaken (ADR-0021).
-  define: { ANALYTICS: JSON.stringify(process.env.VERCEL === '1') },
+  define: {
+    ANALYTICS: JSON.stringify(process.env.VERCEL === '1'),
+    RELEASE: JSON.stringify({
+      commit: process.env.VERCEL_GIT_COMMIT_SHA ?? 'local',
+      environment: process.env.VITE_DEPLOY_ENV ?? process.env.VERCEL_ENV ?? 'local',
+    }),
+  },
   server: { port: 5317, strictPort: true, proxy: apiProxy(5318) },
   preview: { port: 4317, strictPort: true, proxy: apiProxy(4318) },
   test: {

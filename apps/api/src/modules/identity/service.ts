@@ -1,6 +1,7 @@
 import { and, eq, gt, inArray, isNull } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { MeResponse, PlayerExport, ProfileUpdateRequest, SignInMethod } from '@t10/contracts'
+import type { BotCheck } from '../../platform/botCheck'
 import type { Clock } from '../../platform/clock'
 import { hostCookie, readCookie } from '../../platform/cookies'
 import type { Database, Db } from '../../platform/db'
@@ -34,6 +35,8 @@ export interface IdentityDeps {
   database: Database | null
   clock: Clock
   pepper: string
+  /** ADR-0024 §2: asked before a guest is created. */
+  botCheck: BotCheck
   guestCreateLimit: RateLimitCheck
   profileUpdateLimit: KeyedRateLimitCheck
   /** Every player-owned table (src/playerData.ts), read by the export. */
@@ -116,6 +119,7 @@ export function createIdentity({
   database,
   clock,
   pepper,
+  botCheck,
   guestCreateLimit,
   profileUpdateLimit,
   playerData,
@@ -342,7 +346,7 @@ export function createIdentity({
   ): Promise<SessionContext> {
     const existing = await currentSession(request, reply)
     if (existing) return existing
-    await guestCreateLimit(request)
+    await botCheck(request, guestCreateLimit)
     const { session, token } = await createGuest()
     setSessionCookie(reply, token)
     resolved.set(request, Promise.resolve(session))

@@ -82,18 +82,24 @@ export function rankBoard<T extends LeagueEntry>(entries: readonly T[]): (T & { 
 
 /**
  * Orders a league: points, then the best single day, then who finished their last round first, then id, so a
- * place is never shared and never changes between reads. Nobody is promoted on 0 points.
+ * place is never shared and never changes between reads. Nobody is promoted on 0 points. A `held` player keeps the
+ * place but doesn't move, and the next player moves in their stead (ADR-0024 §3).
  */
 export function rankLeague<T extends LeagueEntry>(
   entries: readonly T[],
   tier: LeagueTier,
+  held: ReadonlySet<string> = new Set(),
 ): RankedLeagueEntry<T>[] {
+  const moving = entries.filter((e) => !held.has(e.id)).length
   const { promoted, relegated } = leagueZones(entries.length, tier)
+  let place = 0
   return [...entries].sort(byStanding).map((entry, i) => {
+    if (held.has(entry.id)) return { ...entry, rank: i + 1, outcome: 'stayed' }
+    const p = place++
     const outcome: LeagueOutcome =
-      i < promoted && entry.points > 0
+      p < promoted && entry.points > 0
         ? 'promoted'
-        : i >= entries.length - relegated
+        : p >= moving - relegated
           ? 'relegated'
           : 'stayed'
     return { ...entry, rank: i + 1, outcome }

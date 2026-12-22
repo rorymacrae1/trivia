@@ -20,6 +20,8 @@ const ROUTES = [
   '/unlimited',
   '/stats',
   '/how-to-play',
+  '/privacy',
+  '/terms',
   '/play/unl-mixed/intro',
   '/play/daily-easy/intro',
   '/play/daily-medium/intro',
@@ -105,6 +107,8 @@ test.describe('axe', () => {
       '/unlimited',
       '/stats',
       '/how-to-play',
+      '/privacy',
+      '/terms',
       '/play/unl-mixed/intro',
     ]) {
       await page.goto(path)

@@ -1,6 +1,7 @@
 import { createPrivateKey } from 'node:crypto'
 import { z } from 'zod'
 
+const SENTRY_EU_DSN = /^https:\/\/[^@/]+@[^/]+\.ingest\.de\.sentry\.io\/\d+$/
 /** A P-256 private key in PEM, which is what Apple's .p8 file holds. */
 function isP256Key(pem: string): boolean {
   try {
@@ -29,12 +30,31 @@ const ConfigSchema = z
     // Proxy hops in front of the API (0 = none). Never `true`: that trusts a client-supplied X-Forwarded-For.
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
     PUBLIC_ORIGIN: z.url().optional(),
+    // ADR-0024 §1: the secret the site adds to every request it forwards. When set, requests without it are refused.
+    ORIGIN_SECRET: z.string().min(32).optional(),
+    // ADR-0024 §2: Cloudflare Turnstile before a guest is created and before sign-in. On when both are set.
+    TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+    TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
     ENABLE_TEST_CLOCK: z.stringbool().default(false),
     // Set to `staging` on the staging deploy (render.yaml). Gates settings that production must refuse.
     DEPLOY_ENV: z.string().optional(),
     // ADR-0017 §10: finishers needed before the Daily score curve shows. Lowering it below 50 is staging-only,
     // because with a handful of players the counts would reveal each player's exact score.
     DISTRIBUTION_MIN_COHORT: z.coerce.number().int().min(1).max(50).default(50),
+    // ADR-0023: error tracking and alerts. Off when unset. Only Sentry's EU region is accepted (ADR-0009 §7).
+    SENTRY_DSN: z
+      .url()
+      .refine(
+        (v) => SENTRY_EU_DSN.test(v),
+        'must be a DSN of a Sentry organisation in the EU region',
+      )
+      .optional(),
+    // Set by Render: the deployed commit, so an error names the version it came from.
+    RENDER_GIT_COMMIT: z.string().optional(),
+    // Alert when 95 % of answers in a 10-minute window were not faster than this (ADR-0023 §3). 0 turns it off.
+    ALERT_SLOW_P95_MS: z.coerce.number().int().min(0).default(500),
+    // Alert when fewer complete Dailies than this are published after today. 0 turns it off.
+    ALERT_MIN_DAILY_DAYS: z.coerce.number().int().min(0).max(60).default(14),
     DATABASE_URL: z
       .string()
       .regex(/^postgres(ql)?:\/\//, 'must be a postgres:// or postgresql:// URL')
@@ -108,6 +128,10 @@ const ConfigSchema = z
   .refine((c) => new Set(APPLE_KEYS.map((k) => c[k] === undefined)).size === 1, {
     path: ['APPLE_SERVICES_ID'],
     message: `${APPLE_KEYS.join(', ')} are set together or not at all`,
+  })
+  .refine((c) => (c.TURNSTILE_SITE_KEY === undefined) === (c.TURNSTILE_SECRET_KEY === undefined), {
+    path: ['TURNSTILE_SECRET_KEY'],
+    message: 'TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are set together or not at all',
   })
   .refine((c) => (c.BREVO_API_KEY === undefined) === (c.EMAIL_FROM === undefined), {
     path: ['EMAIL_FROM'],

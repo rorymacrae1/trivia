@@ -154,7 +154,7 @@ flowchart LR
 | Expiry sweeper lag (oldest overdue `playing` round) | < 2 min |
 | DB pool wait time | p95 < 20 ms |
 
-- Error tracking (Sentry or equivalent) is decided with hosting; OTel exceptions are the fallback.
+- ~~Error tracking (Sentry or equivalent) is decided with hosting; OTel exceptions are the fallback.~~ **Decided:** Sentry in the EU region, with the alerts, in [ADR-0023](0023-error-tracking-alerts-and-privacy-notice.md).
 
 ### 6. Testing strategy
 

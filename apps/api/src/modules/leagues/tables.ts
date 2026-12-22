@@ -77,6 +77,10 @@ export const leagueMember = pgTable(
     finalPoints: smallint('final_points'),
     finalRank: smallint('final_rank'),
     outcome: text('outcome'),
+    // ADR-0024 §3: set on settling when the week looks unlike a person playing. Null: nothing to look at.
+    reviewStatus: text('review_status'),
+    reviewReasons: text('review_reasons').array(),
+    reviewedAt: timestamptz('reviewed_at'),
   },
   (t) => [
     primaryKey({ columns: [t.playerId, t.weekStart] }),
@@ -92,5 +96,16 @@ export const leagueMember = pgTable(
     // Seven Dailies of 180.
     check('league_member_points_check', sql`${t.finalPoints} between 0 and 1260`),
     check('league_member_rank_check', sql`${t.finalRank} >= 1`),
+    check(
+      'league_member_review_check',
+      sql`(${t.reviewStatus} is null) = (${t.reviewReasons} is null) and (${t.reviewStatus} is null or ${t.reviewStatus} in ('held','cleared','upheld'))`,
+    ),
+    check(
+      'league_member_reviewed_check',
+      sql`(${t.reviewedAt} is not null) = coalesce(${t.reviewStatus} in ('cleared','upheld'), false)`,
+    ),
+    index('league_member_held_idx')
+      .on(t.weekStart)
+      .where(sql`${t.reviewStatus} = 'held'`),
   ],
 )

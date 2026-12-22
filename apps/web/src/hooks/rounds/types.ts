@@ -23,7 +23,7 @@ export interface StartOptions {
 export type StartOutcome =
   | { kind: 'started'; playPath: string }
   /** `pool`: not enough questions for that mix. `played`: this Daily is already done. */
-  | { kind: 'failed'; reason: 'pool' | 'played' | 'unavailable' | 'error' }
+  | { kind: 'failed'; reason: 'pool' | 'played' | 'unavailable' | 'bot' | 'error' }
 
 export type OpenedRound =
   | { kind: 'invalid' }

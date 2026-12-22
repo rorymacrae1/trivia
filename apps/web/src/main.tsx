@@ -4,9 +4,12 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 import { Analytics } from '@vercel/analytics/react'
 import { beforeSend } from './app/analytics'
+import { reportError, watchWindow } from './app/errorTracking'
 import { router } from './app/router'
 import './styles/tokens.css'
 import './styles/global.css'
+
+watchWindow()
 
 // A deploy replaces the hashed chunks, so a tab opened before it can fail to load one. Reload once to pick up
 // the new index.html; the sessionStorage flag stops a reload loop if the chunk is really missing, and then the
@@ -23,7 +26,13 @@ window.addEventListener('load', () =>
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element')
 
-createRoot(root).render(
+// These replace React's own logging, so they log too.
+const onError = (error: unknown) => {
+  console.error(error)
+  reportError(error)
+}
+
+createRoot(root, { onCaughtError: onError, onUncaughtError: onError }).render(
   <StrictMode>
     <RouterProvider router={router} />
     {ANALYTICS ? <Analytics beforeSend={beforeSend} /> : null}

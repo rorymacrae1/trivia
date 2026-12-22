@@ -52,9 +52,20 @@ services:
       # Render generates a random 256-bit value once. Changing it signs every player out.
       - key: SESSION_TOKEN_PEPPER
         generateValue: true
+      # Entered in the dashboard: the DSN of the Sentry project (docs/alerts.md). Without it, errors are only logged.
+      - key: SENTRY_DSN
+        sync: false
       # Entered in the dashboard: the internal connection string of trivia_staging.
       - key: DATABASE_URL
         sync: false
       # Entered in the dashboard: the staging site's origin, https://trivia-staging-one.vercel.app
       - key: PUBLIC_ORIGIN
+        sync: false
+      # Entered in the dashboard (docs/bots.md). Each protection is off until its values are set. Set ORIGIN_SECRET in
+      # Vercel before here, or the site can't reach the API.
+      - key: ORIGIN_SECRET
+        sync: false
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
         sync: false

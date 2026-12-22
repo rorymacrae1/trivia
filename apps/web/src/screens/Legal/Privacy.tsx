@@ -1,0 +1,194 @@
+import { Link } from 'react-router'
+import { OPERATOR } from '../../app/operator'
+import { DATA_SOURCE, type DataSource } from '../../data/source'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { Contact, LegalPage, List, Section } from './LegalPage'
+
+/**
+ * The privacy notice (ADR-0023 §5). It describes what the code does, so a change to what is collected, who receives
+ * it or how long it is kept (ADR-0009 §7) changes this page too. A build that keeps everything on the device says so.
+ */
+export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
+  useDocumentTitle('Privacy · Top 10 Trivia')
+  const server = source === 'api'
+  return (
+    <LegalPage title="Privacy notice">
+      <Section title="The short version">
+        <List>
+          <li>You can play without giving us your name or email address.</li>
+          <li>
+            {server
+              ? 'We keep your answers, scores and streak so the game works.'
+              : 'Your answers, scores and streak stay in this browser. We never receive them.'}
+          </li>
+          <li>We don't show adverts, sell your data or follow you around other websites.</li>
+        </List>
+      </Section>
+
+      <Section title="Who we are">
+        {OPERATOR ? (
+          <p>
+            Top 10 Trivia is run by <strong>{OPERATOR.name}</strong>, who is responsible for your
+            data under UK data protection law. Email us at <Contact />.
+          </p>
+        ) : (
+          <p>
+            Top 10 Trivia is still being tested. The name and address of who runs it will be added
+            here before launch.
+          </p>
+        )}
+      </Section>
+
+      <Section title="What we collect and why">
+        <List>
+          {server ? (
+            <>
+              <li>
+                <strong>Your game.</strong> When you first play, we create a guest account with a
+                made-up name. We keep your rounds, the answers you type, scores, times, streak and
+                any name you choose. We need this to run the game you asked to play.
+              </li>
+              <li>
+                <strong>Signing in, if you choose to.</strong> With Google or Apple, we keep an ID
+                number they give us for you. Google also tells us your email address, but we don't
+                keep it. If you sign in with a code by email, we keep your email address, because it
+                is how you sign in.
+              </li>
+              <li>
+                <strong>Leagues, if you join one.</strong> Other players in your league see your
+                player name and points, so don't use your real name if you'd rather not share it. We
+                look for scores that seem automated. A person checks them before anything happens.
+              </li>
+              <li>
+                <strong>Your IP address.</strong> We use it to block abuse, such as someone flooding
+                the game with requests. It also appears in our server logs. We don't store it with
+                your account.
+              </li>
+              <li>
+                <strong>A check that you're not a bot.</strong> When you first play, or sign in,
+                Cloudflare may look at your IP address and details of your browser and device to
+                tell people from bots. We only learn whether you passed.
+              </li>
+            </>
+          ) : null}
+          <li>
+            <strong>Visits.</strong> We count page views to see what gets used: the page, the site
+            you came from, your rough location (such as your city), and your type of device and
+            browser. This uses no cookies and isn't linked to your game.
+          </li>
+          <li>
+            <strong>Errors.</strong> If something breaks, we may receive a report with the error,
+            the page it happened on, your browser and device type, and the country you were in. We
+            remove anything that points to you or your round.
+          </li>
+        </List>
+        <p>
+          {server
+            ? 'We run your game and account because you asked us to (our contract with you). '
+            : ''}
+          For {server ? 'security, visits and errors' : 'visits and errors'}, we rely on our
+          legitimate interest in keeping the game safe and working and in making it better.
+        </p>
+      </Section>
+
+      <Section title="Cookies and storage">
+        <p>
+          {server
+            ? 'We use one cookie to remember who you are between visits, and another for a few minutes while you sign in. The game needs both. We also save some progress in your browser. '
+            : 'We use no cookies. The game saves your progress in your browser. '}
+          Clearing your browser data removes {server ? 'these' : 'it'}
+          {server ? ', and if you play as a guest you will lose your rounds and streak.' : '.'}
+        </p>
+      </Section>
+
+      <Section title="Who helps us run the game">
+        <List>
+          <li>
+            <strong>Vercel</strong> hosts the website and counts visits.
+          </li>
+          {server ? (
+            <li>
+              <strong>Render</strong> hosts the game server and database, in Germany.
+            </li>
+          ) : null}
+          <li>
+            <strong>Sentry</strong> receives error reports, stored in Germany.
+          </li>
+          {server ? (
+            <li>
+              <strong>Google, Apple or Brevo</strong>, only if you use them to sign in. Brevo sends
+              the email codes.
+            </li>
+          ) : null}
+          {server ? (
+            <li>
+              <strong>Cloudflare</strong> checks that players aren't bots, when they first play or
+              sign in.
+            </li>
+          ) : null}
+        </List>
+        <p>
+          Some of these companies are based in the US and may handle data there. When they do, it
+          must be protected by safeguards that UK law accepts. We may also share data if the law
+          requires it.
+        </p>
+      </Section>
+
+      <Section title="How long we keep it">
+        <List>
+          {server ? (
+            <>
+              <li>Guest accounts: deleted about 400 days after you last play.</li>
+              <li>Accounts you sign in to: until you delete them.</li>
+              <li>
+                An email address you ask us to send a code to: about a day, if you don't finish
+                signing in.
+              </li>
+              <li>Server logs: up to 30 days.</li>
+            </>
+          ) : (
+            <li>Your progress: in your browser, until you reset it or clear your browser data.</li>
+          )}
+          <li>Error reports: up to 90 days.</li>
+          <li>
+            Visits: the code used to tell visitors apart is thrown away after 24 hours. Only totals
+            that don't identify you are kept.
+          </li>
+        </List>
+      </Section>
+
+      <Section title="Your choices and rights">
+        <p>
+          <strong>You can object</strong> to how we use your data for security, visits or errors at
+          any time.
+        </p>
+        <p>
+          You can also ask for a copy of your data, or ask us to correct it, delete it, limit how we
+          use it or send it to someone else. Email <Contact />. It's free, and we'll answer within
+          one month.
+        </p>
+        <p>
+          To delete {server ? 'your account and everything in it' : 'your progress'} yourself,
+          choose “Reset stats” at the bottom of <Link to="/stats">Stats</Link>. It shows once you've
+          finished a round{server ? ', and copies in our backups go within 30 days' : ''}.
+        </p>
+      </Section>
+
+      <Section title="If you're unhappy">
+        <p>
+          Tell us at <Contact /> and we'll confirm we have your complaint within 30 days, look into
+          it and tell you the outcome. You can also complain to the{' '}
+          <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner's Office</a>, the
+          UK's data protection regulator.
+        </p>
+      </Section>
+
+      <Section title="Changes">
+        <p>
+          If we change how we use your data, we'll update this page and its date. We'll tell you in
+          the game before any big change.
+        </p>
+      </Section>
+    </LegalPage>
+  )
+}

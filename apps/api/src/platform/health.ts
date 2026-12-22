@@ -8,7 +8,7 @@ export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
     '/healthz',
     {
       logLevel: 'warn',
-      config: { rateLimit: false },
+      config: { rateLimit: false, originGuard: false },
       schema: {
         tags: ['platform'],
         summary: 'Liveness: the process is up',
@@ -23,7 +23,7 @@ export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
     '/readyz',
     {
       logLevel: 'warn',
-      config: { rateLimit: false },
+      config: { rateLimit: false, originGuard: false },
       schema: {
         tags: ['platform'],
         summary: 'Readiness: dependencies reachable',

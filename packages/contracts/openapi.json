@@ -2034,6 +2034,9 @@
           },
           "round": {
             "$ref": "#/components/schemas/RoundViewInput"
+          },
+          "siteKey": {
+            "type": "string"
           }
         },
         "required": [
@@ -2187,6 +2190,13 @@
                           "promoted",
                           "stayed",
                           "relegated"
+                        ]
+                      },
+                      "review": {
+                        "type": "string",
+                        "enum": [
+                          "held",
+                          "upheld"
                         ]
                       }
                     },
@@ -2463,6 +2473,13 @@
                           "promoted",
                           "stayed",
                           "relegated"
+                        ]
+                      },
+                      "review": {
+                        "type": "string",
+                        "enum": [
+                          "held",
+                          "upheld"
                         ]
                       }
                     },
@@ -4562,6 +4579,9 @@
           },
           "round": {
             "$ref": "#/components/schemas/RoundView"
+          },
+          "siteKey": {
+            "type": "string"
           }
         },
         "required": [
@@ -4721,6 +4741,13 @@
                           "promoted",
                           "stayed",
                           "relegated"
+                        ]
+                      },
+                      "review": {
+                        "type": "string",
+                        "enum": [
+                          "held",
+                          "upheld"
                         ]
                       }
                     },
@@ -5006,6 +5033,13 @@
                           "stayed",
                           "relegated"
                         ]
+                      },
+                      "review": {
+                        "type": "string",
+                        "enum": [
+                          "held",
+                          "upheld"
+                        ]
                       }
                     },
                     "required": [
@@ -5255,7 +5289,7 @@
             "description": "Deleted, or no session"
           },
           "403": {
-            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5429,7 +5463,7 @@
             }
           },
           "403": {
-            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5589,7 +5623,7 @@
             "description": "Session revoked or absent"
           },
           "403": {
-            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5744,7 +5778,7 @@
             }
           },
           "403": {
-            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5941,7 +5975,7 @@
             }
           },
           "403": {
-            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6120,7 +6154,7 @@
             }
           },
           "403": {
-            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6261,7 +6295,7 @@
             }
           },
           "403": {
-            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6409,7 +6443,7 @@
             }
           },
           "403": {
-            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6679,7 +6713,7 @@
             }
           },
           "403": {
-            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6869,7 +6903,7 @@
             }
           },
           "403": {
-            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7154,7 +7188,7 @@
             "description": "Left, or never joined"
           },
           "403": {
-            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7212,7 +7246,7 @@
             }
           },
           "403": {
-            "description": "Cross-site request refused (`cross_site_request`, ADR-0009 §3)",
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
             "content": {
               "application/problem+json": {
                 "schema": {

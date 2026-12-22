@@ -94,7 +94,7 @@ Easy, Medium and Hard are different games (ADR-0020), so their points aren't equ
 
 ## Consequences
 
-- **Known limitation, still open (ADR-0009 §4).** Someone can play the Daily as a throwaway guest, learn the answers, then play it signed in. Requiring an account makes a repeat offender one identifiable player; it does not stop this. Leagues must carry no prizes until it is dealt with, for example by flagging scores far above a player's own history.
+- **Known limitation, still open (ADR-0009 §4).** Someone can play the Daily as a throwaway guest, learn the answers, then play it signed in. Requiring an account makes a repeat offender one identifiable player; it does not stop this. Leagues must carry no prizes until it is dealt with, for example by flagging scores far above a player's own history. [ADR-0024](0024-bot-protection.md) holds suspicious weeks for review, but does not close this.
 - Guests can still play everything. Losing the browser loses the guest, as before.
 - With few players, leagues are small and mostly stay in Bronze.
 - **One-way door:** `account` keyed by provider and subject. **Two-way doors:** league size, places that move, tiers, settling time.

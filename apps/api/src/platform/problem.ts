@@ -1,5 +1,6 @@
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Problem } from '@t10/contracts'
+import { silentReporter, type Reporter } from './reporter'
 import {
   hasZodFastifySchemaValidationErrors,
   isResponseSerializationError,
@@ -10,7 +11,7 @@ export const PROBLEM_CONTENT_TYPE = 'application/problem+json; charset=utf-8'
 const PROBLEM_DESCRIPTIONS: Record<string, string> = {
   400: 'Request validation failed (`validation_failed`)',
   401: 'No session (`no_session`)',
-  403: 'Cross-site request refused (`cross_site_request`, ADR-0009 §3)',
+  403: 'Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)',
   404: 'Not found',
   409: 'Conflict, for example `username_taken`',
   415: 'Body is not application/json (`unsupported_media_type`, ADR-0009 §3)',
@@ -68,7 +69,7 @@ export class ProblemError extends Error {
     readonly detail?: string,
     readonly headers: Record<string, string> = {},
     /** RFC 9457 extension members declared on the Problem contract. */
-    readonly extensions: Pick<Problem, 'roundId' | 'round'> = {},
+    readonly extensions: Pick<Problem, 'roundId' | 'round' | 'siteKey'> = {},
   ) {
     super(detail ?? title)
     this.name = 'ProblemError'
@@ -127,12 +128,21 @@ function toProblem(error: FastifyError | ProblemError): Omit<Problem, 'instance'
   return { type: 'internal_error', title: 'Internal server error', status: 500 }
 }
 
-export function registerProblemHandlers(app: FastifyInstance): void {
+export function registerProblemHandlers(
+  app: FastifyInstance,
+  reporter: Reporter = silentReporter,
+): void {
   app.setErrorHandler<FastifyError | ProblemError>((error, request, reply) => {
     const problem = toProblem(error)
     if (error instanceof ProblemError) reply.headers(error.headers)
-    if (problem.status >= 500) request.log.error({ err: error }, 'request failed')
-    else request.log.info({ problemType: problem.type }, 'request rejected')
+    if (problem.status >= 500) {
+      request.log.error({ err: error }, 'request failed')
+      // The route pattern, not the address: the address carries round ids. `requestId` finds the log line.
+      reporter.error(error, {
+        route: `${request.method} ${request.routeOptions.url ?? 'unknown'}`,
+        requestId: request.id,
+      })
+    } else request.log.info({ problemType: problem.type }, 'request rejected')
     return send(reply, request, problem)
   })
 

@@ -33,6 +33,8 @@ const League = async () => ({ Component: (await import('../screens/League/League
 const HowToPlay = async () => ({
   Component: (await import('../screens/HowToPlay/HowToPlay')).HowToPlay,
 })
+const Privacy = async () => ({ Component: (await import('../screens/Legal/Privacy')).Privacy })
+const Terms = async () => ({ Component: (await import('../screens/Legal/Terms')).Terms })
 const UnlimitedSetup = async () => ({
   Component: (await import('../screens/UnlimitedSetup/UnlimitedSetup')).UnlimitedSetup,
 })
@@ -74,6 +76,8 @@ export const appRoutes: RouteObject[] = [
               { path: 'stats', lazy: Stats },
               { path: 'league', lazy: League },
               { path: 'how-to-play', lazy: HowToPlay },
+              { path: 'privacy', lazy: Privacy },
+              { path: 'terms', lazy: Terms },
               ...devRoutes,
               { path: '*', element: <NotFound /> },
             ],

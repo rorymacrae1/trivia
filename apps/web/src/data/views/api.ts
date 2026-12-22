@@ -129,6 +129,7 @@ function emailCodeProblem(e: unknown): EmailCodeProblem {
   if (e instanceof ApiError) {
     if (e.type === 'code_wrong') return 'wrong'
     if (e.type === 'code_expired') return 'expired'
+    if (e.type === 'bot_check_required') return 'bot'
     if (e.status === 429) return 'busy'
   }
   throw e

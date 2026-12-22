@@ -259,6 +259,17 @@ test.describe('Unlimited at 320 px', () => {
     await expectNoHorizontalOverflow(page)
     const steps: Step[] = [1, 2, 3, 4, 5, 6]
     await playRound(page, steps)
+    const top10 = page.getByRole('list', { name: 'Top 10 rankings' }).first()
+    await expect(top10).toBeVisible()
+    await expectNoHorizontalOverflow(page)
+    // Questions are random and fonts vary, so force the worst case: one long word as a name ("Kangchenjunga").
+    await top10
+      .getByRole('listitem')
+      .first()
+      .locator('span')
+      .filter({ hasText: /\D/ })
+      .first()
+      .evaluate((name) => (name.textContent = 'Kangchenjunga'.repeat(3)))
     await expectNoHorizontalOverflow(page)
   })
 })

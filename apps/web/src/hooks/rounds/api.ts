@@ -452,6 +452,8 @@ export class ApiRounds implements RoundGateway {
           return { kind: 'failed', reason: 'played' }
         case 'daily_not_published':
           return { kind: 'failed', reason: 'unavailable' }
+        case 'bot_check_required':
+          return { kind: 'failed', reason: 'bot' }
         default:
           return { kind: 'failed', reason: 'error' }
       }

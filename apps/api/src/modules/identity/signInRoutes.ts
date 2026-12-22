@@ -12,6 +12,7 @@ import {
   type SignInResult,
   type SignInReturnTo,
 } from '@t10/contracts'
+import type { BotCheck } from '../../platform/botCheck'
 import { readCookie } from '../../platform/cookies'
 import { ProblemError, UNSAFE_PROBLEMS, problemResponses } from '../../platform/problem'
 import type { RateLimitCheck } from '../../platform/rateLimit'
@@ -49,6 +50,8 @@ export const returnPath = (returnTo: SignInReturnTo | undefined) =>
 
 export interface SignInRoutesDeps {
   identity: Identity
+  /** ADR-0024 §2: asked before a sign-in begins or a code is sent. */
+  botCheck: BotCheck
   /** Null when a provider has no credentials configured. */
   providers: Record<OidcProviderName, OidcSignIn | null>
   leagues: boolean
@@ -63,6 +66,7 @@ export interface SignInRoutesDeps {
 
 export function signInRoutes({
   identity,
+  botCheck,
   providers,
   leagues,
   limit,
@@ -133,6 +137,7 @@ export function signInRoutes({
         async (request, reply) => {
           reply.header('cache-control', 'no-store')
           if (!provider) throw off()
+          await botCheck(request)
           const linkTo = await linkTarget(request, reply, request.body.link)
           const { url, attempt } = provider.start(request.body.returnTo, linkTo)
           putCookie(reply, SIGN_IN_COOKIE, encodeAttempt(attempt), SIGN_IN_SECONDS)
@@ -218,7 +223,7 @@ export function signInRoutes({
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
         if (!email) throw off()
-        await emailLimit(request)
+        await botCheck(request, emailLimit)
         let token: string
         try {
           token = await email.start(request.body.email)

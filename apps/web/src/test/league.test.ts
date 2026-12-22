@@ -76,6 +76,20 @@ describe('promotion and relegation (ADR-0019 §4)', () => {
   })
 })
 
+describe('weeks held for review (ADR-0024 §3)', () => {
+  it('a held player keeps the place and stays put, and the next player moves up instead', () => {
+    const entries = Array.from({ length: 30 }, (_, i) => entry(`p${i + 10}`, 100 - i))
+    const ranked = rankLeague(entries, 'silver', new Set(['p10', 'p39']))
+    expect(ranked[0]).toMatchObject({ id: 'p10', rank: 1, outcome: 'stayed' })
+    expect(ranked.filter((r) => r.outcome === 'promoted').map((r) => r.rank)).toEqual([
+      2, 3, 4, 5, 6, 7, 8,
+    ])
+    expect(ranked.filter((r) => r.outcome === 'relegated').map((r) => r.rank)).toEqual([
+      25, 26, 27, 28, 29,
+    ])
+  })
+})
+
 describe('order and ties (ADR-0019 §3)', () => {
   it('points, then best day, then who finished first, then a stable id', () => {
     const ranked = rankLeague(
