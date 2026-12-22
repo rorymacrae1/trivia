@@ -218,7 +218,14 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     loadQuestions,
     importLimit: createKeyedLimit(app, 'import', config.RATE_LIMIT_IMPORT_PER_DAY, 86_400_000),
   })
-  const progress = createProgress({ database, clock, identity, rounds, history })
+  const progress = createProgress({
+    database,
+    clock,
+    identity,
+    rounds,
+    history,
+    minCohort: config.DISTRIBUTION_MIN_COHORT,
+  })
 
   // Stage 1 (ADR-0012 §6): sweeper and jobs run in this process. Instances coordinate through SKIP LOCKED.
   if (database) {

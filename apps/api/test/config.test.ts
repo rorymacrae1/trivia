@@ -10,6 +10,7 @@ describe('loadConfig', () => {
       LOG_LEVEL: 'info',
       TRUST_PROXY: 0,
       ENABLE_TEST_CLOCK: false,
+      DISTRIBUTION_MIN_COHORT: 50,
       DATABASE_POOL_MAX: 10,
       RATE_LIMIT_DEFAULT_PER_MINUTE: 300,
       RATE_LIMIT_GUEST_CREATE_PER_HOUR: 10,
@@ -91,6 +92,30 @@ describe('loadConfig', () => {
     } catch (err) {
       expect((err as ConfigError).issues.some((i) => i.startsWith(`${key}:`))).toBe(true)
     }
+  })
+
+  describe('DISTRIBUTION_MIN_COHORT (ADR-0017 §10)', () => {
+    it('defaults to 50', () => {
+      expect(loadConfig({}).DISTRIBUTION_MIN_COHORT).toBe(50)
+      expect(loadConfig(PROD).DISTRIBUTION_MIN_COHORT).toBe(50)
+    })
+
+    it('can be lowered in development and on staging, never in production', () => {
+      expect(loadConfig({ DISTRIBUTION_MIN_COHORT: '3' }).DISTRIBUTION_MIN_COHORT).toBe(3)
+      expect(
+        loadConfig({ ...PROD, DEPLOY_ENV: 'staging', DISTRIBUTION_MIN_COHORT: '3' })
+          .DISTRIBUTION_MIN_COHORT,
+      ).toBe(3)
+      expect(() => loadConfig({ ...PROD, DISTRIBUTION_MIN_COHORT: '3' })).toThrow(ConfigError)
+      expect(() =>
+        loadConfig({ ...PROD, DEPLOY_ENV: 'other', DISTRIBUTION_MIN_COHORT: '3' }),
+      ).toThrow(ConfigError)
+    })
+
+    it('rejects 0 and anything above 50', () => {
+      expect(() => loadConfig({ DISTRIBUTION_MIN_COHORT: '0' })).toThrow(ConfigError)
+      expect(() => loadConfig({ DISTRIBUTION_MIN_COHORT: '51' })).toThrow(ConfigError)
+    })
   })
 
   it('reports every invalid key at once', () => {

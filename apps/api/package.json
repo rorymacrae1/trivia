@@ -17,7 +17,8 @@
     "retention": "tsx --env-file-if-exists=.env scripts/retention.ts",
     "openapi:generate": "tsx scripts/openapi.ts",
     "openapi:check": "tsx scripts/openapi.ts --check",
-    "staging:server": "tsx scripts/staging-server.ts"
+    "staging:server": "tsx scripts/staging-server.ts",
+    "staging:seed-buckets": "tsx --env-file-if-exists=.env scripts/seed-score-buckets.ts"
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",

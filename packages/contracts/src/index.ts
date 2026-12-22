@@ -289,6 +289,8 @@ export const ScoreDistribution = z
     difficulty: z.enum(['easy', 'medium', 'hard', 'combined']),
     max: z.number().int().min(1),
     cohort: z.number().int().min(0).nullable(),
+    /** Finishers needed before the curve and percentile show: 50 in production (ADR-0017 §4, §10). */
+    minCohort: z.number().int().min(1),
     buckets: z.array(z.number().int().min(0)).nullable(),
     you: z
       .object({

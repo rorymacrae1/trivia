@@ -13,6 +13,7 @@ const dist = (over: Partial<ScoreDistribution> = {}): ScoreDistribution => ({
   difficulty: 'easy',
   max: 60,
   cohort: 120,
+  minCohort: 50,
   buckets: counts(60, { 10: 40, 30: 60, 45: 20 }),
   you: { score: 30, beatPercent: 30, topPercent: 70, detail: 'banded' },
   ...over,
@@ -36,6 +37,20 @@ describe('ScoreCurve (ADR-0017)', () => {
   it('an exact percentile is not hedged with "about"', () => {
     const d = dist({ you: { score: 30, beatPercent: 63, topPercent: 37, detail: 'exact' } })
     expect(curveSummary(d)).toBe('You scored 30: better than 63% of players.')
+  })
+
+  it("the note names the server's minimum, which is lower on staging", () => {
+    render(
+      <ScoreCurve
+        distribution={dist({
+          minCohort: 3,
+          cohort: null,
+          buckets: null,
+          you: { score: 30, beatPercent: null, topPercent: null, detail: 'none' },
+        })}
+      />,
+    )
+    expect(screen.getByText(/appears once 3 players have finished/i)).toBeInTheDocument()
   })
 
   it('below the minimum cohort: the score and a note, no chart and no percentile', () => {

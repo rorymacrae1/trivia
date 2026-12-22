@@ -112,6 +112,13 @@ Rejected: ranking at request time over `daily_progress (daily_date, total_score 
 
 Look at, per final day and difficulty: the cohort size against `MIN_COHORT` (50) and `EXACT_COHORT` (500); how many days stay below 50; the share of players who finish all three (the size of `combined` against the others); score spread (if most scores share a few values the 5-point banding hides the shape); and whether reconcile ever changed a count (drift means the finaliser write is wrong). Change the constants only from this, in a follow-up ADR note.
 
+## 10. Testing with a handful of players (amendment 2026-12-21)
+
+With a few testers the real minimum of 50 hides the curve, and lowering it everywhere would be wrong: with three players the per-score counts and the percentile show each player's exact score to the others, which is what the minimum prevents (§8). Two staging-only aids, production unchanged:
+
+1. **Synthetic counts.** `npm run staging:seed-buckets -- [--date D] [--players N] [--clear]` writes a deterministic bell curve into `daily_score_bucket` for one London date. It refuses without `DEPLOY_ENV=staging` and a database name ending `_staging`, sets counts instead of adding (idempotent), and holds no player data. Testers then see a populated curve and a percentile, and nobody's score is exposed to another tester. The reconcile job (§5) re-derives a day from real rounds once it is final, which removes the seed: re-run the script for a new day.
+2. **Lower minimum.** `DISTRIBUTION_MIN_COHORT` (default and maximum 50) sets the finishers needed before the curve shows. Config refuses a value below 50 when `NODE_ENV=production` unless `DEPLOY_ENV=staging`. The hosted staging API sets 3 in `render.yaml`; testers there see each other's exact scores, an accepted trade-off for a closed test group. The response carries `minCohort`, so the note ("appears once N players have finished") is always true. `MIN_COHORT` (50) stays the constant in the domain package; the threshold review above still decides the production value.
+
 ## Consequences
 
 - Guests get a global comparison with no accounts, handles, moderation or age gate, and the later named board can add to it without replacing it.

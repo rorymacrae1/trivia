@@ -10,6 +10,7 @@ import type {
 import {
   DIFFICULTIES,
   DISTRIBUTION_MAX,
+  MIN_COHORT,
   NO_STREAK,
   placeScore,
   visibleBuckets,
@@ -173,6 +174,8 @@ export interface ProgressDeps {
   identity: Identity
   rounds: Pick<Rounds, 'dailyAttempts'>
   history: Pick<RoundHistory, 'finishedResults'>
+  /** Finishers needed before the curve shows (ADR-0017 §10). Production is always MIN_COHORT. */
+  minCohort?: number
 }
 
 export interface Progress {
@@ -202,6 +205,7 @@ export function createProgress({
   identity,
   rounds,
   history,
+  minCohort = MIN_COHORT,
 }: ProgressDeps): Progress {
   const db = () => {
     if (!database) throw new ProblemError(503, 'service_unavailable', 'Service unavailable')
@@ -285,7 +289,7 @@ export function createProgress({
     }
     const { difficulty } = query
     const max = DISTRIBUTION_MAX[difficulty]
-    const hidden = { date, difficulty, max, cohort: null, buckets: null, you: null }
+    const hidden = { date, difficulty, max, minCohort, cohort: null, buckets: null, you: null }
     const session = await identity.currentSession(request, reply)
     if (!session) return hidden
     // Finalise this player's overdue rounds for the date first, like /daily/today: a timed-out round counts.
@@ -310,12 +314,13 @@ export function createProgress({
       .where(and(eq(dailyScoreBucket.dailyDate, date), eq(dailyScoreBucket.difficulty, difficulty)))
     const counts = Array.from({ length: max + 1 }, () => 0)
     for (const r of rows) if (r.score <= max) counts[r.score] = r.players
-    const placed = placeScore(counts, score)
-    const buckets = visibleBuckets(counts)
+    const placed = placeScore(counts, score, minCohort)
+    const buckets = visibleBuckets(counts, minCohort)
     return {
       date,
       difficulty,
       max,
+      minCohort,
       cohort: buckets ? placed.cohort : null,
       buckets,
       you: {
@@ -375,6 +380,7 @@ export function createProgress({
         const placed = placeScore(
           counts.get(date) ?? Array.from({ length: max + 1 }, () => 0),
           score,
+          minCohort,
         )
         return {
           date,

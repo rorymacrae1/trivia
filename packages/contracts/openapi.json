@@ -1082,6 +1082,11 @@
               }
             ]
           },
+          "minCohort": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
           "buckets": {
             "anyOf": [
               {
@@ -1158,6 +1163,7 @@
           "difficulty",
           "max",
           "cohort",
+          "minCohort",
           "buckets",
           "you"
         ]
@@ -3051,6 +3057,11 @@
               }
             ]
           },
+          "minCohort": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
           "buckets": {
             "anyOf": [
               {
@@ -3128,6 +3139,7 @@
           "difficulty",
           "max",
           "cohort",
+          "minCohort",
           "buckets",
           "you"
         ],

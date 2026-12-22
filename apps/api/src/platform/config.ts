@@ -12,6 +12,11 @@ const ConfigSchema = z
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
     PUBLIC_ORIGIN: z.url().optional(),
     ENABLE_TEST_CLOCK: z.stringbool().default(false),
+    // Set to `staging` on the staging deploy (render.yaml). Gates settings that production must refuse.
+    DEPLOY_ENV: z.string().optional(),
+    // ADR-0017 §10: finishers needed before the Daily score curve shows. Lowering it below 50 is staging-only,
+    // because with a handful of players the counts would reveal each player's exact score.
+    DISTRIBUTION_MIN_COHORT: z.coerce.number().int().min(1).max(50).default(50),
     DATABASE_URL: z
       .string()
       .regex(/^postgres(ql)?:\/\//, 'must be a postgres:// or postgresql:// URL')
@@ -38,6 +43,15 @@ const ConfigSchema = z
     RETENTION_INACTIVE_GUEST_DAYS: z.coerce.number().int().min(400).default(400),
     RETENTION_BATCH_SIZE: z.coerce.number().int().min(1).max(10_000).default(1000),
   })
+  .refine(
+    (c) =>
+      c.DISTRIBUTION_MIN_COHORT === 50 || c.NODE_ENV !== 'production' || c.DEPLOY_ENV === 'staging',
+    {
+      path: ['DISTRIBUTION_MIN_COHORT'],
+      message:
+        'below 50 is allowed only outside production or with DEPLOY_ENV=staging (ADR-0017 §10)',
+    },
+  )
   .refine((c) => c.NODE_ENV !== 'production' || c.DATABASE_URL !== undefined, {
     path: ['DATABASE_URL'],
     message: 'DATABASE_URL is required when NODE_ENV=production',

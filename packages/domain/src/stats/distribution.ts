@@ -33,7 +33,11 @@ export function cohortSize(buckets: readonly number[]): number {
  * evenly and the top scorer is not "100%". If the viewer's own score is not in the counts yet (a read that raced
  * their finish) they are added, so a viewer is always part of their cohort.
  */
-export function placeScore(buckets: readonly number[], score: number): ScorePlacement {
+export function placeScore(
+  buckets: readonly number[],
+  score: number,
+  minCohort: number = MIN_COHORT,
+): ScorePlacement {
   const s = Math.max(0, Math.floor(score))
   let below = 0
   for (let i = 0; i < Math.min(s, buckets.length); i += 1) below += buckets[i] ?? 0
@@ -43,7 +47,7 @@ export function placeScore(buckets: readonly number[], score: number): ScorePlac
     equal = 1
     total += 1
   }
-  if (total < MIN_COHORT)
+  if (total < minCohort)
     return { cohort: total, detail: 'none', beatPercent: null, topPercent: null }
 
   const exact = total >= EXACT_COHORT
@@ -57,9 +61,15 @@ export function placeScore(buckets: readonly number[], score: number): ScorePlac
   }
 }
 
-/** Counts for the chart, or null while the cohort is below the minimum (the counts are not shown either). */
-export function visibleBuckets(buckets: readonly number[]): number[] | null {
-  return cohortSize(buckets) >= MIN_COHORT ? [...buckets] : null
+/**
+ * Counts for the chart, or null while the cohort is below the minimum (the counts are not shown either).
+ * `minCohort` is lowered only on staging (ADR-0017 §10); production always uses MIN_COHORT.
+ */
+export function visibleBuckets(
+  buckets: readonly number[],
+  minCohort: number = MIN_COHORT,
+): number[] | null {
+  return cohortSize(buckets) >= minCohort ? [...buckets] : null
 }
 
 /** Adds adjacent scores into at most `maxBars` bars for drawing; the sum is unchanged. */

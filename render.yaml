@@ -38,6 +38,10 @@ services:
         value: production
       - key: DEPLOY_ENV
         value: staging
+      # ADR-0017 §10: three testers, so the score curve shows from 3 finishers. Config refuses below 50 in
+      # production without DEPLOY_ENV=staging. Remove this line when real traffic arrives.
+      - key: DISTRIBUTION_MIN_COHORT
+        value: '3'
       - key: HOST
         value: 0.0.0.0
       - key: LOG_LEVEL
