@@ -13,6 +13,7 @@
     "dev:staging": "VITE_DATA_SOURCE=api vite --port 5317 --strictPort"
   },
   "dependencies": {
+    "@sentry/browser": "^11.29.0",
     "@t10/content": "*",
     "@t10/contracts": "*",
     "@t10/domain": "*",

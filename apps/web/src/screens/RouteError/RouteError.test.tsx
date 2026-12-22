@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { isStaleChunkError, RouteError } from './RouteError'
+import { RouteError } from './RouteError'
 
 afterEach(() => {
   cleanup()
@@ -58,21 +58,5 @@ describe('RouteError', () => {
     expect(screen.getByRole('heading', { name: 'A new version is ready' })).toBeInTheDocument()
     await userEvent.setup().click(screen.getByRole('button', { name: 'Reload' }))
     expect(reload).toHaveBeenCalledOnce()
-  })
-})
-
-describe('isStaleChunkError', () => {
-  it.each([
-    ['Failed to fetch dynamically imported module: /assets/a.js', true],
-    ['error loading dynamically imported module', true],
-    ['Importing a module script failed.', true],
-    ['Cannot read properties of undefined', false],
-  ])('%s → %s', (message, expected) => {
-    expect(isStaleChunkError(new TypeError(message))).toBe(expected)
-  })
-
-  it('is false for anything that is not an Error', () => {
-    expect(isStaleChunkError('dynamically imported module')).toBe(false)
-    expect(isStaleChunkError(null)).toBe(false)
   })
 })

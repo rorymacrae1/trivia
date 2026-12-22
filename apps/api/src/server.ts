@@ -20,6 +20,12 @@ async function main(): Promise<void> {
       void app.close().then(() => process.exit(0))
     })
   }
+  // Node would exit on this anyway. Report it first; Render then restarts the process.
+  process.once('uncaughtException', (err) => {
+    app.log.fatal({ err }, 'uncaught exception')
+    app.reporter.error(err, { source: 'process' })
+    void app.reporter.flush().finally(() => process.exit(1))
+  })
   await app.listen({ host: config.HOST, port: config.PORT })
 }
 

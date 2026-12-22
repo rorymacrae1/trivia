@@ -19,7 +19,9 @@ import { createDatabase, type Database } from './platform/db'
 import { registerCsrfGuard } from './platform/csrf'
 import { createKeyedLimit, createLimit, registerRateLimit } from './platform/rateLimit'
 import { startTicker } from './platform/ticker'
-import { contentRoutes, createQuestionLoader } from './modules/content'
+import { createReporter, type Reporter } from './platform/reporter'
+import { createLatencyMonitor, recordLatency, WINDOW_MS } from './platform/latency'
+import { contentRoutes, createQuestionLoader, dailyDaysAhead } from './modules/content'
 import {
   createGoogleSignIn,
   createIdentity,
@@ -56,6 +58,7 @@ declare module 'fastify' {
     identity: Identity
     rounds: Rounds
     jobs: Jobs
+    reporter: Reporter
   }
 }
 
@@ -66,6 +69,8 @@ export interface BuildAppOptions {
   logger?: boolean
   /** Calls to Google's token endpoint; tests replace it. */
   signInFetch?: typeof fetch
+  /** Replaces Sentry in tests (ADR-0023). */
+  reporter?: Reporter
 }
 
 export const API_VERSION = '0.1.0'
@@ -89,6 +94,10 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   app.setValidatorCompiler(validatorCompiler)
   app.setSerializerCompiler(serializerCompiler)
   app.decorate('clock', clock)
+  const reporter = options.reporter ?? createReporter(config, systemClock)
+  app.decorate('reporter', reporter)
+  // Registered first, so it runs last: reports made while closing are sent too.
+  app.addHook('onClose', () => reporter.flush())
   const database = config.DATABASE_URL
     ? createDatabase({
         url: config.DATABASE_URL,
@@ -103,7 +112,9 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   app.addHook('onSend', async (request, reply) => {
     reply.header('x-request-id', request.id)
   })
-  registerProblemHandlers(app)
+  registerProblemHandlers(app, reporter)
+  const latency = createLatencyMonitor()
+  if (config.ALERT_SLOW_P95_MS > 0) recordLatency(app, latency)
 
   await app.register(swagger, {
     openapi: {
@@ -151,6 +162,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     database,
     clock,
     log: app.log,
+    onFailed: (err, kind) => reporter.error(err, { source: `job ${kind}` }),
     batchSize: config.JOB_BATCH_SIZE,
     handlers: {
       round_finished: async (j, { db }) => {
@@ -179,6 +191,14 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       },
       'league.settle': (_j, { db, now }) => settleLeagues(db, now),
       'jobs.purge_failed': purgeFailedJobs,
+      'content.daily_horizon': async (_j, { db, now }) => {
+        const daysAhead = await dailyDaysAhead(db, now)
+        if (daysAhead < config.ALERT_MIN_DAILY_DAYS) {
+          app.log.error({ daysAhead }, 'daily schedule is running out')
+          reporter.alert('daily-schedule', 'The Daily schedule is running out', { daysAhead })
+        }
+        return { daysAhead }
+      },
     },
     periodic: [
       { name: 'retention.sessions', every: 'day' },
@@ -186,6 +206,9 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       { name: 'round_action.partitions', every: 'week' },
       { name: 'progress.reconcile_buckets', every: 'day' },
       { name: 'jobs.purge_failed', every: 'day' },
+      ...(config.ALERT_MIN_DAILY_DAYS > 0
+        ? [{ name: 'content.daily_horizon', every: 'day' } as const]
+        : []),
       ...(config.LEAGUES_ENABLED ? [{ name: 'league.settle', every: 'hour' } as const] : []),
     ],
   })
@@ -260,17 +283,37 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         })
       : null
 
+  const onTickError = (source: string) => (err: unknown) => reporter.error(err, { source })
   // Stage 1 (ADR-0012 §6): sweeper and jobs run in this process. Instances coordinate through SKIP LOCKED.
   if (database) {
-    startTicker(app, 'round sweep', config.ROUND_SWEEP_INTERVAL_MS, async () => {
-      const finalised = await rounds.sweep()
-      if (finalised > 0) app.log.info({ finalised }, 'rounds swept')
-    })
-    startTicker(app, 'jobs', config.JOB_POLL_INTERVAL_MS, async () => {
-      await jobs.schedulePeriodic()
-      await jobs.runDue()
-    })
+    startTicker(
+      app,
+      'round sweep',
+      config.ROUND_SWEEP_INTERVAL_MS,
+      async () => {
+        const finalised = await rounds.sweep()
+        if (finalised > 0) app.log.info({ finalised }, 'rounds swept')
+      },
+      onTickError('round sweep'),
+    )
+    startTicker(
+      app,
+      'jobs',
+      config.JOB_POLL_INTERVAL_MS,
+      async () => {
+        await jobs.schedulePeriodic()
+        await jobs.runDue()
+      },
+      onTickError('jobs'),
+    )
   }
+  if (config.ALERT_SLOW_P95_MS > 0)
+    startTicker(app, 'latency', WINDOW_MS, async () => {
+      const window = latency.take()
+      if (!window || window.p95Ms < config.ALERT_SLOW_P95_MS) return
+      app.log.error({ ...window }, 'answers are slow')
+      reporter.alert('slow-answers', 'The API is answering slowly', { ...window })
+    })
 
   await app.register(healthRoutes)
   await app.register(identityRoutes(identity))

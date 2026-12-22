@@ -29,7 +29,7 @@ test.describe('Under the production Content-Security-Policy', () => {
     })
     const seen = async () => page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)
 
-    for (const path of ['/', '/how-to-play', '/stats', '/daily']) {
+    for (const path of ['/', '/how-to-play', '/privacy', '/stats', '/daily']) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       expect(await seen(), `violations on ${path}`).toEqual([])

@@ -10,6 +10,7 @@ export function startTicker(
   name: string,
   intervalMs: number,
   pass: () => Promise<void>,
+  onError?: (err: unknown) => void,
 ): void {
   if (intervalMs <= 0) return
   let inFlight: Promise<void> | null = null
@@ -18,6 +19,7 @@ export function startTicker(
     inFlight = pass()
       .catch((err: unknown) => {
         app.log.error({ err, ticker: name }, `${name} failed`)
+        onError?.(err)
       })
       .finally(() => {
         inFlight = null

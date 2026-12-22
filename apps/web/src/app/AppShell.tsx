@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { AccountMenu } from '../components/AccountMenu'
 import { Icon, type IconName } from '../components/Icon'
 import { Logo } from '../components/Logo'
@@ -86,6 +86,10 @@ export function AppShell() {
           <SignInNotice className={styles.notice} />
           <Outlet />
         </main>
+        <footer className={styles.footer}>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
+        </footer>
       </div>
     </AccountContext.Provider>
   )

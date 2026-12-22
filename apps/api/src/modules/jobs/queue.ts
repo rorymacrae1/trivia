@@ -58,6 +58,8 @@ export interface JobsDeps {
   handlers?: Readonly<Record<string, JobHandler>>
   periodic?: readonly PeriodicTask[]
   log?: JobLog
+  /** A job that has used its last attempt (ADR-0023). Retries are only logged. */
+  onFailed?: (err: unknown, kind: string) => void
   /** ADR-0015 §3 (estimate). */
   leaseMs?: number
   batchSize?: number
@@ -122,6 +124,7 @@ export function createJobs({
   handlers = {},
   periodic = [],
   log,
+  onFailed,
   leaseMs = DEFAULT_LEASE_MS,
   batchSize = DEFAULT_BATCH_SIZE,
 }: JobsDeps): Jobs {
@@ -223,6 +226,7 @@ export function createJobs({
           { jobId: c.id, kind: c.kind, attempts: c.attempts, permanent, err: errorText(err) },
           'job failed',
         )
+        if (permanent) onFailed?.(err, c.kind)
       }
     }
     return result

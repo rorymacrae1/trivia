@@ -1,0 +1,50 @@
+import { cleanup, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, describe, expect, it } from 'vitest'
+import { Privacy } from './Privacy'
+import { Terms } from './Terms'
+
+afterEach(cleanup)
+
+const show = (page: React.ReactElement) => render(page, { wrapper: MemoryRouter })
+
+describe('Privacy (ADR-0023 §5)', () => {
+  it('covers what the server keeps, who gets it, for how long, and the rights', () => {
+    show(<Privacy source="api" />)
+    const text = screen.getByRole('article').textContent ?? ''
+    for (const said of [
+      'IP address',
+      'guest account',
+      'keep your email address',
+      'Vercel',
+      'Render',
+      'Sentry',
+      'Brevo',
+      '400 days',
+      'You can object',
+      'within one month',
+      'within 30 days',
+    ])
+      expect(text).toContain(said)
+    expect(screen.getByRole('link', { name: /Information Commissioner/ })).toHaveAttribute(
+      'href',
+      'https://ico.org.uk/make-a-complaint/',
+    )
+    expect(screen.getByRole('link', { name: 'Stats' })).toHaveAttribute('href', '/stats')
+  })
+
+  it('claims no accounts or server in a build that keeps everything on the device', () => {
+    show(<Privacy source="local" />)
+    const text = screen.getByRole('article').textContent ?? ''
+    expect(text).toContain('stay in this browser')
+    expect(text).toContain('Vercel')
+    expect(text).not.toMatch(/guest account|Render|Brevo|IP address|server logs/i)
+  })
+})
+
+describe('Terms', () => {
+  it('links to the privacy notice', () => {
+    show(<Terms />)
+    expect(screen.getByRole('link', { name: 'privacy notice' })).toHaveAttribute('href', '/privacy')
+  })
+})

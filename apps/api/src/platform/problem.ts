@@ -1,5 +1,6 @@
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Problem } from '@t10/contracts'
+import { silentReporter, type Reporter } from './reporter'
 import {
   hasZodFastifySchemaValidationErrors,
   isResponseSerializationError,
@@ -127,12 +128,21 @@ function toProblem(error: FastifyError | ProblemError): Omit<Problem, 'instance'
   return { type: 'internal_error', title: 'Internal server error', status: 500 }
 }
 
-export function registerProblemHandlers(app: FastifyInstance): void {
+export function registerProblemHandlers(
+  app: FastifyInstance,
+  reporter: Reporter = silentReporter,
+): void {
   app.setErrorHandler<FastifyError | ProblemError>((error, request, reply) => {
     const problem = toProblem(error)
     if (error instanceof ProblemError) reply.headers(error.headers)
-    if (problem.status >= 500) request.log.error({ err: error }, 'request failed')
-    else request.log.info({ problemType: problem.type }, 'request rejected')
+    if (problem.status >= 500) {
+      request.log.error({ err: error }, 'request failed')
+      // The route pattern, not the address: the address carries round ids. `requestId` finds the log line.
+      reporter.error(error, {
+        route: `${request.method} ${request.routeOptions.url ?? 'unknown'}`,
+        requestId: request.id,
+      })
+    } else request.log.info({ problemType: problem.type }, 'request rejected')
     return send(reply, request, problem)
   })
 
