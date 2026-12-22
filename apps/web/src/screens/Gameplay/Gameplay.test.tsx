@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,6 +10,7 @@ import { noHistoryImport } from '../../hooks/historyImport'
 import { seedQuestions } from '../../data/seedQuestions'
 import {
   createRound,
+  REST_MAX_MS,
   roundReducer,
   toSnapshot,
   type Question,
@@ -190,6 +191,33 @@ describe('Gameplay: level rules (ADR-0020)', () => {
     expect(screen.getByText('Question 2 of 6')).toBeInTheDocument()
     const next = await lockIn(user, 'nonsense')
     expect(within(next).getByRole('button', { name: 'Guess again' })).toBeInTheDocument()
+  })
+
+  it('when the rest runs out, a second guess stays on offer; a final miss moves on', async () => {
+    // Real time still passes too, so Testing Library's polling works.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true })
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      await open(level('medium'))
+      await lockIn(user, 'nonsense')
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(REST_MAX_MS)
+      })
+      // The reveal has closed on its own, but the choice is still the player's (ADR-0020 §1).
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(screen.getByText('Question 1 of 6')).toBeInTheDocument()
+      expect(
+        screen.getByText('Your last answer missed. Use your second guess?'),
+      ).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Guess again' }))
+      await lockIn(user, 'nonsense again')
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(REST_MAX_MS)
+      })
+      expect(screen.getByText('Question 2 of 6')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('a second guess still on offer is there after a reload', async () => {

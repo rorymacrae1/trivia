@@ -258,6 +258,12 @@ function Round({ session }: { session: RoundSession }) {
     act({ type: 'CONTINUE', now: app.clock.now() })
   }, [act, app.clock])
 
+  /** Closes the reveal and decides nothing. */
+  const closeReveal = useCallback(() => {
+    revealingRef.current = false
+    setReveal(null)
+  }, [])
+
   const offered = retryOffered(state)
   /** Takes the second guess: the question opens again. */
   const guessAgain = useCallback(() => {
@@ -289,12 +295,12 @@ function Round({ session }: { session: RoundSession }) {
   const revealShown = reveal?.record != null
   useEffect(() => {
     if (!revealShown || pausedAt === null) return
-    const id = window.setTimeout(
-      revealComplete,
-      Math.max(0, pausedAt + REST_MAX_MS - app.clock.now()),
-    )
+    // A second guess on offer is the player's choice (ADR-0020 §1): only the reveal closes, and the offer
+    // stays below with the clock running again. Sending CONTINUE here would decline it for them.
+    const end = offered ? closeReveal : revealComplete
+    const id = window.setTimeout(end, Math.max(0, pausedAt + REST_MAX_MS - app.clock.now()))
     return () => window.clearTimeout(id)
-  }, [revealShown, pausedAt, revealComplete, app.clock])
+  }, [revealShown, pausedAt, offered, closeReveal, revealComplete, app.clock])
 
   return (
     <div className={styles.layout}>
