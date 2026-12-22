@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { expect, input, test } from '../fixtures'
@@ -101,7 +102,7 @@ test('a box to tick can be reached inside the sign-in window', async ({ page, er
   await page.getByRole('banner').getByRole('button', { name: 'Sign in' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: 'Continue with email' }).click()
-  await dialog.getByRole('textbox', { name: 'Your email' }).fill('bot-check@example.com')
+  await dialog.getByRole('textbox', { name: 'Your email' }).fill(`${randomUUID()}@example.com`)
   await dialog.getByRole('button', { name: 'Send me a code' }).click()
   await page.getByRole('button', { name: 'Verify you are human' }).click()
   await expect(dialog.getByRole('textbox', { name: 'Code' })).toBeFocused()

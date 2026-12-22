@@ -101,7 +101,11 @@ test('a guest signs in, keeps their round, joins a league and moves up on Monday
   for (const [i, rank] of [10, 9, 8, 7, 10, 9].entries()) {
     await expect(page.getByText(`Question ${i + 1} of 6`, { exact: true })).toBeVisible()
     await setClock(page, request, NOW + (i + 1) * 8_000)
+    // The clock may only move once the server knows the pause is over, or it counts the wait as part of the pause.
+    const resumed =
+      i < 5 && page.waitForResponse((r) => r.request().postData()?.includes('"CONTINUE"') === true)
     await answerStep(page, rank)
+    await resumed
   }
   await expect(page).toHaveURL(/\/results$/)
   // A full load: the round is a full-screen page without the main menu.
