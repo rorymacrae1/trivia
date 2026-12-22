@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, expectNoHorizontalOverflow, test } from './fixtures'
+import { expect, expectNoHorizontalOverflow, playRound, startUnlimited, test } from './fixtures'
 
 // A deploy removes the old hashed chunks. A tab opened before it asks for a file that is gone: the app reloads
 // once (main.tsx), and if the chunk is still missing the player sees this page, not the router's developer page.
@@ -33,5 +33,21 @@ test.describe('A screen whose script cannot be loaded', () => {
     blocked = false
     await page.getByRole('button', { name: 'Reload' }).click()
     await expect(page.getByRole('heading', { name: 'Stats' })).toBeVisible()
+  })
+})
+
+// The results screens are fetched when the round starts, so a deploy during a round cannot break "See results".
+test.describe('Finishing a round after the results script has become unavailable', () => {
+  test('still shows the results', async ({ page }) => {
+    let loaded = false
+    page.on('requestfinished', (r) => {
+      if (/\/assets\/RoundResults-/.test(r.url())) loaded = true
+    })
+    await startUnlimited(page)
+    await expect.poll(() => loaded).toBe(true)
+    // The file is gone, as after a deploy.
+    await page.route('**/assets/RoundResults-*.js', (route) => route.abort())
+    await playRound(page, ['skip', 'skip', 'skip', 'skip', 'skip', 'skip'])
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 / 60')
   })
 })

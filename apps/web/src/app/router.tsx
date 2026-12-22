@@ -8,9 +8,19 @@ import { NotFound } from '../screens/NotFound/NotFound'
 import { RouteError } from '../screens/RouteError/RouteError'
 import { FeedbackPreview } from '../screens/AnswerFeedback/FeedbackPreview'
 
-const Gameplay = async () => ({
-  Component: (await import('../screens/Gameplay/Gameplay')).Gameplay,
-})
+/**
+ * The results screens are fetched while the round is on screen, so finishing it never waits on the network. A tab
+ * left open across a deploy asks for chunk hashes that no longer exist; fetched early, the results are already in
+ * memory when the player presses "See results". Failures are ignored here: the route retries and shows RouteError.
+ */
+const preloadResults = () => {
+  void import('../screens/RoundResults/RoundResults').catch(() => {})
+  void import('../screens/DailySummary/DailySummary').catch(() => {})
+}
+const Gameplay = async () => {
+  preloadResults()
+  return { Component: (await import('../screens/Gameplay/Gameplay')).Gameplay }
+}
 const RoundResults = async () => ({
   Component: (await import('../screens/RoundResults/RoundResults')).RoundResults,
 })

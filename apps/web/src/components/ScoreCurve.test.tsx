@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { ScoreDistribution } from '@t10/contracts'
-import { ScoreCurve, curveSummary } from './ScoreCurve'
+import { CURVE_MIN_COHORT, ScoreCurve, curveSummary } from './ScoreCurve'
 
 afterEach(cleanup)
 
@@ -51,6 +51,31 @@ describe('ScoreCurve (ADR-0017)', () => {
       />,
     )
     expect(screen.getByText(/appears once 3 players have finished/i)).toBeInTheDocument()
+  })
+
+  it('draws a smooth curve over the bars once enough players have finished', () => {
+    render(<ScoreCurve distribution={dist()} />)
+    const line = screen.getByTestId('score-curve-line')
+    expect(line.getAttribute('d')).toMatch(/^M5 [\d.]+( L\d+ [\d.]+)+$/)
+    // 61 scores in 3-wide bars is 21 bars: one point through the middle of each.
+    expect(line.getAttribute('d')?.match(/L/g)).toHaveLength(20)
+    expect(line.getAttribute('d')).toContain('L205 ')
+    expect(line).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('draws only bars while the cohort is too small for a curve to mean anything', () => {
+    const few = CURVE_MIN_COHORT - 1
+    render(
+      <ScoreCurve
+        distribution={dist({
+          minCohort: 3,
+          cohort: few,
+          buckets: counts(60, { 18: 1, 24: few - 1 }),
+        })}
+      />,
+    )
+    expect(screen.getByRole('img', { name: /Histogram of scores/ })).toBeInTheDocument()
+    expect(screen.queryByTestId('score-curve-line')).not.toBeInTheDocument()
   })
 
   it('below the minimum cohort: the score and a note, no chart and no percentile', () => {
