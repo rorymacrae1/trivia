@@ -7,6 +7,7 @@ const TEXT: Record<SignInResult, string> = {
   existing:
     "You're signed in to your existing account. Rounds played here as a guest weren't added to it.",
   cancelled: 'Sign-in was cancelled. Nothing has changed.',
+  busy: 'Lots of people are signing in from your network right now. Try again in a little while.',
   failed: "Sign-in didn't work. Try again.",
 }
 

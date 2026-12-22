@@ -316,7 +316,8 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         '/league?signin=failed',
       )
       const noCookie = await get(app, '/api/v1/auth/google/callback?code=abc&state=s')
-      expect(noCookie.headers.location).toBe('/league?signin=failed')
+      // No attempt, so no page to go back to: the home page, not a leagues page that may be off.
+      expect(noCookie.headers.location).toBe('/?signin=failed')
       const started = await post(app, '/api/v1/auth/google/start', { returnTo: 'stats' })
       const state = new URL(started.json<{ url: string }>().url).searchParams.get('state')
       const cancelled = await app.inject({
@@ -326,6 +327,14 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       })
       expect(cancelled.headers.location).toBe('/stats?signin=cancelled')
       expect(tokenRequests).toHaveLength(0)
+    })
+
+    it('a rate-limited callback says busy, not failed, and returns to the page it started from', async () => {
+      const app = await make({ RATE_LIMIT_SIGN_IN_PER_HOUR: '1' })
+      expect((await signIn(app, 'google-1')).location).toBe('/league?signin=linked')
+      const second = await signIn(app, 'google-2')
+      expect(second).toMatchObject({ location: '/league?signin=busy', token: undefined })
+      expect(await one('select count(*)::int as n from player')).toEqual({ n: 1 })
     })
 
     it('is off without credentials', async () => {

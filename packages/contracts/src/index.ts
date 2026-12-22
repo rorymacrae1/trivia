@@ -545,9 +545,9 @@ export type SignInStartResponse = z.infer<typeof SignInStartResponse>
 
 /**
  * How the callback reports back, as `?signin=` on the return page. `linked`: this guest, or a new player, is now
- * registered. `existing`: signed in to a player that already had this login. `cancelled`: the player said no.
+ * registered. `existing`: signed in to a player that already had this login. `cancelled`: the player said no. `busy`: too many sign-ins from this network just now (rate limit).
  */
-export const SignInResult = z.enum(['linked', 'existing', 'cancelled', 'failed'])
+export const SignInResult = z.enum(['linked', 'existing', 'cancelled', 'busy', 'failed'])
 export type SignInResult = z.infer<typeof SignInResult>
 
 export const LeagueTier = z.enum(['bronze', 'silver', 'gold', 'platinum', 'diamond'])

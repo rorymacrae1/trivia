@@ -23,6 +23,10 @@ const TIER: Record<LeagueTier, string> = {
 
 /** The server gives a place a few seconds after the Daily finishes. */
 const PLACING_RETRY_MS = 4_000
+/** The wait doubles up to this, so a long wait (the weekly settle) is not polled every few seconds. */
+const PLACING_RETRY_MAX_MS = 60_000
+/** After this many retries the page stops promising "a moment" and says when the place arrives. */
+const PLACING_SLOW_AFTER = 4
 
 const HOUR = 3_600_000
 
@@ -58,12 +62,20 @@ export function League() {
   const [shown, setShown] = useState<LeagueView | null>(null)
   if (data && data !== shown) setShown(data)
 
-  const placing = data?.status === 'waiting' && data.reason === 'placing'
+  // From the kept answer, so a reload in flight does not look like the end of the wait.
+  const placing = shown?.status === 'waiting' && shown.reason === 'placing'
+  const [retries, setRetries] = useState(0)
+  if (!placing && retries !== 0) setRetries(0)
   useEffect(() => {
-    if (!placing) return
-    const timer = window.setTimeout(reload, PLACING_RETRY_MS)
+    // Only once an answer is in: the next wait starts when this one lands, never while one is in flight.
+    if (!placing || !data) return
+    const wait = Math.min(PLACING_RETRY_MAX_MS, PLACING_RETRY_MS * 2 ** retries)
+    const timer = window.setTimeout(() => {
+      setRetries((n) => n + 1)
+      reload()
+    }, wait)
     return () => window.clearTimeout(timer)
-  }, [placing, data, reload])
+  }, [placing, data, reload, retries])
 
   let body: ReactNode = null
   if (error) {
@@ -76,7 +88,14 @@ export function League() {
       />
     )
   } else if (shown) {
-    body = <Content league={shown} now={clock.now()} onChange={reload} />
+    body = (
+      <Content
+        league={shown}
+        now={clock.now()}
+        onChange={reload}
+        slow={retries >= PLACING_SLOW_AFTER}
+      />
+    )
   }
 
   return (
@@ -92,10 +111,13 @@ function Content({
   league,
   now,
   onChange,
+  slow,
 }: {
   league: LeagueView
   now: number
   onChange: () => void
+  /** The place has been slow to arrive: say when it will, instead of "a moment". */
+  slow: boolean
 }) {
   switch (league.status) {
     case 'off':
@@ -141,7 +163,11 @@ function Content({
               </p>
             </>
           ) : league.reason === 'placing' ? (
-            <p role="status">Finding your league. This can take a moment.</p>
+            <p role="status">
+              {slow
+                ? "Your place arrives once last week's results are in, usually within the hour. You can leave this page."
+                : 'Finding your league. This can take a moment.'}
+            </p>
           ) : (
             <EmptyState
               level="h2"

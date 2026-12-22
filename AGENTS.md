@@ -2,6 +2,7 @@
 
 Top 10 Trivia: a browser trivia game where players rank factual answers by position in a verified top ten (see [PRD.md](PRD.md)). The SPA (React + TypeScript + Vite) runs on bundled questions and localStorage by default; built with `VITE_DATA_SOURCE=api` it plays against the Fastify + PostgreSQL backend (plan M5f).
 Status: M1–M4 (prototype) done. M5a–M5d committed; M5e (jobs, Daily progress, streaks, `/daily/today`, `/categories`, `/me/history`, `/me/stats`, `/me/import`) in the working tree, uncommitted; M5f steps 1–4 uncommitted (API client, screens through `src/data/views`, rounds through `src/hooks/rounds`, history import, API e2e, content kept out of the API bundle); the default data source is still `local`, because no verified content is published yet. See the status block in [docs/plan.md](docs/plan.md).
+Sign-in and weekly leagues ([ADR-0019](docs/adr/0019-sign-in-and-weekly-leagues.md), PR #3): Google sign-in (`/api/v1/auth/google/*`, modules `identity` and `leagues`, `/api/v1/league`), off unless `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (sign-in) and `LEAGUES_ENABLED` (leagues) are set; `RATE_LIMIT_SIGN_IN_PER_HOUR` limits callbacks (a limited one returns `?signin=busy`). The e2e API server fakes Google's token endpoint and exposes `POST /__test/jobs` to run due jobs.
 Read first: [docs/plan.md](docs/plan.md), [docs/adr/](docs/adr/), [PRD.md](PRD.md).
 
 ## Layout (npm workspaces, ADR-0008 §1)

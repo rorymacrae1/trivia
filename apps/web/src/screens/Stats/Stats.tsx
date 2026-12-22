@@ -6,6 +6,7 @@ import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { PercentileTrend } from '../../components/PercentileTrend'
 import { RoundHistoryList } from '../../components/RoundHistoryList'
+import { SignInNotice } from '../../components/SignInNotice'
 import type { HistoryRow, StatsView } from '../../data/views/types'
 import { DIFFICULTIES, durationFor } from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
@@ -93,6 +94,7 @@ export function Stats() {
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>Stats</h1>
+        <SignInNotice />
         <EmptyState
           className={styles.empty}
           level="h2"
@@ -135,6 +137,7 @@ export function Stats() {
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Stats</h1>
+      <SignInNotice />
 
       <dl className={styles.tiles}>
         {tiles.map((t, i) => (

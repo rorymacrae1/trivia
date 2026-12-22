@@ -86,7 +86,7 @@ export function signInRoutes({
           tags: ['identity'],
           summary:
             'Where Google returns the browser. Always redirects to the page sign-in started from, with ' +
-            '`?signin=linked|existing|cancelled|failed`.',
+            '`?signin=linked|existing|cancelled|busy|failed`.',
           querystring: z.object({
             code: z.string().max(2048).optional(),
             state: z.string().max(256).optional(),
@@ -105,13 +105,22 @@ export function signInRoutes({
         const back = (result: SignInResult) =>
           reply
             .header('cache-control', 'no-store')
-            .redirect(`/${attempt?.returnTo ?? 'league'}?signin=${result}`, 303)
+            .redirect(`/${attempt?.returnTo ?? ''}?signin=${result}`, 303)
         // The state must match this browser's own attempt, or someone could sign it in to their account.
         if (!google || !attempt || !state || !sameState(state, attempt.state)) return back('failed')
         if (error !== undefined || !code)
           return back(error === 'access_denied' ? 'cancelled' : 'failed')
         try {
           await limit(request)
+        } catch (err) {
+          // A rate limit is not a failed sign-in: say so, instead of a bare JSON 429 in the player's browser.
+          if (err instanceof ProblemError && err.status === 429) {
+            request.log.warn('sign-in rate limited')
+            return back('busy')
+          }
+          throw err
+        }
+        try {
           const subject = await google.finish(code, attempt)
           return back(await identity.signIn(request, reply, { provider: 'google', subject }))
         } catch (err) {

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -50,6 +50,38 @@ beforeAll(() => {
 afterEach(cleanup)
 
 describe('League', () => {
+  it('while placing, polls with a growing wait and then says when the place arrives', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const placing: LeagueView = {
+        status: 'waiting',
+        reason: 'placing',
+        tier: 'bronze',
+        week,
+        lastWeek: null,
+      }
+      open([placing])
+      const status = () => screen.getByRole('status').textContent ?? ''
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0)
+      })
+      expect(status()).toContain('This can take a moment')
+      // Waits of 4, 8, 16 and 32 seconds: 60 s in all.
+      for (const ms of [4_000, 8_000, 16_000, 32_000]) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(ms - 1)
+        })
+        expect(status()).toContain('This can take a moment')
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(1)
+        })
+      }
+      expect(status()).toContain('once last week')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('asks a guest to sign in', async () => {
     open([{ status: 'sign-in' }])
     expect(await screen.findByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()

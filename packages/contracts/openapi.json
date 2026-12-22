@@ -5319,7 +5319,7 @@
     },
     "/api/v1/auth/google/callback": {
       "get": {
-        "summary": "Where Google returns the browser. Always redirects to the page sign-in started from, with `?signin=linked|existing|cancelled|failed`.",
+        "summary": "Where Google returns the browser. Always redirects to the page sign-in started from, with `?signin=linked|existing|cancelled|busy|failed`.",
         "tags": [
           "identity"
         ],

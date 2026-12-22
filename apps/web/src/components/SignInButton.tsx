@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { SignInReturnTo } from '@t10/contracts'
 import { useApp } from '../hooks/useApp'
 import { Button } from './Button'
@@ -7,6 +7,14 @@ import { Button } from './Button'
 export function SignInButton({ returnTo }: { returnTo: SignInReturnTo }) {
   const { views } = useApp()
   const [state, setState] = useState<'idle' | 'leaving' | 'failed'>('idle')
+  // Back from Google: the browser may restore this page from its cache with the button still disabled.
+  useEffect(() => {
+    const restore = (e: PageTransitionEvent) => {
+      if (e.persisted) setState('idle')
+    }
+    window.addEventListener('pageshow', restore)
+    return () => window.removeEventListener('pageshow', restore)
+  }, [])
   const go = async () => {
     setState('leaving')
     try {
