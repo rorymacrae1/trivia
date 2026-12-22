@@ -1,19 +1,9 @@
 import { useEffect } from 'react'
 import { useRouteError } from 'react-router'
+import { isStaleChunkError, reportError } from '../../app/errorTracking'
 import { Button, LinkButton } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-
-/**
- * A script that failed to load. After a deploy the hashed chunks of the old version are gone, so a tab left open
- * across one asks for a file that no longer exists (the message differs by browser).
- */
-const STALE_CHUNK =
-  /dynamically imported module|importing a module script failed|error loading dynamically|failed to load module script|chunkloaderror/i
-
-export function isStaleChunkError(error: unknown): boolean {
-  return error instanceof Error && STALE_CHUNK.test(`${error.name} ${error.message}`)
-}
 
 /**
  * What a route shows when it throws while loading or rendering, in place of the router's developer error page.
@@ -27,6 +17,7 @@ export function RouteError() {
   useEffect(() => {
     // The router logs nothing once an errorElement handles it. Keep the cause for whoever reads the console.
     console.error(error)
+    reportError(error)
   }, [error])
 
   return (

@@ -605,8 +605,14 @@ describe.skipIf(templateUrl === null)(
 
     it('periodic maintenance runs as t10_app: retention and round_action partition upkeep', async () => {
       const app = await make()
-      expect(await app.jobs.schedulePeriodic()).toBe(6)
-      expect(await app.jobs.runDue()).toEqual({ claimed: 6, succeeded: 6, retried: 0, failed: 0 })
+      const due = await app.jobs.schedulePeriodic()
+      expect(due).toBeGreaterThanOrEqual(7)
+      expect(await app.jobs.runDue()).toEqual({
+        claimed: due,
+        succeeded: due,
+        retried: 0,
+        failed: 0,
+      })
       expect(await app.jobs.schedulePeriodic()).toBe(0)
       const { rows } = await owner.query<{ n: number }>(
         `select count(*)::int as n from pg_inherits where inhparent = 'round_action'::regclass

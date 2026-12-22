@@ -1,0 +1,47 @@
+.page {
+  display: grid;
+  gap: var(--s-6);
+  max-width: 44rem;
+  padding-top: var(--s-3);
+}
+
+.title {
+  font-size: var(--fs-2xl);
+}
+
+.updated {
+  margin-top: var(--s-2);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.section {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.h2 {
+  font-size: var(--fs-lg);
+}
+
+.section p,
+.section li {
+  color: var(--text-muted);
+}
+
+.section strong {
+  color: var(--text);
+}
+
+.list {
+  display: grid;
+  gap: var(--s-2);
+  padding-left: var(--s-5);
+  list-style: disc;
+}
+
+.section a {
+  color: var(--blue-300);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}

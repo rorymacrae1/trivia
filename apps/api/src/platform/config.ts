@@ -1,6 +1,7 @@
 import { createPrivateKey } from 'node:crypto'
 import { z } from 'zod'
 
+const SENTRY_EU_DSN = /^https:\/\/[^@/]+@[^/]+\.ingest\.de\.sentry\.io\/\d+$/
 /** A P-256 private key in PEM, which is what Apple's .p8 file holds. */
 function isP256Key(pem: string): boolean {
   try {
@@ -35,6 +36,20 @@ const ConfigSchema = z
     // ADR-0017 §10: finishers needed before the Daily score curve shows. Lowering it below 50 is staging-only,
     // because with a handful of players the counts would reveal each player's exact score.
     DISTRIBUTION_MIN_COHORT: z.coerce.number().int().min(1).max(50).default(50),
+    // ADR-0023: error tracking and alerts. Off when unset. Only Sentry's EU region is accepted (ADR-0009 §7).
+    SENTRY_DSN: z
+      .url()
+      .refine(
+        (v) => SENTRY_EU_DSN.test(v),
+        'must be a DSN of a Sentry organisation in the EU region',
+      )
+      .optional(),
+    // Set by Render: the deployed commit, so an error names the version it came from.
+    RENDER_GIT_COMMIT: z.string().optional(),
+    // Alert when 95 % of answers in a 10-minute window were not faster than this (ADR-0023 §3). 0 turns it off.
+    ALERT_SLOW_P95_MS: z.coerce.number().int().min(0).default(500),
+    // Alert when fewer complete Dailies than this are published after today. 0 turns it off.
+    ALERT_MIN_DAILY_DAYS: z.coerce.number().int().min(0).max(60).default(14),
     DATABASE_URL: z
       .string()
       .regex(/^postgres(ql)?:\/\//, 'must be a postgres:// or postgresql:// URL')

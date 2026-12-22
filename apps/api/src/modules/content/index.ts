@@ -9,3 +9,4 @@ export {
 } from './tables'
 export { createQuestionLoader, type LoadPinnedQuestions, type QuestionPin } from './questions'
 export { contentRoutes, listCategories } from './categories'
+export { dailyDaysAhead } from './horizon'

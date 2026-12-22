@@ -52,6 +52,9 @@ services:
       # Render generates a random 256-bit value once. Changing it signs every player out.
       - key: SESSION_TOKEN_PEPPER
         generateValue: true
+      # Entered in the dashboard: the DSN of the Sentry project (docs/alerts.md). Without it, errors are only logged.
+      - key: SENTRY_DSN
+        sync: false
       # Entered in the dashboard: the internal connection string of trivia_staging.
       - key: DATABASE_URL
         sync: false

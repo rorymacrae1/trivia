@@ -20,5 +20,5 @@ The package reports the address of each page. Some addresses belong to a player:
 
 - One small script request on first load (about 1 KB gzipped).
 - Page-level numbers only. Behaviour inside a round (difficulty chosen, abandonment) is not visible and would need its own ADR, with the same privacy rule.
-- The privacy notice should name Vercel Web Analytics before launch.
+- The privacy notice names Vercel Web Analytics (`/privacy`, ADR-0023).
 - A new route that puts an id in the path must be added to `analyticsUrl` and its test.

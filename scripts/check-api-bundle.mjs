@@ -34,6 +34,9 @@ try {
     }
   }
 
+  // The terms credit Wikipedia, which is also an answer. One name in one page, so nothing else gets past.
+  const allowed = (rel, text) => /^assets\/Terms-/.test(rel) && text === 'Wikipedia'
+
   const problems = []
   for (const file of files(out)) {
     const rel = file.slice(out.length + 1)
@@ -41,7 +44,8 @@ try {
     if (!/\.(js|html|json|map|txt)$/.test(file)) continue
     const text = readFileSync(file, 'utf8')
     for (const n of needles) {
-      if (text.includes(n)) problems.push(`${rel}: contains ${JSON.stringify(n)}`)
+      if (text.includes(n) && !allowed(rel, n))
+        problems.push(`${rel}: contains ${JSON.stringify(n)}`)
     }
   }
 
