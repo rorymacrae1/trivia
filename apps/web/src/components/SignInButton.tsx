@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { SignInMethod, SignInReturnTo } from '@t10/contracts'
+import { BOT_CHECK_FAILED, isBotCheckFailure } from '../hooks/botCheck'
 import { useApp } from '../hooks/useApp'
 import { Button } from './Button'
 import { ProviderMark } from './ProviderMark'
@@ -15,7 +16,7 @@ interface Props {
 /** Leaves for Google or Apple and comes back to `returnTo` with `?signin=` (ADR-0019 §2). */
 export function SignInButton({ method, returnTo, link = false }: Props) {
   const { views } = useApp()
-  const [state, setState] = useState<'idle' | 'leaving' | 'failed'>('idle')
+  const [state, setState] = useState<'idle' | 'leaving' | 'failed' | 'bot'>('idle')
   // Back from the provider: the browser may restore this page from its cache with the button still disabled.
   useEffect(() => {
     const restore = (e: PageTransitionEvent) => {
@@ -28,8 +29,8 @@ export function SignInButton({ method, returnTo, link = false }: Props) {
     setState('leaving')
     try {
       window.location.assign(await views.startSignIn(method, returnTo, link))
-    } catch {
-      setState('failed')
+    } catch (e) {
+      setState(isBotCheckFailure(e) ? 'bot' : 'failed')
     }
   }
   const label = METHOD_LABEL[method]
@@ -46,6 +47,7 @@ export function SignInButton({ method, returnTo, link = false }: Props) {
       {state === 'failed' ? (
         <p role="alert">Couldn't reach sign-in. Try again in a moment.</p>
       ) : null}
+      {state === 'bot' ? <p role="alert">{BOT_CHECK_FAILED}</p> : null}
     </>
   )
 }

@@ -558,7 +558,9 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
     })
 
     it('may create (never drop) round_action partitions: the ADR-0015 weekly job runs as t10_app', async () => {
-      await expect(asApp('select t10_create_round_action_partitions(now(), 1)')).resolves.toBeUndefined()
+      await expect(
+        asApp('select t10_create_round_action_partitions(now(), 1)'),
+      ).resolves.toBeUndefined()
     })
 
     it('an answered slot cannot change, even for the owner', async () => {

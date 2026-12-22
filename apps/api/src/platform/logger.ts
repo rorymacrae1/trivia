@@ -12,6 +12,9 @@ export const REDACT_PATHS = [
   'res.headers["set-cookie"]',
   'headers.cookie',
   'headers.authorization',
+  // The site's shared secret (ADR-0024).
+  'req.headers["x-origin-secret"]',
+  'headers["x-origin-secret"]',
   'headers["set-cookie"]',
   'req.body.text',
   'body.text',

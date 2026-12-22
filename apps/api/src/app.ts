@@ -17,6 +17,8 @@ import { healthRoutes } from './platform/health'
 import { testClockRoutes } from './platform/testClock'
 import { createDatabase, type Database } from './platform/db'
 import { registerCsrfGuard } from './platform/csrf'
+import { createTurnstileCheck, noBotCheck } from './platform/botCheck'
+import { registerOriginGuard } from './platform/originGuard'
 import { createKeyedLimit, createLimit, registerRateLimit } from './platform/rateLimit'
 import { startTicker } from './platform/ticker'
 import { createReporter, type Reporter } from './platform/reporter'
@@ -71,7 +73,7 @@ export interface BuildAppOptions {
   clock?: Clock
   logStream?: LogStream
   logger?: boolean
-  /** Calls to Google's and Apple's token endpoints and the email vendor; tests replace it. */
+  /** Calls to Google's and Apple's token endpoints, the email vendor and the bot check; tests replace it. */
   signInFetch?: typeof fetch
   /** Replaces Sentry in tests (ADR-0023). */
   reporter?: Reporter
@@ -132,12 +134,28 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         : doc.swaggerObject,
   })
 
+  if (config.ORIGIN_SECRET) registerOriginGuard(app, config.ORIGIN_SECRET)
+  else if (config.NODE_ENV === 'production')
+    app.log.warn('ORIGIN_SECRET is not set: anyone can call this API directly (ADR-0024)')
   await registerRateLimit(app, { defaultPerMinute: config.RATE_LIMIT_DEFAULT_PER_MINUTE })
   registerCsrfGuard(app, config.PUBLIC_ORIGIN)
+
+  const outbound = options.signInFetch ? { fetch: options.signInFetch } : {}
+  const { TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY } = config
+  const botCheck =
+    TURNSTILE_SITE_KEY && TURNSTILE_SECRET_KEY
+      ? createTurnstileCheck({
+          siteKey: TURNSTILE_SITE_KEY,
+          secretKey: TURNSTILE_SECRET_KEY,
+          reporter,
+          ...outbound,
+        })
+      : noBotCheck
 
   const identity = createIdentity({
     database,
     clock,
+    botCheck,
     pepper: sessionTokenPepper(config),
     guestCreateLimit: createLimit(
       app,
@@ -196,7 +214,14 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         if (typeof roundId !== 'string') throw new Error('league.place without a roundId')
         return placeAfterRound(db, roundId, now)
       },
-      'league.settle': (_j, { db, now }) => settleLeagues(db, now),
+      'league.settle': async (_j, { db, now }) => {
+        const settled = await settleLeagues(db, now)
+        if (settled.scoresHeld > 0)
+          reporter.alert('league-review', 'League scores are waiting for review', {
+            held: settled.scoresHeld,
+          })
+        return settled
+      },
       'jobs.purge_failed': purgeFailedJobs,
       'content.daily_horizon': async (_j, { db, now }) => {
         const daysAhead = await dailyDaysAhead(db, now)
@@ -282,7 +307,6 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PUBLIC_ORIGIN } = config
   const { APPLE_SERVICES_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY } = config
   const { BREVO_API_KEY, EMAIL_FROM } = config
-  const outbound = options.signInFetch ? { fetch: options.signInFetch } : {}
   const google =
     GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET && PUBLIC_ORIGIN
       ? createGoogleSignIn({
@@ -356,6 +380,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   await app.register(
     signInRoutes({
       identity,
+      botCheck,
       providers: { google, apple },
       leagues: config.LEAGUES_ENABLED,
       limit: perIp('sign-in'),

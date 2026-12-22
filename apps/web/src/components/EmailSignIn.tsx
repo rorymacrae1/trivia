@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { EmailCodeRequest, type SignInReturnTo } from '@t10/contracts'
 import type { EmailCodeProblem } from '../data/views/types'
+import { BOT_CHECK_FAILED } from '../hooks/botCheck'
 import { useApp } from '../hooks/useApp'
 import { Button } from './Button'
 import { cx } from './cx'
@@ -12,6 +13,7 @@ const MESSAGE: Record<EmailCodeProblem | 'address' | 'digits' | 'failed', string
   wrong: "That code isn't right. Check it and try again.",
   expired: 'That code no longer works. Send a new one.',
   busy: 'Too many tries just now. Wait a while, then try again.',
+  bot: BOT_CHECK_FAILED,
   failed: "That didn't work just now. Try again in a moment.",
 }
 

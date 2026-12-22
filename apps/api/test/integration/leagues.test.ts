@@ -6,6 +6,8 @@ import { LeagueView, MeResponse, PlayerExport, RoundView } from '@t10/contracts'
 import { buildApp } from '../../src/app'
 import { loadConfig } from '../../src/platform/config'
 import { createDatabase, type Database } from '../../src/platform/db'
+import { silentReporter } from '../../src/platform/reporter'
+import { decideReview, heldWeeks } from '../../src/modules/leagues'
 import { SESSION_COOKIE } from '../../src/modules/identity'
 import { SIGN_IN_COOKIE } from '../../src/modules/identity/signInRoutes'
 import { seedRoundContent, template } from './fixtures'
@@ -35,6 +37,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
   let claims: Record<string, unknown> = {}
   let tokenRequests: URLSearchParams[] = []
   let expectedNonce = ''
+  let alerts: [string, Record<string, number> | undefined][] = []
   const apps: FastifyInstance[] = []
 
   const withDb = (db: string) => {
@@ -73,6 +76,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
     now = T0
     claims = {}
     tokenRequests = []
+    alerts = []
   })
 
   afterAll(async () => {
@@ -120,6 +124,10 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       clock: { now: () => now },
       logger: false,
       signInFetch: google,
+      reporter: {
+        ...silentReporter,
+        alert: (key, _message, data) => void alerts.push([key, data]),
+      },
     })
     // Signs in without the round trip, so that two can race.
     app.get('/api/v1/__signin', async (request, reply) => ({
@@ -472,6 +480,125 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         'select count(*)::int as n from league_member group by group_id order by n desc',
       )
       expect(sizes.rows.map((r) => r.n)).toEqual([30, 10])
+    })
+
+    describe('weeks held for review (ADR-0024 §3)', () => {
+      /** Six right answers, `gap` ms apart. The clock moves on. */
+      async function playRound(app: FastifyInstance, token: string, points: number[], gap: number) {
+        const started = await post(
+          app,
+          '/api/v1/rounds',
+          { mode: 'daily', difficulty: 'easy' },
+          token,
+        )
+        const { roundId } = RoundView.parse(started.json())
+        const act = (body: unknown) => post(app, `/api/v1/rounds/${roundId}/actions`, body, token)
+        for (const [position, p] of points.entries()) {
+          now += gap
+          expect((await act({ type: 'SUBMIT', position, text: rank(p) })).statusCode).toBe(200)
+          // Ends the pause on the answer, during which the round's clock stands still.
+          if (position < points.length - 1)
+            expect((await act({ type: 'CONTINUE', position: position + 1 })).statusCode).toBe(200)
+        }
+        await act({ type: 'FINISH' })
+      }
+
+      /** `bot` answers at once and wins; `next` comes second and `last` third. */
+      async function heldWeek() {
+        const app = await make()
+        const bot = await leaguePlayer(app, 'bot')
+        const next = await leaguePlayer(app, 'next')
+        const last = await leaguePlayer(app, 'last')
+        await playRound(app, bot.token, [9, 9, 9, 9, 9, 9], 200)
+        await playRound(app, next.token, [5, 5, 5, 5, 5, 5], 8_000)
+        await playDaily(app, last.token, 1)
+        await runJobs(app)
+        // Nothing on the board gives it away during the week.
+        expect(table(await league(app, bot.token))[0]).toMatchObject({
+          you: true,
+          outcome: 'promoted',
+        })
+        now = Date.parse(`${NEXT_MONDAY}T01:00:00Z`)
+        await runJobs(app)
+        return { app, bot, next }
+      }
+      const tierOf = async (p: { playerId: string }) =>
+        (
+          await one<{ tier: string }>('select tier from league_player where player_id = $1', [
+            p.playerId,
+          ])
+        )?.tier
+      /** As the script does: on the app's own login. */
+      async function decide(playerId: string, decision: 'cleared' | 'upheld') {
+        const { db, pool } = createDatabase({ url: appUrl, poolMax: 1 })
+        try {
+          const held = await heldWeeks(db)
+          const code = (
+            await one<{ player_code: string }>(
+              'select player_code from player_profile where player_id = $1',
+              [playerId],
+            )
+          )?.player_code
+          const decided = await decideReview(db, code ?? '', MONDAY, decision, now)
+          return {
+            held,
+            code,
+            decided,
+            again: await decideReview(db, code ?? '', MONDAY, decision, now),
+          }
+        } finally {
+          await pool.end()
+        }
+      }
+
+      it('holds a week of instant answers, tells us once, and moves the next player up', async () => {
+        const { app, bot, next } = await heldWeek()
+        // The few Dailies seeded here raise an alert of their own.
+        const held = () => alerts.filter(([key]) => key === 'league-review')
+        expect(held()).toEqual([['league-review', { held: 1 }]])
+        expect(await tierOf(bot)).toBe('bronze')
+        expect(await tierOf(next)).toBe('silver')
+        expect((await league(app, bot.token)).status).toBe('waiting')
+        expect(await league(app, bot.token)).toMatchObject({
+          lastWeek: { rank: 1, points: 54, outcome: 'stayed', review: 'held' },
+        })
+        expect(await league(app, next.token)).toMatchObject({
+          lastWeek: { rank: 2, outcome: 'promoted' },
+        })
+        now += 3_600_000
+        await runJobs(app)
+        expect(held()).toHaveLength(1)
+      })
+
+      it('clearing gives the move up the place had earned, once', async () => {
+        const { app, bot } = await heldWeek()
+        const { held, code, decided, again } = await decide(bot.playerId, 'cleared')
+        expect(held).toEqual([
+          {
+            week: MONDAY,
+            tier: 'bronze',
+            username: expect.any(String),
+            playerCode: code,
+            rank: 1,
+            points: 54,
+            reasons: ['fast_answers'],
+          },
+        ])
+        expect([decided, again]).toEqual([true, false])
+        expect(await tierOf(bot)).toBe('silver')
+        const view = await league(app, bot.token)
+        expect(view).toMatchObject({ lastWeek: { outcome: 'promoted' } })
+        expect('lastWeek' in view && view.lastWeek).not.toHaveProperty('review')
+      })
+
+      it('upholding leaves the player where they were and says so', async () => {
+        const { app, bot } = await heldWeek()
+        expect((await decide(bot.playerId, 'upheld')).decided).toBe(true)
+        expect(await tierOf(bot)).toBe('bronze')
+        expect(await league(app, bot.token)).toMatchObject({
+          lastWeek: { outcome: 'stayed', review: 'upheld' },
+        })
+      })
     })
 
     it('settles once after Sunday, moves people, and places Monday players in their new league', async () => {

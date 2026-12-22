@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import { Problem } from '@t10/contracts'
+import { BOT_CHECK_HEADER, Problem } from '@t10/contracts'
 import { ServerClock } from './serverClock'
 
 /** A response with an RFC 9457 problem body (4xx/5xx). `problem.round` carries the round to adopt on a 409. */
@@ -73,12 +73,20 @@ export interface ApiClientOptions {
   timeoutMs?: number
   sleep?: (ms: number) => Promise<void>
   random?: () => number
+  /**
+   * Runs the bot check (ADR-0024 §2) and answers with its token. Used when the server refuses a request with
+   * `bot_check_required`; the request is then sent again with the token. Rejects when the check can't be passed.
+   */
+  botCheck?: (siteKey: string) => Promise<string>
 }
 
 /** Statuses worth retrying: the server or a proxy was briefly unavailable. */
 const TRANSIENT = new Set([502, 503, 504])
 /** Longest Retry-After the client waits for on its own; longer waits surface as an error. */
 const MAX_RETRY_AFTER_MS = 10_000
+
+/** A token can be refused once for being stale; a second refusal is final. */
+const MAX_BOT_CHECKS = 2
 
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -110,6 +118,7 @@ export class ApiClient {
   private readonly timeoutMs: number
   private readonly sleep: (ms: number) => Promise<void>
   private readonly random: () => number
+  private readonly botCheck: ApiClientOptions['botCheck']
 
   constructor(options: ApiClientOptions = {}) {
     this.baseUrl = options.baseUrl ?? '/api/v1'
@@ -120,6 +129,7 @@ export class ApiClient {
     this.timeoutMs = options.timeoutMs ?? 10_000
     this.sleep = options.sleep ?? delay
     this.random = options.random ?? Math.random
+    this.botCheck = options.botCheck
   }
 
   get<S extends z.ZodType>(path: string, schema: S): Promise<z.infer<S>>
@@ -208,6 +218,7 @@ export class ApiClient {
 
     const attempts = Math.min(options.attempts ?? this.attempts, this.attempts)
     const timeoutMs = options.timeoutMs ?? this.timeoutMs
+    let botChecks = 0
     for (let attempt = 1; ; attempt++) {
       const last = !retryable || attempt >= attempts
       const sentAt = this.clock.localNow()
@@ -247,12 +258,25 @@ export class ApiClient {
 
       if (!res.ok) {
         const parsed = Problem.safeParse(json)
-        throw new ApiError(
-          res.status,
-          parsed.success
-            ? parsed.data
-            : { type: 'http_error', title: res.statusText || 'Request failed', status: res.status },
-        )
+        const problem: Problem = parsed.success
+          ? parsed.data
+          : { type: 'http_error', title: res.statusText || 'Request failed', status: res.status }
+        if (
+          problem.type === 'bot_check_required' &&
+          problem.siteKey !== undefined &&
+          this.botCheck &&
+          botChecks < MAX_BOT_CHECKS
+        ) {
+          botChecks++
+          const token = await this.botCheck(problem.siteKey).catch(() => null)
+          if (token !== null) {
+            headers[BOT_CHECK_HEADER] = token
+            // The refused try did nothing on the server, so it doesn't count as an attempt.
+            attempt--
+            continue
+          }
+        }
+        throw new ApiError(res.status, problem)
       }
       if (schema === null) return null
       const parsed = schema.safeParse(json)

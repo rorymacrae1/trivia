@@ -255,3 +255,40 @@ describe('ServerClock', () => {
     expect(clock.offset).toBe(0)
   })
 })
+
+describe('bot check (ADR-0024 §2)', () => {
+  const refused: Reply = {
+    status: 403,
+    body: { type: 'bot_check_required', title: 'Bot check', status: 403, siteKey: 'site-key' },
+  }
+  const ok: Reply = { status: 200, body: { ok: true } }
+  const checked = (replies: Reply[], botCheck?: (siteKey: string) => Promise<string>) => {
+    const f = fakeFetch(replies)
+    const c = new ApiClient({ fetch: f.impl, ...(botCheck && { botCheck }) })
+    return { calls: f.calls, sent: c.send('POST', '/rounds', {}, Thing, { idempotencyKey: 'k' }) }
+  }
+
+  it('runs the check with the key it was given and sends the same request again with the token', async () => {
+    const botCheck = vi.fn(async () => 'token-1')
+    const { sent, calls } = checked([refused, ok], botCheck)
+    await expect(sent).resolves.toEqual({ ok: true })
+    expect(botCheck).toHaveBeenCalledExactlyOnceWith('site-key')
+    expect(headerOf(calls[0]?.init ?? {}, 'idempotency-key')).toBe('k')
+    expect(headerOf(calls[1]?.init ?? {}, 'idempotency-key')).toBe('k')
+    expect(headerOf(calls[1]?.init ?? {}, 'x-bot-check')).toBe('token-1')
+  })
+
+  it('gets one fresh token when the first is refused, then gives up', async () => {
+    let n = 0
+    const { sent, calls } = checked([refused, refused, refused], async () => `token-${++n}`)
+    await expect(sent).rejects.toMatchObject({ type: 'bot_check_required' })
+    expect(calls).toHaveLength(3)
+    expect(headerOf(calls[2]?.init ?? {}, 'x-bot-check')).toBe('token-2')
+  })
+
+  it('a check that is blocked, or not available, is the refusal itself', async () => {
+    const blocked = checked([refused], async () => Promise.reject(new Error('blocked')))
+    await expect(blocked.sent).rejects.toMatchObject({ type: 'bot_check_required' })
+    await expect(checked([refused]).sent).rejects.toMatchObject({ type: 'bot_check_required' })
+  })
+})

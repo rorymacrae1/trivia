@@ -1,6 +1,6 @@
 import { and, asc, eq, isNull, lt, sql } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import type { LeagueView } from '@t10/contracts'
+import type { LastLeagueWeek, LeagueView } from '@t10/contracts'
 import {
   LEAGUE_SIZE,
   addDays,
@@ -20,6 +20,7 @@ import { ProblemError } from '../../platform/problem'
 import { playerProfile, type Identity } from '../identity'
 import { dailyProgress } from '../progress'
 import { round } from '../rounds'
+import { reasonsToHold } from './review'
 import { leagueGroup, leagueMember, leaguePlayer, leagueWeek } from './tables'
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
@@ -35,10 +36,13 @@ const settlesAt = (week: string) => leagueWeekEndsAt(week) + SETTLE_AFTER_MS
 // Column CHECKs hold these to the domain's values.
 const tierOf = (value: string) => value as LeagueTier
 const outcomeOf = (value: string) => value as LeagueOutcome
+/** What the player is told. A cleared week reads like any other. */
+const reviewOf = (status: string | null): Partial<Pick<LastLeagueWeek, 'review'>> =>
+  status === 'held' || status === 'upheld' ? { review: status } : {}
 
-/** The league's members in order, scored from their Dailies of the week since they joined. */
-async function standingsOf(db: Reader, groupId: string, week: string, tier: LeagueTier) {
-  const rows = await db
+/** The league's members, scored from their Dailies of the week since they joined. */
+async function entriesOf(db: Reader, groupId: string, week: string) {
+  return db
     .select({
       id: leagueMember.playerId,
       username: playerProfile.username,
@@ -62,7 +66,6 @@ async function standingsOf(db: Reader, groupId: string, week: string, tier: Leag
     )
     .where(eq(leagueMember.groupId, groupId))
     .groupBy(leagueMember.playerId, playerProfile.username, playerProfile.avatarId)
-  return rankLeague(rows, tier)
 }
 
 /**
@@ -152,7 +155,12 @@ export async function placeAfterRound(db: Db, roundId: string, now: number) {
   return { placement: await place(db, r.playerId, leagueWeekOf(r.dailyDate), now) }
 }
 
-async function settleGroup(tx: Tx, week: string, now: Date): Promise<number | null> {
+/** Settles one league, or returns null when none is left. Weeks that need a person's look are held (ADR-0024 §3). */
+async function settleGroup(
+  tx: Tx,
+  week: string,
+  now: Date,
+): Promise<{ players: number; held: number } | null> {
   const [group] = await tx
     .select({ id: leagueGroup.id, tier: leagueGroup.tier })
     .from(leagueGroup)
@@ -162,11 +170,18 @@ async function settleGroup(tx: Tx, week: string, now: Date): Promise<number | nu
     .for('update', { skipLocked: true })
   if (!group) return null
   const tier = tierOf(group.tier)
-  const ranked = await standingsOf(tx, group.id, week, tier)
+  const entries = await entriesOf(tx, group.id, week)
+  const held = await reasonsToHold(tx, group.id, week)
+  const ranked = rankLeague(entries, tier, new Set(held.keys()))
   for (const m of ranked) {
     await tx
       .update(leagueMember)
-      .set({ finalPoints: m.points, finalRank: m.rank, outcome: m.outcome })
+      .set({
+        finalPoints: m.points,
+        finalRank: m.rank,
+        outcome: m.outcome,
+        ...(held.has(m.id) && { reviewStatus: 'held', reviewReasons: held.get(m.id) }),
+      })
       .where(and(eq(leagueMember.playerId, m.id), eq(leagueMember.weekStart, week)))
     if (m.outcome !== 'stayed') {
       await tx
@@ -176,7 +191,7 @@ async function settleGroup(tx: Tx, week: string, now: Date): Promise<number | nu
     }
   }
   await tx.update(leagueGroup).set({ settledAt: now }).where(eq(leagueGroup.id, group.id))
-  return ranked.length
+  return { players: ranked.length, held: held.size }
 }
 
 /**
@@ -188,6 +203,7 @@ export async function settleLeagues(db: Db, now: number) {
   const at = new Date(now)
   let leagues = 0
   let players = 0
+  let held = 0
   const open = await db
     .select({ week: leagueWeek.weekStart })
     .from(leagueWeek)
@@ -199,7 +215,8 @@ export async function settleLeagues(db: Db, now: number) {
       const settled = await db.transaction((tx) => settleGroup(tx, week, at))
       if (settled === null) break
       leagues++
-      players += settled
+      players += settled.players
+      held += settled.held
     }
     // Not while another instance still holds one of its leagues.
     const done = await db
@@ -230,7 +247,12 @@ export async function settleLeagues(db: Db, now: number) {
   for (const { playerId } of waiting) {
     if ((await place(db, playerId, thisWeek, now)) === 'placed') placed++
   }
-  return { leaguesSettled: leagues, playersSettled: players, playersPlaced: placed }
+  return {
+    leaguesSettled: leagues,
+    playersSettled: players,
+    playersPlaced: placed,
+    scoresHeld: held,
+  }
 }
 
 export interface LeaguesDeps {
@@ -268,6 +290,7 @@ export function createLeagues({ database, clock, identity, enabled }: LeaguesDep
         rank: leagueMember.finalRank,
         points: leagueMember.finalPoints,
         outcome: leagueMember.outcome,
+        review: leagueMember.reviewStatus,
       })
       .from(leagueMember)
       .innerJoin(leagueGroup, eq(leagueGroup.id, leagueMember.groupId))
@@ -280,6 +303,7 @@ export function createLeagues({ database, clock, identity, enabled }: LeaguesDep
       rank: row.rank,
       points: row.points,
       outcome: outcomeOf(row.outcome),
+      ...reviewOf(row.review),
     }
   }
 
@@ -323,7 +347,7 @@ export function createLeagues({ database, clock, identity, enabled }: LeaguesDep
       }
     }
     const tier = tierOf(mine.groupTier)
-    const ranked = await standingsOf(db(), mine.groupId, weekStart, tier)
+    const ranked = rankLeague(await entriesOf(db(), mine.groupId, weekStart), tier)
     return {
       status: 'active',
       tier,

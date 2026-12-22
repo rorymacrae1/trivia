@@ -56,12 +56,18 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
               </li>
               <li>
                 <strong>Leagues, if you join one.</strong> Other players in your league see your
-                player name and points, so don't use your real name if you'd rather not share it.
+                player name and points, so don't use your real name if you'd rather not share it. We
+                look for scores that seem automated. A person checks them before anything happens.
               </li>
               <li>
                 <strong>Your IP address.</strong> We use it to block abuse, such as someone flooding
                 the game with requests. It also appears in our server logs. We don't store it with
                 your account.
+              </li>
+              <li>
+                <strong>A check that you're not a bot.</strong> When you first play, or sign in,
+                Cloudflare may look at your IP address and details of your browser and device to
+                tell people from bots. We only learn whether you passed.
               </li>
             </>
           ) : null}
@@ -112,6 +118,12 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
             <li>
               <strong>Google, Apple or Brevo</strong>, only if you use them to sign in. Brevo sends
               the email codes.
+            </li>
+          ) : null}
+          {server ? (
+            <li>
+              <strong>Cloudflare</strong> checks that players aren't bots, when they first play or
+              sign in.
             </li>
           ) : null}
         </List>

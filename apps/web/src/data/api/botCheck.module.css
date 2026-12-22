@@ -1,0 +1,13 @@
+/* Empty, so invisible, unless Cloudflare asks the player to tick a box. */
+.host {
+  position: fixed;
+  inset: auto 0 var(--s-6);
+  z-index: 40;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.host > * {
+  pointer-events: auto;
+}

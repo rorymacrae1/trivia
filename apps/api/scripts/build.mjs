@@ -18,6 +18,7 @@ await build({
     migrate: 'scripts/migrate.ts',
     'content-import': 'scripts/content-import.ts',
     retention: 'scripts/retention.ts',
+    'league-review': 'scripts/league-review.ts',
   },
   outdir: 'dist/bin',
   outExtension: { '.js': '.mjs' },

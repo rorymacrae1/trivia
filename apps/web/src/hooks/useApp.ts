@@ -1,5 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Clock } from '@t10/domain'
+import { runBotCheck } from '../data/api/botCheck'
+import { ApiClient } from '../data/api/client'
 import { createApi } from '../data/api/endpoints'
 import { LocalProgressRepository } from '../data/repositories/local'
 import { LocalQuestionRepository } from '../data/repositories/localQuestions'
@@ -27,7 +29,7 @@ export interface AppServices {
 }
 
 function apiServices(): AppServices {
-  const api = createApi()
+  const api = createApi(new ApiClient({ botCheck: runBotCheck }))
   const progress = new LocalProgressRepository()
   return {
     progress,

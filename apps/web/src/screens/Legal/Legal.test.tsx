@@ -20,6 +20,8 @@ describe('Privacy (ADR-0023 §5)', () => {
       'Render',
       'Sentry',
       'Brevo',
+      'Cloudflare',
+      'A person checks them',
       '400 days',
       'You can object',
       'within one month',
@@ -38,7 +40,7 @@ describe('Privacy (ADR-0023 §5)', () => {
     const text = screen.getByRole('article').textContent ?? ''
     expect(text).toContain('stay in this browser')
     expect(text).toContain('Vercel')
-    expect(text).not.toMatch(/guest account|Render|Brevo|IP address|server logs/i)
+    expect(text).not.toMatch(/guest account|Render|Brevo|Cloudflare|IP address|server logs/i)
   })
 })
 
