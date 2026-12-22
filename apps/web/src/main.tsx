@@ -6,11 +6,11 @@ import './styles/tokens.css'
 import './styles/global.css'
 
 // A deploy replaces the hashed chunks, so a tab opened before it can fail to load one. Reload once to pick up
-// the new index.html; the sessionStorage flag stops a reload loop if the chunk is really missing.
-window.addEventListener('vite:preloadError', (event) => {
+// the new index.html; the sessionStorage flag stops a reload loop if the chunk is really missing, and then the
+// route's error page (RouteError) shows. The event is not cancelled, so the route sees the real load error.
+window.addEventListener('vite:preloadError', () => {
   if (sessionStorage.getItem('t10:chunk-reload')) return
   sessionStorage.setItem('t10:chunk-reload', '1')
-  event.preventDefault()
   window.location.reload()
 })
 window.addEventListener('load', () =>

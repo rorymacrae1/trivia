@@ -5,6 +5,7 @@ import { Home } from '../screens/Home/Home'
 import { Daily } from '../screens/Daily/Daily'
 import { RoundIntro } from '../screens/RoundIntro/RoundIntro'
 import { NotFound } from '../screens/NotFound/NotFound'
+import { RouteError } from '../screens/RouteError/RouteError'
 import { FeedbackPreview } from '../screens/AnswerFeedback/FeedbackPreview'
 
 const Gameplay = async () => ({
@@ -38,33 +39,49 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
   ? [{ path: 'dev/feedback', element: <FeedbackPreview /> }]
   : []
 
-export const router = createBrowserRouter([
+/**
+ * Routes are wrapped in a pathless layout whose `errorElement` catches a failed lazy chunk or a render error, so
+ * the shell (navigation, or the focus layout) stays around the message instead of the router's default page.
+ */
+export const appRoutes: RouteObject[] = [
   {
     element: <Root />,
     children: [
       {
         element: <AppShell />,
         children: [
-          { index: true, element: <Home /> },
-          { path: 'daily', element: <Daily /> },
-          { path: 'unlimited', lazy: UnlimitedSetup },
-          { path: 'play/:roundId/results', lazy: RoundResults },
-          { path: 'play/:roundId/results/:startedAt', lazy: RoundResults },
-          { path: 'daily/:date/summary', lazy: DailySummary },
-          { path: 'stats', lazy: Stats },
-          { path: 'league', lazy: League },
-          { path: 'how-to-play', lazy: HowToPlay },
-          ...devRoutes,
-          { path: '*', element: <NotFound /> },
+          {
+            errorElement: <RouteError />,
+            children: [
+              { index: true, element: <Home /> },
+              { path: 'daily', element: <Daily /> },
+              { path: 'unlimited', lazy: UnlimitedSetup },
+              { path: 'play/:roundId/results', lazy: RoundResults },
+              { path: 'play/:roundId/results/:startedAt', lazy: RoundResults },
+              { path: 'daily/:date/summary', lazy: DailySummary },
+              { path: 'stats', lazy: Stats },
+              { path: 'league', lazy: League },
+              { path: 'how-to-play', lazy: HowToPlay },
+              ...devRoutes,
+              { path: '*', element: <NotFound /> },
+            ],
+          },
         ],
       },
       {
         element: <FocusShell />,
         children: [
-          { path: 'play/:roundId/intro', element: <RoundIntro /> },
-          { path: 'play/:roundId', lazy: Gameplay },
+          {
+            errorElement: <RouteError />,
+            children: [
+              { path: 'play/:roundId/intro', element: <RoundIntro /> },
+              { path: 'play/:roundId', lazy: Gameplay },
+            ],
+          },
         ],
       },
     ],
   },
-])
+]
+
+export const router = createBrowserRouter(appRoutes)
