@@ -81,3 +81,32 @@ export function binBuckets(buckets: readonly number[], maxBars: number): number[
   }
   return bars
 }
+
+/**
+ * A smooth estimate of the shape behind the bars: each bar's count spread over its neighbours with a Gaussian of
+ * `bandwidth` bars. The total is kept (counts near the ends are not lost off the edge), so the curve and the bars
+ * enclose the same number of players. Drawing only; no percentile is read from it.
+ */
+export function smoothBuckets(bars: readonly number[], bandwidth: number): number[] {
+  const sigma = Math.max(0.01, bandwidth)
+  const n = bars.length
+  const out = Array.from({ length: n }, () => 0)
+  for (let i = 0; i < n; i += 1) {
+    const count = bars[i] ?? 0
+    if (count === 0) continue
+    // Weights over the bars this one reaches, renormalised so a bar near an edge keeps all its players.
+    const reach = Math.ceil(sigma * 3)
+    const lo = Math.max(0, i - reach)
+    const hi = Math.min(n - 1, i + reach)
+    let total = 0
+    const weights: number[] = []
+    for (let j = lo; j <= hi; j += 1) {
+      const w = Math.exp(-((j - i) ** 2) / (2 * sigma ** 2))
+      weights.push(w)
+      total += w
+    }
+    for (let j = lo; j <= hi; j += 1)
+      out[j] = (out[j] ?? 0) + (count * (weights[j - lo] ?? 0)) / total
+  }
+  return out
+}

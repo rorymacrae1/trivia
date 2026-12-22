@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  smoothBuckets,
   EXACT_COHORT,
   MIN_COHORT,
   binBuckets,
@@ -118,5 +119,34 @@ describe('visibleBuckets and binBuckets', () => {
       expect(cohortSize(bars)).toBe(cohortSize(buckets))
     }
     expect(binBuckets([], 30)).toEqual([])
+  })
+})
+
+describe('smoothBuckets', () => {
+  const sum = (a: readonly number[]) => a.reduce((x, y) => x + y, 0)
+
+  it('keeps the total, including players on the first and last bar', () => {
+    for (const bars of [[0, 0, 10, 0, 0], [8, 0, 0, 0, 0, 0, 0, 4], [5], []]) {
+      expect(sum(smoothBuckets(bars, 1.5))).toBeCloseTo(sum(bars), 9)
+    }
+  })
+
+  it('turns a spike into a symmetric hump centred on it', () => {
+    const out = smoothBuckets([0, 0, 0, 0, 12, 0, 0, 0, 0], 1.5)
+    expect(out[4]).toBe(Math.max(...out))
+    expect(out[3]).toBeCloseTo(out[5] ?? 0, 9)
+    expect(out[2]).toBeCloseTo(out[6] ?? 0, 9)
+    expect(out[4]).toBeLessThan(12)
+    expect(out[3] ?? 0).toBeGreaterThan(out[2] ?? 0)
+  })
+
+  it('is flat for empty counts and for an even spread away from the edges', () => {
+    expect(smoothBuckets([0, 0, 0], 2)).toEqual([0, 0, 0])
+    // Far enough from both ends that no bar's reach was cut short by an edge.
+    const flat = smoothBuckets(
+      Array.from({ length: 41 }, () => 5),
+      1.5,
+    )
+    for (const v of flat.slice(12, 29)) expect(v).toBeCloseTo(5, 6)
   })
 })
