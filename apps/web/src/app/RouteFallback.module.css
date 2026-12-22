@@ -1,0 +1,10 @@
+.fallback {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+}
+
+.text {
+  color: var(--text-muted);
+  font: 700 var(--fs-lg) / 1.4 var(--font-display);
+}

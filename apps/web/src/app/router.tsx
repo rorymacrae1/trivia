@@ -6,6 +6,7 @@ import { Daily } from '../screens/Daily/Daily'
 import { RoundIntro } from '../screens/RoundIntro/RoundIntro'
 import { NotFound } from '../screens/NotFound/NotFound'
 import { RouteError } from '../screens/RouteError/RouteError'
+import { RouteFallback } from './RouteFallback'
 import { FeedbackPreview } from '../screens/AnswerFeedback/FeedbackPreview'
 
 /**
@@ -56,6 +57,7 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
 export const appRoutes: RouteObject[] = [
   {
     element: <Root />,
+    HydrateFallback: RouteFallback,
     children: [
       {
         element: <AppShell />,
