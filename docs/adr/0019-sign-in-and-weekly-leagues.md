@@ -6,6 +6,8 @@ Status: Proposed · Date: 2026-12-21 · Implements: [PRD](../../PRD.md) §4.2, �
 
 > **Amendment 2026-12-22 ([ADR-0022](0022-more-ways-to-sign-in.md)).** Apple and a code by email join Google, and a player can have more than one login. Leagues need any one of them, not Google.
 
+> **Amendment 2026-12-22 (§8).** A league can also be read by difficulty: Overall, Easy, Medium and Hard, the same players ranked by that difficulty's Daily points. Only Overall moves anyone.
+
 ## Context
 
 Every player is a guest tied to one browser. A league board in the style of Duolingo needs a lasting identity, names other players may see, and a score worth comparing. ADR-0009 already chose the providers (email magic link, Apple, Google) and the shape of the link; it left open which comes first and how a replayed Daily is kept off a board.
@@ -79,6 +81,16 @@ A design review found sign-in only at the bottom of Stats and on League, where a
 - **Nav.** An API build reserves League's place in the bar, hidden, until `/features` answers, so the bar doesn't shift when leagues are on.
 
 No schema change and no new dependency.
+
+### 8. Difficulty boards (amendment 2026-12-22)
+
+Easy, Medium and Hard are different games (ADR-0020), so their points aren't equally comparable, and a summed total hides a player who is strong at one. The league screen therefore offers four views of the **same league**.
+
+- **Overall** is today's table: every difficulty's points together. It alone decides who goes up or down (§5), so there is still one outcome a week.
+- **Easy, Medium, Hard** rank the same players by that difficulty's Daily points only, with the same order: points, then the best single day of that difficulty, then whoever finished first, then id. They carry no arrows and move nobody. The last-finished time is the last update of a day on which that difficulty was played.
+- A player who hasn't played a difficulty this week is on its board with 0 points and 0 days, and is told to play it.
+- The API adds `boards: { easy, medium, hard }` to the active league view (additive; optional in the contract so a newer client works against an older server). Each is the same standing without `outcome`. They come from the per-difficulty scores already in `daily_progress`: no schema change.
+- **Not separate leagues per difficulty.** Four groups of 30 would need four times the players, and a player would have four promotion outcomes in a week.
 
 ## Consequences
 

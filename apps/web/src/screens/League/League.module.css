@@ -51,6 +51,12 @@
   border-radius: var(--r-md);
 }
 
+.boards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

@@ -1,10 +1,12 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import type { LastLeagueWeek, LeagueTier, LeagueView } from '@t10/contracts'
 import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { ChoiceChip } from '../../components/ChoiceChip'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
-import { LeagueTable } from '../../components/LeagueTable'
+import { LeagueTable, type TableRow } from '../../components/LeagueTable'
 import { SignInOptions } from '../../components/SignInOptions'
 import { UsernameField, checkUsername, usernameMessage } from '../../components/UsernameField'
 import { useAccount } from '../../hooks/useAccount'
@@ -152,13 +154,7 @@ function Content({
           </header>
           {league.lastWeek ? <p className={styles.last}>{lastWeekText(league.lastWeek)}</p> : null}
           {league.status === 'active' ? (
-            <>
-              <LeagueTable standings={league.standings} />
-              <p className={styles.muted}>
-                ▲ moves up and ▼ moves down when the week ends. Level on points? The best single day
-                wins, then whoever finished first.
-              </p>
-            </>
+            <Standings league={league} />
           ) : league.reason === 'placing' ? (
             <p role="status">
               {slow
@@ -177,6 +173,71 @@ function Content({
         </>
       )
   }
+}
+
+type BoardId = 'overall' | 'easy' | 'medium' | 'hard'
+const BOARDS: { id: BoardId; label: string }[] = [
+  { id: 'overall', label: 'Overall' },
+  { id: 'easy', label: 'Easy' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'hard', label: 'Hard' },
+]
+
+/**
+ * Overall decides who moves up or down. Each difficulty is the same players on that difficulty's points alone, for
+ * looking at (ADR-0019 §7).
+ */
+function Standings({ league }: { league: Extract<LeagueView, { status: 'active' }> }) {
+  const [board, setBoard] = useState<BoardId>('overall')
+  const { boards } = league
+  const shown = BOARDS.find((b) => b.id === board) ?? BOARDS[0]
+  const rows: readonly TableRow[] =
+    (board === 'overall' ? undefined : boards?.[board]) ?? league.standings
+  const mine = rows.find((r) => r.you)
+  const level = board === 'overall' ? null : shown?.label
+
+  return (
+    <>
+      {boards ? (
+        <div className={styles.boards} role="radiogroup" aria-label="Show points from">
+          {BOARDS.map((b) => (
+            <ChoiceChip
+              key={b.id}
+              type="radio"
+              name="league-board"
+              label={b.label}
+              checked={board === b.id}
+              onChange={() => setBoard(b.id)}
+            />
+          ))}
+        </div>
+      ) : null}
+      {level !== null && mine?.daysPlayed === 0 ? (
+        <p role="status">
+          You haven't played {level} this week. Play today's Daily to get on this board.{' '}
+          <Link to="/daily">Go to the Daily</Link>
+        </p>
+      ) : null}
+      <LeagueTable
+        standings={rows}
+        caption={
+          level === null
+            ? 'Players in your league, highest points first'
+            : `Players in your league, highest ${level} points first`
+        }
+      />
+      {level === null ? (
+        <p className={styles.muted}>
+          ▲ moves up and ▼ moves down when the week ends. Level on points? The best single day wins,
+          then whoever finished first.
+        </p>
+      ) : (
+        <p className={styles.muted}>
+          {level} points only. Who moves up or down is decided on Overall.
+        </p>
+      )}
+    </>
+  )
 }
 
 function Rules() {

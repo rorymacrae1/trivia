@@ -424,8 +424,57 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
             outcome: 'stayed',
           },
         ],
+        boards: {
+          easy: [{ rank: 1, username, avatarId: 'default', points: 7, daysPlayed: 1, you: true }],
+          medium: [{ rank: 1, username, avatarId: 'default', points: 0, daysPlayed: 0, you: true }],
+          hard: [{ rank: 1, username, avatarId: 'default', points: 4, daysPlayed: 1, you: true }],
+        },
         lastWeek: null,
       })
+    })
+
+    it('each difficulty ranks the same players by its own points, and moves nobody (ADR-0019 §7)', async () => {
+      const app = await make()
+      const [a, b, c] = [
+        await leaguePlayer(app, 'a'),
+        await leaguePlayer(app, 'b'),
+        await leaguePlayer(app, 'c'),
+      ]
+      const name = async (p: { token: string }) => (await me(app, p.token)).profile.username
+      const [an, bn, cn] = [await name(a), await name(b), await name(c)]
+      // a: Easy 10, Medium 1 (11). b: Easy 3, Hard 10 (13). c: Medium 5.
+      await playDaily(app, a.token, 10, 'easy')
+      await playDaily(app, a.token, 1, 'medium')
+      await playDaily(app, b.token, 3, 'easy')
+      await playDaily(app, b.token, 10, 'hard')
+      await playDaily(app, c.token, 5, 'medium')
+      await runJobs(app)
+
+      const view = await league(app, a.token)
+      if (view.status !== 'active' || !view.boards) throw new Error('expected an active league')
+      const names = (rows: { username: string }[]) => rows.map((r) => r.username)
+      expect(names(view.standings)).toEqual([bn, an, cn])
+      expect(names(view.boards.easy)).toEqual([an, bn, cn])
+      expect(names(view.boards.medium)).toEqual([cn, an, bn])
+      expect(names(view.boards.hard).at(0)).toBe(bn)
+      expect(view.boards.easy.map((r) => [r.points, r.daysPlayed])).toEqual([
+        [10, 1],
+        [3, 1],
+        [0, 0],
+      ])
+      expect(view.boards.medium.map((r) => [r.points, r.daysPlayed])).toEqual([
+        [5, 1],
+        [1, 1],
+        [0, 0],
+      ])
+      // Only the viewer is marked, ranks are 1..3 on every board, and no board carries an outcome.
+      for (const rows of Object.values(view.boards)) {
+        expect(rows.map((r) => r.rank)).toEqual([1, 2, 3])
+        expect(rows.filter((r) => r.you).map((r) => r.username)).toEqual([an])
+        for (const row of rows) expect(row).not.toHaveProperty('outcome')
+      }
+      // Overall is what places everyone: the same ranks as before the boards existed.
+      expect(view.standings.map((r) => r.points)).toEqual([13, 11, 5])
     })
 
     it('Dailies from the day of joining count, earlier ones do not', async () => {

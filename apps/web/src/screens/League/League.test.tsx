@@ -114,6 +114,104 @@ describe('League', () => {
     expect(screen.getByText('4 days left')).toBeInTheDocument()
   })
 
+  describe('difficulty boards (ADR-0019 §7)', () => {
+    const board = (names: [string, number, number][], you: string) =>
+      names.map(([username, points, daysPlayed], i) => ({
+        rank: i + 1,
+        username,
+        avatarId: 'default',
+        points,
+        daysPlayed,
+        you: username === you,
+      }))
+    const active = (over: object = {}): LeagueView => ({
+      status: 'active',
+      tier: 'silver',
+      week,
+      standings: [
+        standing(1, { username: 'Ada', points: 100, outcome: 'promoted' }),
+        standing(2, { username: 'Bo', points: 80, you: true }),
+      ],
+      boards: {
+        easy: board(
+          [
+            ['Bo', 60, 2],
+            ['Ada', 40, 2],
+          ],
+          'Bo',
+        ),
+        medium: board(
+          [
+            ['Ada', 30, 1],
+            ['Bo', 20, 1],
+          ],
+          'Bo',
+        ),
+        hard: board(
+          [
+            ['Ada', 30, 1],
+            ['Bo', 0, 0],
+          ],
+          'Bo',
+        ),
+      },
+      lastWeek: null,
+      ...over,
+    })
+    const names = () =>
+      screen
+        .getAllByRole('rowheader')
+        .map((h) => h.textContent?.replace(/\s*\(you\).*|\d+ days? played/g, '').trim())
+
+    it('starts on Overall, with who moves, and switches to one difficulty with none', async () => {
+      open([active()])
+      const group = await screen.findByRole('radiogroup', { name: 'Show points from' })
+      expect(within(group).getByRole('radio', { name: 'Overall' })).toBeChecked()
+      expect(names()).toEqual(['Ada', 'Bo'])
+      expect(screen.getByText(/going up/)).toBeInTheDocument()
+      expect(screen.getByText(/moves up and/)).toBeInTheDocument()
+
+      await userEvent.click(within(group).getByRole('radio', { name: 'Easy' }))
+      expect(names()).toEqual(['Bo', 'Ada'])
+      expect(screen.queryByText(/going up/)).not.toBeInTheDocument()
+      expect(screen.getByRole('table')).toHaveAccessibleName(
+        'Players in your league, highest Easy points first',
+      )
+      expect(
+        screen.getByText(/Easy points only\. Who moves up or down is decided on Overall/),
+      ).toBeVisible()
+      expect(screen.queryByText(/haven't played/)).not.toBeInTheDocument()
+
+      await userEvent.click(within(group).getByRole('radio', { name: 'Overall' }))
+      expect(screen.getByText(/going up/)).toBeInTheDocument()
+    })
+
+    it("asks you to play a difficulty you haven't", async () => {
+      open([active()])
+      await userEvent.click(await screen.findByRole('radio', { name: 'Hard' }))
+      expect(screen.getByRole('status')).toHaveTextContent(
+        "You haven't played Hard this week. Play today's Daily to get on this board.",
+      )
+      expect(screen.getByRole('link', { name: 'Go to the Daily' })).toHaveAttribute(
+        'href',
+        '/daily',
+      )
+    })
+
+    it('keeps the choice when the league reloads', async () => {
+      open([active(), active({ standings: [standing(1, { you: true, username: 'Bo' })] })])
+      await userEvent.click(await screen.findByRole('radio', { name: 'Medium' }))
+      expect(screen.getByRole('radio', { name: 'Medium' })).toBeChecked()
+    })
+
+    it('shows only Overall from a server without boards', async () => {
+      open([active({ boards: undefined })])
+      await screen.findAllByRole('row')
+      expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
+      expect(screen.getByText(/going up/)).toBeInTheDocument()
+    })
+  })
+
   it('saves a changed name before joining', async () => {
     const calls: string[] = []
     const updateUsername = vi.fn(async (name: string) => {

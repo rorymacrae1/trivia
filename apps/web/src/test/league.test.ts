@@ -5,6 +5,7 @@ import {
   leagueWeekOf,
   leagueZones,
   nextLeagueTier,
+  rankBoard,
   rankLeague,
   type LeagueEntry,
 } from '@t10/domain'
@@ -90,5 +91,38 @@ describe('order and ties (ADR-0019 §3)', () => {
     )
     expect(ranked.map((r) => r.id)).toEqual(['most', 'best-day', 'a', 'b', 'late', 'unplayed'])
     expect(ranked.map((r) => r.rank)).toEqual([1, 2, 3, 4, 5, 6])
+  })
+})
+
+describe('difficulty boards (ADR-0019 §7)', () => {
+  it('ranks by points, then best day, then who finished first, then id, with no outcome', () => {
+    const ranked = rankBoard([
+      entry('d', 50, { bestDay: 30, lastFinishedAt: 9 }),
+      entry('c', 50, { bestDay: 30, lastFinishedAt: 5 }),
+      entry('b', 50, { bestDay: 40 }),
+      entry('a', 60),
+      entry('e', 0, { bestDay: 0, lastFinishedAt: null }),
+    ])
+    expect(ranked.map((r) => [r.id, r.rank])).toEqual([
+      ['a', 1],
+      ['b', 2],
+      ['c', 3],
+      ['d', 4],
+      ['e', 5],
+    ])
+    expect(ranked[0]).not.toHaveProperty('outcome')
+  })
+
+  it('uses the same order as the league for the same numbers, and leaves its input alone', () => {
+    const entries = league(12)
+    const copy = [...entries]
+    expect(rankBoard(entries).map((r) => r.id)).toEqual(
+      rankLeague(entries, 'gold').map((r) => r.id),
+    )
+    expect(entries).toEqual(copy)
+  })
+
+  it('is empty for an empty league', () => {
+    expect(rankBoard([])).toEqual([])
   })
 })
