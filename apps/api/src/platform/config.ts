@@ -1,6 +1,23 @@
+import { createPrivateKey } from 'node:crypto'
 import { z } from 'zod'
 
 const SENTRY_EU_DSN = /^https:\/\/[^@/]+@[^/]+\.ingest\.de\.sentry\.io\/\d+$/
+/** A P-256 private key in PEM, which is what Apple's .p8 file holds. */
+function isP256Key(pem: string): boolean {
+  try {
+    const key = createPrivateKey(pem)
+    return key.asymmetricKeyDetails?.namedCurve === 'prime256v1'
+  } catch {
+    return false
+  }
+}
+
+const APPLE_KEYS = [
+  'APPLE_SERVICES_ID',
+  'APPLE_TEAM_ID',
+  'APPLE_KEY_ID',
+  'APPLE_PRIVATE_KEY',
+] as const
 
 const ConfigSchema = z
   .object({
@@ -51,6 +68,19 @@ const ConfigSchema = z
     // ADR-0019 §2: Google sign-in is on when both are set. Needs PUBLIC_ORIGIN for the redirect address.
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+    // ADR-0022 §2: Sign in with Apple is on when all four are set. The key is the .p8 file's text; a dashboard that
+    // takes one line may have \n for its line breaks.
+    APPLE_SERVICES_ID: z.string().min(1).optional(),
+    APPLE_TEAM_ID: z.string().length(10).optional(),
+    APPLE_KEY_ID: z.string().length(10).optional(),
+    APPLE_PRIVATE_KEY: z
+      .string()
+      .transform((v) => v.replaceAll('\\n', '\n'))
+      .refine(isP256Key, 'must be the PEM text of an Apple .p8 key')
+      .optional(),
+    // ADR-0022 §3: sign-in codes by email are on when both are set. EMAIL_FROM must be a sender verified in Brevo.
+    BREVO_API_KEY: z.string().min(1).optional(),
+    EMAIL_FROM: z.email().optional(),
     // ADR-0019: weekly leagues. Off by default; other players see the names of those who join.
     LEAGUES_ENABLED: z.stringbool().default(false),
     // ADR-0010 §3: a late SUBMIT/EXPIRE within this many ms of endsAt still scores. Estimate; tune from beta telemetry.
@@ -90,14 +120,32 @@ const ConfigSchema = z
     path: ['GOOGLE_CLIENT_SECRET'],
     message: 'GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set together or not at all',
   })
-  .refine((c) => c.GOOGLE_CLIENT_ID === undefined || c.PUBLIC_ORIGIN !== undefined, {
-    path: ['PUBLIC_ORIGIN'],
-    message: 'PUBLIC_ORIGIN is required for Google sign-in',
+  .refine((c) => new Set(APPLE_KEYS.map((k) => c[k] === undefined)).size === 1, {
+    path: ['APPLE_SERVICES_ID'],
+    message: `${APPLE_KEYS.join(', ')} are set together or not at all`,
   })
-  .refine((c) => !c.LEAGUES_ENABLED || c.GOOGLE_CLIENT_ID !== undefined, {
-    path: ['LEAGUES_ENABLED'],
-    message: 'leagues need a way to sign in: set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET',
+  .refine((c) => (c.BREVO_API_KEY === undefined) === (c.EMAIL_FROM === undefined), {
+    path: ['EMAIL_FROM'],
+    message: 'BREVO_API_KEY and EMAIL_FROM are set together or not at all',
   })
+  .refine(
+    (c) =>
+      (c.GOOGLE_CLIENT_ID === undefined && c.APPLE_SERVICES_ID === undefined) ||
+      c.PUBLIC_ORIGIN !== undefined,
+    {
+      path: ['PUBLIC_ORIGIN'],
+      message: 'PUBLIC_ORIGIN is required for Google and Apple sign-in',
+    },
+  )
+  .refine(
+    (c) =>
+      !c.LEAGUES_ENABLED ||
+      [c.GOOGLE_CLIENT_ID, c.APPLE_SERVICES_ID, c.BREVO_API_KEY].some((v) => v !== undefined),
+    {
+      path: ['LEAGUES_ENABLED'],
+      message: 'leagues need a way to sign in: configure Google, Apple or email (.env.example)',
+    },
+  )
 
 export type Config = z.infer<typeof ConfigSchema>
 

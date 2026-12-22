@@ -107,10 +107,18 @@ export class LocalViews implements PlayerViews {
   }
 
   async account(): Promise<AccountView> {
-    return { kind: 'none', name: null, streak: 0 }
+    return { kind: 'none', name: null, streak: 0, logins: [] }
   }
 
   async startSignIn(): Promise<string> {
+    throw new Error('Signing in needs the API')
+  }
+
+  async sendEmailCode(): Promise<never> {
+    throw new Error('Signing in needs the API')
+  }
+
+  async verifyEmailCode(): Promise<never> {
     throw new Error('Signing in needs the API')
   }
 

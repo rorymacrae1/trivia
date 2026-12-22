@@ -62,6 +62,10 @@
   font-size: var(--fs-xl);
 }
 
+.subtitle {
+  font-size: var(--fs-base);
+}
+
 /* Focused on open so a phone keyboard doesn't pop up for the name field; not a control. */
 .title:focus {
   outline: none;

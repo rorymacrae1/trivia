@@ -63,9 +63,9 @@ describe.skipIf(templateUrl === null)('guest identity and sessions (Postgres, as
     const app = await buildApp({
       config: loadConfig({
         NODE_ENV: 'test',
-          // Background tickers off: tests drive sweeps and job passes directly.
-          ROUND_SWEEP_INTERVAL_MS: '0',
-          JOB_POLL_INTERVAL_MS: '0',
+        // Background tickers off: tests drive sweeps and job passes directly.
+        ROUND_SWEEP_INTERVAL_MS: '0',
+        JOB_POLL_INTERVAL_MS: '0',
         DATABASE_URL: appUrl,
         SESSION_TOKEN_PEPPER: PEPPER,
         ...env,
@@ -168,6 +168,7 @@ describe.skipIf(templateUrl === null)('guest identity and sessions (Postgres, as
       playerId,
       kind: 'guest',
       streak: null,
+      logins: [],
       profile: { avatarId: 'default' },
     })
     expect(body.profile.username).toMatch(/^[A-Za-z]+\d{2,4}$/)

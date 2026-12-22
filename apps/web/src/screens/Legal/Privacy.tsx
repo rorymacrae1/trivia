@@ -128,6 +128,10 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
             <>
               <li>Guest accounts: deleted about 400 days after you last play.</li>
               <li>Accounts you sign in to: until you delete them.</li>
+              <li>
+                An email address you ask us to send a code to: about a day, if you don't finish
+                signing in.
+              </li>
               <li>Server logs: up to 30 days.</li>
             </>
           ) : (

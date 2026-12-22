@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { ConfigError, loadConfig } from '../src/platform/config'
 
@@ -38,10 +39,42 @@ describe('loadConfig', () => {
     )
   })
 
+  const APPLE = {
+    PUBLIC_ORIGIN: 'https://t.example',
+    APPLE_SERVICES_ID: 'example.t10.web',
+    APPLE_TEAM_ID: 'TEAM123456',
+    APPLE_KEY_ID: 'KEY1234567',
+    APPLE_PRIVATE_KEY: generateKeyPairSync('ec', { namedCurve: 'P-256' })
+      .privateKey.export({ type: 'pkcs8', format: 'pem' })
+      .toString(),
+  }
+
+  it('reads an Apple key with its line breaks, or written on one line (ADR-0022 §2)', () => {
+    const oneLine = { ...APPLE, APPLE_PRIVATE_KEY: APPLE.APPLE_PRIVATE_KEY.replaceAll('\n', '\\n') }
+    expect(loadConfig(oneLine).APPLE_PRIVATE_KEY).toBe(APPLE.APPLE_PRIVATE_KEY)
+    expect(loadConfig(APPLE).APPLE_PRIVATE_KEY).toBe(APPLE.APPLE_PRIVATE_KEY)
+  })
+
+  it('never repeats a refused Apple key in the error', () => {
+    const run = () => loadConfig({ ...APPLE, APPLE_PRIVATE_KEY: 'top-secret' })
+    expect(run).toThrow(/APPLE_PRIVATE_KEY/)
+    expect(run).not.toThrow(/top-secret/)
+  })
+
+  it('any one way to sign in is enough for leagues', () => {
+    const email = { BREVO_API_KEY: 'k', EMAIL_FROM: 'play@t.example' }
+    expect(loadConfig({ ...email, LEAGUES_ENABLED: 'true' }).LEAGUES_ENABLED).toBe(true)
+    expect(loadConfig({ ...APPLE, LEAGUES_ENABLED: 'true' }).LEAGUES_ENABLED).toBe(true)
+  })
+
   it.each([
     ['half the credentials', { GOOGLE_CLIENT_ID: 'id', PUBLIC_ORIGIN: 'https://t.example' }],
     ['no public origin', { GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 's' }],
     ['leagues without sign-in', { LEAGUES_ENABLED: 'true' }],
+    ['an email key and no sender', { BREVO_API_KEY: 'k' }],
+    ['part of the Apple settings', { APPLE_SERVICES_ID: 'id', PUBLIC_ORIGIN: 'https://t.example' }],
+    ['an Apple key that is not one', { ...APPLE, APPLE_PRIVATE_KEY: 'nope' }],
+    ['Apple and no public origin', { ...APPLE, PUBLIC_ORIGIN: undefined }],
   ])('refuses sign-in configured with %s (ADR-0019)', (_name, env) => {
     expect(() => loadConfig(env)).toThrow(ConfigError)
   })

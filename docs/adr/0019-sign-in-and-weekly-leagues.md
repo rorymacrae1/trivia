@@ -4,6 +4,8 @@ Status: Proposed · Date: 2026-12-21 · Implements: [PRD](../../PRD.md) §4.2, �
 
 > **Amendment 2026-12-22 (§7).** Sign-in has entry points in the header and after a Daily, and can return to `/` and `/daily` too. The name can be changed when joining and in the account menu. The "not merged" caveat is shown after sign-in only, not before.
 
+> **Amendment 2026-12-22 ([ADR-0022](0022-more-ways-to-sign-in.md)).** Apple and a code by email join Google, and a player can have more than one login. Leagues need any one of them, not Google.
+
 ## Context
 
 Every player is a guest tied to one browser. A league board in the style of Duolingo needs a lasting identity, names other players may see, and a score worth comparing. ADR-0009 already chose the providers (email magic link, Apple, Google) and the shape of the link; it left open which comes first and how a replayed Daily is kept off a board.

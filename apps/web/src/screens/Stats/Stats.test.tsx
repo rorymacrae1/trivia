@@ -33,14 +33,14 @@ async function open(rounds: number, account: AccountView) {
 describe('Stats: saving progress (ADR-0019)', () => {
   it('asks a guest to sign in, with and without rounds', async () => {
     for (const rounds of [0, 3]) {
-      await open(rounds, { kind: 'guest', name: 'BraveOtter42', streak: 0 })
+      await open(rounds, { kind: 'guest', name: 'BraveOtter42', streak: 0, logins: [] })
       expect(await screen.findByRole('heading', { name: 'Save your progress' })).toBeInTheDocument()
       cleanup()
     }
   })
 
   it('leaves a signed-in player alone: their account is in the header', async () => {
-    await open(3, { kind: 'registered', name: 'Quiz_Rory', streak: 2 })
+    await open(3, { kind: 'registered', name: 'Quiz_Rory', streak: 2, logins: ['google'] })
     await screen.findByRole('heading', { name: 'Stats' })
     expect(screen.queryByRole('heading', { name: /^Save your/ })).not.toBeInTheDocument()
   })

@@ -16,6 +16,9 @@ describe('SignInNotice (ADR-0019 §2)', () => {
   it.each([
     ['?signin=linked', /You're signed in\. Your rounds/],
     ['?signin=existing', /Rounds played here as a guest weren't added/],
+    ['?signin=added', /You can use it to sign in to this account/],
+    ['?signin=taken', /already belongs to another account/],
+    ['?signin=already', /already has a sign-in of that kind/],
     ['?signin=cancelled', /Sign-in was cancelled/],
     ['?signin=busy', /Lots of people are signing in/],
     ['?signin=failed', /Sign-in didn't work/],

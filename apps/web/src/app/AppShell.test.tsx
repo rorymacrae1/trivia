@@ -15,7 +15,12 @@ function open(features: Promise<Features>, path = '/') {
     Object.create(defaultServices.views) as typeof defaultServices.views,
     {
       features: () => features,
-      account: async () => ({ kind: 'guest' as const, name: 'BraveOtter42', streak: 0 }),
+      account: async () => ({
+        kind: 'guest' as const,
+        name: 'BraveOtter42',
+        streak: 0,
+        logins: [],
+      }),
     },
   )
   const router = createMemoryRouter(

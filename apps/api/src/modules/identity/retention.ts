@@ -44,6 +44,24 @@ export async function deleteExpiredSessions(
   return { deleted }
 }
 
+/** Deletes sign-in codes a day after they were made: past every use, and past the daily limit that counts them. */
+export async function deleteOldEmailCodes(
+  db: Db,
+  now: number,
+  policy: RetentionPolicy,
+): Promise<RetentionResult> {
+  const cutoff = new Date(now - DAY_MS)
+  const deleted = await inBatches(async () => {
+    const res = await db.execute(sql`
+      delete from email_code where id in (
+        select id from email_code where created_at <= ${cutoff}
+        limit ${policy.batchSize}
+        for update skip locked)`)
+    return res.rowCount ?? 0
+  }, policy.batchSize)
+  return { deleted }
+}
+
 /**
  * Deletes guests whose last session use is older than `inactiveGuestDays` and who hold no live session; every
  * player-owned row goes with them by ON DELETE CASCADE. Registered players are never deleted here.

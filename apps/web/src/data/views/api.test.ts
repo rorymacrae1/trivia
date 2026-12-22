@@ -411,7 +411,12 @@ describe('ApiViews: account (ADR-0019)', () => {
 
   it('reports the current streak with the account', async () => {
     const { v } = withPatch(() => problem(500, 'x'))
-    expect(await v.account()).toEqual({ kind: 'registered', name: 'Quiz_Rory', streak: 4 })
+    expect(await v.account()).toEqual({
+      kind: 'registered',
+      name: 'Quiz_Rory',
+      streak: 4,
+      logins: [],
+    })
   })
 
   it('saves a username and returns the stored name', async () => {

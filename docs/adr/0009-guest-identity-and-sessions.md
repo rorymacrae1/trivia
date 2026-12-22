@@ -6,6 +6,8 @@ Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §4
 
 > **Amendment 2026-12-21 ([ADR-0019](0019-sign-in-and-weekly-leagues.md)).** Google sign-in is built first (§5): `account` stores the provider's subject id and no email address. Signing in to an existing player does not merge the current guest yet.
 
+> **Amendment 2026-12-22 ([ADR-0022](0022-more-ways-to-sign-in.md)).** Apple and email are built (§5). Email uses a six-digit code instead of a magic link, and stores the address.
+
 ## Context
 
 Players start as guests with no registration (PRD §4.1). Their progress must persist across visits on the same device (PRD §19.2), and registration later must link credentials to the **same** player without duplicates (PRD §4.2). Identity must be independent of the authentication mechanism. The prototype keeps history in localStorage (`t10:v1:history`, `t10:v1:daily`), which a server identity replaces.

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { LeagueStanding, LeagueView } from '@t10/contracts'
+import { AccountContext } from '../../hooks/useAccount'
 import { AppContext, defaultServices } from '../../hooks/useApp'
 import { lastWeekText, League, ordinal, timeLeft } from './League'
 
@@ -31,9 +32,17 @@ function open(league: LeagueView[], over: object = {}, path = '/league') {
   )
   render(
     <AppContext.Provider value={{ ...defaultServices, views, clock: { now: () => NOW } }}>
-      <MemoryRouter initialEntries={[path]}>
-        <League />
-      </MemoryRouter>
+      <AccountContext.Provider
+        value={{
+          account: null,
+          features: { leagues: true, signIn: ['google', 'apple', 'email'] },
+          setName: () => {},
+        }}
+      >
+        <MemoryRouter initialEntries={[path]}>
+          <League />
+        </MemoryRouter>
+      </AccountContext.Provider>
     </AppContext.Provider>,
   )
 }

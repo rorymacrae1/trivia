@@ -606,7 +606,7 @@ describe.skipIf(templateUrl === null)(
     it('periodic maintenance runs as t10_app: retention and round_action partition upkeep', async () => {
       const app = await make()
       const due = await app.jobs.schedulePeriodic()
-      expect(due).toBeGreaterThanOrEqual(6)
+      expect(due).toBeGreaterThanOrEqual(7)
       expect(await app.jobs.runDue()).toEqual({
         claimed: due,
         succeeded: due,

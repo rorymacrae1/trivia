@@ -1005,7 +1005,7 @@ The following items still require decisions before or during implementation.
 | Area | Decision |
 |---|---|
 | Guest profiles | Usernames generated automatically and editable, with blocklist and uniqueness checks (ADR-0009 §1) |
-| Authentication | Email magic link, Sign in with Apple and Google, post-MVP; Apple offered wherever Google is (ADR-0009 §5) |
+| Authentication | Email (a six-digit code, ADR-0022), Sign in with Apple and Google, post-MVP; Apple offered wherever Google is (ADR-0009 §5) |
 | Content operations | AI drafts, automated verification, owner reviews and approves in a local review app, immutable publish (ADR-0014) |
 | Hosting (pattern) | Regional container platform + managed PostgreSQL in one EU region, CDN on one hostname; vendor open (ADR-0012) |
 | Scale | 10k DAU at launch, staged design to 1M DAU (ADR-0012) |

@@ -16,6 +16,10 @@ export const PlayerProfile = z.object({
 })
 export type PlayerProfile = z.infer<typeof PlayerProfile>
 
+/** The ways to sign in (ADR-0019 §2, ADR-0022). */
+export const SignInMethod = z.enum(['google', 'apple', 'email'])
+export type SignInMethod = z.infer<typeof SignInMethod>
+
 /** GET /api/v1/me (ADR-0009 §1). `streak` is null until streaks ship (M5e) and for players who never finished a Daily. */
 export const MeResponse = z.object({
   playerId: z.uuid(),
@@ -24,6 +28,8 @@ export const MeResponse = z.object({
   streak: z
     .object({ current: z.number().int().min(0), longest: z.number().int().min(0) })
     .nullable(),
+  /** The logins attached to this player; empty for a guest. Defaulted, so a client can be newer than the server. */
+  logins: z.array(SignInMethod).default([]),
 })
 export type MeResponse = z.infer<typeof MeResponse>
 
@@ -546,7 +552,7 @@ export const Features = z
   .object({
     leagues: z.boolean(),
     /** Sign-in providers with credentials configured. Empty: guests only. */
-    signIn: z.array(z.enum(['google'])),
+    signIn: z.array(SignInMethod),
   })
   .meta({ id: 'Features' })
 export type Features = z.infer<typeof Features>
@@ -558,17 +564,54 @@ export type Features = z.infer<typeof Features>
 export const SignInReturnTo = z.enum(['home', 'daily', 'league', 'stats'])
 export type SignInReturnTo = z.infer<typeof SignInReturnTo>
 
-/** POST /api/v1/auth/google/start. The client then navigates to `url`, at the provider. */
-export const SignInStartRequest = z.strictObject({ returnTo: SignInReturnTo })
-export type SignInStartRequest = z.infer<typeof SignInStartRequest>
+/**
+ * POST /api/v1/auth/{google,apple}/start. The client then navigates to `url`, at the provider. `link`: add this login
+ * to the signed-in player instead of signing in with it.
+ */
+export const SignInStartRequest = z.strictObject({
+  returnTo: SignInReturnTo,
+  link: z.boolean().default(false),
+})
+export type SignInStartRequest = z.input<typeof SignInStartRequest>
 export const SignInStartResponse = z.object({ url: z.url() })
 export type SignInStartResponse = z.infer<typeof SignInStartResponse>
 
+/** POST /api/v1/auth/email/start: send a six-digit code. The same answer whether or not the address has an account. */
+export const EmailCodeRequest = z.strictObject({
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+})
+export type EmailCodeRequest = z.infer<typeof EmailCodeRequest>
+export const EmailCodeResponse = z.object({ expiresInSeconds: z.number().int().positive() })
+export type EmailCodeResponse = z.infer<typeof EmailCodeResponse>
+
+/** POST /api/v1/auth/email/verify. 400 `code_wrong` may be tried again; `code_expired` needs a new code. */
+export const EmailVerifyRequest = z.strictObject({
+  code: z.string().regex(/^\d{6}$/, 'six digits'),
+  returnTo: SignInReturnTo,
+  link: z.boolean().default(false),
+})
+export type EmailVerifyRequest = z.input<typeof EmailVerifyRequest>
+/** The page to load next, on this site, with `?signin=` as after Google. */
+export const EmailVerifyResponse = z.object({ location: z.string() })
+export type EmailVerifyResponse = z.infer<typeof EmailVerifyResponse>
+
 /**
  * How the callback reports back, as `?signin=` on the return page. `linked`: this guest, or a new player, is now
- * registered. `existing`: signed in to a player that already had this login. `cancelled`: the player said no. `busy`: too many sign-ins from this network just now (rate limit).
+ * registered. `existing`: signed in to a player that already had this login. `added`: the login now also opens the
+ * signed-in player. `taken`: it already opens another player, so nothing changed. `already`: this player already has
+ * a login of that kind (one per provider), so nothing changed. `cancelled`: the player said no.
+ * `busy`: too many sign-ins from this network just now (rate limit).
  */
-export const SignInResult = z.enum(['linked', 'existing', 'cancelled', 'busy', 'failed'])
+export const SignInResult = z.enum([
+  'linked',
+  'existing',
+  'added',
+  'taken',
+  'already',
+  'cancelled',
+  'busy',
+  'failed',
+])
 export type SignInResult = z.infer<typeof SignInResult>
 
 export const LeagueTier = z.enum(['bronze', 'silver', 'gold', 'platinum', 'diamond'])
