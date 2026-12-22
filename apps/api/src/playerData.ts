@@ -1,5 +1,6 @@
 import type { PlayerOwnedTable } from './platform/playerData'
 import { identityPlayerData } from './modules/identity'
+import { leaguesPlayerData } from './modules/leagues'
 import { progressPlayerData } from './modules/progress'
 import { roundsPlayerData } from './modules/rounds'
 
@@ -11,4 +12,5 @@ export const PLAYER_DATA: readonly PlayerOwnedTable[] = [
   ...identityPlayerData,
   ...roundsPlayerData,
   ...progressPlayerData,
+  ...leaguesPlayerData,
 ]

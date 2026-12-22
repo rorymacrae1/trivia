@@ -4,6 +4,7 @@ import {
   customType,
   index,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -82,5 +83,28 @@ export const playerProfile = pgTable(
     check('player_profile_username_length_check', sql`length(${t.username}) between 3 and 20`),
     // 8 chars of Crockford base32 (no I, L, O, U).
     check('player_profile_player_code_check', sql`${t.playerCode} ~ '^[0-9A-HJKMNP-TV-Z]{8}$'`),
+  ],
+)
+
+/**
+ * A login attached to a player (ADR-0009 §5, ADR-0019 §2). The provider's stable subject id and nothing else: no
+ * email address, no name. The player id never depends on it.
+ */
+export const account = pgTable(
+  'account',
+  {
+    provider: text('provider').notNull(),
+    providerSubject: text('provider_subject').notNull(),
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => player.id, { onDelete: 'cascade' }),
+    createdAt: timestamptz('created_at').notNull(),
+    lastSignInAt: timestamptz('last_sign_in_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.provider, t.providerSubject] }),
+    uniqueIndex('account_player_id_provider_key').on(t.playerId, t.provider),
+    check('account_provider_check', sql`${t.provider} in ('google')`),
+    check('account_subject_length_check', sql`length(${t.providerSubject}) between 1 and 255`),
   ],
 )

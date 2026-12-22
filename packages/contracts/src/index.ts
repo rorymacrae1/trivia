@@ -518,3 +518,93 @@ export const Problem = z
   })
   .meta({ id: 'Problem' })
 export type Problem = z.infer<typeof Problem>
+
+// Sign-in and leagues (ADR-0019).
+
+/** GET /api/v1/features: what this server has switched on, so the client can hide the rest. No player data. */
+export const Features = z
+  .object({
+    leagues: z.boolean(),
+    /** Sign-in providers with credentials configured. Empty: guests only. */
+    signIn: z.array(z.enum(['google'])),
+  })
+  .meta({ id: 'Features' })
+export type Features = z.infer<typeof Features>
+
+/** The page to return to after signing in. A fixed list, so the callback can never redirect elsewhere. */
+export const SignInReturnTo = z.enum(['league', 'stats'])
+export type SignInReturnTo = z.infer<typeof SignInReturnTo>
+
+/** POST /api/v1/auth/google/start. The client then navigates to `url`, at the provider. */
+export const SignInStartRequest = z.strictObject({ returnTo: SignInReturnTo })
+export type SignInStartRequest = z.infer<typeof SignInStartRequest>
+export const SignInStartResponse = z.object({ url: z.url() })
+export type SignInStartResponse = z.infer<typeof SignInStartResponse>
+
+/**
+ * How the callback reports back, as `?signin=` on the return page. `linked`: this guest, or a new player, is now
+ * registered. `existing`: signed in to a player that already had this login. `cancelled`: the player said no.
+ */
+export const SignInResult = z.enum(['linked', 'existing', 'cancelled', 'failed'])
+export type SignInResult = z.infer<typeof SignInResult>
+
+export const LeagueTier = z.enum(['bronze', 'silver', 'gold', 'platinum', 'diamond'])
+export type LeagueTier = z.infer<typeof LeagueTier>
+export const LeagueOutcome = z.enum(['promoted', 'stayed', 'relegated'])
+export type LeagueOutcome = z.infer<typeof LeagueOutcome>
+
+const LeagueWeek = z.object({
+  /** Monday and Sunday, London dates. */
+  firstDate: z.iso.date(),
+  lastDate: z.iso.date(),
+  endsAt: z.iso.datetime(),
+})
+
+/** One place in the league. Names only: no player id or player code of anyone. */
+export const LeagueStanding = z.object({
+  rank: z.number().int().min(1),
+  username: z.string(),
+  avatarId: z.string(),
+  points: z.number().int().min(0),
+  daysPlayed: z.number().int().min(0).max(7),
+  you: z.boolean(),
+  /** What happens to this place if the week ended now. */
+  outcome: LeagueOutcome,
+})
+export type LeagueStanding = z.infer<typeof LeagueStanding>
+
+/** How the player's previous week ended, once it is settled. `tier` is the league they played in. */
+export const LastLeagueWeek = z.object({
+  tier: LeagueTier,
+  rank: z.number().int().min(1),
+  points: z.number().int().min(0),
+  outcome: LeagueOutcome,
+})
+export type LastLeagueWeek = z.infer<typeof LastLeagueWeek>
+
+/** GET /api/v1/league (ADR-0019 §6). */
+export const LeagueView = z
+  .discriminatedUnion('status', [
+    z.object({ status: z.literal('off') }),
+    /** A guest, or nobody: leagues are for registered players. */
+    z.object({ status: z.literal('sign-in') }),
+    /** Registered but not in leagues. `username` is what others would see. */
+    z.object({ status: z.literal('not-joined'), username: z.string() }),
+    /** Joined, with no league this week yet. `placing`: a Daily is in and the place follows shortly. */
+    z.object({
+      status: z.literal('waiting'),
+      reason: z.enum(['play', 'placing']),
+      tier: LeagueTier,
+      week: LeagueWeek,
+      lastWeek: LastLeagueWeek.nullable(),
+    }),
+    z.object({
+      status: z.literal('active'),
+      tier: LeagueTier,
+      week: LeagueWeek,
+      standings: z.array(LeagueStanding),
+      lastWeek: LastLeagueWeek.nullable(),
+    }),
+  ])
+  .meta({ id: 'LeagueView' })
+export type LeagueView = z.infer<typeof LeagueView>

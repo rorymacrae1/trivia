@@ -17,6 +17,7 @@ const DailySummary = async () => ({
   Component: (await import('../screens/DailySummary/DailySummary')).DailySummary,
 })
 const Stats = async () => ({ Component: (await import('../screens/Stats/Stats')).Stats })
+const League = async () => ({ Component: (await import('../screens/League/League')).League })
 const HowToPlay = async () => ({
   Component: (await import('../screens/HowToPlay/HowToPlay')).HowToPlay,
 })
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
           { path: 'play/:roundId/results/:startedAt', lazy: RoundResults },
           { path: 'daily/:date/summary', lazy: DailySummary },
           { path: 'stats', lazy: Stats },
+          { path: 'league', lazy: League },
           { path: 'how-to-play', lazy: HowToPlay },
           ...devRoutes,
           { path: '*', element: <NotFound /> },

@@ -26,6 +26,12 @@ const ConfigSchema = z
     RATE_LIMIT_ROUND_START_PER_MINUTE: z.coerce.number().int().min(1).default(30),
     RATE_LIMIT_ROUND_ACTION_PER_MINUTE: z.coerce.number().int().min(1).default(60),
     RATE_LIMIT_IMPORT_PER_DAY: z.coerce.number().int().min(1).default(5),
+    RATE_LIMIT_SIGN_IN_PER_HOUR: z.coerce.number().int().min(1).default(20),
+    // ADR-0019 §2: Google sign-in is on when both are set. Needs PUBLIC_ORIGIN for the redirect address.
+    GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+    GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+    // ADR-0019: weekly leagues. Off by default; other players see the names of those who join.
+    LEAGUES_ENABLED: z.stringbool().default(false),
     // ADR-0010 §3: a late SUBMIT/EXPIRE within this many ms of endsAt still scores. Estimate; tune from beta telemetry.
     SUBMIT_GRACE_MS: z.coerce.number().int().min(0).max(30_000).default(2000),
     // ADR-0010 §4 sweeper period. 0 disables it (integration tests drive sweep() directly).
@@ -49,6 +55,18 @@ const ConfigSchema = z
   .refine((c) => c.NODE_ENV !== 'production' || c.PUBLIC_ORIGIN !== undefined, {
     path: ['PUBLIC_ORIGIN'],
     message: 'PUBLIC_ORIGIN is required when NODE_ENV=production',
+  })
+  .refine((c) => (c.GOOGLE_CLIENT_ID === undefined) === (c.GOOGLE_CLIENT_SECRET === undefined), {
+    path: ['GOOGLE_CLIENT_SECRET'],
+    message: 'GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set together or not at all',
+  })
+  .refine((c) => c.GOOGLE_CLIENT_ID === undefined || c.PUBLIC_ORIGIN !== undefined, {
+    path: ['PUBLIC_ORIGIN'],
+    message: 'PUBLIC_ORIGIN is required for Google sign-in',
+  })
+  .refine((c) => !c.LEAGUES_ENABLED || c.GOOGLE_CLIENT_ID !== undefined, {
+    path: ['LEAGUES_ENABLED'],
+    message: 'leagues need a way to sign in: set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET',
   })
 
 export type Config = z.infer<typeof ConfigSchema>

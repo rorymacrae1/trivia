@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest'
+import {
+  LEAGUE_SIZE,
+  leagueWeekEndsAt,
+  leagueWeekOf,
+  leagueZones,
+  nextLeagueTier,
+  rankLeague,
+  type LeagueEntry,
+} from '@t10/domain'
+
+const entry = (id: string, points: number, over: Partial<LeagueEntry> = {}): LeagueEntry => ({
+  id,
+  points,
+  bestDay: points,
+  lastFinishedAt: 1,
+  ...over,
+})
+const league = (n: number) => Array.from({ length: n }, (_, i) => entry(`p${i}`, 1000 - i))
+const moved = (n: number, tier: Parameters<typeof rankLeague>[1]) => {
+  const ranked = rankLeague(league(n), tier)
+  const count = (o: string) => ranked.filter((r) => r.outcome === o).length
+  return [count('promoted'), count('relegated')]
+}
+
+describe('league week (ADR-0019 §1)', () => {
+  it.each([
+    ['2026-12-21', '2026-12-21'],
+    ['2026-12-27', '2026-12-21'],
+    ['2026-12-28', '2026-12-28'],
+    ['2027-01-01', '2026-12-28'],
+    ['1969-12-31', '1969-12-29'],
+  ])('%s is in the week of %s', (date, week) => {
+    expect(leagueWeekOf(date)).toBe(week)
+  })
+
+  it.each([
+    ['winter', '2026-12-21', '2026-12-28T00:00:00.000Z'],
+    ['the week the clocks go forward', '2027-03-22', '2027-03-28T23:00:00.000Z'],
+    ['the week the clocks go back', '2027-10-25', '2027-11-01T00:00:00.000Z'],
+  ])('ends at London midnight: %s', (_name, week, end) => {
+    expect(new Date(leagueWeekEndsAt(week)).toISOString()).toBe(end)
+  })
+})
+
+describe('promotion and relegation (ADR-0019 §4)', () => {
+  it.each([
+    [1, [0, 0]],
+    [2, [0, 0]],
+    [3, [1, 0]],
+    [6, [1, 1]],
+    [15, [3, 2]],
+    [LEAGUE_SIZE, [7, 5]],
+  ])('a silver league of %i moves %j up and down', (n, expected) => {
+    expect(moved(n, 'silver')).toEqual(expected)
+  })
+
+  it('nobody leaves the top upwards or the bottom downwards', () => {
+    expect(moved(30, 'diamond')).toEqual([0, 5])
+    expect(moved(30, 'bronze')).toEqual([7, 0])
+    expect(leagueZones(30, 'gold')).toEqual({ promoted: 7, relegated: 5 })
+  })
+
+  it('0 points is never promoted, even in first place', () => {
+    const ranked = rankLeague([entry('a', 0), entry('b', 0), entry('c', 0)], 'silver')
+    expect(ranked.map((r) => r.outcome)).toEqual(['stayed', 'stayed', 'stayed'])
+  })
+
+  it('tiers move one step and stop at the ends', () => {
+    expect(nextLeagueTier('bronze', 'promoted')).toBe('silver')
+    expect(nextLeagueTier('gold', 'relegated')).toBe('silver')
+    expect(nextLeagueTier('gold', 'stayed')).toBe('gold')
+    expect(nextLeagueTier('diamond', 'promoted')).toBe('diamond')
+    expect(nextLeagueTier('bronze', 'relegated')).toBe('bronze')
+  })
+})
+
+describe('order and ties (ADR-0019 §3)', () => {
+  it('points, then best day, then who finished first, then a stable id', () => {
+    const ranked = rankLeague(
+      [
+        entry('late', 100, { bestDay: 60, lastFinishedAt: 9 }),
+        entry('b', 100, { bestDay: 60, lastFinishedAt: 5 }),
+        entry('a', 100, { bestDay: 60, lastFinishedAt: 5 }),
+        entry('unplayed', 0, { lastFinishedAt: null }),
+        entry('best-day', 100, { bestDay: 90, lastFinishedAt: 9 }),
+        entry('most', 120, { bestDay: 40, lastFinishedAt: 9 }),
+      ],
+      'bronze',
+    )
+    expect(ranked.map((r) => r.id)).toEqual(['most', 'best-day', 'a', 'b', 'late', 'unplayed'])
+    expect(ranked.map((r) => r.rank)).toEqual([1, 2, 3, 4, 5, 6])
+  })
+})

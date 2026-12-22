@@ -1,4 +1,10 @@
-import type { PercentileHistory, ScoreDistribution } from '@t10/contracts'
+import type {
+  Features,
+  LeagueView,
+  PercentileHistory,
+  ScoreDistribution,
+  SignInReturnTo,
+} from '@t10/contracts'
 import type {
   DailySummaryData,
   DistributionKey,
@@ -82,6 +88,12 @@ export interface RoundReveal {
   nextDaily: Difficulty | null
 }
 
+/** Who is playing, as far as signing in goes (ADR-0019). `name` is null before a first round. */
+export interface AccountView {
+  kind: 'none' | 'guest' | 'registered'
+  name: string | null
+}
+
 export interface PlayerViews {
   categories(): Promise<CategoryInfo[]>
   countUnlimited(filter: UnlimitedFilter): Promise<number>
@@ -100,6 +112,15 @@ export interface PlayerViews {
    * such round, or, with `startedAt`, one particular round. In API mode it may also be the server round id.
    */
   reveal(routeId: string, startedAt: number | null): Promise<RoundReveal | null>
+  /** What the server has switched on (ADR-0019). Everything is off in local mode or when it can't be reached. */
+  features(): Promise<Features>
+  account(): Promise<AccountView>
+  /** The address at the provider to send the browser to. */
+  startSignIn(returnTo: SignInReturnTo): Promise<string>
+  signOut(): Promise<void>
+  league(): Promise<LeagueView>
+  joinLeague(): Promise<LeagueView>
+  leaveLeague(): Promise<void>
   /** Local: clears history, daily progress and seen ids. API: deletes the guest player and its data. */
   resetProgress(): Promise<void>
 }

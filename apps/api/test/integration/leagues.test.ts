@@ -1,0 +1,565 @@
+import { randomUUID } from 'node:crypto'
+import pg from 'pg'
+import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest'
+import type { FastifyInstance } from 'fastify'
+import { LeagueView, MeResponse, PlayerExport, RoundView } from '@t10/contracts'
+import { buildApp } from '../../src/app'
+import { loadConfig } from '../../src/platform/config'
+import { createDatabase, type Database } from '../../src/platform/db'
+import { SESSION_COOKIE } from '../../src/modules/identity'
+import { SIGN_IN_COOKIE } from '../../src/modules/identity/signInRoutes'
+import { seedRoundContent, template } from './fixtures'
+
+const templateUrl = inject('databaseUrl')
+
+const MONDAY = '2026-12-07'
+const NEXT_MONDAY = '2026-12-14'
+const DAY = 86_400_000
+const T0 = Date.parse(`${MONDAY}T10:00:00Z`)
+const DATES = Array.from({ length: 9 }, (_, i) =>
+  new Date(T0 + (i + 1) * DAY).toISOString().slice(0, 10),
+)
+const ORIGIN = 'https://trivia.example'
+const CLIENT_ID = 'client-id.apps.googleusercontent.com'
+const JSON_SAME_ORIGIN = { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' }
+const rank = (n: number) => template.answers.find((a) => a.rank === n)?.canonical ?? ''
+
+describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app)', () => {
+  let dbName: string
+  let role: string
+  let owner: pg.Client
+  let ownerDb: Database
+  let appUrl: string
+  let now = T0
+  /** The claims Google's token endpoint answers with next, over the good ones. */
+  let claims: Record<string, unknown> = {}
+  let tokenRequests: URLSearchParams[] = []
+  let expectedNonce = ''
+  const apps: FastifyInstance[] = []
+
+  const withDb = (db: string) => {
+    const u = new URL(templateUrl ?? '')
+    u.pathname = `/${db}`
+    return u
+  }
+
+  beforeAll(async () => {
+    const suffix = randomUUID().replaceAll('-', '')
+    dbName = `leagues_${suffix}`
+    role = `t10_app_lg_${suffix.slice(0, 12)}`
+    const admin = new pg.Client({ connectionString: withDb('postgres').toString() })
+    await admin.connect()
+    await admin.query(
+      `create database ${dbName} template ${new URL(templateUrl ?? '').pathname.slice(1)}`,
+    )
+    await admin.query(`create role ${role} login password 'it-only' in role t10_app`)
+    await admin.end()
+    const url = withDb(dbName)
+    owner = new pg.Client({ connectionString: url.toString() })
+    await owner.connect()
+    await owner.query('select t10_create_round_action_partitions($1, 4)', [new Date(T0 - 7 * DAY)])
+    ownerDb = createDatabase({ url: url.toString(), poolMax: 2 })
+    await seedRoundContent(ownerDb.db, MONDAY, DATES)
+    url.username = role
+    url.password = 'it-only'
+    appUrl = url.toString()
+  })
+
+  afterEach(async () => {
+    await Promise.all(apps.splice(0).map((a) => a.close()))
+    await owner.query(
+      'truncate player, league_week, league_group, job, job_schedule, daily_score_bucket cascade',
+    )
+    now = T0
+    claims = {}
+    tokenRequests = []
+  })
+
+  afterAll(async () => {
+    await ownerDb.pool.end()
+    await owner.end()
+    const admin = new pg.Client({ connectionString: withDb('postgres').toString() })
+    await admin.connect()
+    await admin.query(`drop database ${dbName} with (force)`)
+    await admin.query(`drop role ${role}`)
+    await admin.end()
+  })
+
+  const google = (async (_url, init) => {
+    tokenRequests.push(new URLSearchParams(String(init?.body)))
+    const payload = {
+      iss: 'https://accounts.google.com',
+      aud: CLIENT_ID,
+      sub: 'google-1',
+      exp: Math.floor(now / 1000) + 3600,
+      nonce: expectedNonce,
+      ...claims,
+    }
+    const part = (v: unknown) => Buffer.from(JSON.stringify(v)).toString('base64url')
+    return new Response(
+      JSON.stringify({ id_token: `${part({ alg: 'RS256' })}.${part(payload)}.sig` }),
+      { status: 200 },
+    )
+  }) as typeof fetch
+
+  async function make(env: Record<string, string> = {}): Promise<FastifyInstance> {
+    const app = await buildApp({
+      config: loadConfig({
+        NODE_ENV: 'test',
+        DATABASE_URL: appUrl,
+        PUBLIC_ORIGIN: ORIGIN,
+        GOOGLE_CLIENT_ID: CLIENT_ID,
+        GOOGLE_CLIENT_SECRET: 'client-secret',
+        LEAGUES_ENABLED: 'true',
+        ROUND_SWEEP_INTERVAL_MS: '0',
+        JOB_POLL_INTERVAL_MS: '0',
+        RATE_LIMIT_GUEST_CREATE_PER_HOUR: '1000',
+        RATE_LIMIT_SIGN_IN_PER_HOUR: '1000',
+        ...env,
+      }),
+      clock: { now: () => now },
+      logger: false,
+      signInFetch: google,
+    })
+    // Signs in without the round trip, so that two can race.
+    app.get('/api/v1/__signin', async (request, reply) => ({
+      result: await app.identity.signIn(request, reply, {
+        provider: 'google',
+        subject: 'google-1',
+      }),
+    }))
+    apps.push(app)
+    return app
+  }
+
+  const cookies = (token?: string) => (token ? { cookies: { [SESSION_COOKIE]: token } } : {})
+  const post = (app: FastifyInstance, url: string, body: unknown, token?: string) =>
+    app.inject({
+      method: 'POST',
+      url,
+      headers: { ...JSON_SAME_ORIGIN, 'idempotency-key': randomUUID() },
+      payload: JSON.stringify(body),
+      ...cookies(token),
+    })
+  const cookieOf = (res: { headers: Record<string, unknown> }, name: string) =>
+    [res.headers['set-cookie'] ?? []]
+      .flat()
+      .map(String)
+      .find((c) => c.startsWith(`${name}=`))
+      ?.split(';')[0]
+      ?.slice(name.length + 1)
+
+  async function guest(app: FastifyInstance) {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/api/v1/me/profile',
+      headers: JSON_SAME_ORIGIN,
+      payload: JSON.stringify({ avatarId: 'default' }),
+    })
+    return {
+      token: cookieOf(res, SESSION_COOKIE) ?? '',
+      playerId: MeResponse.parse(res.json()).playerId,
+    }
+  }
+
+  /** The whole browser round trip. Returns where it ended and the session it left. */
+  async function signIn(app: FastifyInstance, subject: string, token?: string, query = '') {
+    claims = { sub: subject, ...claims }
+    const started = await post(app, '/api/v1/auth/google/start', { returnTo: 'league' }, token)
+    expect(started.statusCode).toBe(200)
+    const url = new URL(started.json<{ url: string }>().url)
+    expectedNonce = url.searchParams.get('nonce') ?? ''
+    const attempt = cookieOf(started, SIGN_IN_COOKIE) ?? ''
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/v1/auth/google/callback?${query || `code=abc&state=${url.searchParams.get('state')}`}`,
+      cookies: { [SIGN_IN_COOKIE]: attempt, ...(token ? { [SESSION_COOKIE]: token } : {}) },
+      headers: { 'sec-fetch-site': 'cross-site' },
+    })
+    claims = {}
+    expect(res.statusCode).toBe(303)
+    expect(cookieOf(res, SIGN_IN_COOKIE)).toBe('')
+    return { location: res.headers.location, token: cookieOf(res, SESSION_COOKIE), url }
+  }
+
+  const get = (app: FastifyInstance, url: string, token?: string) =>
+    app.inject({ method: 'GET', url, ...cookies(token) })
+  const me = async (app: FastifyInstance, token?: string) =>
+    MeResponse.parse((await get(app, '/api/v1/me', token)).json())
+
+  async function league(app: FastifyInstance, token?: string): Promise<LeagueView> {
+    const res = await get(app, '/api/v1/league', token)
+    expect(res.statusCode).toBe(200)
+    expect(res.headers['cache-control']).toBe('no-store')
+    return LeagueView.parse(res.json())
+  }
+  async function join(app: FastifyInstance, token: string): Promise<LeagueView> {
+    const res = await post(app, '/api/v1/league/join', undefined, token)
+    expect(res.statusCode).toBe(200)
+    return LeagueView.parse(res.json())
+  }
+
+  async function playDaily(app: FastifyInstance, token: string, points: number, d = 'easy') {
+    const started = await post(app, '/api/v1/rounds', { mode: 'daily', difficulty: d }, token)
+    expect(started.statusCode).toBe(201)
+    const { roundId } = RoundView.parse(started.json())
+    const act = (body: unknown) => post(app, `/api/v1/rounds/${roundId}/actions`, body, token)
+    if (points > 0) await act({ type: 'SUBMIT', position: 0, text: rank(points) })
+    expect((await act({ type: 'FINISH' })).statusCode).toBe(200)
+  }
+
+  /** A registered player in leagues. */
+  async function leaguePlayer(app: FastifyInstance, name: string) {
+    const { token } = await signIn(app, name)
+    const session = token ?? ''
+    await join(app, session)
+    return { token: session, playerId: (await me(app, session)).playerId }
+  }
+
+  async function runJobs(app: FastifyInstance) {
+    await app.jobs.schedulePeriodic()
+    for (;;) {
+      const r = await app.jobs.runDue()
+      expect([r.retried, r.failed]).toEqual([0, 0])
+      if (r.claimed === 0) return
+    }
+  }
+
+  const one = async <T extends object>(sql: string, params: unknown[] = []) =>
+    (await owner.query<T>(sql, params)).rows[0]
+  const table = (v: LeagueView) => (v.status === 'active' ? v.standings : [])
+
+  describe('Google sign-in (ADR-0019 §2)', () => {
+    it('sends the browser to Google with state, nonce and PKCE, and proves the verifier afterwards', async () => {
+      const app = await make()
+      const { url, location } = await signIn(app, 'google-1')
+      expect(url.origin + url.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth')
+      expect(Object.fromEntries(url.searchParams)).toMatchObject({
+        client_id: CLIENT_ID,
+        redirect_uri: `${ORIGIN}/api/v1/auth/google/callback`,
+        response_type: 'code',
+        scope: 'openid email',
+        code_challenge_method: 'S256',
+      })
+      expect(location).toBe('/league?signin=linked')
+      expect(tokenRequests).toHaveLength(1)
+      const sent = tokenRequests[0]
+      expect(sent?.get('code_verifier')).toMatch(/^[\w-]{43}$/)
+      expect(url.toString()).not.toContain(sent?.get('code_verifier'))
+    })
+
+    it('registers the current guest: same player, rounds and streak kept, new session, old one dead', async () => {
+      const app = await make()
+      const g = await guest(app)
+      await playDaily(app, g.token, 5)
+      const { token } = await signIn(app, 'google-1', g.token)
+      expect(token).not.toBe(g.token)
+      expect(await me(app, token)).toMatchObject({ playerId: g.playerId, kind: 'registered' })
+      expect((await get(app, '/api/v1/me', g.token)).statusCode).toBe(204)
+      const today = (await get(app, '/api/v1/daily/today', token)).json()
+      expect(today).toMatchObject({ streak: { current: 1 }, difficulties: { easy: { score: 5 } } })
+    })
+
+    it('a second device signs in to the same player; its guest is left alone', async () => {
+      const app = await make()
+      const first = await signIn(app, 'google-1')
+      const player = (await me(app, first.token)).playerId
+      const other = await guest(app)
+      const second = await signIn(app, 'google-1', other.token)
+      expect(second.location).toBe('/league?signin=existing')
+      expect((await me(app, second.token)).playerId).toBe(player)
+      expect((await me(app, first.token)).playerId).toBe(player)
+      expect(await one('select kind from player where id = $1', [other.playerId])).toEqual({
+        kind: 'guest',
+      })
+    })
+
+    it('another person on a signed-in browser gets their own player', async () => {
+      const app = await make()
+      const a = await signIn(app, 'google-1')
+      const first = (await me(app, a.token)).playerId
+      const b = await signIn(app, 'google-2', a.token)
+      expect(b.location).toBe('/league?signin=linked')
+      expect((await me(app, b.token)).playerId).not.toBe(first)
+      expect(await one('select count(*)::int as n from account')).toEqual({ n: 2 })
+    })
+
+    it('two first sign-ins with one login at once make one account', async () => {
+      const app = await make()
+      const [a, b] = await Promise.all([guest(app), guest(app)])
+      const results = await Promise.all(
+        [a, b].map(async (g) => (await get(app, '/api/v1/__signin', g.token)).json().result),
+      )
+      expect(results.sort()).toEqual(['existing', 'linked'])
+      expect(await one('select count(*)::int as n from account')).toEqual({ n: 1 })
+      expect(await one(`select count(*)::int as n from player where kind = 'registered'`)).toEqual({
+        n: 1,
+      })
+    })
+
+    it.each([
+      ['another client', { aud: 'someone-else' }],
+      ['another issuer', { iss: 'https://evil.example' }],
+      ['an old token', { exp: Math.floor(T0 / 1000) - 3600 }],
+      ['another attempt', { nonce: 'other' }],
+    ])('refuses a token for %s', async (_name, bad) => {
+      const app = await make()
+      claims = bad
+      const r = await signIn(app, 'google-1')
+      expect(r).toMatchObject({ location: '/league?signin=failed', token: undefined })
+      expect(await one('select count(*)::int as n from player')).toEqual({ n: 0 })
+    })
+
+    it('refuses a wrong state without calling Google, and reports a cancelled sign-in', async () => {
+      const app = await make()
+      expect((await signIn(app, 'x', undefined, 'code=abc&state=forged')).location).toBe(
+        '/league?signin=failed',
+      )
+      const noCookie = await get(app, '/api/v1/auth/google/callback?code=abc&state=s')
+      expect(noCookie.headers.location).toBe('/league?signin=failed')
+      const started = await post(app, '/api/v1/auth/google/start', { returnTo: 'stats' })
+      const state = new URL(started.json<{ url: string }>().url).searchParams.get('state')
+      const cancelled = await app.inject({
+        method: 'GET',
+        url: `/api/v1/auth/google/callback?error=access_denied&state=${state}`,
+        cookies: { [SIGN_IN_COOKIE]: cookieOf(started, SIGN_IN_COOKIE) ?? '' },
+      })
+      expect(cancelled.headers.location).toBe('/stats?signin=cancelled')
+      expect(tokenRequests).toHaveLength(0)
+    })
+
+    it('is off without credentials', async () => {
+      const app = await make({
+        GOOGLE_CLIENT_ID: undefined as never,
+        GOOGLE_CLIENT_SECRET: undefined as never,
+        LEAGUES_ENABLED: 'false',
+      })
+      expect((await get(app, '/api/v1/features')).json()).toEqual({ leagues: false, signIn: [] })
+      const res = await post(app, '/api/v1/auth/google/start', { returnTo: 'league' })
+      expect(res.statusCode).toBe(404)
+      expect(await league(app)).toEqual({ status: 'off' })
+      expect((await post(app, '/api/v1/league/join', undefined)).statusCode).toBe(404)
+    })
+  })
+
+  describe('leagues (ADR-0019)', () => {
+    it('guests are asked to sign in, and a read never creates a player', async () => {
+      const app = await make()
+      expect(await league(app)).toEqual({ status: 'sign-in' })
+      expect(await one('select count(*)::int as n from player')).toEqual({ n: 0 })
+      const g = await guest(app)
+      expect(await league(app, g.token)).toEqual({ status: 'sign-in' })
+      expect((await post(app, '/api/v1/league/join', undefined, g.token)).statusCode).toBe(403)
+    })
+
+    it('a place comes with the first Daily after joining; points are Daily scores only', async () => {
+      const app = await make()
+      const { token = '' } = await signIn(app, 'a')
+      const { username } = (await me(app, token)).profile
+      expect(await league(app, token)).toEqual({ status: 'not-joined', username })
+      const week = {
+        firstDate: MONDAY,
+        lastDate: '2026-12-13',
+        endsAt: '2026-12-14T00:00:00.000Z',
+      }
+      expect(await join(app, token)).toEqual({
+        status: 'waiting',
+        reason: 'play',
+        tier: 'bronze',
+        week,
+        lastWeek: null,
+      })
+      await playDaily(app, token, 7)
+      expect(await league(app, token)).toMatchObject({ status: 'waiting', reason: 'placing' })
+      await runJobs(app)
+      await playDaily(app, token, 4, 'hard')
+      const unlimited = await post(
+        app,
+        '/api/v1/rounds',
+        {
+          mode: 'unlimited',
+          difficulty: 'easy',
+          categories: [template.categoryId],
+          relaxed: false,
+        },
+        token,
+      )
+      const id = RoundView.parse(unlimited.json()).roundId
+      await post(app, `/api/v1/rounds/${id}/actions`, { type: 'FINISH' }, token)
+      await runJobs(app)
+      expect(await league(app, token)).toEqual({
+        status: 'active',
+        tier: 'bronze',
+        week,
+        standings: [
+          {
+            rank: 1,
+            username,
+            avatarId: 'default',
+            points: 11,
+            daysPlayed: 1,
+            you: true,
+            outcome: 'stayed',
+          },
+        ],
+        lastWeek: null,
+      })
+    })
+
+    it('Dailies from the day of joining count, earlier ones do not', async () => {
+      const app = await make()
+      const g = await guest(app)
+      await playDaily(app, g.token, 9)
+      now += DAY
+      await playDaily(app, g.token, 6)
+      const { token = '' } = await signIn(app, 'a', g.token)
+      const v = await join(app, token)
+      expect(table(v)).toMatchObject([{ points: 6, daysPlayed: 1 }])
+    })
+
+    it('never puts more than 30 in a league, even when they arrive together', async () => {
+      const app = await make()
+      await owner.query(
+        `with p as (
+           insert into player (id, kind, created_at, last_seen_at)
+           select gen_random_uuid(), 'registered', $1, $1 from generate_series(1, 40) returning id
+         ), prof as (
+           insert into player_profile (player_id, username, player_code, updated_at)
+           select id, 'P' || substr(replace(id::text, '-', ''), 1, 12),
+                  upper(translate(substr(replace(id::text, '-', ''), 1, 8), 'ilou', '0000')), $1 from p
+         ), lp as (
+           insert into league_player (player_id, joined_date, created_at, updated_at)
+           select id, $2, $1, $1 from p
+         )
+         insert into round (id, player_id, mode, daily_date, difficulty, timing, duration_ms, started_at, ends_at,
+                            finished_at, last_action_at, status, end_reason, score, leaderboard_eligible)
+         select gen_random_uuid(), id, 'daily', $2, 'easy', 'timed', 120000, $1,
+                $1::timestamptz + interval '120 seconds', $1, $1, 'finished', 'ended', 5, true from p`,
+        [new Date(T0), MONDAY],
+      )
+      await owner.query(
+        `insert into daily_progress (player_id, daily_date, easy_round_id, easy_score, first_finished_at, updated_at)
+         select player_id, daily_date, id, score, finished_at, finished_at from round`,
+      )
+      const { placeAfterRound } = await import('../../src/modules/leagues')
+      const { rows } = await owner.query<{ id: string }>('select id from round')
+      const { database } = app
+      if (!database) throw new Error('no database')
+      await Promise.all(rows.map((r) => placeAfterRound(database.db, r.id, now)))
+      const sizes = await owner.query<{ n: number }>(
+        'select count(*)::int as n from league_member group by group_id order by n desc',
+      )
+      expect(sizes.rows.map((r) => r.n)).toEqual([30, 10])
+    })
+
+    it('settles once after Sunday, moves people, and places Monday players in their new league', async () => {
+      const app = await make()
+      const players = []
+      for (const [name, points] of [
+        ['a', 9],
+        ['b', 5],
+        ['c', 0],
+      ] as const) {
+        const p = await leaguePlayer(app, name)
+        await playDaily(app, p.token, points)
+        players.push(p)
+      }
+      const [a, b, c] = players
+      if (!a || !b || !c) throw new Error('three players')
+      await runJobs(app)
+      expect(table(await league(app, b.token)).map((s) => [s.points, s.you, s.outcome])).toEqual([
+        [9, false, 'promoted'],
+        [5, true, 'stayed'],
+        [0, false, 'stayed'],
+      ])
+
+      // 00:05 on Monday: the week is over but not settled, so the new Daily waits for its place.
+      now = Date.parse(`${NEXT_MONDAY}T00:05:00Z`)
+      await playDaily(app, a.token, 3)
+      await runJobs(app)
+      expect(await league(app, a.token)).toMatchObject({
+        status: 'waiting',
+        reason: 'placing',
+        tier: 'bronze',
+        lastWeek: null,
+      })
+
+      now = Date.parse(`${NEXT_MONDAY}T01:00:00Z`)
+      await runJobs(app)
+      const settled = await owner.query(
+        'select * from league_member order by player_id, week_start',
+      )
+      expect(await league(app, a.token)).toMatchObject({
+        status: 'active',
+        tier: 'silver',
+        week: { firstDate: NEXT_MONDAY },
+        standings: [{ points: 3, you: true }],
+        lastWeek: { tier: 'bronze', rank: 1, points: 9, outcome: 'promoted' },
+      })
+      expect(await league(app, b.token)).toMatchObject({
+        status: 'waiting',
+        reason: 'play',
+        tier: 'bronze',
+        lastWeek: { rank: 2, points: 5, outcome: 'stayed' },
+      })
+
+      now += 3_600_000
+      await runJobs(app)
+      expect(
+        (await owner.query('select * from league_member order by player_id, week_start')).rows,
+      ).toEqual(settled.rows)
+      expect(
+        await one('select tier from league_player where player_id = $1', [a.playerId]),
+      ).toEqual({ tier: 'silver' })
+    })
+
+    it('a Daily started on Sunday and finished after midnight counts to the old week', async () => {
+      const app = await make()
+      const p = await leaguePlayer(app, 'a')
+      now = Date.parse('2026-12-13T23:59:30Z')
+      const started = await post(
+        app,
+        '/api/v1/rounds',
+        { mode: 'daily', difficulty: 'easy' },
+        p.token,
+      )
+      const { roundId } = RoundView.parse(started.json())
+      now += 60_000
+      const act = (body: unknown) => post(app, `/api/v1/rounds/${roundId}/actions`, body, p.token)
+      await act({ type: 'SUBMIT', position: 0, text: rank(8) })
+      await act({ type: 'FINISH' })
+      await runJobs(app)
+      now = Date.parse(`${NEXT_MONDAY}T01:00:00Z`)
+      await runJobs(app)
+      expect(await league(app, p.token)).toMatchObject({
+        status: 'waiting',
+        lastWeek: { points: 8, rank: 1 },
+      })
+    })
+
+    it('leaving, and deleting the player, take them off the board; the export has their league rows', async () => {
+      const app = await make()
+      const a = await leaguePlayer(app, 'a')
+      const b = await leaguePlayer(app, 'b')
+      await playDaily(app, a.token, 5)
+      await playDaily(app, b.token, 4)
+      await runJobs(app)
+      const exported = PlayerExport.parse((await get(app, '/api/v1/me/export', a.token)).json())
+      expect(exported.tables.league_member).toHaveLength(1)
+      expect(exported.tables.account).toMatchObject([{ provider_subject: 'a' }])
+      const del = (url: string, token: string) =>
+        app.inject({
+          method: 'DELETE',
+          url,
+          headers: { 'sec-fetch-site': 'same-origin' },
+          ...cookies(token),
+        })
+      expect((await del('/api/v1/league', a.token)).statusCode).toBe(204)
+      expect(await league(app, a.token)).toMatchObject({ status: 'not-joined' })
+      expect(table(await league(app, b.token))).toHaveLength(1)
+      expect((await del('/api/v1/me', b.token)).statusCode).toBe(204)
+      expect(await one('select count(*)::int as n from league_member')).toEqual({ n: 0 })
+      expect(await one('select count(*)::int as n from account')).toEqual({ n: 1 })
+    })
+  })
+})

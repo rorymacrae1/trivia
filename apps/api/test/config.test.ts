@@ -17,6 +17,8 @@ describe('loadConfig', () => {
       RATE_LIMIT_ROUND_START_PER_MINUTE: 30,
       RATE_LIMIT_ROUND_ACTION_PER_MINUTE: 60,
       RATE_LIMIT_IMPORT_PER_DAY: 5,
+      RATE_LIMIT_SIGN_IN_PER_HOUR: 20,
+      LEAGUES_ENABLED: false,
       SUBMIT_GRACE_MS: 2000,
       ROUND_SWEEP_INTERVAL_MS: 60000,
       JOB_POLL_INTERVAL_MS: 5000,
@@ -31,6 +33,14 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ RETENTION_INACTIVE_GUEST_DAYS: '399' })).toThrow(
       /RETENTION_INACTIVE_GUEST_DAYS/,
     )
+  })
+
+  it.each([
+    ['half the credentials', { GOOGLE_CLIENT_ID: 'id', PUBLIC_ORIGIN: 'https://t.example' }],
+    ['no public origin', { GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 's' }],
+    ['leagues without sign-in', { LEAGUES_ENABLED: 'true' }],
+  ])('refuses sign-in configured with %s (ADR-0019)', (_name, env) => {
+    expect(() => loadConfig(env)).toThrow(ConfigError)
   })
 
   const PROD = {

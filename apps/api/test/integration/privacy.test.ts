@@ -202,6 +202,12 @@ describe.skipIf(templateUrl === null)(
         )
         counts[fk.table] = (counts[fk.table] ?? 0) + (res.rows[0]?.n ?? 0)
       }
+      // Owned through league_player, by the same player id.
+      const places = await owner.query<{ n: number }>(
+        'select count(*)::int as n from league_member where player_id = $1',
+        [playerId],
+      )
+      counts.league_member = places.rows[0]?.n ?? -1
       const ids = roundIds ?? (await roundIdsOf(playerId))
       for (const table of ['round_question', 'round_answer', 'round_action']) {
         const res = await owner.query<{ n: number }>(
@@ -367,6 +373,30 @@ describe.skipIf(templateUrl === null)(
         expect(secondBrowser.rows).toHaveLength(1)
         await dailyRound(app, me.token)
         await dailyRound(app, other.token)
+        // Sign-in and a league place (ADR-0019), whose flows have their own tests.
+        const at = new Date(T0)
+        const [week, group] = ['2026-12-07', randomUUID()]
+        await owner.query(`insert into account values ('google', 'subject-1', $1, $2, $2)`, [
+          me.playerId,
+          at,
+        ])
+        await owner.query(`insert into league_player values ($1, 'bronze', $2, $3, $3)`, [
+          me.playerId,
+          week,
+          at,
+        ])
+        await owner.query('insert into league_week values ($1) on conflict do nothing', [week])
+        await owner.query(`insert into league_group values ($1, $2, 'bronze', $3)`, [
+          group,
+          week,
+          at,
+        ])
+        await owner.query('insert into league_member values ($1, $2, $3, $4)', [
+          me.playerId,
+          week,
+          group,
+          at,
+        ])
         const before = await ownedCounts(me.playerId)
         expect(Object.values(before).every((n) => n >= 1)).toBe(true)
         const myRounds = await roundIdsOf(me.playerId)

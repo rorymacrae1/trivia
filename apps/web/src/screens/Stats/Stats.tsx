@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AccountCard } from '../../components/AccountCard'
 import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
@@ -46,18 +47,20 @@ export function Stats() {
   const [confirming, setConfirming] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const loaded = useAsync(async () => {
-    const [view, cats, percentiles] = await Promise.all([
+    const [view, cats, percentiles, features, account] = await Promise.all([
       app.views.stats(today),
       app.views.categories(),
       app.views.percentiles(),
+      app.views.features(),
+      app.views.account(),
     ])
-    return { view, cats, percentiles }
+    return { view, cats, percentiles, account, canSignIn: features.signIn.length > 0 }
   }, `${today}|${tick}`)
   const [more, setMore] = useState<{ from: StatsView; rows: HistoryRow[] } | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
 
   if (!loaded.data) return null
-  const { view, cats, percentiles } = loaded.data
+  const { view, cats, percentiles, account, canSignIn } = loaded.data
   const { stats, dailiesCompleted: completedDays } = view
   const entries = more?.from === view ? [...view.history, ...more.rows] : view.history
 
@@ -82,6 +85,10 @@ export function Stats() {
     }
   }
 
+  const accountCard = canSignIn ? (
+    <AccountCard account={account} className={styles.account} />
+  ) : null
+
   if (stats.rounds === 0) {
     return (
       <div className={styles.page}>
@@ -93,6 +100,7 @@ export function Stats() {
           body="Play a round and your numbers appear here."
           action={<LinkButton to="/daily">Play today's Daily</LinkButton>}
         />
+        {accountCard}
       </div>
     )
   }
@@ -191,11 +199,15 @@ export function Stats() {
         ) : null}
       </section>
 
+      {accountCard}
+
       <footer className={styles.foot}>
         <p className={styles.note}>
           {view.scope === 'device'
             ? 'Stats live on this device only.'
-            : 'Stats are kept with your guest account in this browser.'}
+            : account.kind === 'registered'
+              ? 'Stats are kept with your account.'
+              : 'Stats are kept with your guest account in this browser.'}
         </p>
         <Button variant="ghost" onClick={() => setConfirming(true)}>
           Reset stats
@@ -209,7 +221,9 @@ export function Stats() {
         <p className={styles.dialogBody}>
           {view.scope === 'device'
             ? "This clears your history and streak on this device. It can't be undone."
-            : "This deletes your history, streak and guest account. It can't be undone."}
+            : account.kind === 'registered'
+              ? "This deletes your history, streak, league place and account. It can't be undone."
+              : "This deletes your history, streak and guest account. It can't be undone."}
         </p>
         <div className={styles.dialogActions}>
           <Button variant="secondary" onClick={() => setConfirming(false)}>

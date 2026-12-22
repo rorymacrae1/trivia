@@ -1,0 +1,21 @@
+.card {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.title {
+  font-size: var(--fs-lg);
+  overflow-wrap: anywhere;
+}
+
+.body {
+  max-width: 60ch;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}

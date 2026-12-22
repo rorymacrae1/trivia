@@ -3,12 +3,12 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { MeResponse, PlayerExport, ProfileUpdateRequest } from '@t10/contracts'
 import type { Clock } from '../../platform/clock'
 import { hostCookie, readCookie } from '../../platform/cookies'
-import type { Database } from '../../platform/db'
+import type { Database, Db } from '../../platform/db'
 import { uuidv7 } from '../../platform/ids'
 import type { PlayerOwnedTable } from '../../platform/playerData'
 import { ProblemError } from '../../platform/problem'
 import type { KeyedRateLimitCheck, RateLimitCheck } from '../../platform/rateLimit'
-import { player, playerProfile, playerSession } from './tables'
+import { account, player, playerProfile, playerSession } from './tables'
 import { isUsernameDisallowed } from './usernamePolicy'
 import {
   generatePlayerCode,
@@ -54,30 +54,46 @@ export interface Identity {
     reply: FastifyReply,
     update: ProfileUpdateRequest,
   ): Promise<MeResponse>
+  /**
+   * After a provider has proved who this is (ADR-0019 §2). A new login registers the current guest, keeping its
+   * rounds and streak, or creates a player when there is none. A known login signs in to its player; the guest
+   * that was here stays as it was and is not merged. Always starts a new session and revokes the old one.
+   */
+  signIn(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    login: { provider: 'google'; subject: string },
+  ): Promise<'linked' | 'existing'>
   /** Every player-owned row, from one snapshot. */
   exportData(playerId: string): Promise<PlayerExport>
   /** Hard-deletes the current player (cascading to every owned row) and clears the cookie. Idempotent. */
   deletePlayer(request: FastifyRequest, reply: FastifyReply): Promise<void>
 }
 
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
+
 const UNIQUE_VIOLATION = '23505'
 const isUniqueViolation = (err: unknown): boolean =>
   (err as { code?: string }).code === UNIQUE_VIOLATION ||
   (err as { cause?: { code?: string } }).cause?.code === UNIQUE_VIOLATION
 
-// The session cookie is the only cookie, so the last decision (clear, then a new guest) replaces earlier ones.
-function setSessionCookie(reply: FastifyReply, token: string): void {
+/** Sets a cookie, replacing an earlier decision about the same one (clear, then a new guest) and keeping others. */
+export function putCookie(
+  reply: FastifyReply,
+  name: string,
+  value: string,
+  maxAgeSeconds: number,
+): void {
+  const before = [reply.getHeader('set-cookie') ?? []].flat().map(String)
+  const kept = before.filter((c) => !c.startsWith(`${name}=`))
+  const next = hostCookie(name, value, { maxAgeSeconds })
   reply.removeHeader('set-cookie')
-  reply.header(
-    'set-cookie',
-    hostCookie(SESSION_COOKIE, token, { maxAgeSeconds: SESSION_IDLE_MS / 1000 }),
-  )
+  reply.header('set-cookie', kept.length > 0 ? [...kept, next] : next)
 }
 
-function clearSessionCookie(reply: FastifyReply): void {
-  reply.removeHeader('set-cookie')
-  reply.header('set-cookie', hostCookie(SESSION_COOKIE, '', { maxAgeSeconds: 0 }))
-}
+const setSessionCookie = (reply: FastifyReply, token: string) =>
+  putCookie(reply, SESSION_COOKIE, token, SESSION_IDLE_MS / 1000)
+const clearSessionCookie = (reply: FastifyReply) => putCookie(reply, SESSION_COOKIE, '', 0)
 
 export function createIdentity({
   database,
@@ -151,40 +167,104 @@ export function createIdentity({
     return pending
   }
 
-  async function createGuest(): Promise<{ session: SessionContext; token: string }> {
+  async function insertPlayer(tx: Tx, now: Date, kind: 'guest' | 'registered'): Promise<string> {
+    const playerId = uuidv7(now.getTime())
+    await tx.insert(player).values({ id: playerId, kind, createdAt: now, lastSeenAt: now })
+    await tx.insert(playerProfile).values({
+      playerId,
+      username: generateUsername(),
+      playerCode: generatePlayerCode(),
+      updatedAt: now,
+    })
+    return playerId
+  }
+
+  async function insertSession(
+    tx: Tx,
+    now: Date,
+    playerId: string,
+  ): Promise<{ session: SessionContext; token: string }> {
+    const sessionId = uuidv7(now.getTime())
+    const token = newSessionToken()
+    await tx.insert(playerSession).values({
+      id: sessionId,
+      playerId,
+      tokenHash: hashSessionToken(pepper, token),
+      transport: 'cookie',
+      client: 'web',
+      createdAt: now,
+      lastUsedAt: now,
+      expiresAt: new Date(now.getTime() + SESSION_IDLE_MS),
+    })
+    return { session: { playerId, sessionId }, token }
+  }
+
+  /** Runs again when a generated username or player code collided, or another request linked the same login. */
+  async function retryCollisions<T>(run: (tx: Tx) => Promise<T>): Promise<T> {
     for (let attempt = 1; ; attempt++) {
-      const now = new Date(clock.now())
-      const playerId = uuidv7(now.getTime())
-      const sessionId = uuidv7(now.getTime())
-      const token = newSessionToken()
       try {
-        await db().transaction(async (tx) => {
-          await tx
-            .insert(player)
-            .values({ id: playerId, kind: 'guest', createdAt: now, lastSeenAt: now })
-          await tx.insert(playerProfile).values({
-            playerId,
-            username: generateUsername(),
-            playerCode: generatePlayerCode(),
-            updatedAt: now,
-          })
-          await tx.insert(playerSession).values({
-            id: sessionId,
-            playerId,
-            tokenHash: hashSessionToken(pepper, token),
-            transport: 'cookie',
-            client: 'web',
-            createdAt: now,
-            lastUsedAt: now,
-            expiresAt: new Date(now.getTime() + SESSION_IDLE_MS),
-          })
-        })
-        return { session: { playerId, sessionId }, token }
+        return await db().transaction(run)
       } catch (err) {
-        // A generated username or player code collided; generate new ones.
         if (attempt >= 5 || !isUniqueViolation(err)) throw err
       }
     }
+  }
+
+  function createGuest(): Promise<{ session: SessionContext; token: string }> {
+    return retryCollisions(async (tx) => {
+      const now = new Date(clock.now())
+      return insertSession(tx, now, await insertPlayer(tx, now, 'guest'))
+    })
+  }
+
+  async function signIn(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    login: { provider: 'google'; subject: string },
+  ): Promise<'linked' | 'existing'> {
+    const current = await currentSession(request, reply)
+    const { session, token, result } = await retryCollisions(async (tx) => {
+      const now = new Date(clock.now())
+      const [known] = await tx
+        .update(account)
+        .set({ lastSignInAt: now })
+        .where(
+          and(eq(account.provider, login.provider), eq(account.providerSubject, login.subject)),
+        )
+        .returning({ playerId: account.playerId })
+      let playerId = known?.playerId
+      if (playerId === undefined) {
+        // Only a guest takes the new login. A registered player here is someone else on a shared browser.
+        const [guest] = current
+          ? await tx
+              .update(player)
+              .set({ kind: 'registered' })
+              .where(and(eq(player.id, current.playerId), eq(player.kind, 'guest')))
+              .returning({ id: player.id })
+          : []
+        playerId = guest?.id ?? (await insertPlayer(tx, now, 'registered'))
+        await tx.insert(account).values({
+          provider: login.provider,
+          providerSubject: login.subject,
+          playerId,
+          createdAt: now,
+          lastSignInAt: now,
+        })
+      }
+      if (current) {
+        await tx
+          .update(playerSession)
+          .set({ revokedAt: now })
+          .where(and(eq(playerSession.id, current.sessionId), isNull(playerSession.revokedAt)))
+      }
+      return {
+        ...(await insertSession(tx, now, playerId)),
+        result: known ? ('existing' as const) : ('linked' as const),
+      }
+    })
+    setSessionCookie(reply, token)
+    resolved.set(request, Promise.resolve(session))
+    return result
   }
 
   async function ensurePlayer(
@@ -312,5 +392,14 @@ export function createIdentity({
     clearSessionCookie(reply)
   }
 
-  return { currentSession, ensurePlayer, me, logout, updateProfile, exportData, deletePlayer }
+  return {
+    currentSession,
+    ensurePlayer,
+    me,
+    logout,
+    updateProfile,
+    signIn,
+    exportData,
+    deletePlayer,
+  }
 }
