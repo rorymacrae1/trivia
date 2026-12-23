@@ -35,7 +35,9 @@
   stroke: var(--tone);
   stroke-width: 7;
   stroke-linecap: round;
-  transition: stroke-dashoffset 260ms linear;
+  transition:
+    stroke-dashoffset 260ms linear,
+    stroke-width var(--dur) var(--ease);
 }
 
 .time {
@@ -56,6 +58,63 @@
 @keyframes pulse {
   50% {
     opacity: 0.6;
+  }
+}
+
+/*
+ * Below desktop the ring can turn into a small pill, ring on the left and time on the right. The box keeps its
+ * 5rem either way, so nothing on the page moves; the parts slide and scale into place with transforms.
+ */
+@media (max-width: 1023.98px) {
+  .ring::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 6.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-pill);
+    background: var(--surface-raised);
+    box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.9);
+    opacity: 0;
+    transform: scale(0.7);
+    transform-origin: 70% 100%;
+    transition:
+      opacity var(--dur) var(--ease),
+      transform var(--dur) var(--ease);
+  }
+
+  .ring svg {
+    transform-origin: 0 0;
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .time {
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .compact::before {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .compact.red::before {
+    border-color: var(--tone);
+  }
+
+  .compact svg {
+    transform: translate(-0.875rem, 0.5rem) scale(0.3);
+  }
+
+  .compact .time {
+    transform: translate(0.3125rem, -1.25rem);
+  }
+
+  .compact .track,
+  .compact .value {
+    stroke-width: 13;
   }
 }
 

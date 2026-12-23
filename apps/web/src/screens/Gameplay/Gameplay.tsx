@@ -10,6 +10,7 @@ import { Navigate, useNavigate, useParams } from 'react-router'
 import { AnswerInput } from '../../components/AnswerInput'
 import { Button, LinkButton } from '../../components/Button'
 import { Chip } from '../../components/Chip'
+import { cx } from '../../components/cx'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
@@ -35,6 +36,7 @@ import { useEnter } from '../../hooks/useEnter'
 import { useHitBuzz } from '../../hooks/useHitBuzz'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
+import { useDocked } from '../../hooks/useDocked'
 import { useCountdown } from '../../hooks/useCountdown'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { feedbackFor, type FeedbackVM } from '../../lib/feedback'
@@ -115,6 +117,9 @@ function Round({ session }: { session: RoundSession }) {
   const [confirming, setConfirming] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const bannerRef = useRef<HTMLDivElement>(null)
+  const statusRef = useRef<HTMLDivElement>(null)
+  const clockRef = useRef<HTMLDivElement>(null)
+  const docked = useDocked(clockRef, statusRef)
 
   const playing = state.phase === 'playing'
   const relaxed = state.config.timing === 'relaxed'
@@ -322,7 +327,7 @@ function Round({ session }: { session: RoundSession }) {
 
       <aside className={styles.rail}>
         <div className={styles.railTop}>
-          <div className={styles.status}>
+          <div className={styles.status} ref={statusRef}>
             <p className={styles.qn}>
               Question {shownNumber} of {TOTAL}
             </p>
@@ -341,10 +346,19 @@ function Round({ session }: { session: RoundSession }) {
               No clock
             </Chip>
           ) : (
-            <TimerRing
-              remainingMs={(reveal ? reveal.frozenRemaining : playing ? remaining : 0) ?? 0}
-              totalMs={duration ?? 0}
-            />
+            // Swallows taps, so one that lands on the small timer can't press Lock in underneath it.
+            <div
+              className={cx(styles.clock, docked && revealing && styles.clockAway)}
+              ref={clockRef}
+              role="presentation"
+              onMouseDown={keepFocus}
+            >
+              <TimerRing
+                remainingMs={(reveal ? reveal.frozenRemaining : playing ? remaining : 0) ?? 0}
+                totalMs={duration ?? 0}
+                compact={docked}
+              />
+            </div>
           )}
         </div>
         {offline ? (
