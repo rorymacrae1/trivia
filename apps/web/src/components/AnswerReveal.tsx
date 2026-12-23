@@ -11,14 +11,17 @@ import styles from './AnswerReveal.module.css'
 
 export type AnswerRevealPhase = 'submitted' | 'scanning' | 'landing' | 'locked'
 
-const SUBMIT_MS = 150
+const SUBMIT_MS = 500
 /**
- * How long the answer takes to reach each position from the one above. Quick at first, slower towards #10, then
- * quick again. The same for every answer: the pace must never give the result away.
+ * How long the answer takes to reach each position from the one above. Slow enough to follow every step, slower
+ * still towards #10, then quicker again. The same for every answer: the pace must never give the result away.
  */
-const STEP_MS = [0, 90, 90, 90, 110, 140, 190, 250, 330, 430, 170, 110, 110, 110, 110, 110]
-const LANDING_MS = 550
-const BEST_LANDING_MS = 800
+const STEP_MS = [0, 260, 260, 270, 290, 330, 390, 470, 580, 750, 300, 220, 220, 220, 220, 220]
+/** The beat between stopping on a position and the answer locking in there. */
+const SETTLE_MS = 350
+/** How long the landing shows before the result covers the bottom of the screen. */
+const LANDING_MS = 1000
+const BEST_LANDING_MS = 1400
 const TOP = 10
 const RESERVE_FROM = 11
 const OUTSIDE_SLOT = 16
@@ -79,7 +82,7 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
         playCue({ type: 'rung', rank })
       })
     }
-    const landingAt = arrivalMs(scanTo) + 140
+    const landingAt = arrivalMs(scanTo) + SETTLE_MS
     schedule(landingAt, () => setPhase('landing'))
     schedule(landingAt + (scanTo === TOP ? BEST_LANDING_MS : LANDING_MS), () => setPhase('locked'))
 
