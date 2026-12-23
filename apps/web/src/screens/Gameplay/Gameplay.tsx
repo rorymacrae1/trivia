@@ -33,7 +33,7 @@ import {
 } from '@t10/domain'
 import type { RoundSession } from '../../hooks/rounds/types'
 import { useEnter } from '../../hooks/useEnter'
-import { useHitBuzz } from '../../hooks/useHitBuzz'
+import { useLastTicks } from '../../hooks/useLastTicks'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocked } from '../../hooks/useDocked'
@@ -126,6 +126,7 @@ function Round({ session }: { session: RoundSession }) {
   const relaxed = state.config.timing === 'relaxed'
   const revealing = reveal !== null
   const remaining = useCountdown(playing && !revealing && !checking ? state.endsAt : null)
+  useLastTicks(remaining)
 
   const act = useCallback(
     (action: Exclude<RoundAction, { type: 'SUBMIT' }>) => session.act(action),
@@ -250,7 +251,6 @@ function Round({ session }: { session: RoundSession }) {
     return slot?.status === 'skipped' ? 'skipped' : 'todo'
   })
   const left = state.slots.filter((s) => s.status !== 'answered').length
-  useHitBuzz(state.slots.filter((s) => (s.record?.points ?? 0) > 0).length)
   const draftSubmitted = state.slots.some(
     (s) => s.record && duration !== null && s.record.atMs >= duration && s.record.input !== '',
   )

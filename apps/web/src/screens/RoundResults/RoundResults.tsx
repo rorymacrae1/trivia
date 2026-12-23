@@ -18,6 +18,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useScoreBuildUp } from '../../hooks/useScoreBuildUp'
 import { useToday } from '../../hooks/useToday'
 import { cx } from '../../components/cx'
+import { playCue } from '../../lib/cues'
 import { throwConfetti } from '../../lib/confetti'
 import { isJustFinished } from '../../lib/justFinished'
 import { prefersInstantReveal } from '../../lib/motion'
@@ -97,6 +98,9 @@ function Score({
     result.records.map((r) => r.points),
     play,
   )
+  useEffect(() => {
+    if (play && total > 0) playCue(done ? { type: 'finish' } : { type: 'point', total })
+  }, [play, done, total])
   const confetti = useRef<HTMLCanvasElement>(null)
   const celebrate = play && done && result.score >= CELEBRATE_FROM
   useEffect(

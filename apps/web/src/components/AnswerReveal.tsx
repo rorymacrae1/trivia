@@ -3,6 +3,7 @@ import type { AnswerRecord } from '@t10/domain'
 import { Button } from './Button'
 import { cx } from './cx'
 import { Dialog } from './Dialog'
+import { playCue } from '../lib/cues'
 import { throwConfetti } from '../lib/confetti'
 import { prefersInstantReveal } from '../lib/motion'
 import { sharedTitleNote } from '../lib/feedback'
@@ -73,6 +74,7 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
       schedule(arrivalMs(rank), () => {
         setPhase('scanning')
         setActiveRank(rank)
+        playCue({ type: 'rung', rank })
       })
     }
     const landingAt = arrivalMs(scanTo) + 140
@@ -105,6 +107,11 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
   const landed = phase === 'landing' || phase === 'locked'
   const inTop = activeRank <= TOP
   const best = targetRank === TOP
+
+  const scored = record.points > 0
+  useEffect(() => {
+    if (landed) playCue(scored ? { type: 'hit', best } : { type: 'miss' })
+  }, [landed, scored, best])
 
   // Points earn confetti, more for a better answer. Skipping the reveal still gets it.
   useEffect(() => {

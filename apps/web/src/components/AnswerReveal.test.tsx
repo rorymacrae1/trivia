@@ -3,7 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AnswerRecord, Question } from '@t10/domain'
 import { seedQuestions } from '../data/seedQuestions'
+import { playCue } from '../lib/cues'
 import { AnswerReveal, arrivalMs } from './AnswerReveal'
+
+vi.mock('../lib/cues', () => ({ playCue: vi.fn() }))
 
 const question = seedQuestions.find((q) => q.id === 'geo-us-states-by-total-area') as Question
 
@@ -59,6 +62,29 @@ afterEach(() => {
 })
 
 describe('AnswerReveal', () => {
+  it('sounds each place on the way and the result only once it lands', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }))
+    Element.prototype.scrollIntoView = vi.fn()
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue(null)
+    const heard = vi.mocked(playCue)
+    heard.mockClear()
+    try {
+      render(<AnswerReveal record={record(3)} onComplete={vi.fn()} />)
+      act(() => void vi.advanceTimersByTime(arrivalMs(3)))
+      expect(heard.mock.calls.map(([c]) => c)).toEqual([
+        { type: 'rung', rank: 1 },
+        { type: 'rung', rank: 2 },
+        { type: 'rung', rank: 3 },
+      ])
+      act(() => void vi.advanceTimersByTime(2_000))
+      expect(heard).toHaveBeenCalledTimes(4)
+      expect(heard).toHaveBeenLastCalledWith({ type: 'hit', best: false })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('shows the popup with rank and points, then completes on Continue', async () => {
     const user = userEvent.setup()
     const onComplete = vi.fn()

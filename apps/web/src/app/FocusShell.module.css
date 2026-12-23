@@ -30,10 +30,20 @@
 }
 
 .brand {
+  margin-left: auto;
+  margin-right: var(--s-2);
   color: var(--text-faint);
   font: 800 var(--fs-sm) / 1 var(--font-display);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* No room for the name beside a labelled sound switch on the narrowest phones. */
+@media (max-width: 359.98px) {
+  .introBrand {
+    display: none;
+  }
 }
 
 .main {
