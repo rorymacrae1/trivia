@@ -9,6 +9,7 @@ import {
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { AnswerInput } from '../../components/AnswerInput'
 import { Button, LinkButton } from '../../components/Button'
+import { CategoryIcon, categoryColour } from '../../components/CategoryIcon'
 import { Chip } from '../../components/Chip'
 import { cx } from '../../components/cx'
 import { Dialog } from '../../components/Dialog'
@@ -255,8 +256,10 @@ function Round({ session }: { session: RoundSession }) {
     (s) => s.record && duration !== null && s.record.atMs >= duration && s.record.input !== '',
   )
   const shown = state.config.questions[index]
-  const promptRef = useEnter<HTMLHeadingElement>(shown?.id)
-  const hintRef = useEnter<HTMLParagraphElement>(shown?.id)
+  const cardRef = useEnter<HTMLDivElement>(shown?.id)
+  // The name is a nicety: until the list is in, or if it can't be fetched, the colour and icon stand alone.
+  const categories = useAsync(() => app.views.categories(), 'categories').data
+  const categoryLabel = categories?.find((c) => c.id === shown?.categoryId)?.label
   const shownNumber = Math.min(index + 1, TOTAL)
   const revisit = playing && (state.slots[index]?.skips ?? 0) > 0
   const mayUseSkip = canSkip(state)
@@ -397,21 +400,32 @@ function Round({ session }: { session: RoundSession }) {
       </aside>
 
       <section className={styles.stage} aria-label="Current question">
-        <h1 className={styles.prompt} ref={promptRef}>
-          {shown?.prompt}
-        </h1>
-        {shown ? (
-          <p className={styles.hint} ref={hintRef}>
-            {shown.rankHint}
-          </p>
-        ) : null}
-        {shown?.explainer ? (
-          // Keyed by question so it closes again when the question changes.
-          <details key={shown.id} className={styles.moreInfo}>
-            <summary>More info</summary>
-            <p>{shown.explainer}</p>
-          </details>
-        ) : null}
+        <div
+          className={styles.question}
+          ref={cardRef}
+          style={shown ? categoryColour(shown.categoryId) : undefined}
+        >
+          {shown ? (
+            <>
+              <span className={styles.watermark} aria-hidden="true">
+                <CategoryIcon id={shown.categoryId} size={160} />
+              </span>
+              <p className={styles.category}>
+                <CategoryIcon id={shown.categoryId} />
+                {categoryLabel}
+              </p>
+            </>
+          ) : null}
+          <h1 className={styles.prompt}>{shown?.prompt}</h1>
+          {shown ? <p className={styles.hint}>{shown.rankHint}</p> : null}
+          {shown?.explainer ? (
+            // Keyed by question so it closes again when the question changes.
+            <details key={shown.id} className={styles.moreInfo}>
+              <summary>More info</summary>
+              <p>{shown.explainer}</p>
+            </details>
+          ) : null}
+        </div>
 
         {expired ? (
           <div className={styles.expired} ref={bannerRef} tabIndex={-1}>

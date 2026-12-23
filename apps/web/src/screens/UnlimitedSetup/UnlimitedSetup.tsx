@@ -119,6 +119,7 @@ export function UnlimitedSetup() {
               <ChoiceChip
                 key={c.id}
                 label={c.label}
+                category={c.id}
                 checked={selected.has(c.id)}
                 onChange={() => toggle(c.id)}
                 aria-describedby="cat-helper"

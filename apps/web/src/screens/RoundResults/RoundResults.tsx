@@ -1,4 +1,5 @@
 import { LinkButton } from '../../components/Button'
+import { CategoryBadge } from '../../components/CategoryIcon'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { LoadFailed } from '../../components/LoadFailed'
@@ -290,6 +291,7 @@ export function RoundResults() {
                 <li key={rec.questionId}>
                   <Card as="details" className={styles.row} open={i === 0 || undefined}>
                     <summary className={styles.rowHead}>
+                      <CategoryBadge id={q.categoryId} />
                       <span className={styles.rowTitle}>
                         Q{i + 1} · {q.prompt}
                       </span>
@@ -386,6 +388,7 @@ export function RoundResults() {
               <li key={rec.questionId}>
                 <Card as="details" className={styles.row} open={i === 0 || undefined}>
                   <summary className={styles.rowHead}>
+                    <CategoryBadge id={q.categoryId} />
                     <span className={styles.rowTitle}>
                       Q{i + 1} · {q.prompt}
                     </span>

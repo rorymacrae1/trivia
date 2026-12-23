@@ -79,6 +79,25 @@
   --fs-2xl: clamp(2rem, 6vw, 3rem);
   --fs-display: clamp(2.75rem, 11vw, 4rem);
 
+  /*
+   * Categories, by id. Light enough for navy text (4.5:1 or more). Gold stays for points and red for danger, so
+   * no category uses either.
+   */
+  --cat-geography: #4fc3f7;
+  --cat-science: #b4ea4a;
+  --cat-history: #d9a679;
+  --cat-film: #ff8f6b;
+  --cat-sport: #35d0a5;
+  --cat-music: #ff7ac6;
+  --cat-literature: #c3a6ff;
+  --cat-television: #7aa5ff;
+  --cat-food-drink: #ffa04d;
+  --cat-nature: #63cc63;
+  --cat-art: #f593a8;
+  --cat-technology: #a9bbd9;
+  --cat-business-economics: #d6d28e;
+  --cat-other: var(--ink-300);
+
   /* Space (4px base) */
   --s-1: 0.25rem;
   --s-2: 0.5rem;

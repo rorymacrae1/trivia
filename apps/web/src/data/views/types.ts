@@ -85,6 +85,7 @@ interface RevealAnswer {
 /** The parts of a question the results page reveals. A full `Question` fits. */
 export interface RevealQuestion {
   id: string
+  categoryId: string
   prompt: string
   rankHint: string
   ranking: Question['ranking']
