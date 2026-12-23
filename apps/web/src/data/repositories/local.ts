@@ -1,6 +1,6 @@
 import { daysBetween, isDateKey, type RoundResult } from '@t10/domain'
 import { readKey, removeKey, writeKey } from '../../storage'
-import type { DailyProgress, ImportMark, ProgressRepository, Settings } from './types'
+import type { DailyProgress, ImportMark, LeaguePlace, ProgressRepository, Settings } from './types'
 
 const HISTORY_CAP = 500
 const DAILY_RETENTION_DAYS = 400
@@ -128,6 +128,28 @@ export class LocalProgressRepository implements ProgressRepository {
 
   async saveInstallDismissedAt(at: number) {
     writeKey('install-dismissed', at)
+  }
+
+  async getFlameLitOn() {
+    const { flameLitSchema } = await loadSchemas()
+    return readKey('flame-lit', flameLitSchema, null)
+  }
+
+  async saveFlameLitOn(dateKey: string) {
+    writeKey('flame-lit', dateKey)
+  }
+
+  async getLeaguePlace() {
+    const { leaguePlaceSchema } = await loadSchemas()
+    return readKey('league-place', leaguePlaceSchema, null)
+  }
+
+  async saveLeaguePlace(place: LeaguePlace) {
+    writeKey('league-place', place)
+  }
+
+  async clearLeaguePlace() {
+    removeKey('league-place')
   }
 
   async resetProgress() {

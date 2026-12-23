@@ -83,14 +83,6 @@
   font-weight: 600;
 }
 
-.streakDot {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: var(--gold-500);
-  box-shadow: 0 0 0 4px rgb(255 194 51 / 0.2);
-}
-
 .daily {
   display: grid;
   gap: var(--s-2);

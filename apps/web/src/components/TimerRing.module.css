@@ -22,6 +22,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  /* Room for the beat, which thickens the line past the edge. */
+  overflow: visible;
 }
 
 .track {
@@ -51,13 +53,44 @@
   filter: drop-shadow(0 0 4px var(--tone));
 }
 
-.red .time {
-  animation: pulse 1s ease-in-out infinite;
+/* `scale` rather than `transform`: the compact pill places these parts with transforms. */
+.beatOdd .time {
+  animation: beat-odd 600ms var(--ease);
 }
 
-@keyframes pulse {
-  50% {
-    opacity: 0.6;
+.beatOdd .value {
+  animation: thicken-odd 600ms var(--ease);
+}
+
+.beatEven .time {
+  animation: beat-even 600ms var(--ease);
+}
+
+.beatEven .value {
+  animation: thicken-even 600ms var(--ease);
+}
+
+@keyframes thicken-odd {
+  from {
+    stroke-width: 16;
+  }
+}
+
+@keyframes thicken-even {
+  from {
+    stroke-width: 16;
+  }
+}
+
+@keyframes beat-odd {
+  from {
+    scale: 1.14;
+  }
+}
+
+@keyframes beat-even {
+  from {
+    scale: 1.14;
   }
 }
 

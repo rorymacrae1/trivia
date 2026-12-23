@@ -85,3 +85,8 @@
   color: var(--gold-300);
   font: 700 var(--fs-base) / 1.3 var(--font-display);
 }
+
+.climb {
+  color: var(--blue-300);
+  font-weight: 700;
+}

@@ -15,6 +15,7 @@ import {
   type Difficulty,
 } from '@t10/domain'
 import { DATA_SOURCE, type DataSource } from '../../data/source'
+import { StreakFlame } from '../../components/StreakFlame'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useOnline } from '../../hooks/useOnline'
@@ -106,7 +107,7 @@ export function Home({ source = DATA_SOURCE }: { source?: DataSource }) {
         <p className={styles.streak}>
           {streak >= 1 ? (
             <>
-              <span className={styles.streakDot} aria-hidden="true" />
+              <StreakFlame lit={done > 0} />
               {streak}-day streak
             </>
           ) : !data && !online ? (

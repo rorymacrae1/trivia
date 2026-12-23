@@ -10,6 +10,7 @@ import { DayRevealList } from '../../components/DayRevealList'
 import { ReminderCard } from '../../components/ReminderCard'
 import { ScoreCurve } from '../../components/ScoreCurve'
 import { ShareAction } from '../../components/ShareAction'
+import { StreakFlame } from '../../components/StreakFlame'
 import { ShareImage } from '../../components/ShareImage'
 import {
   buildShareText,
@@ -22,6 +23,7 @@ import {
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useFlameLighting } from '../../hooks/useFlameLighting'
 import { useToday } from '../../hooks/useToday'
 import { formatDate, formatDuration } from '../../lib/format'
 import { leagueLine } from '../../lib/leagueTarget'
@@ -55,6 +57,9 @@ export function DailySummary() {
     },
     `curve:${date}:${data?.summary.played ?? ''}`,
   ).data
+
+  const streakToday = date === today && !!data && data.summary.played > 0
+  const catching = useFlameLighting(app.progress, streakToday ? date : null)
 
   if (loaded.error) return <LoadFailed onRetry={loaded.reload} />
   if (data === undefined) return null
@@ -93,9 +98,15 @@ export function DailySummary() {
             · {played} of {DIFFICULTIES.length} played
           </span>
         </p>
+        {streak > 0 ? (
+          <p className={styles.flame}>
+            <StreakFlame lit={!streakToday || catching !== undefined} catching={catching} />
+            {streak}-day streak
+          </p>
+        ) : null}
         <p className={styles.streak}>
-          {formatDuration(DAILY_TOTAL_MS)} on the clock <span aria-hidden="true">·</span> {streak}
-          -day streak <span aria-hidden="true">·</span> Best: {best} {best === 1 ? 'day' : 'days'}
+          {formatDuration(DAILY_TOTAL_MS)} on the clock <span aria-hidden="true">·</span> Best
+          streak: {best} {best === 1 ? 'day' : 'days'}
         </p>
       </header>
 

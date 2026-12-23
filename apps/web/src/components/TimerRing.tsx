@@ -25,9 +25,14 @@ interface Props {
 export function TimerRing({ remainingMs, totalMs, className, compact = false }: Props) {
   const state = timerState(remainingMs, totalMs)
   const fraction = totalMs > 0 ? Math.min(1, Math.max(0, remainingMs / totalMs)) : 0
+  const secs = Math.ceil(remainingMs / 1000)
+  // One beat a second at the end. Two identical animations take turns, so each new second starts its own beat
+  // and a stopped clock (the reveal) stops beating.
+  const beat =
+    state === 'red' && secs > 0 ? (secs % 2 ? styles.beatOdd : styles.beatEven) : undefined
   return (
     <div
-      className={cx(styles.ring, styles[state], compact && styles.compact, className)}
+      className={cx(styles.ring, styles[state], beat, compact && styles.compact, className)}
       data-state={state}
       data-compact={compact}
     >

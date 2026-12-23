@@ -109,3 +109,11 @@ export const importedSchema = z
 
 /** ADR-0013 §1: when the player last put off installing the app. */
 export const installDismissedSchema = z.number().nullable()
+
+/** The last day the streak flame was lit in front of the player. */
+export const flameLitSchema = z.string().nullable()
+
+/** The place last seen on the league board. */
+export const leaguePlaceSchema = z
+  .object({ week: z.string(), tier: z.string(), username: z.string(), rank: z.number().int() })
+  .nullable()

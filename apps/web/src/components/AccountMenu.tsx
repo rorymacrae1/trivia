@@ -137,7 +137,7 @@ function Signed({
   logins: readonly SignInMethod[]
   onDone: () => void
 }) {
-  const { views } = useApp()
+  const { views, progress } = useApp()
   const { setName } = useAccount()
   const [value, setValue] = useState(name)
   const [error, setError] = useState<string | null>(null)
@@ -172,6 +172,7 @@ function Signed({
     setState('signing-out')
     try {
       await views.signOut()
+      await progress.clearLeaguePlace()
       // A fresh load, so nothing of the signed-in player is left on screen.
       window.location.assign(SIGNED_OUT_URL)
     } catch {
