@@ -99,8 +99,11 @@ function Score({
     play,
   )
   useEffect(() => {
-    if (play && total > 0) playCue(done ? { type: 'finish' } : { type: 'point', total })
-  }, [play, done, total])
+    if (!play || total === 0) return
+    if (!done) playCue({ type: 'point', total })
+    // A wiped round ends on 0: no fanfare for that.
+    else playCue(wiped ? { type: 'miss' } : { type: 'finish' })
+  }, [play, done, total, wiped])
   const confetti = useRef<HTMLCanvasElement>(null)
   const celebrate = play && done && result.score >= CELEBRATE_FROM
   useEffect(

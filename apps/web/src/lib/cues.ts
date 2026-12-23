@@ -33,18 +33,33 @@ export function subscribeCues(listener: () => void): () => void {
 export function setCues(next: boolean) {
   if (next === on) return
   on = next
-  if (!on) void context?.suspend()
+  if (!on) void context?.suspend().catch(() => undefined)
   listeners.forEach((l) => l())
+}
+
+/** Quiet while the player is in another tab or app. The round's clock keeps going; its ticks shouldn't follow them. */
+function followPage() {
+  if (!context) return
+  if (document.hidden) void context.suspend().catch(() => undefined)
+  else if (on) void context.resume().catch(() => undefined)
+}
+
+/** iPhone: play along with the player's own music instead of stopping it. Other browsers mix already. */
+function mixWithOtherAudio() {
+  const { audioSession } = navigator as Navigator & { audioSession?: { type: string } }
+  if (audioSession) audioSession.type = 'ambient'
 }
 
 /** Browsers only allow sound after a tap or key press, so call this from one. Does nothing while off. */
 export function unlockCues() {
   if (!on || typeof AudioContext === 'undefined') return
   if (!context) {
+    mixWithOtherAudio()
     context = new AudioContext()
     master = context.createGain()
     master.gain.value = VOLUME
     master.connect(context.destination)
+    document.addEventListener('visibilitychange', followPage)
   }
   if (context.state !== 'running') void context.resume().catch(() => undefined)
 }
@@ -87,7 +102,7 @@ function buzz(pattern: number[]) {
 
 /** Plays a moment, if the player has turned sound and vibration on. */
 export function playCue(cue: Cue) {
-  if (!on) return
+  if (!on || document.hidden) return
   switch (cue.type) {
     case 'rung': {
       // Past #10 there are no more points: the same low knock for each place, whatever comes next.

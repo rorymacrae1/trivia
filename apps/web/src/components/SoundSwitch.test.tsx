@@ -48,6 +48,16 @@ describe('SoundSwitch', () => {
     await waitFor(() => expect(theSwitch()).toBeChecked())
   })
 
+  it('stays quiet while the page is out of sight', () => {
+    setCues(true)
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    playCue({ type: 'hit', best: true })
+    expect(vibrate).not.toHaveBeenCalled()
+    hidden.mockRestore()
+    playCue({ type: 'hit', best: true })
+    expect(vibrate).toHaveBeenCalledTimes(1)
+  })
+
   it('does not vibrate for a miss, or under reduced motion', () => {
     setCues(true)
     playCue({ type: 'miss' })
