@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import type { Features } from '@t10/contracts'
 import type { AccountView } from '../data/views/types'
 import { useApp } from './useApp'
+import { useOnline } from './useOnline'
 
 /** Who is signed in and what the server offers, shared by the header and the pages (ADR-0019). */
 export interface AccountState {
@@ -19,12 +20,17 @@ export const AccountContext = createContext<AccountState>(NONE)
 
 export const useAccount = () => useContext(AccountContext)
 
-/** Loads the state once, for the shell to provide. Sign-in and sign-out reload the page, so once is enough. */
+/**
+ * Loads the state for the shell to provide. Sign-in and sign-out reload the page, so once is enough, except that an
+ * app opened offline loads it when the connection is back.
+ */
 export function useAccountState(): AccountState {
   const { views } = useApp()
+  const online = useOnline()
   const [features, setFeatures] = useState<Features | null>(null)
   const [account, setAccount] = useState<AccountView | null>(null)
   useEffect(() => {
+    if (!online) return
     let cancelled = false
     void views.features().then((f) => {
       if (!cancelled) setFeatures(f)
@@ -38,7 +44,7 @@ export function useAccountState(): AccountState {
     return () => {
       cancelled = true
     }
-  }, [views])
+  }, [views, online])
   const setName = useCallback((name: string) => setAccount((a) => (a ? { ...a, name } : a)), [])
   return { account, features, setName }
 }

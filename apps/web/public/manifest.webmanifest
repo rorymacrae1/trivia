@@ -1,13 +1,29 @@
 {
+  "id": "/",
   "name": "Top 10 Trivia",
   "short_name": "Top 10",
-  "description": "Six questions, one clock. Name answers from a verified Top 10.",
+  "description": "Name an item from a ranked Top 10 before the clock runs out. Position is points.",
+  "lang": "en-GB",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#050919",
   "theme_color": "#050919",
+  "background_color": "#050919",
+  "categories": ["games", "entertainment"],
   "icons": [
-    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
