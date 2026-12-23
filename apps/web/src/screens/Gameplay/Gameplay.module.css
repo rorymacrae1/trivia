@@ -1,21 +1,38 @@
 .layout {
   display: grid;
-  gap: var(--s-4);
 }
 
-.rail {
-  display: grid;
-  gap: var(--s-4);
-}
-
+/*
+ * Below desktop the rail's parts sit straight in .layout's one column. That lets the timer share the first row
+ * with the status and still stick for the whole height of the page, not only the rail's.
+ */
+.rail,
 .railTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-4);
+  display: contents;
+}
+
+.clock {
+  position: sticky;
+  /* --keyboard-shift: see useDocked. */
+  top: calc(var(--safe-top) + var(--s-2) + var(--keyboard-shift, 0px));
+  /* useDocked reads `top` back at once. Never list it here: a transition would delay it. */
+  transition: opacity var(--dur-fast) var(--ease);
+  z-index: 10;
+  grid-area: 1 / 1 / span 3;
+  place-self: start end;
+  /* Only what is drawn takes taps (TimerRing); the empty corner around the small timer lets them through. */
+  pointer-events: none;
+}
+
+/* The clock is stopped during a reveal, and the small timer would sit on Skip reveal. */
+.clockAway {
+  visibility: hidden;
+  opacity: 0;
 }
 
 .status {
+  grid-area: 1 / 1;
+  justify-self: start;
   display: grid;
   gap: var(--s-2);
 }
@@ -38,6 +55,8 @@
 }
 
 .noClock {
+  grid-area: 1 / 1;
+  place-self: center end;
   min-height: 2.5rem;
 }
 
@@ -68,6 +87,9 @@
 }
 
 .stage {
+  grid-area: 3 / 1;
+  min-width: 0;
+  margin-top: var(--s-4);
   display: grid;
   gap: var(--s-4);
   align-content: start;
@@ -127,6 +149,7 @@
 }
 
 .offline {
+  grid-area: 2 / 1;
   margin-top: var(--s-3);
 }
 
@@ -221,6 +244,7 @@
   }
 
   .rail {
+    display: grid;
     position: sticky;
     top: var(--s-6);
     gap: var(--s-6);
@@ -232,9 +256,19 @@
   }
 
   .railTop {
+    display: flex;
     flex-direction: column-reverse;
     align-items: center;
     gap: var(--s-5);
+  }
+
+  .clock {
+    position: static;
+  }
+
+  .stage,
+  .offline {
+    grid-area: auto;
   }
 
   .status {
@@ -277,6 +311,7 @@
   }
 
   .stage {
+    margin-top: 0;
     gap: var(--s-6);
     padding-top: var(--s-4);
   }

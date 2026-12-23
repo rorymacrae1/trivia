@@ -18,13 +18,19 @@ interface Props {
   remainingMs: number
   totalMs: number
   className?: string
+  /** Below desktop width: the small pill (ring beside the time) instead of the full ring. */
+  compact?: boolean
 }
 
-export function TimerRing({ remainingMs, totalMs, className }: Props) {
+export function TimerRing({ remainingMs, totalMs, className, compact = false }: Props) {
   const state = timerState(remainingMs, totalMs)
   const fraction = totalMs > 0 ? Math.min(1, Math.max(0, remainingMs / totalMs)) : 0
   return (
-    <div className={cx(styles.ring, styles[state], className)} data-state={state}>
+    <div
+      className={cx(styles.ring, styles[state], compact && styles.compact, className)}
+      data-state={state}
+      data-compact={compact}
+    >
       <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
         <circle className={styles.track} cx="50" cy="50" r={RADIUS} />
         <circle
