@@ -13739,7 +13739,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-countries-electricity-generation-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 countries that generated the most electricity (2024).",
@@ -13752,7 +13752,7 @@
       "unit": "terawatt-hours (TWh)",
       "order": "desc",
       "rankingEffectiveDate": "2024",
-      "methodology": "Electricity generation in 2024 is ranked by total electricity generated during calendar year 2024. Values are taken from the cited 2024 country ranking attributed to Ember. This measures electricity generated, not installed capacity, electricity consumption, or renewable generation alone. Values are rounded to whole TWh as displayed by the source. No ties occur in the top 15."
+      "methodology": "Electricity generation in calendar year 2024, from Ember's yearly electricity data. This measures electricity generated, not installed capacity, electricity consumption, or renewable generation alone. Values are rounded to whole TWh. No ties occur in the top 15."
     },
     "answers": [
       {
@@ -13850,9 +13850,9 @@
     ],
     "sources": [
       {
-        "title": "Countries by electricity generated – 2024 data (Ember)",
-        "url": "https://geopolitics.tools/indicators/electricity-generated",
-        "sourceRetrievedOn": "2026-12-13"
+        "title": "Yearly Electricity Data (Ember, CC BY 4.0)",
+        "url": "https://ember-energy.org/data/yearly-electricity-data/",
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "China generated more electricity than any other country in 2024, followed by the United States and India. Generation is a measure of output, not how much electricity each country consumes.",
@@ -14119,7 +14119,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-countries-natural-gas-production-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 countries with the highest dry natural gas production (2024).",
@@ -14132,26 +14132,26 @@
       "unit": "billion cubic feet",
       "order": "desc",
       "rankingEffectiveDate": "2024",
-      "methodology": "Dry natural gas production in calendar year 2024, using the US Energy Information Administration series reproduced by Factbase. This is a production measure, not reserves, exports, or total liquids. The published top 15 positions are used; all 15 values are distinct."
+      "methodology": "Dry natural gas production in calendar year 2024, from the US Energy Information Administration's international data (November 2026 release). This is a production measure, not reserves, exports, or total liquids. All top 15 values are distinct."
     },
     "answers": [
       {
         "rank": 1,
         "canonical": "United States",
         "aliases": ["USA", "US", "United States of America", "The States", "America"],
-        "value": "37,770 billion cubic feet"
+        "value": "37,725 billion cubic feet"
       },
       {
         "rank": 2,
         "canonical": "Russia",
         "aliases": ["Russian Federation"],
-        "value": "22,670 billion cubic feet"
+        "value": "22,673 billion cubic feet"
       },
       {
         "rank": 3,
         "canonical": "Iran",
         "aliases": ["Islamic Republic of Iran", "Persia", "Iran, Islamic Republic of"],
-        "value": "9,853 billion cubic feet"
+        "value": "9,770 billion cubic feet"
       },
       {
         "rank": 4,
@@ -14169,7 +14169,7 @@
         "rank": 6,
         "canonical": "Qatar",
         "aliases": [],
-        "value": "6,002 billion cubic feet"
+        "value": "5,942 billion cubic feet"
       },
       {
         "rank": 7,
@@ -14181,19 +14181,19 @@
         "rank": 8,
         "canonical": "Norway",
         "aliases": ["Norge"],
-        "value": "4,623 billion cubic feet"
+        "value": "4,614 billion cubic feet"
       },
       {
         "rank": 9,
         "canonical": "Saudi Arabia",
         "aliases": ["KSA", "Saudi", "Kingdom of Saudi Arabia"],
-        "value": "4,357 billion cubic feet"
+        "value": "4,342 billion cubic feet"
       },
       {
         "rank": 10,
         "canonical": "Algeria",
         "aliases": [],
-        "value": "3,489 billion cubic feet"
+        "value": "3,661 billion cubic feet"
       }
     ],
     "extraAnswers": [
@@ -14201,7 +14201,7 @@
         "rank": 11,
         "canonical": "Malaysia",
         "aliases": [],
-        "value": "2,846 billion cubic feet"
+        "value": "2,881 billion cubic feet"
       },
       {
         "rank": 12,
@@ -14213,31 +14213,26 @@
         "rank": 13,
         "canonical": "Indonesia",
         "aliases": [],
-        "value": "2,465 billion cubic feet"
+        "value": "2,417 billion cubic feet"
       },
       {
         "rank": 14,
         "canonical": "United Arab Emirates",
         "aliases": ["UAE", "Emirates"],
-        "value": "2,098 billion cubic feet"
+        "value": "2,118 billion cubic feet"
       },
       {
         "rank": 15,
         "canonical": "Egypt",
         "aliases": [],
-        "value": "1,676 billion cubic feet"
+        "value": "1,675 billion cubic feet"
       }
     ],
     "sources": [
       {
-        "title": "Factbase – Natural Gas Production (EIA International Production, dry natural gas, 2024)",
-        "url": "https://www.factbase.org/charts/eia_intl_production_dry_natural_gas/",
-        "sourceRetrievedOn": "2026-12-13"
-      },
-      {
-        "title": "U.S. Energy Information Administration – International Energy Statistics",
-        "url": "https://www.eia.gov/international/data/world",
-        "sourceRetrievedOn": "2026-12-13"
+        "title": "International Energy Statistics, dry natural gas production (US Energy Information Administration, public domain)",
+        "url": "https://www.eia.gov/international/data/",
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "The United States led global dry natural gas production in 2024, followed by Russia and Iran. The ranking uses dry marketed natural gas rather than natural gas reserves or exports.",
@@ -14249,7 +14244,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-countries-renewable-electricity-generation-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 countries that generated the most electricity from renewable sources (2024).",
@@ -14262,7 +14257,7 @@
       "unit": "terawatt-hours (TWh)",
       "order": "desc",
       "rankingEffectiveDate": "2024",
-      "methodology": "Electricity generation from renewable sources in calendar year 2024, using Ember data as presented in the Pyzia country indicator. This is an absolute generation measure in TWh, not the percentage share of electricity that is renewable. The top 15 reported country values are used; all 15 values are distinct."
+      "methodology": "Electricity generation from renewable sources in calendar year 2024, from Ember's yearly electricity data. This is an absolute generation measure in TWh, not the percentage share of electricity that is renewable. All top 15 values are distinct."
     },
     "answers": [
       {
@@ -14360,14 +14355,9 @@
     ],
     "sources": [
       {
-        "title": "Pyzia – Electricity generation from renewables by country, 2024 (Ember data)",
-        "url": "https://www.pyzia.app/indicators/electricity-generation-from-renewables/2024",
-        "sourceRetrievedOn": "2026-12-13"
-      },
-      {
-        "title": "Ember – Yearly Electricity Data",
+        "title": "Yearly Electricity Data (Ember, CC BY 4.0)",
         "url": "https://ember-energy.org/data/yearly-electricity-data/",
-        "sourceRetrievedOn": "2026-12-13"
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "China generated by far the most renewable electricity in 2024, ahead of the United States and Brazil. The ranking measures total renewable electricity output, so it is not the same as ranking countries by renewable share.",
@@ -14379,7 +14369,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-countries-solar-electricity-generation-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 countries that generated the most solar electricity (2024).",
@@ -14392,7 +14382,7 @@
       "unit": "TWh",
       "order": "desc",
       "rankingEffectiveDate": "2024",
-      "methodology": "Solar electricity generated in terawatt-hours, using the Ember yearly electricity dataset for 2024. Countries are ranked by absolute annual generation, not share of the electricity mix. Top 15 values are distinct."
+      "methodology": "Solar electricity generated in terawatt-hours in 2024, from Ember's yearly electricity data. Countries are ranked by absolute annual generation, not share of the electricity mix. Top 15 values are distinct."
     },
     "answers": [
       {
@@ -14490,9 +14480,9 @@
     ],
     "sources": [
       {
-        "title": "Solar electricity generation by country, 1985–2024 – CompareTheData (Ember dataset)",
-        "url": "https://comparethedata.com/energy/solar-generation-by-country/",
-        "sourceRetrievedOn": "2026-12-13"
+        "title": "Yearly Electricity Data (Ember, CC BY 4.0)",
+        "url": "https://ember-energy.org/data/yearly-electricity-data/",
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "China generated substantially more solar electricity than any other country in 2024; the ranking measures total output rather than solar's percentage of national electricity.",
@@ -14504,7 +14494,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-countries-wind-electricity-generation-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 countries that generated the most wind electricity (2024).",
@@ -14517,7 +14507,7 @@
       "unit": "TWh",
       "order": "desc",
       "rankingEffectiveDate": "2024",
-      "methodology": "Wind electricity generated in terawatt-hours, using the Ember yearly electricity dataset for 2024. Countries are ranked by absolute annual generation. Top 15 values are distinct."
+      "methodology": "Wind electricity generated in terawatt-hours in 2024, from Ember's yearly electricity data. Countries are ranked by absolute annual generation. Top 15 values are distinct."
     },
     "answers": [
       {
@@ -14615,9 +14605,9 @@
     ],
     "sources": [
       {
-        "title": "Wind electricity generation by country, 1985–2024 – CompareTheData (Ember dataset)",
-        "url": "https://comparethedata.com/energy/wind-generation-by-country/",
-        "sourceRetrievedOn": "2026-12-13"
+        "title": "Yearly Electricity Data (Ember, CC BY 4.0)",
+        "url": "https://ember-energy.org/data/yearly-electricity-data/",
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "China and the United States were the two largest wind-electricity generators in 2024.",
@@ -14882,7 +14872,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-countries-patent-applications-residents-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 countries with the most patent applications by residents (2024).",
@@ -14895,7 +14885,7 @@
       "unit": "applications",
       "order": "desc",
       "rankingEffectiveDate": "2024",
-      "methodology": "Patent applications by residents in 2024, from World Bank resident patent application counts. The ranking uses resident applications, not applications filed by non-residents or international patent families. Top 15 values are distinct."
+      "methodology": "Patent applications by residents in 2024, World Bank indicator IP.PAT.RESD (data from WIPO). The ranking uses resident applications, not applications filed by non-residents or international patent families. Regional groupings are excluded. Top 15 values are distinct."
     },
     "answers": [
       {
@@ -14993,9 +14983,9 @@
     ],
     "sources": [
       {
-        "title": "Patent applications by residents by country (2024) – TrackingZoo (World Bank data)",
-        "url": "https://trackingzoo.com/rankings/patents-residents",
-        "sourceRetrievedOn": "2026-12-13"
+        "title": "World Development Indicators, IP.PAT.RESD (World Bank, CC BY 4.0)",
+        "url": "https://data.worldbank.org/indicator/IP.PAT.RESD",
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "China had by far the largest number of resident patent applications in 2024. The measure counts applications by residents, not patents granted.",
@@ -15007,7 +14997,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "food-countries-aquaculture-production-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 countries with the highest aquaculture production (2024).",
@@ -15020,7 +15010,7 @@
       "unit": "tonnes",
       "order": "desc",
       "rankingEffectiveDate": "2024",
-      "methodology": "World Bank WDI indicator ER.FSH.AQUA.MT for 2024, sourced from FAO. Measures aquaculture production of aquatic organisms for final harvest; algae are not included in this indicator. Top 15 values are distinct."
+      "methodology": "Aquaculture production in 2024, World Bank indicator ER.FSH.AQUA.MT (data from FAO). Measures farmed fish, molluscs, crustaceans and aquatic plants (including seaweed) for final harvest. Regional groupings are excluded. Top 15 values are distinct."
     },
     "answers": [
       {
@@ -15118,9 +15108,9 @@
     ],
     "sources": [
       {
-        "title": "Aquaculture production by country in 2024 – Monitly (World Bank WDI / FAO)",
-        "url": "https://monit.ly/statistics/data/11203-aquaculture-production-metric-tons",
-        "sourceRetrievedOn": "2026-12-13"
+        "title": "World Development Indicators, ER.FSH.AQUA.MT (World Bank, CC BY 4.0)",
+        "url": "https://data.worldbank.org/indicator/ER.FSH.AQUA.MT",
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "China's aquaculture output was several times larger than that of the second-ranked country, Indonesia.",
@@ -15132,7 +15122,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "food-countries-cereal-production-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 countries with the highest cereal production (2024).",
@@ -15145,7 +15135,7 @@
       "unit": "million tonnes",
       "order": "desc",
       "rankingEffectiveDate": "2024",
-      "methodology": "FAOSTAT production data for 2024, reproduced through the World Bank cereal production indicator. Includes cereals as classified in the source; country aggregates and regional groupings excluded. Top 15 values are distinct."
+      "methodology": "Cereal production in 2024, World Bank indicator AG.PRD.CREL.MT (data from FAO). Includes cereals as classified in the source; regional groupings are excluded. Top 15 values are distinct."
     },
     "answers": [
       {
@@ -15243,9 +15233,9 @@
     ],
     "sources": [
       {
-        "title": "Cereals: the 25 largest producers in 2024 – Aktzo (World Bank / FAOSTAT data)",
-        "url": "https://www.aktzo.com/en/chiffres/cereales-les-25-plus-grands-producteurs-en-2024/",
-        "sourceRetrievedOn": "2026-12-13"
+        "title": "World Development Indicators, AG.PRD.CREL.MT (World Bank, CC BY 4.0)",
+        "url": "https://data.worldbank.org/indicator/AG.PRD.CREL.MT",
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "China, the United States and India were the three largest cereal producers in 2024.",
@@ -15257,7 +15247,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "geo-countries-agricultural-land-area-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 countries with the largest area of agricultural land (2024).",
@@ -15270,7 +15260,7 @@
       "unit": "km²",
       "order": "desc",
       "rankingEffectiveDate": "2024",
-      "methodology": "FAOSTAT land-use series, World Bank WDI indicator AG.LND.AGRI.K2, year 2024. Measures agricultural land area, including arable land, permanent crops and permanent meadows/pastures; it is not the same as cultivated cropland. Top 15 values are distinct."
+      "methodology": "Agricultural land area in 2024, World Bank indicator AG.LND.AGRI.K2 (data from FAO). Measures arable land, permanent crops and permanent meadows and pastures; it is not the same as cultivated cropland. Regional groupings are excluded. Top 15 values are distinct."
     },
     "answers": [
       {
@@ -15368,9 +15358,9 @@
     ],
     "sources": [
       {
-        "title": "Agricultural land by country in 2024 – Pyzia (FAOSTAT land-use data)",
-        "url": "https://www.pyzia.app/indicators/agricultural-land/2024",
-        "sourceRetrievedOn": "2026-12-13"
+        "title": "World Development Indicators, AG.LND.AGRI.K2 (World Bank, CC BY 4.0)",
+        "url": "https://data.worldbank.org/indicator/AG.LND.AGRI.K2",
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "The United States had the largest total agricultural land area in 2024, followed by China and Australia.",
@@ -15382,7 +15372,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "geo-countries-international-tourist-arrivals-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 destinations with the most international tourist arrivals (2024).",
@@ -15395,110 +15385,110 @@
       "unit": "million arrivals",
       "order": "desc",
       "rankingEffectiveDate": "2024",
-      "methodology": "International tourist arrivals in 2024, based on inbound totals reported in the OECD/UN Tourism sourced country ranking. Use the source's destination reporting and published values; arrivals are not the same as unique visitors or tourism receipts. Czechia's figure is marked provisional. Top 15 values are distinct."
+      "methodology": "International tourist arrivals in 2024, from UN Tourism's International Tourism Highlights, 2025 Edition. The top 10 is as UN Tourism ranks it. China's figure is a UN Tourism estimate, because official data for 2024 was not available; places 11 to 15 use the countries that reported a 2024 figure. Arrivals are not the same as unique visitors or tourism receipts."
     },
     "answers": [
       {
         "rank": 1,
+        "canonical": "France",
+        "aliases": ["French Republic"],
+        "value": "102.0 million arrivals"
+      },
+      {
+        "rank": 2,
         "canonical": "Spain",
         "aliases": ["España"],
         "value": "93.8 million arrivals"
       },
       {
-        "rank": 2,
+        "rank": 3,
         "canonical": "United States",
         "aliases": ["USA", "US", "The States", "America", "United States of America"],
-        "value": "72.3 million arrivals"
+        "value": "72.4 million arrivals"
       },
       {
-        "rank": 3,
+        "rank": 4,
         "canonical": "Türkiye",
         "aliases": ["Turkey", "Republic of Turkey", "Tuerkiye"],
         "value": "60.6 million arrivals"
       },
       {
-        "rank": 4,
+        "rank": 5,
         "canonical": "Italy",
         "aliases": ["Italia"],
         "value": "57.7 million arrivals"
       },
       {
-        "rank": 5,
+        "rank": 6,
         "canonical": "Mexico",
         "aliases": ["Mejico"],
         "value": "45.0 million arrivals"
       },
       {
-        "rank": 6,
+        "rank": 7,
         "canonical": "United Kingdom",
         "aliases": ["UK", "Britain", "Great Britain", "GB"],
-        "value": "38.2 million arrivals"
-      },
-      {
-        "rank": 7,
-        "canonical": "Thailand",
-        "aliases": ["Siam"],
-        "value": "35.5 million arrivals"
+        "value": "41.8 million arrivals"
       },
       {
         "rank": 8,
-        "canonical": "Saudi Arabia",
-        "aliases": ["KSA", "Saudi", "Kingdom of Saudi Arabia"],
-        "value": "29.7 million arrivals"
+        "canonical": "Germany",
+        "aliases": ["Deutschland", "Federal Republic of Germany", "West Germany"],
+        "value": "37.5 million arrivals"
       },
       {
         "rank": 9,
-        "canonical": "Portugal",
-        "aliases": [],
-        "value": "29.0 million arrivals"
+        "canonical": "Japan",
+        "aliases": ["Nippon"],
+        "value": "36.9 million arrivals"
       },
       {
         "rank": 10,
-        "canonical": "Canada",
-        "aliases": [],
-        "value": "19.9 million arrivals"
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China", "Mainland China"],
+        "value": "≈36 million arrivals"
       }
     ],
     "extraAnswers": [
       {
         "rank": 11,
-        "canonical": "Poland",
-        "aliases": ["Polska"],
-        "value": "19.7 million arrivals"
+        "canonical": "Greece",
+        "aliases": ["Hellas", "Hellenic Republic"],
+        "value": "35.95 million arrivals"
       },
       {
         "rank": 12,
-        "canonical": "Morocco",
-        "aliases": [],
-        "value": "17.4 million arrivals"
+        "canonical": "Thailand",
+        "aliases": ["Siam"],
+        "value": "35.5 million arrivals"
       },
       {
         "rank": 13,
-        "canonical": "Egypt",
-        "aliases": [],
-        "value": "15.7 million arrivals"
+        "canonical": "Austria",
+        "aliases": ["Österreich", "Oesterreich"],
+        "value": "31.9 million arrivals"
       },
       {
         "rank": 14,
-        "canonical": "Denmark",
-        "aliases": ["Danmark"],
-        "value": "15.0 million arrivals"
+        "canonical": "Saudi Arabia",
+        "aliases": ["KSA", "Saudi", "Kingdom of Saudi Arabia"],
+        "value": "29.7 million arrivals"
       },
       {
         "rank": 15,
-        "canonical": "Czechia",
-        "aliases": ["Czech Republic", "Czech"],
-        "value": "14.4 million arrivals"
+        "canonical": "Portugal",
+        "aliases": [],
+        "value": "29.0 million arrivals"
       }
     ],
     "sources": [
       {
-        "title": "Countries by international tourist arrivals (2024) – Invokely (OECD tourism statistics)",
-        "url": "https://invokely.ai/rankings/international-tourists/countries",
-        "sourceRetrievedOn": "2026-12-13"
+        "title": "International Tourism Highlights, 2025 Edition (UN Tourism)",
+        "url": "https://www.e-unwto.org/doi/book/10.18111/9789284427499",
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
-    "explanation": "Spain led the 2024 arrivals ranking, ahead of the United States and Türkiye. This measures inbound arrivals, not spending or overnight stays.",
+    "explanation": "France was the most visited country in 2024, ahead of Spain and the United States. This measures inbound arrivals, not spending or overnight stays.",
     "verification": {
       "approvalStatus": "draft",
       "lastVerifiedOn": null
@@ -15757,7 +15747,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "geo-highest-population-density-countries-and-territories-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most densely populated countries or territories (2024).",
@@ -15770,7 +15760,7 @@
       "unit": "people per km²",
       "order": "desc",
       "rankingEffectiveDate": "2024",
-      "methodology": "Population density is midyear population divided by land area in square kilometres, using 2024 observations. The source ranks countries and territories/economies, not sovereign states alone; special administrative regions and dependent territories are retained as separately reported. All listed top 15 values are distinct."
+      "methodology": "Population density in 2024 is midyear population divided by land area in square kilometres, World Bank indicator EN.POP.DNST. The source ranks countries and territories, not sovereign states alone; special administrative regions and dependent territories are kept as separately reported. All top 15 values are distinct."
     },
     "answers": [
       {
@@ -15869,14 +15859,14 @@
         "rank": 15,
         "canonical": "Aruba",
         "aliases": [],
-        "value": "600.0 people/km²"
+        "value": "600.1 people/km²"
       }
     ],
     "sources": [
       {
-        "title": "Nations by Numbers – Countries by density, 2024",
-        "url": "https://nationsbynumbers.org/rankings/density/",
-        "sourceRetrievedOn": "2026-12-13"
+        "title": "World Development Indicators, EN.POP.DNST (World Bank, CC BY 4.0)",
+        "url": "https://data.worldbank.org/indicator/EN.POP.DNST",
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "Macao and Monaco lead by a wide margin. This ranking deliberately includes separately reported territories and special administrative regions, not only sovereign states.",
@@ -16263,7 +16253,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "art-most-popular-baby-boy-names-england-wales-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most popular boys’ names registered in England and Wales (2024).",
@@ -16374,14 +16364,9 @@
     ],
     "sources": [
       {
-        "title": "ONS – Baby names in England and Wales: 2024",
-        "url": "https://www.ons.gov.uk/releases/babynamesinenglandandwales2024",
-        "sourceRetrievedOn": "2026-12-13"
-      },
-      {
-        "title": "Beheppen – England and Wales baby boy names in 2024 (ONS-derived table)",
-        "url": "https://www.beheppen.com/en/uk/tools/baby-names/gb-ew/2024/boys/",
-        "sourceRetrievedOn": "2026-12-13"
+        "title": "Baby names for boys in England and Wales (ONS, Open Government Licence v3.0)",
+        "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/babynamesenglandandwalesbabynamesstatisticsboys",
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "Muhammad was the most frequently registered boys’ name in England and Wales in 2024. The ONS counts exact spellings separately.",
@@ -16393,7 +16378,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "art-most-popular-baby-girl-names-england-wales-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most popular girls’ names registered in England and Wales (2024).",
@@ -16504,14 +16489,9 @@
     ],
     "sources": [
       {
-        "title": "ONS – Baby names in England and Wales: 2024",
-        "url": "https://www.ons.gov.uk/releases/babynamesinenglandandwales2024",
-        "sourceRetrievedOn": "2026-12-13"
-      },
-      {
-        "title": "Beheppen – England and Wales baby girl names in 2024 (ONS-derived table)",
-        "url": "https://www.beheppen.com/en/uk/tools/baby-names/gb-ew/2024/girls/",
-        "sourceRetrievedOn": "2026-12-13"
+        "title": "Baby names for girls in England and Wales (ONS, Open Government Licence v3.0)",
+        "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/babynamesenglandandwalesbabynamesstatisticsgirls",
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "Olivia remained the most frequently registered girls’ name in England and Wales in 2024. Sofia and Sophia are separate entries because the ONS records exact spellings.",
@@ -16523,7 +16503,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "food-countries-largest-cattle-herds-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 countries with the largest cattle herds (2024).",
@@ -16536,7 +16516,7 @@
       "unit": "head",
       "order": "desc",
       "rankingEffectiveDate": "2024",
-      "methodology": "Live cattle in the national herd in 2024, using FAOSTAT livestock stocks data reproduced in the Factbase cattle-herd ranking. Values are rounded to three significant figures as displayed by the source. The ranking is by reported live cattle inventory, not beef production, slaughter numbers, or dairy output. The top 15 reported values are distinct."
+      "methodology": "Live cattle in the national herd in 2024, from FAOSTAT livestock stocks. Values are rounded to three significant figures. China is mainland China. The ranking is by live cattle, not beef production, slaughter numbers, or dairy output. The top 15 values are distinct."
     },
     "answers": [
       {
@@ -16634,14 +16614,9 @@
     ],
     "sources": [
       {
-        "title": "FAOSTAT cattle stocks – Factbase, 2024 ranking",
-        "url": "https://www.factbase.org/charts/faostat_cattle_stocks/",
-        "sourceRetrievedOn": "2026-12-13"
-      },
-      {
-        "title": "FAOSTAT – Statistics database",
+        "title": "Crops and livestock products, QCL (FAOSTAT, CC BY 4.0)",
         "url": "https://www.fao.org/faostat/en/#data/QCL",
-        "sourceRetrievedOn": "2026-12-13"
+        "sourceRetrievedOn": "2026-12-23"
       }
     ],
     "explanation": "Brazil has the largest reported cattle herd, followed by India and the United States. Herd size measures the number of live cattle and should not be confused with annual beef production.",

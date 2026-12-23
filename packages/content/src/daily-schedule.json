@@ -1571,7 +1571,7 @@
         },
         {
           "id": "geo-countries-international-tourist-arrivals-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "art-longest-running-broadway-shows",
@@ -2735,7 +2735,7 @@
         },
         {
           "id": "tech-countries-solar-electricity-generation-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         }
       ],
       "medium": [
@@ -2925,7 +2925,7 @@
         },
         {
           "id": "tech-countries-patent-applications-residents-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         }
       ],
       "hard": [
@@ -3007,7 +3007,7 @@
         },
         {
           "id": "food-countries-aquaculture-production-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         }
       ],
       "hard": [
@@ -3103,7 +3103,7 @@
         },
         {
           "id": "art-most-popular-baby-boy-names-england-wales-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "econ-largest-insurance-companies-by-assets",
@@ -3245,7 +3245,7 @@
         },
         {
           "id": "tech-countries-electricity-generation-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "sport-largest-rugby-union-stadiums",
@@ -3263,7 +3263,7 @@
         },
         {
           "id": "food-countries-largest-cattle-herds-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "music-highest-grossing-concert-films",
@@ -3297,7 +3297,7 @@
         },
         {
           "id": "art-most-popular-baby-girl-names-england-wales-2024",
-          "contentVersion": 1
+          "contentVersion": 2
         },
         {
           "id": "food-eu-countries-potato-production-2024",
@@ -3479,7 +3479,7 @@
       "medium": [
         {
           "id": "tech-countries-renewable-electricity-generation-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "music-billboard-year-end-hot-100-2021",
@@ -3521,7 +3521,7 @@
         },
         {
           "id": "geo-highest-population-density-countries-and-territories-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "econ-eu-countries-most-tourist-nights-2024",
@@ -3543,7 +3543,7 @@
         },
         {
           "id": "tech-countries-wind-electricity-generation-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "sci-elements-by-standard-atomic-weight",
@@ -3893,7 +3893,7 @@
         },
         {
           "id": "geo-countries-agricultural-land-area-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "music-billboard-year-end-hot-100-2006",
@@ -4047,7 +4047,7 @@
         },
         {
           "id": "food-countries-cereal-production-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         }
       ],
       "medium": [
@@ -4411,7 +4411,7 @@
         },
         {
           "id": "tech-countries-natural-gas-production-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "food-plum-producing-countries-2022",
@@ -5395,7 +5395,7 @@
         },
         {
           "id": "geo-countries-international-tourist-arrivals-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "nature-largest-us-national-parks",
@@ -6343,7 +6343,7 @@
         },
         {
           "id": "tech-countries-solar-electricity-generation-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         }
       ],
       "medium": [
@@ -6521,7 +6521,7 @@
         },
         {
           "id": "tech-countries-patent-applications-residents-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "music-billboard-year-end-hot-100-1995",
@@ -6581,7 +6581,7 @@
         },
         {
           "id": "food-countries-aquaculture-production-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "nature-highest-mountains-of-the-alps",
@@ -6853,7 +6853,7 @@
         },
         {
           "id": "art-most-popular-baby-boy-names-england-wales-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "sport-ballon-dor-2009-voting",
@@ -6871,7 +6871,7 @@
         },
         {
           "id": "tech-countries-electricity-generation-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "geo-busiest-railway-stations-great-britain-2025-26",
@@ -6887,7 +6887,7 @@
         },
         {
           "id": "food-countries-largest-cattle-herds-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         }
       ]
     },
@@ -6953,7 +6953,7 @@
         },
         {
           "id": "art-most-popular-baby-girl-names-england-wales-2024",
-          "contentVersion": 1
+          "contentVersion": 2
         },
         {
           "id": "tech-largest-internet-companies-by-revenue",
@@ -7087,7 +7087,7 @@
       "medium": [
         {
           "id": "geo-highest-population-density-countries-and-territories-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "music-billboard-year-end-hot-100-2021",
@@ -7245,7 +7245,7 @@
         },
         {
           "id": "tech-countries-wind-electricity-generation-2024",
-          "contentVersion": 2
+          "contentVersion": 3
         }
       ],
       "medium": [
