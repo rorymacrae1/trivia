@@ -1,0 +1,24 @@
+.switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.switch:hover {
+  color: var(--text);
+}
+
+.switch[aria-checked='true'] {
+  color: var(--gold-500);
+}

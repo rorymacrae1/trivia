@@ -10,6 +10,8 @@ export interface Settings {
   lastUnlimited: { categories: string[]; difficulty: Difficulty | 'mixed'; relaxed: boolean } | null
   /** ADR-0028: the London hour of this browser's Daily reminder, or null when it's off. */
   reminderHour: number | null
+  /** Sound and vibration during a round. */
+  cues: boolean
 }
 
 /** ADR-0009 §6: this device's history was sent to the server (or the offer was declined). */

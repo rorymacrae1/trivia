@@ -98,6 +98,8 @@ export const settingsSchema = z.object({
     .default(null),
   /** ADR-0028: the London hour this browser asked to be reminded at; null when off. Additive, so no new version. */
   reminderHour: z.number().int().min(0).max(23).nullable().default(null),
+  /** Sound and vibration: off until the player turns it on. Additive, so no new version. */
+  cues: z.boolean().default(false),
 })
 
 /** ADR-0009 §6: the one-time import of this device's history to the server, done or declined. */

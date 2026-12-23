@@ -8,7 +8,12 @@ const DAILY_RETENTION_DAYS = 400
 // zod lives in its own chunk, fetched on first storage read.
 const loadSchemas = () => import('../../storage/schemas')
 
-const defaultSettings: Settings = { hasSeenHowTo: false, lastUnlimited: null, reminderHour: null }
+const defaultSettings: Settings = {
+  hasSeenHowTo: false,
+  lastUnlimited: null,
+  reminderHour: null,
+  cues: false,
+}
 
 export class LocalProgressRepository implements ProgressRepository {
   async loadActive() {
