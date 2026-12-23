@@ -127,7 +127,7 @@ export function RoundResults() {
   const midRun = meta.mode === 'daily' && result.dateKey === today && nextDaily !== null
   const fact = midRun ? factOf(result.records, byId) : null
   const shareText = buildShareText({
-    kind: meta.mode === 'daily' ? 'daily-round' : 'unlimited-round',
+    kind: `${meta.mode}-round`,
     result,
     url: window.location.origin,
     topPercent: placed?.you?.topPercent ?? null,
@@ -180,6 +180,10 @@ export function RoundResults() {
                 See Daily summary
               </LinkButton>
             )
+          ) : meta.mode === 'catchup' ? (
+            <LinkButton to="/play-more" size="lg">
+              Back to Play more
+            </LinkButton>
           ) : (
             <>
               <LinkButton to={`/play/${result.roundId}/intro${relaxedParam}`} size="lg">

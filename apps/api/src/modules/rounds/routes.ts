@@ -25,7 +25,7 @@ export function roundsRoutes(rounds: Rounds): FastifyPluginAsyncZod {
           tags: ['rounds'],
           summary:
             'Start a round (ADR-0010 §2). 201 new; 200 when the Daily is resumed or the Idempotency-Key replayed. ' +
-            '409 daily_not_published / daily_already_played; 422 not_enough_questions / idempotency_key_reused.',
+            '409 daily_not_published / daily_already_played / catch_up_closed (ADR-0029); 422 not_enough_questions / idempotency_key_reused.',
           headers: IdempotencyHeaders,
           body: StartRoundRequest,
           response: {

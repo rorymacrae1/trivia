@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type {
+  CatchUp,
   DailyToday,
   DayReveal,
   DayRevealQuery,
@@ -20,6 +21,7 @@ import {
   computeStats,
   computeStreakRecord,
   addDays,
+  catchUpDates,
   dailyKeyFromInstant,
   displayedStreak,
   nextDailyResetAt,
@@ -191,6 +193,11 @@ export interface Progress {
   /** GET /daily/today. A read: never creates a player. Finalises the player's overdue Daily rounds first. */
   today(request: FastifyRequest, reply: FastifyReply): Promise<DailyToday>
   /**
+   * GET /daily/catch-up (ADR-0029): the last few published Dailies and the player's attempt at each level. A read:
+   * never creates a player.
+   */
+  catchUp(request: FastifyRequest, reply: FastifyReply): Promise<CatchUp>
+  /**
    * GET /me/stats: `computeStats` over every finished round (live and imported). Daily streak fields come from
    * live Daily dates only (daily_progress), so they agree with /daily/today. A read: never creates a player.
    */
@@ -212,6 +219,19 @@ export interface Progress {
   reveal(request: FastifyRequest, reply: FastifyReply, query: DayRevealQuery): Promise<DayReveal>
   /** GET /me/percentiles (ADR-0017 §9): the player's combined placement on their final days. Never creates a player. */
   percentiles(request: FastifyRequest, reply: FastifyReply): Promise<PercentileHistory>
+}
+
+function difficultiesOf(published: ReadonlySet<string>, attempts: readonly DailyAttempt[]) {
+  const status = (d: Difficulty) => {
+    const a = attempts.find((x) => x.difficulty === d)
+    return {
+      published: published.has(d),
+      status: a?.status ?? ('not-played' as const),
+      roundId: a?.roundId ?? null,
+      score: a?.score ?? null,
+    }
+  }
+  return { easy: status('easy'), medium: status('medium'), hard: status('hard') }
 }
 
 export function createProgress({
@@ -253,22 +273,30 @@ export function createProgress({
       : []
     // Read after dailyAttempts: finalising an overdue round may have just moved the streak.
     const streak = session ? await streakOf(session.playerId) : NO_STREAK
-    const status = (d: Difficulty) => {
-      const a = attempts.find((x) => x.difficulty === d)
-      return {
-        published: published.has(d),
-        status: a?.status ?? ('not-played' as const),
-        roundId: a?.roundId ?? null,
-        score: a?.score ?? null,
-      }
-    }
     return {
       dateKey,
       serverNow: iso(now),
       nextResetAt: iso(nextDailyResetAt(now)),
-      difficulties: { easy: status('easy'), medium: status('medium'), hard: status('hard') },
+      difficulties: difficultiesOf(published, attempts),
       streak: { current: displayedStreak(streak, dateKey), longest: streak.longestLength },
     }
+  }
+
+  async function catchUp(request: FastifyRequest, reply: FastifyReply): Promise<CatchUp> {
+    const dates = catchUpDates(dailyKeyFromInstant(clock.now()))
+    const session = await identity.currentSession(request, reply)
+    const published = await db()
+      .select({ date: dailyChallenge.dailyDate, difficulty: dailyChallenge.difficulty })
+      .from(dailyChallenge)
+      .where(inArray(dailyChallenge.dailyDate, dates))
+    const days: CatchUp['days'] = []
+    for (const dateKey of dates) {
+      const out = new Set(published.filter((p) => p.date === dateKey).map((p) => p.difficulty))
+      if (out.size === 0) continue
+      const attempts = session ? await rounds.dailyAttempts(session.playerId, dateKey) : []
+      days.push({ dateKey, difficulties: difficultiesOf(out, attempts) })
+    }
+    return { days }
   }
 
   async function stats(request: FastifyRequest, reply: FastifyReply): Promise<PlayerStats> {
@@ -495,5 +523,5 @@ export function createProgress({
     return { date, difficulty, minCohort, players, questions }
   }
 
-  return { today, stats, distribution, reveal, percentiles }
+  return { today, catchUp, stats, distribution, reveal, percentiles }
 }

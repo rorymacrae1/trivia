@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Card } from '../../components/Card'
 import { Chip } from '../../components/Chip'
 import { LinkButton } from '../../components/Button'
@@ -107,6 +108,9 @@ export function Daily() {
       </ol>
 
       <NextDaily className={styles.reset} />
+      <p className={styles.reset}>
+        Missed a day? <Link to="/play-more">Play the last 3 Dailies</Link>
+      </p>
     </div>
   )
 }

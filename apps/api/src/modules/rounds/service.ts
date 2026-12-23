@@ -19,6 +19,7 @@ import {
   dailyKeyFromInstant,
   durationFor,
   firstLetterOf,
+  catchUpDates,
   missedToRevisit,
   REVISIT_LOOKBACK_ANSWERS,
   mulberry32,
@@ -86,7 +87,7 @@ interface Candidate extends Pin {
 }
 
 type Plan =
-  | { mode: 'daily'; dateKey: string; difficulty: Difficulty; pins: Pin[] }
+  | { mode: 'daily' | 'catchup'; dateKey: string; difficulty: Difficulty; pins: Pin[] }
   | {
       mode: 'unlimited'
       difficulty: Difficulty | 'mixed'
@@ -105,7 +106,7 @@ export interface StartResult {
 export interface FinishedRound {
   roundId: string
   playerId: string
-  mode: 'daily' | 'unlimited'
+  mode: 'daily' | 'catchup' | 'unlimited'
   dailyDate: string | null
   difficulty: string
   status: 'finished' | 'abandoned'
@@ -162,7 +163,7 @@ export interface Rounds {
    * Safe to run from several instances at once. Returns the number of rounds it finalised.
    */
   sweep(): Promise<number>
-  /** The player's live Daily attempts on a London date, after finalising any that are overdue (ADR-0010 §4). */
+  /** The player's attempts at a London date's Daily, on the day or as a catch-up, after finalising any that are overdue (ADR-0010 §4). */
   dailyAttempts(playerId: string, dateKey: string): Promise<DailyAttempt[]>
 }
 
@@ -415,8 +416,17 @@ export function createRounds({
 
   /** Read-only checks before any write, so a refused start never creates a guest. */
   async function plan(body: StartRoundRequest, now: number): Promise<Plan> {
-    if (body.mode === 'daily') {
-      const dateKey = dailyKeyFromInstant(now)
+    if (body.mode !== 'unlimited') {
+      const today = dailyKeyFromInstant(now)
+      const dateKey = body.mode === 'catchup' ? body.date : today
+      if (body.mode === 'catchup' && !catchUpDates(today).includes(dateKey)) {
+        throw new ProblemError(
+          409,
+          'catch_up_closed',
+          'Catch-up closed',
+          `The ${dateKey} Daily is not open for catch-up.`,
+        )
+      }
       const pins = await db()
         .select({
           questionId: dailyChallengeQuestion.questionId,
@@ -438,7 +448,7 @@ export function createRounds({
           `No ${body.difficulty} Daily for ${dateKey}.`,
         )
       }
-      return { mode: 'daily', dateKey, difficulty: body.difficulty, pins }
+      return { mode: body.mode, dateKey, difficulty: body.difficulty, pins }
     }
     const categories = sortedUnique(body.categories)
     const rows = await db()
@@ -489,6 +499,7 @@ export function createRounds({
       .select({
         id: round.id,
         mode: round.mode,
+        dailyDate: round.dailyDate,
         difficulty: round.difficulty,
         timing: round.timing,
         categories: round.categories,
@@ -500,8 +511,8 @@ export function createRounds({
     const same =
       r.mode === body.mode &&
       r.difficulty === body.difficulty &&
-      (body.mode === 'daily'
-        ? r.timing === 'timed'
+      (body.mode !== 'unlimited'
+        ? r.timing === 'timed' && (body.mode === 'daily' || r.dailyDate === body.date)
         : r.timing === (body.relaxed ? 'relaxed' : 'timed') &&
           JSON.stringify(r.categories) === JSON.stringify(sortedUnique(body.categories)))
     if (!same) {
@@ -630,7 +641,7 @@ export function createRounds({
       id,
       playerId,
       mode: p.mode,
-      dailyDate: p.mode === 'daily' ? p.dateKey : null,
+      dailyDate: p.mode !== 'unlimited' ? p.dateKey : null,
       difficulty: p.difficulty,
       timing: relaxed ? 'relaxed' : 'timed',
       categories: p.mode === 'unlimited' ? p.categories : null,
@@ -640,7 +651,7 @@ export function createRounds({
       lastActionAt: startedAt,
       startIdempotencyKey: key,
     })
-    if (p.mode === 'daily') {
+    if (p.mode !== 'unlimited') {
       await tx.insert(dailyAttempt).values({
         playerId,
         dailyDate: p.dateKey,
@@ -685,12 +696,12 @@ export function createRounds({
         return await db().transaction(async (tx) => {
           const replayed = await replay(tx, session.playerId, key, body)
           if (replayed) return replayed
-          if (p.mode === 'daily') {
+          if (p.mode !== 'unlimited') {
             const prior = await existingDaily(tx, session.playerId, p.dateKey, p.difficulty)
             if (prior) return prior
           }
           const pins =
-            p.mode === 'daily'
+            p.mode !== 'unlimited'
               ? p.pins
               : await pickUnlimited(tx, session.playerId, p.candidates, p.difficulty, p.categories)
           const roundId = await insertRound(tx, session.playerId, key, p, pins, now)
@@ -744,9 +755,9 @@ export function createRounds({
       const before = await loadState(tx, r)
       const t = clock.now()
       if (!isOverdue(before, t, submitGraceMs)) return
-      // Daily finishes as expired (the attempt counts); Unlimited is abandoned (nobody was there).
+      // Daily and catch-up finish as expired (the attempt counts); Unlimited is abandoned (nobody was there).
       await persist(tx, r, before, expireAtDeadline(before), t, {
-        finishedAs: r.mode === 'daily' ? 'finished' : 'abandoned',
+        finishedAs: r.mode === 'unlimited' ? 'abandoned' : 'finished',
         touch: false,
       })
     })
@@ -838,7 +849,7 @@ export function createRounds({
       }
       if (!isOverdue(before, t, submitGraceMs)) return false
       await persist(tx, r, before, expireAtDeadline(before), t, {
-        finishedAs: r.mode === 'daily' ? 'finished' : 'abandoned',
+        finishedAs: r.mode === 'unlimited' ? 'abandoned' : 'finished',
         touch: false,
       })
       return true

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useScrollLock } from '../hooks/useScrollLock'
 import styles from './Dialog.module.css'
 
 interface Props {
@@ -8,9 +9,10 @@ interface Props {
   children: ReactNode
 }
 
-/** Native modal dialog: traps focus and returns it to the trigger on close. */
+/** Native modal dialog: traps focus, returns it to the trigger on close and keeps the page behind it still. */
 export function Dialog({ open, onClose, titleId, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
+  useScrollLock(open)
   useEffect(() => {
     const el = ref.current
     if (!el) return

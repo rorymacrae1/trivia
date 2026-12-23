@@ -64,7 +64,7 @@ export const round = pgTable(
     startIdempotencyKey: uuid('start_idempotency_key'),
   },
   (t) => [
-    check('round_mode_check', sql`${t.mode} in ('daily','unlimited')`),
+    check('round_mode_check', sql`${t.mode} in ('daily','catchup','unlimited')`),
     check('round_difficulty_check', sql`${t.difficulty} in ('easy','medium','hard','mixed')`),
     check('round_timing_check', sql`${t.timing} in ('timed','relaxed')`),
     check('round_status_check', sql`${t.status} in ('playing','finished','abandoned')`),
@@ -73,10 +73,10 @@ export const round = pgTable(
       sql`${t.endReason} is null or ${t.endReason} in ('completed','expired','ended','busted')`,
     ),
     check('round_source_check', sql`${t.source} in ('live','import')`),
-    check('round_daily_date_check', sql`(${t.mode} = 'daily') = (${t.dailyDate} is not null)`),
+    check('round_daily_date_check', sql`(${t.mode} <> 'unlimited') = (${t.dailyDate} is not null)`),
     check(
       'round_daily_rules_check',
-      sql`${t.mode} <> 'daily' or (${t.timing} = 'timed' and ${t.difficulty} <> 'mixed')`,
+      sql`${t.mode} = 'unlimited' or (${t.timing} = 'timed' and ${t.difficulty} <> 'mixed')`,
     ),
     check('round_categories_check', sql`(${t.mode} = 'unlimited') = (${t.categories} is not null)`),
     check(
@@ -245,7 +245,7 @@ export const dailyAttempt = pgTable(
     claimedAt: timestamptz('claimed_at').notNull(),
   },
   (t) => [
-    // One attempt per Daily difficulty; survives partitioning of round (ADR-0011 amendments).
+    // One attempt per Daily difficulty, on the day or as a catch-up (ADR-0029); survives partitioning of round (ADR-0011 amendments).
     primaryKey({ columns: [t.playerId, t.dailyDate, t.difficulty] }),
     unique('daily_attempt_round_id_key').on(t.roundId),
     foreignKey({

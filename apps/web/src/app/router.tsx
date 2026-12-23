@@ -35,6 +35,9 @@ const HowToPlay = async () => ({
 })
 const Privacy = async () => ({ Component: (await import('../screens/Legal/Privacy')).Privacy })
 const Terms = async () => ({ Component: (await import('../screens/Legal/Terms')).Terms })
+const PlayMore = async () => ({
+  Component: (await import('../screens/PlayMore/PlayMore')).PlayMore,
+})
 const UnlimitedSetup = async () => ({
   Component: (await import('../screens/UnlimitedSetup/UnlimitedSetup')).UnlimitedSetup,
 })
@@ -69,6 +72,7 @@ export const appRoutes: RouteObject[] = [
             children: [
               { index: true, element: <Home /> },
               { path: 'daily', element: <Daily /> },
+              { path: 'play-more', lazy: PlayMore },
               { path: 'unlimited', lazy: UnlimitedSetup },
               { path: 'play/:roundId/results', lazy: RoundResults },
               { path: 'play/:roundId/results/:startedAt', lazy: RoundResults },

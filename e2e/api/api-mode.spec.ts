@@ -9,6 +9,7 @@ import {
   input,
   playRound,
   scoreOf,
+  skipCountdown,
   startDaily,
   startUnlimited,
   test,
@@ -135,6 +136,22 @@ test.describe('API mode', () => {
     } finally {
       await withDb(`delete from daily_score_bucket where daily_date = '2026-12-20'`)
     }
+  })
+
+  test('a past Daily is caught up on the server and leaves the streak alone (ADR-0029)', async ({
+    page,
+    request,
+  }) => {
+    await openAt(page, request, '/play-more')
+    await page.getByRole('link', { name: 'Play Easy, 19 Dec 2026' }).click()
+    await page.getByRole('button', { name: 'Start round' }).click()
+    await skipCountdown(page)
+    expect(await playRound(page, LADDER)).toBe(21)
+    await expect(page.getByText('Catch-up · Easy · 19 Dec 2026')).toBeVisible()
+    await page.getByRole('link', { name: 'Back to Play more' }).click()
+    await expect(page.getByText('21 / 60')).toBeVisible()
+    await page.goto('/')
+    await expect(page.getByText('Finish a Daily to start a streak.')).toBeVisible()
   })
 
   test('percentile history (ADR-0017 §9): a finished day shows on Stats once it is final, with a share line', async ({

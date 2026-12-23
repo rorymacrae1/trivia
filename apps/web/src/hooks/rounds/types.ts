@@ -8,10 +8,10 @@ import type { AnswerRecord, RoundAction, RoundState } from '@t10/domain'
 export type RoundInspection =
   | { kind: 'invalid' }
   | { kind: 'played'; score: number; maxScore: number; dateKey: string | null }
-  /** Another Daily round is still running and must be finished first (local only). */
+  /** Another Daily or catch-up round is still running and must be finished first (local only). */
   | { kind: 'blocked'; resumeId: string }
   | { kind: 'resume'; remainingMs: number | null }
-  /** Today's challenge for this difficulty isn't published (API only). */
+  /** No Daily for this difficulty: today's isn't published (API), or the catch-up day has closed (ADR-0029). */
   | { kind: 'unavailable' }
   | { kind: 'ready' }
 
@@ -32,7 +32,7 @@ export type OpenedRound =
   | { kind: 'none'; introPath: string }
 
 export interface RoundGateway {
-  /** What the intro screen offers for a route round id (`daily-easy`, `unl-mixed`). Never starts a round. */
+  /** What the intro screen offers for a route round id (`daily-easy`, `catchup-2026-12-20-easy`, `unl-mixed`). Never starts a round. */
   inspect(routeId: string): Promise<RoundInspection>
   start(routeId: string, options: StartOptions): Promise<StartOutcome>
   /** The round at a play URL: the route id (local) or the server's round id (API). */

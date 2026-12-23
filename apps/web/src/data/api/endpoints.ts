@@ -1,6 +1,7 @@
 import type { ReminderRequest } from '@t10/contracts'
 import {
   CategoriesResponse,
+  CatchUp,
   DailyToday,
   DayReveal,
   EmailCodeResponse,
@@ -46,6 +47,8 @@ export function createApi(client: ApiClient = new ApiClient()) {
     /** Null without a session; never creates a player. */
     me: () => client.get('/me', MeResponse, { allowNoContent: true }),
     dailyToday: () => client.get('/daily/today', DailyToday),
+    /** ADR-0029: the last few Dailies and the player's attempts at them. */
+    catchUp: () => client.get('/daily/catch-up', CatchUp),
     /** ADR-0017: counts and the viewer's placement; null fields until the viewer has finished that difficulty. */
     distribution: (date: string, difficulty: DistributionKey) =>
       client.get(

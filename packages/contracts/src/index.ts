@@ -89,10 +89,14 @@ const CategoryId = z
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
   .max(64)
 
+/** `catchup`: a past Daily played late, for practice (ADR-0029). `dateKey` is that Daily's date. */
+const RoundMode = z.enum(['daily', 'catchup', 'unlimited'])
+
 /** POST /api/v1/rounds. Daily is always timed; its London date comes from the server clock, never the client. */
 export const StartRoundRequest = z
   .discriminatedUnion('mode', [
     z.strictObject({ mode: z.literal('daily'), difficulty: Difficulty }),
+    z.strictObject({ mode: z.literal('catchup'), date: z.iso.date(), difficulty: Difficulty }),
     z.strictObject({
       mode: z.literal('unlimited'),
       difficulty: z.union([Difficulty, z.literal('mixed')]),
@@ -138,7 +142,7 @@ export type RoundHelp = z.infer<typeof RoundHelp>
 export const RoundView = z
   .object({
     roundId: z.uuid(),
-    mode: z.enum(['daily', 'unlimited']),
+    mode: RoundMode,
     dateKey: z.iso.date().nullable(),
     difficulty: z.enum(['easy', 'medium', 'hard', 'mixed']),
     timing: z.enum(['timed', 'relaxed']),
@@ -250,7 +254,7 @@ export type RoundResultQuestion = z.infer<typeof RoundResultQuestion>
 export const RoundResults = z
   .object({
     roundId: z.uuid(),
-    mode: z.enum(['daily', 'unlimited']),
+    mode: RoundMode,
     dateKey: z.iso.date().nullable(),
     difficulty: z.enum(['easy', 'medium', 'hard', 'mixed']),
     timing: z.enum(['timed', 'relaxed']),
@@ -295,6 +299,26 @@ export const DailyToday = z
   })
   .meta({ id: 'DailyToday' })
 export type DailyToday = z.infer<typeof DailyToday>
+
+/**
+ * GET /api/v1/daily/catch-up (ADR-0029): the last few Dailies and what the player did with each level, on the day or
+ * since. Newest first, without days that had no Daily. Never creates a player. No questions.
+ */
+export const CatchUp = z
+  .object({
+    days: z.array(
+      z.object({
+        dateKey: z.iso.date(),
+        difficulties: z.object({
+          easy: DailyDifficultyStatus,
+          medium: DailyDifficultyStatus,
+          hard: DailyDifficultyStatus,
+        }),
+      }),
+    ),
+  })
+  .meta({ id: 'CatchUp' })
+export type CatchUp = z.infer<typeof CatchUp>
 
 /** GET /api/v1/daily/distribution query (ADR-0017 §6). `date` defaults to today's London date. */
 export const DistributionQuery = z.object({
@@ -425,7 +449,7 @@ export const HistoryItem = z.object({
   roundId: z.uuid(),
   /** `import` for rounds brought over from the prototype's local history (ADR-0009 §6). */
   source: RoundSource,
-  mode: z.enum(['daily', 'unlimited']),
+  mode: RoundMode,
   dateKey: z.iso.date().nullable(),
   difficulty: z.enum(['easy', 'medium', 'hard', 'mixed']),
   timing: z.enum(['timed', 'relaxed']),
@@ -509,7 +533,7 @@ export const IMPORT_MAX_BYTES = 1_048_576
  */
 export const ImportRoundResult = z.object({
   roundId: z.string().min(1).max(100),
-  mode: z.enum(['daily', 'unlimited']),
+  mode: RoundMode,
   dateKey: z.string().max(20).optional(),
   difficulty: z.enum(['easy', 'medium', 'hard', 'mixed']),
   timing: z.enum(['timed', 'relaxed']),
