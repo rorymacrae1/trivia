@@ -100,6 +100,7 @@ test.describe('A new version', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
     // Moving inside the app, without a page load, all the way into a round.
+    await page.getByRole('main').getByRole('link', { name: 'Play more' }).click()
     await page.getByRole('link', { name: 'Play Unlimited' }).click()
     await page.getByRole('button', { name: 'Start round' }).click()
     await expect(page).toHaveURL(/\/intro/)

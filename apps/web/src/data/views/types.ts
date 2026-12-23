@@ -37,6 +37,18 @@ export interface DailyView {
   streak: { current: number; longest: number }
 }
 
+/** One level of a past Daily (ADR-0029). `score` is set once played, on the day or since. */
+export interface CatchUpLevel {
+  difficulty: Difficulty
+  state: 'ready' | 'playing' | 'played' | 'unavailable'
+  score: number | null
+}
+
+export interface CatchUpDay {
+  dateKey: string
+  levels: CatchUpLevel[]
+}
+
 /** One row of the round history list. */
 export interface HistoryRow {
   key: string
@@ -111,6 +123,8 @@ export interface PlayerViews {
   categories(): Promise<CategoryInfo[]>
   countUnlimited(filter: UnlimitedFilter): Promise<number>
   daily(dateKey: string): Promise<DailyView>
+  /** The past Dailies still open for catch-up, newest first (ADR-0029). */
+  catchUp(today: string): Promise<CatchUpDay[]>
   stats(today: string): Promise<StatsView>
   /**
    * Where the player placed among everyone who played that Daily (ADR-0017). Null when there is nothing to show:

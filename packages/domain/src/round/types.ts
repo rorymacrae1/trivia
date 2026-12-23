@@ -21,7 +21,8 @@ export const DAILY_TOTAL_MS = 360_000
 export const durationFor = (difficulty: Difficulty | 'mixed'): number =>
   ROUND_DURATION_MS[difficulty]
 
-export type RoundMode = 'daily' | 'unlimited'
+/** `catchup`: a past Daily played late, for practice only (ADR-0029). It has a `dateKey`, like `daily`. */
+export type RoundMode = 'daily' | 'catchup' | 'unlimited'
 /** 'relaxed' has no deadline (accessibility variant) and is excluded from score stats. */
 export type RoundTiming = 'timed' | 'relaxed'
 
@@ -41,7 +42,7 @@ export interface AnswerRecord {
 export interface RoundConfig {
   roundId: string
   mode: RoundMode
-  /** Local date the round is bound to (ADR-0003). Required for daily. */
+  /** Local date the round is bound to (ADR-0003). Required for daily and catchup. */
   dateKey?: string
   difficulty: Difficulty | 'mixed'
   timing: RoundTiming

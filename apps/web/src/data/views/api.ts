@@ -14,6 +14,7 @@ import {
   type AnswerRecord,
   type AnswerResult,
   type Difficulty,
+  type RoundMode,
   type RoundResult,
   type ScoredRound,
   type Stats,
@@ -21,8 +22,10 @@ import {
 import { ApiError } from '../api/client'
 import type { Api } from '../api/endpoints'
 import type { UnlimitedFilter } from '../repositories/types'
+import { catchUpRouteId, parseRoundId } from '../../lib/roundId'
 import type {
   AccountView,
+  CatchUpDay,
   DailyView,
   EmailCodeProblem,
   HistoryRow,
@@ -41,8 +44,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const ms = (iso: string) => Date.parse(iso)
 
 /** The route round id the SPA uses for a round's mode and difficulty (lib/roundId). */
-export const routeIdOf = (r: { mode: 'daily' | 'unlimited'; difficulty: string }) =>
-  r.mode === 'daily' ? `daily-${r.difficulty}` : `unl-${r.difficulty}`
+export const routeIdOf = (r: { mode: RoundMode; dateKey: string | null; difficulty: string }) =>
+  r.mode === 'catchup' && r.dateKey !== null
+    ? catchUpRouteId(r.dateKey, r.difficulty)
+    : `${r.mode === 'daily' ? 'daily' : 'unl'}-${r.difficulty}`
 
 const notFound = (error: unknown) => error instanceof ApiError && error.status === 404
 
@@ -229,6 +234,25 @@ export class ApiViews implements PlayerViews {
     return { dateKey, summary: summarizeDaily(done), playing: [], streak }
   }
 
+  async catchUp(): Promise<CatchUpDay[]> {
+    const { days } = await this.api.catchUp()
+    return days.map(({ dateKey, difficulties }) => ({
+      dateKey,
+      levels: DIFFICULTIES.map((difficulty) => {
+        const s = difficulties[difficulty]
+        const state =
+          s.status === 'finished'
+            ? 'played'
+            : s.status === 'playing'
+              ? 'playing'
+              : s.published
+                ? 'ready'
+                : 'unavailable'
+        return { difficulty, state, score: s.score }
+      }),
+    }))
+  }
+
   async distribution(date: string, difficulty: DistributionKey) {
     try {
       return await this.api.distribution(date, difficulty)
@@ -311,7 +335,7 @@ export class ApiViews implements PlayerViews {
       const s = (await this.api.dailyToday()).difficulties[daily]
       if (s.status === 'finished' && s.roundId) return s.roundId
     }
-    if (!daily && !/^unl-(easy|medium|hard|mixed)$/.test(routeId)) return null
+    if (!parseRoundId(routeId).valid) return null
     const item = await this.findInHistory(
       (i) => routeIdOf(i) === routeId && (startedAt === null || ms(i.startedAt) === startedAt),
     )

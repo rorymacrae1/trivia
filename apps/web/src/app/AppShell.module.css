@@ -109,11 +109,11 @@
   color: var(--text);
 }
 
-.link[aria-current='page'] {
+.link:is([aria-current='page'], .current) {
   color: var(--text);
 }
 
-.link[aria-current='page']::before {
+.link:is([aria-current='page'], .current)::before {
   content: '';
   position: absolute;
   top: 0;
@@ -196,11 +196,11 @@
     font-size: var(--fs-base);
   }
 
-  .link[aria-current='page'] {
+  .link:is([aria-current='page'], .current) {
     background: var(--surface-raised);
   }
 
-  .link[aria-current='page']::before {
+  .link:is([aria-current='page'], .current)::before {
     display: none;
   }
 

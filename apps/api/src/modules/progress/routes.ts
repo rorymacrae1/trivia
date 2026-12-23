@@ -1,5 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import {
+  CatchUp,
   DailyToday,
   DayReveal,
   DayRevealQuery,
@@ -27,6 +28,24 @@ export function progressRoutes(progress: Progress): FastifyPluginAsyncZod {
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
         return progress.today(request, reply)
+      },
+    )
+
+    app.get(
+      '/api/v1/daily/catch-up',
+      {
+        schema: {
+          tags: ['progress'],
+          summary:
+            "The last 3 Dailies and the player's attempt at each level, on the day or since (ADR-0029). Catch-up " +
+            'rounds are practice: never in streaks, leagues or the score distribution. Never creates a player and ' +
+            'returns no questions.',
+          response: { 200: CatchUp, ...problemResponses([429]) },
+        },
+      },
+      async (request, reply) => {
+        reply.header('cache-control', 'no-store')
+        return progress.catchUp(request, reply)
       },
     )
 

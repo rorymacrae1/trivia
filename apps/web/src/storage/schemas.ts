@@ -38,7 +38,7 @@ const slot = z.object({
 })
 const base = {
   roundId: z.string(),
-  mode: z.enum(['daily', 'unlimited']),
+  mode: z.enum(['daily', 'catchup', 'unlimited']),
   dateKey: z.string().optional(),
   difficulty,
   timing: z.enum(['timed', 'relaxed']),

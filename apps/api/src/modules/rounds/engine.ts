@@ -105,7 +105,7 @@ export function toState(
     phase: r.status === 'playing' ? 'playing' : 'finished',
     config: {
       roundId: r.id,
-      mode: r.mode === 'daily' ? 'daily' : 'unlimited',
+      mode: r.mode === 'daily' || r.mode === 'catchup' ? r.mode : 'unlimited',
       ...(r.dailyDate !== null && { dateKey: r.dailyDate }),
       difficulty:
         r.difficulty === 'easy' || r.difficulty === 'medium' || r.difficulty === 'hard'

@@ -415,10 +415,13 @@ export class ApiRounds implements RoundGateway {
     const meta = parseRoundId(routeId)
     if (!meta.valid || !meta.difficulty) return { kind: 'invalid' }
     if (meta.mode === 'unlimited') return { kind: 'ready' }
-    const today = await this.api.dailyToday()
-    const s = today.difficulties[meta.difficulty as Difficulty]
+    const day = meta.catchUpDate
+      ? (await this.api.catchUp()).days.find((d) => d.dateKey === meta.catchUpDate)
+      : await this.api.dailyToday()
+    const s = day?.difficulties[meta.difficulty as Difficulty]
+    if (!day || !s) return { kind: 'unavailable' }
     if (s.status === 'finished') {
-      return { kind: 'played', score: s.score ?? 0, maxScore: 60, dateKey: today.dateKey }
+      return { kind: 'played', score: s.score ?? 0, maxScore: 60, dateKey: day.dateKey }
     }
     if (s.status === 'playing' && s.roundId) {
       return { kind: 'resume', remainingMs: remainingOf(this.api, await this.api.round(s.roundId)) }
@@ -432,12 +435,18 @@ export class ApiRounds implements RoundGateway {
     const body: StartRoundRequest =
       meta.mode === 'daily'
         ? { mode: 'daily', difficulty: meta.difficulty as Difficulty }
-        : {
-            mode: 'unlimited',
-            difficulty: meta.difficulty,
-            categories: [...options.categories],
-            relaxed: options.relaxed,
-          }
+        : meta.catchUpDate
+          ? {
+              mode: 'catchup',
+              date: meta.catchUpDate,
+              difficulty: meta.difficulty as Difficulty,
+            }
+          : {
+              mode: 'unlimited',
+              difficulty: meta.difficulty,
+              categories: [...options.categories],
+              relaxed: options.relaxed,
+            }
     try {
       const view = await this.api.startRound(body, crypto.randomUUID())
       return view.status === 'playing'
@@ -451,6 +460,7 @@ export class ApiRounds implements RoundGateway {
         case 'daily_already_played':
           return { kind: 'failed', reason: 'played' }
         case 'daily_not_published':
+        case 'catch_up_closed':
           return { kind: 'failed', reason: 'unavailable' }
         case 'bot_check_required':
           return { kind: 'failed', reason: 'bot' }

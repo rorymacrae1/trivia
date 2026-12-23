@@ -1,5 +1,6 @@
 import {
   buildRoundHistory,
+  catchUpDates,
   computeDailyStats,
   computeStats,
   DIFFICULTIES,
@@ -9,7 +10,8 @@ import {
 } from '@t10/domain'
 import { categories } from '../categories'
 import type { ProgressRepository, QuestionRepository, UnlimitedFilter } from '../repositories/types'
-import type { AccountView, HistoryRow, PlayerViews, RoundReveal } from './types'
+import { catchUpRouteId } from '../../lib/roundId'
+import type { AccountView, CatchUpDay, HistoryRow, PlayerViews, RoundReveal } from './types'
 
 export function historyRowOf({ result, dateKey, hasResultsPage }: HistoryEntry): HistoryRow {
   return {
@@ -67,6 +69,24 @@ export class LocalViews implements PlayerViews {
       playing: [],
       streak: { current: streak.currentStreak, longest: streak.longestStreak },
     }
+  }
+
+  async catchUp(today: string): Promise<CatchUpDay[]> {
+    const active = await this.progress.loadActive()
+    return Promise.all(
+      catchUpDates(today).map(async (dateKey) => {
+        const done = await this.progress.getDaily(dateKey)
+        const levels = await Promise.all(
+          DIFFICULTIES.map(async (difficulty) => {
+            const id = catchUpRouteId(dateKey, difficulty)
+            const result = done[difficulty] ?? (await this.progress.getLatestResult(id))
+            const state = result ? 'played' : active?.roundId === id ? 'playing' : 'ready'
+            return { difficulty, state, score: result?.score ?? null } as const
+          }),
+        )
+        return { dateKey, levels }
+      }),
+    )
   }
 
   async stats(today: string) {

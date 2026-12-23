@@ -162,7 +162,7 @@ export function planImport(
   if (startedAt < IMPORT_EPOCH_MS) return invalid('started before the prototype existed')
   if (finishedAt < startedAt) return invalid('finished before it started')
   if (finishedAt > now + IMPORT_CLOCK_SKEW_MS) return invalid('finished in the future')
-  if (r.mode === 'daily') {
+  if (r.mode !== 'unlimited') {
     if (r.dateKey === undefined || !isDateKey(r.dateKey))
       return invalid('a Daily round needs a dateKey')
     if (r.timing !== 'timed' || r.difficulty === 'mixed')
@@ -221,7 +221,7 @@ export function planImport(
       id,
       playerId: '', // set by the caller
       mode: r.mode,
-      dailyDate: r.mode === 'daily' ? (r.dateKey ?? null) : null,
+      dailyDate: r.mode !== 'unlimited' ? (r.dateKey ?? null) : null,
       difficulty: r.difficulty,
       timing: r.timing,
       categories:

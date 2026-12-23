@@ -35,6 +35,34 @@
             "properties": {
               "mode": {
                 "type": "string",
+                "const": "catchup"
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "difficulty": {
+                "type": "string",
+                "enum": [
+                  "easy",
+                  "medium",
+                  "hard"
+                ]
+              }
+            },
+            "required": [
+              "mode",
+              "date",
+              "difficulty"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
                 "const": "unlimited"
               },
               "difficulty": {
@@ -89,6 +117,7 @@
             "type": "string",
             "enum": [
               "daily",
+              "catchup",
               "unlimited"
             ]
           },
@@ -597,6 +626,7 @@
             "type": "string",
             "enum": [
               "daily",
+              "catchup",
               "unlimited"
             ]
           },
@@ -1137,6 +1167,179 @@
           "streak"
         ]
       },
+      "CatchUpInput": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "dateKey": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "difficulties": {
+                  "type": "object",
+                  "properties": {
+                    "easy": {
+                      "type": "object",
+                      "properties": {
+                        "published": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "not-played",
+                            "playing",
+                            "finished"
+                          ]
+                        },
+                        "roundId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "score": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 60
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "published",
+                        "status",
+                        "roundId",
+                        "score"
+                      ]
+                    },
+                    "medium": {
+                      "type": "object",
+                      "properties": {
+                        "published": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "not-played",
+                            "playing",
+                            "finished"
+                          ]
+                        },
+                        "roundId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "score": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 60
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "published",
+                        "status",
+                        "roundId",
+                        "score"
+                      ]
+                    },
+                    "hard": {
+                      "type": "object",
+                      "properties": {
+                        "published": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "not-played",
+                            "playing",
+                            "finished"
+                          ]
+                        },
+                        "roundId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "score": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 60
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "published",
+                        "status",
+                        "roundId",
+                        "score"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "easy",
+                    "medium",
+                    "hard"
+                  ]
+                }
+              },
+              "required": [
+                "dateKey",
+                "difficulties"
+              ]
+            }
+          }
+        },
+        "required": [
+          "days"
+        ]
+      },
       "ScoreDistributionInput": {
         "type": "object",
         "properties": {
@@ -1528,6 +1731,7 @@
                   "type": "string",
                   "enum": [
                     "daily",
+                    "catchup",
                     "unlimited"
                   ]
                 },
@@ -1924,6 +2128,7 @@
                   "type": "string",
                   "enum": [
                     "daily",
+                    "catchup",
                     "unlimited"
                   ]
                 },
@@ -2725,6 +2930,34 @@
             "properties": {
               "mode": {
                 "type": "string",
+                "const": "catchup"
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "difficulty": {
+                "type": "string",
+                "enum": [
+                  "easy",
+                  "medium",
+                  "hard"
+                ]
+              }
+            },
+            "required": [
+              "mode",
+              "date",
+              "difficulty"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
                 "const": "unlimited"
               },
               "difficulty": {
@@ -2779,6 +3012,7 @@
             "type": "string",
             "enum": [
               "daily",
+              "catchup",
               "unlimited"
             ]
           },
@@ -3294,6 +3528,7 @@
             "type": "string",
             "enum": [
               "daily",
+              "catchup",
               "unlimited"
             ]
           },
@@ -3850,6 +4085,185 @@
         ],
         "additionalProperties": false
       },
+      "CatchUp": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "dateKey": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "difficulties": {
+                  "type": "object",
+                  "properties": {
+                    "easy": {
+                      "type": "object",
+                      "properties": {
+                        "published": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "not-played",
+                            "playing",
+                            "finished"
+                          ]
+                        },
+                        "roundId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "score": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 60
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "published",
+                        "status",
+                        "roundId",
+                        "score"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "medium": {
+                      "type": "object",
+                      "properties": {
+                        "published": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "not-played",
+                            "playing",
+                            "finished"
+                          ]
+                        },
+                        "roundId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "score": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 60
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "published",
+                        "status",
+                        "roundId",
+                        "score"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "hard": {
+                      "type": "object",
+                      "properties": {
+                        "published": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "not-played",
+                            "playing",
+                            "finished"
+                          ]
+                        },
+                        "roundId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "score": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 60
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "published",
+                        "status",
+                        "roundId",
+                        "score"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "easy",
+                    "medium",
+                    "hard"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "dateKey",
+                "difficulties"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "days"
+        ],
+        "additionalProperties": false
+      },
       "ScoreDistribution": {
         "type": "object",
         "properties": {
@@ -4252,6 +4666,7 @@
                   "type": "string",
                   "enum": [
                     "daily",
+                    "catchup",
                     "unlimited"
                   ]
                 },
@@ -4658,6 +5073,7 @@
                   "type": "string",
                   "enum": [
                     "daily",
+                    "catchup",
                     "unlimited"
                   ]
                 },
@@ -6772,7 +7188,7 @@
     },
     "/api/v1/rounds": {
       "post": {
-        "summary": "Start a round (ADR-0010 §2). 201 new; 200 when the Daily is resumed or the Idempotency-Key replayed. 409 daily_not_published / daily_already_played; 422 not_enough_questions / idempotency_key_reused.",
+        "summary": "Start a round (ADR-0010 §2). 201 new; 200 when the Daily is resumed or the Idempotency-Key replayed. 409 daily_not_published / daily_already_played / catch_up_closed (ADR-0029); 422 not_enough_questions / idempotency_key_reused.",
         "tags": [
           "rounds"
         ],
@@ -7353,6 +7769,44 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DailyToday"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (`rate_limited`); see Retry-After (ADR-0009 §4)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a retry may succeed",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/daily/catch-up": {
+      "get": {
+        "summary": "The last 3 Dailies and the player's attempt at each level, on the day or since (ADR-0029). Catch-up rounds are practice: never in streaks, leagues or the score distribution. Never creates a player and returns no questions.",
+        "tags": [
+          "progress"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatchUp"
                 }
               }
             }

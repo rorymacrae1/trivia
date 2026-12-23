@@ -242,7 +242,7 @@ function Rules() {
   return (
     <ul className={styles.rules}>
       <li>Up to 30 players, Monday to Sunday.</li>
-      <li>Every point you score in the Daily counts. Unlimited doesn't.</li>
+      <li>Every point you score in the Daily counts. Catch-up and Unlimited don't.</li>
       <li>Finish near the top to move up a league. Finish near the bottom and you move down.</li>
     </ul>
   )
