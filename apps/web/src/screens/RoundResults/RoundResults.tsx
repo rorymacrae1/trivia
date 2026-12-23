@@ -6,18 +6,24 @@ import { RankBadge } from '../../components/RankBadge'
 import { ResultBreakdown } from '../../components/ResultBreakdown'
 import { ScoreCurve } from '../../components/ScoreCurve'
 import { ShareAction } from '../../components/ShareAction'
+import { ScoreStacks } from '../../components/ScoreStacks'
 import { DailyScores } from '../../components/DailyScores'
 import { ProgressDots } from '../../components/ProgressDots'
 import type { RevealQuestion } from '../../data/views/types'
-import type { AnswerRecord } from '@t10/domain'
+import type { AnswerRecord, RoundResult } from '@t10/domain'
 import { buildShareText, DIFFICULTIES } from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useScoreBuildUp } from '../../hooks/useScoreBuildUp'
 import { useToday } from '../../hooks/useToday'
+import { cx } from '../../components/cx'
+import { throwConfetti } from '../../lib/confetti'
+import { isJustFinished } from '../../lib/justFinished'
+import { prefersInstantReveal } from '../../lib/motion'
 import { difficultyLabel, parseRoundId } from '../../lib/roundId'
-import { useEffect, useRef } from 'react'
-import { useParams } from 'react-router'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import styles from './RoundResults.module.css'
 
 function headline(score: number): string {
@@ -69,12 +75,78 @@ function answerLabel(rec: AnswerRecord): string {
   return rec.result.kind === 'skipped' ? 'Skipped' : 'No answer'
 }
 
+/** From "Sharp." up. */
+const CELEBRATE_FROM = 40
+const CONFETTI = 220
+
+/**
+ * The score, what it was made of and the verdict. Straight after a round (`play`) the points stack up question by
+ * question first; any other visit shows it finished. The real score is in the heading for screen readers throughout.
+ */
+function Score({
+  result,
+  play,
+  heading,
+}: {
+  result: RoundResult
+  play: boolean
+  heading: RefObject<HTMLHeadingElement | null>
+}) {
+  const wiped = result.endReason === 'busted'
+  const { done, total, shown } = useScoreBuildUp(
+    result.records.map((r) => r.points),
+    play,
+  )
+  const confetti = useRef<HTMLCanvasElement>(null)
+  const celebrate = play && done && result.score >= CELEBRATE_FROM
+  useEffect(
+    () => (celebrate && confetti.current ? throwConfetti(confetti.current, CONFETTI) : undefined),
+    [celebrate],
+  )
+  return (
+    <>
+      <canvas className={styles.confetti} ref={confetti} aria-hidden="true" />
+      <h1 className={styles.score} ref={heading} tabIndex={-1}>
+        {done ? (
+          `${result.score} / ${result.maxScore}`
+        ) : (
+          <>
+            <span className="sr-only">
+              {result.score} / {result.maxScore}
+            </span>
+            <span aria-hidden="true">
+              {total} / {result.maxScore}
+            </span>
+          </>
+        )}
+      </h1>
+      <p className={cx(styles.sub, play && (done ? styles.verdict : styles.waiting))}>
+        {wiped ? 'One miss wiped the round. Skipping is safe.' : headline(result.score)}
+      </p>
+      <ScoreStacks
+        records={result.records}
+        shown={shown}
+        wiped={wiped && done}
+        className={styles.stacks}
+      />
+    </>
+  )
+}
+
 export function RoundResults() {
   const { roundId = '', startedAt } = useParams()
   const app = useApp()
   const today = useToday()
   useDocumentTitle('Round results · Top 10 Trivia')
   const heading = useRef<HTMLHeadingElement>(null)
+  const location = useLocation()
+  const justFinished = isJustFinished(location.state)
+  const [play] = useState(() => justFinished && !prefersInstantReveal())
+  // Once only: a reload or coming back to this page finds the score already standing.
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (justFinished) navigate(location.pathname, { replace: true, state: null })
+  }, [justFinished, navigate, location.pathname])
   const loaded = useAsync(
     async () => {
       if (startedAt === undefined) return app.views.reveal(roundId, null)
@@ -137,14 +209,7 @@ export function RoundResults() {
     <div className={styles.page}>
       <header className={styles.summary}>
         <p className={styles.eyebrow}>{meta.eyebrow}</p>
-        <h1 className={styles.score} ref={heading} tabIndex={-1}>
-          {result.score} / {result.maxScore}
-        </h1>
-        <p className={styles.sub}>
-          {result.endReason === 'busted'
-            ? 'One miss wiped the round. Skipping is safe.'
-            : headline(result.score)}
-        </p>
+        <Score key={result.roundId} result={result} play={play} heading={heading} />
         {day ? (
           <div className={styles.run}>
             <ProgressDots

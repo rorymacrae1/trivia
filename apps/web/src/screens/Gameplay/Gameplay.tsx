@@ -40,6 +40,7 @@ import { useDocked } from '../../hooks/useDocked'
 import { useCountdown } from '../../hooks/useCountdown'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { feedbackFor, type FeedbackVM } from '../../lib/feedback'
+import { JUST_FINISHED } from '../../lib/justFinished'
 import { parseRoundId } from '../../lib/roundId'
 import { AnswerFeedback } from '../AnswerFeedback/AnswerFeedback'
 import { AnswerReveal } from '../../components/AnswerReveal'
@@ -134,7 +135,8 @@ function Round({ session }: { session: RoundSession }) {
   // A finished round goes to its results once they are stored, after any reveal. Time's up stays on screen.
   useEffect(() => {
     if (state.phase !== 'finished' || !settled || revealing) return
-    if (state.endReason !== 'expired') navigate(session.resultsPath, { replace: true })
+    if (state.endReason !== 'expired')
+      navigate(session.resultsPath, { replace: true, state: JUST_FINISHED })
   }, [state.phase, state.endReason, settled, revealing, navigate, session.resultsPath])
 
   const expireIfDue = useCallback(() => {
@@ -419,7 +421,13 @@ function Round({ session }: { session: RoundSession }) {
               {left > 0 ? `${left} ${left === 1 ? 'question' : 'questions'} left.` : ''}
             </p>
             {settled ? (
-              <LinkButton to={session.resultsPath} replace variant="gold" size="lg">
+              <LinkButton
+                to={session.resultsPath}
+                replace
+                state={JUST_FINISHED}
+                variant="gold"
+                size="lg"
+              >
                 See results
               </LinkButton>
             ) : (
