@@ -27,6 +27,13 @@
   --ink-300: #b4bcd8;
   --ink-500: #8b94b5;
 
+  /* The lower edge a raised button stands on. */
+  --edge-primary: #351c94;
+  --edge-gold: #b67d00;
+  --edge-secondary: #171b2b;
+  --edge-light: var(--ink-300);
+  --edge-danger: #a8283a;
+
   /* Roles */
   --bg: var(--navy-950);
   --surface: var(--charcoal-800);
@@ -43,13 +50,6 @@
   --danger: var(--red-500);
   --danger-text: #ff9aa6;
   --marker: var(--ink-500);
-
-  /* The lower edge a raised button stands on. */
-  --edge-primary: #351c94;
-  --edge-gold: #b67d00;
-  --edge-secondary: #171b2b;
-  --edge-light: var(--ink-300);
-  --edge-danger: #a8283a;
 
   /* Timer states */
   --timer-normal: var(--blue-500);
