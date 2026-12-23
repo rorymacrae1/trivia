@@ -98,6 +98,21 @@ describe('AnswerReveal', () => {
     expect(onComplete).toHaveBeenCalledTimes(1)
   })
 
+  it('tells an answer that fits several apart from a wrong one', () => {
+    const unclear: AnswerRecord = {
+      ...record(null, 'Austrlia'),
+      result: { kind: 'ambiguous', candidates: ['Austria', 'Australia'] },
+    }
+    render(<AnswerReveal record={unclear} onComplete={vi.fn()} />)
+    expect(
+      screen.getByRole('heading', { name: 'Austrlia fits more than one answer' }),
+    ).toBeVisible()
+    expect(screen.getByText('Be more specific')).toBeInTheDocument()
+    expect(screen.queryByText(/not in the top 15/i)).not.toBeInTheDocument()
+    // Which ones is for the results page.
+    expect(screen.queryByText(/Austria/)).not.toBeInTheDocument()
+  })
+
   it('completes only once when Continue is pressed repeatedly', async () => {
     const user = userEvent.setup()
     const onComplete = vi.fn()
