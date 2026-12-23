@@ -46,3 +46,19 @@
   color: var(--text-muted);
   font: 700 var(--fs-sm) / 1 var(--font-body);
 }
+
+/* The smallest phones: the icon goes above its word, so "Incorrect" stays inside its box. */
+@media (max-width: 359.98px) {
+  .list {
+    gap: var(--s-2);
+  }
+
+  .item {
+    padding: var(--s-3) var(--s-2);
+  }
+
+  .label {
+    flex-wrap: wrap;
+    gap: var(--s-1);
+  }
+}

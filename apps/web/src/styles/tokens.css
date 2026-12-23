@@ -27,6 +27,13 @@
   --ink-300: #b4bcd8;
   --ink-500: #8b94b5;
 
+  /* The lower edge a raised button stands on. */
+  --edge-primary: #351c94;
+  --edge-gold: #b67d00;
+  --edge-secondary: #171b2b;
+  --edge-light: var(--ink-300);
+  --edge-danger: #a8283a;
+
   /* Roles */
   --bg: var(--navy-950);
   --surface: var(--charcoal-800);
@@ -62,10 +69,8 @@
   --timer-red: var(--red-500);
 
   /* Type */
-  --font-display:
-    'Avenir Next', 'SF Pro Display', 'Segoe UI Variable Display', 'Helvetica Neue', Arial,
-    sans-serif;
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Rubik', 'Rubik Fallback', system-ui, sans-serif;
+  --font-display: var(--font-body);
   --fs-xs: 0.8125rem;
   --fs-sm: 0.9375rem;
   --fs-base: 1.0625rem;
