@@ -277,7 +277,7 @@ Anonymous "where you placed" histogram and percentile after a Daily, for guests 
 
 ### M7 — PWA ([ADR-0013](adr/0013-pwa-and-native-path.md)) · owner: builder (Product Designer for install, offline and reminder UI)
 
-- **M7a — Manifest, service worker, install, in-app deletion.** `vite-plugin-pwa`; offline shell only; API never cached by the SW; update prompt outside rounds; install guidance (Chromium prompt, iOS sheet); Profile → Delete account and Export.
+- **M7a — Manifest, service worker, install, in-app deletion.** **Manifest and icons done** (`public/manifest.webmanifest`, `public/icons/`); the rest is not started. `vite-plugin-pwa`; offline shell only; API never cached by the SW; update prompt outside rounds; install guidance (Chromium prompt, iOS sheet); Profile → Delete account and Export.
   **Accept:** e2e (Chromium): offline navigation shows the offline state; no `/api/` response in Cache Storage after a full round; update prompt never appears on `/play/*`; deletion e2e leaves the player with an empty profile; Lighthouse budgets hold.
 - **M7b — Web Push reminders.** `push_subscription`, VAPID, opt-in from a tap, daily reminder and streak-at-risk jobs with jitter, `404/410` cleanup.
   **Accept:** integration tests for subscribe, unsubscribe, cleanup, one push per player per day; manual test on an installed iOS app and Android Chrome recorded in `docs/evidence/`.
