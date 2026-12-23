@@ -1,0 +1,90 @@
+.stacks {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--s-2);
+}
+
+.column {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+}
+
+.step {
+  height: 0.75rem;
+  border-radius: 0.25rem;
+  background: var(--navy-800);
+}
+
+.lit {
+  background: var(--tone);
+  animation: drop 200ms var(--ease);
+}
+
+.step:nth-child(1) {
+  --tone: var(--rung-1);
+}
+.step:nth-child(2) {
+  --tone: var(--rung-2);
+}
+.step:nth-child(3) {
+  --tone: var(--rung-3);
+}
+.step:nth-child(4) {
+  --tone: var(--rung-4);
+}
+.step:nth-child(5) {
+  --tone: var(--rung-5);
+}
+.step:nth-child(6) {
+  --tone: var(--rung-6);
+}
+.step:nth-child(7) {
+  --tone: var(--rung-7);
+}
+.step:nth-child(8) {
+  --tone: var(--rung-8);
+}
+.step:nth-child(9) {
+  --tone: var(--rung-9);
+}
+.step:nth-child(10) {
+  --tone: var(--rung-10);
+}
+
+/* A question that won nothing keeps a mark at the foot of its column. */
+.none .step:first-child {
+  background: var(--charcoal-500);
+}
+
+.wiped .lit {
+  opacity: 0.3;
+}
+
+.label {
+  min-height: 1.2em;
+  overflow: hidden;
+  color: var(--text);
+  font: 800 var(--fs-sm) / 1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.none .label {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  letter-spacing: -0.02em;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0.2;
+    transform: translateY(-1rem);
+  }
+}

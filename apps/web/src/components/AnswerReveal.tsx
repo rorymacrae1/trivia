@@ -4,6 +4,7 @@ import { Button } from './Button'
 import { cx } from './cx'
 import { Dialog } from './Dialog'
 import { throwConfetti } from '../lib/confetti'
+import { prefersInstantReveal } from '../lib/motion'
 import { sharedTitleNote } from '../lib/feedback'
 import styles from './AnswerReveal.module.css'
 
@@ -26,10 +27,6 @@ const BEST_CONFETTI = 200
 /** From Lock in until the answer reaches `rank`. */
 export function arrivalMs(rank: number): number {
   return STEP_MS.slice(0, rank).reduce((sum, ms) => sum + ms, SUBMIT_MS)
-}
-
-function prefersInstantReveal(): boolean {
-  return navigator.webdriver || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 interface Props {

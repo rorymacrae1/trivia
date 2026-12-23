@@ -34,6 +34,35 @@
   font: 800 var(--fs-xl) / 1.15 var(--font-display);
 }
 
+.waiting {
+  visibility: hidden;
+}
+
+.verdict {
+  transform-origin: 0 50%;
+  animation: verdict 320ms var(--ease-bounce);
+}
+
+@keyframes verdict {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.stacks {
+  margin-top: var(--s-4);
+}
+
+.confetti {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .actions {
   display: grid;
   gap: var(--s-3);
