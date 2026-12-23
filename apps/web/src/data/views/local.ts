@@ -42,6 +42,10 @@ export class LocalViews implements PlayerViews {
     return null
   }
 
+  async dayReveal() {
+    return null
+  }
+
   async percentiles() {
     return []
   }
@@ -137,6 +141,11 @@ export class LocalViews implements PlayerViews {
   }
 
   async leaveLeague() {}
+
+  // ADR-0028: reminders need the server (features().reminderKey is null here), so these are never reached.
+  async saveReminder() {}
+
+  async removeReminder() {}
 
   resetProgress() {
     return this.progress.resetProgress()

@@ -231,6 +231,43 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       expect(new Set(seen).size).toBe(18)
     })
 
+    it('a missed question comes back after 3 days, once per round (ADR-0027)', async () => {
+      const app = await make()
+      // Answers are logged in weekly round_action partitions (ADR-0015), as the actions tests set up.
+      await owner.query('select t10_create_round_action_partitions($1, 4)', [
+        new Date(T0 - 7 * 86_400_000),
+      ])
+      const first = await start(app, unlimited())
+      const token = tokenOf(first)
+      const view = RoundView.parse(first.json())
+      const missed = view.questions[0]?.questionId ?? ''
+      const act = (body: Body) =>
+        app.inject({
+          method: 'POST',
+          url: `/api/v1/rounds/${view.roundId}/actions`,
+          headers: { ...JSON_SAME_ORIGIN, 'idempotency-key': randomUUID() },
+          payload: JSON.stringify(body),
+          ...cookies(token),
+        })
+      expect(
+        (await act({ type: 'SUBMIT', position: 0, text: 'not an answer at all' })).statusCode,
+      ).toBe(200)
+      expect((await act({ type: 'FINISH' })).statusCode).toBe(200)
+      const idsOf = async () => {
+        const res = await start(app, unlimited(), token)
+        expect(res.statusCode).toBe(201)
+        return RoundView.parse(res.json()).questions.map((q) => q.questionId)
+      }
+      // Two days on it is still resting, and the 12 fresh questions come first.
+      now = T0 + 2 * 86_400_000
+      expect(await idsOf()).not.toContain(missed)
+      // Three days on, it is back in the next round, though it was seen recently.
+      now = T0 + 3 * 86_400_000
+      const back = await idsOf()
+      expect(back).toContain(missed)
+      expect(new Set(back).size).toBe(6)
+    })
+
     it('a pool smaller than a round → 422 not_enough_questions, no guest created', async () => {
       const app = await make()
       const res = await start(app, unlimited({ difficulty: 'hard', categories: [EMPTY] }))
@@ -558,7 +595,9 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
     })
 
     it('may create (never drop) round_action partitions: the ADR-0015 weekly job runs as t10_app', async () => {
-      await expect(asApp('select t10_create_round_action_partitions(now(), 1)')).resolves.toBeUndefined()
+      await expect(
+        asApp('select t10_create_round_action_partitions(now(), 1)'),
+      ).resolves.toBeUndefined()
     })
 
     it('an answered slot cannot change, even for the owner', async () => {

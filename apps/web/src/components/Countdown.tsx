@@ -10,6 +10,8 @@ interface Props {
   label: string
   /** Called once, when the count ends or the player starts early. */
   onDone: () => void
+  /** Backs out: nothing was started, so nothing is lost. */
+  onCancel: () => void
 }
 
 /**
@@ -17,7 +19,7 @@ interface Props {
  * `onDone`, so none of this time is ever taken from the player. It stays on screen once it has ended,
  * while the round is created, so the hand-off to the first question doesn't flash the Start button back.
  */
-export function Countdown({ label, onDone }: Props) {
+export function Countdown({ label, onDone, onCancel }: Props) {
   const [n, setN] = useState(COUNTDOWN_FROM)
   const [ended, setEnded] = useState(false)
   const wrap = useRef<HTMLDivElement>(null)
@@ -75,6 +77,11 @@ export function Countdown({ label, onDone }: Props) {
         <Button variant="secondary" onClick={finish} disabled={ended}>
           Start now
         </Button>
+        {ended ? null : (
+          <Button variant="ghost" onClick={onCancel}>
+            Not now
+          </Button>
+        )}
       </div>
     </div>
   )

@@ -1,0 +1,13 @@
+{
+  "name": "Top 10 Trivia",
+  "short_name": "Top 10",
+  "description": "Six questions, one clock. Name answers from a verified Top 10.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050919",
+  "theme_color": "#050919",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

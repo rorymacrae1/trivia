@@ -46,7 +46,9 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
               <li>
                 <strong>Your game.</strong> When you first play, we create a guest account with a
                 made-up name. We keep your rounds, the answers you type, scores, times, streak and
-                any name you choose. We need this to run the game you asked to play.
+                any name you choose. We need this to run the game you asked to play. After a Daily
+                is over, the players who finished it see totals for that day, such as how many
+                people found each answer. Totals never include your name or what you typed.
               </li>
               <li>
                 <strong>Signing in, if you choose to.</strong> With Google or Apple, we keep an ID
@@ -58,6 +60,12 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
                 <strong>Leagues, if you join one.</strong> Other players in your league see your
                 player name and points, so don't use your real name if you'd rather not share it. We
                 look for scores that seem automated. A person checks them before anything happens.
+              </li>
+              <li>
+                <strong>Reminders, if you turn them on.</strong> We keep the address your browser
+                gives us for notifications and the hour you picked. Turning reminders off deletes
+                it. We send no more than one reminder a day, and only if you haven't finished the
+                Daily.
               </li>
               <li>
                 <strong>Your IP address.</strong> We use it to block abuse, such as someone flooding
@@ -126,6 +134,13 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
               sign in.
             </li>
           ) : null}
+          {server ? (
+            <li>
+              <strong>Your browser's notification service</strong> (run by the company that makes
+              your browser) delivers reminders, only if you turn them on. The reminder text is
+              encrypted, so they can't read it.
+            </li>
+          ) : null}
         </List>
         <p>
           Some of these companies are based in the US and may handle data there. When they do, it
@@ -143,6 +158,10 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
               <li>
                 An email address you ask us to send a code to: about a day, if you don't finish
                 signing in.
+              </li>
+              <li>
+                A reminder: until you turn it off, your browser stops accepting it, or your account
+                is deleted.
               </li>
               <li>Server logs: up to 30 days.</li>
             </>

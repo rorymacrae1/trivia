@@ -8,6 +8,8 @@ export interface UnlimitedFilter {
 export interface Settings {
   hasSeenHowTo: boolean
   lastUnlimited: { categories: string[]; difficulty: Difficulty | 'mixed'; relaxed: boolean } | null
+  /** ADR-0028: the London hour of this browser's Daily reminder, or null when it's off. */
+  reminderHour: number | null
 }
 
 /** ADR-0009 §6: this device's history was sent to the server (or the offer was declined). */
@@ -23,11 +25,15 @@ export interface QuestionRepository {
   getDaily(dateKey: string): Promise<DailySet>
   getQuestions(ids: readonly string[]): Promise<Question[]>
   countUnlimited(filter: UnlimitedFilter): Promise<number>
-  /** Prefers questions outside `exclude`, topping up from it when the pool is small. */
+  /**
+   * Prefers questions outside `exclude`, topping up from it when the pool is small. One may come from `revisit`,
+   * questions the player missed before (ADR-0027).
+   */
   pickUnlimited(
     filter: UnlimitedFilter,
     exclude: ReadonlySet<string>,
     count: number,
+    revisit?: readonly string[],
   ): Promise<Question[]>
 }
 

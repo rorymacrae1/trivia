@@ -8,6 +8,7 @@ import {
   MeResponse,
   PercentileHistory,
   RoundView,
+  DayReveal,
   ScoreDistribution,
 } from '@t10/contracts'
 import { buildApp } from '../../src/app'
@@ -363,6 +364,54 @@ describe.skipIf(templateUrl === null)(
       expect(three).toMatchObject({ minCohort: 3, cohort: 3 })
       expect(three.buckets?.[0]).toBe(2)
       expect(three.you?.detail).toBe('banded')
+    })
+
+    it('GET /daily/reveal (ADR-0026): the most and fewest found answers of a closed day, for its players only', async () => {
+      const app = await make({ DISTRIBUTION_MIN_COHORT: '3' })
+      const reveal = async (token?: string, q = `date=${TODAY}&difficulty=easy`) => {
+        const res = await app.inject({
+          method: 'GET',
+          url: `/api/v1/daily/reveal?${q}`,
+          ...cookies(token),
+        })
+        expect(res.statusCode).toBe(200)
+        expect(res.headers['cache-control']).toBe('no-store')
+        return DayReveal.parse(res.json())
+      }
+      const [a, b, c, d] = [await guest(app), await guest(app), await guest(app), await guest(app)]
+      await playDaily(app, a.token, 'easy', 5)
+      await playDaily(app, b.token, 'easy', 5)
+      await playDaily(app, c.token, 'easy', 2)
+      await playDaily(app, d.token, 'medium', 2)
+      // The day is still on: nothing, even for a player who finished.
+      expect((await reveal(a.token)).questions).toBeNull()
+
+      now = T0 + 86_400_000
+      const seen = await reveal(a.token)
+      expect(seen.players).toBe(3)
+      const first = seen.questions?.[0]
+      expect(first).toMatchObject({
+        position: 0,
+        most: { rank: 5, canonical: rank(5), percent: 67 },
+        least: { rank: 1, canonical: rank(1), percent: 0 },
+      })
+      // Canonical answers only: what players typed is never in it.
+      expect(JSON.stringify(seen)).not.toMatch(/"input"|playerId|roundId/)
+      // Not for someone who didn't finish Easy that day, nor for nobody.
+      expect((await reveal(d.token)).questions).toBeNull()
+      expect((await reveal()).questions).toBeNull()
+      // Below the minimum cohort: hidden too.
+      const strict = await make()
+      const res = await strict.inject({
+        method: 'GET',
+        url: `/api/v1/daily/reveal?date=${TODAY}&difficulty=easy`,
+        ...cookies(a.token),
+      })
+      expect(DayReveal.parse(res.json())).toMatchObject({
+        minCohort: 50,
+        players: null,
+        questions: null,
+      })
     })
 
     it('combined appears only after all three difficulties, and a past date is readable', async () => {

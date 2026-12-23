@@ -86,6 +86,14 @@ const ConfigSchema = z
     // ADR-0022 §3: sign-in codes by email are on when both are set. EMAIL_FROM must be a sender verified in Brevo.
     BREVO_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM: z.email().optional(),
+    // ADR-0028: Daily reminders by web push, on when all three are set (`npx web-push generate-vapid-keys`).
+    // VAPID_SUBJECT is a mailto: or https: contact the push services can reach.
+    VAPID_PUBLIC_KEY: z.string().min(1).optional(),
+    VAPID_PRIVATE_KEY: z.string().min(1).optional(),
+    VAPID_SUBJECT: z
+      .string()
+      .regex(/^(mailto:|https:\/\/)/, 'must start with mailto: or https://')
+      .optional(),
     // ADR-0019: weekly leagues. Off by default; other players see the names of those who join.
     LEAGUES_ENABLED: z.stringbool().default(false),
     // ADR-0010 §3: a late SUBMIT/EXPIRE within this many ms of endsAt still scores. Estimate; tune from beta telemetry.
@@ -144,6 +152,16 @@ const ConfigSchema = z
     {
       path: ['PUBLIC_ORIGIN'],
       message: 'PUBLIC_ORIGIN is required for Google and Apple sign-in',
+    },
+  )
+  .refine(
+    (c) =>
+      new Set(
+        [c.VAPID_PUBLIC_KEY, c.VAPID_PRIVATE_KEY, c.VAPID_SUBJECT].map((v) => v === undefined),
+      ).size === 1,
+    {
+      path: ['VAPID_PUBLIC_KEY'],
+      message: 'reminders need all three of VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT',
     },
   )
   .refine(

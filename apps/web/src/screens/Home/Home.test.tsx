@@ -45,11 +45,11 @@ async function play(results: RoundResult[]) {
   for (const r of results) await progress.recordResult(r)
 }
 
-const home = () =>
+const home = (source: 'local' | 'api' = 'local') =>
   render(
     <AppContext.Provider value={services}>
       <MemoryRouter>
-        <Home />
+        <Home source={source} />
       </MemoryRouter>
     </AppContext.Provider>,
   )
@@ -122,5 +122,66 @@ describe('Daily summary: Not played', () => {
     expect(screen.queryByText('Not played')).toBeNull()
     expect(screen.getByText('0 / 60')).toBeInTheDocument()
     expect(screen.getByText('60 / 180')).toBeInTheDocument()
+  })
+})
+
+describe('Home: the next step follows the day', () => {
+  it("before any round: Play today's Daily, to the Daily page", async () => {
+    home()
+    const link = await screen.findByRole('link', { name: "Play today's Daily" })
+    expect(link).toHaveAttribute('href', '/daily')
+  })
+
+  it('part way: goes straight to the next level', async () => {
+    await play([played('easy', HITS, 0)])
+    home()
+    const link = await screen.findByRole('link', { name: 'Play Medium' })
+    expect(link).toHaveAttribute('href', '/play/daily-medium/intro')
+  })
+
+  it('done: the summary and the time to the next Daily', async () => {
+    await play([played('easy', HITS, 0), played('medium', ZERO, 1), played('hard', HITS, 2)])
+    home()
+    const link = await screen.findByRole('link', { name: "See today's summary" })
+    expect(link).toHaveAttribute('href', `/daily/${TODAY}/summary`)
+    expect(screen.getByText(/Next Daily in/)).toBeInTheDocument()
+  })
+
+  it('shows no league card when leagues are off (local mode)', async () => {
+    home()
+    await screen.findByRole('link', { name: "Play today's Daily" })
+    expect(screen.queryByRole('link', { name: /League/ })).toBeNull()
+  })
+})
+
+describe('Home: the last Daily (ADR-0026)', () => {
+  const yesterday = (d: Difficulty) =>
+    makeResult(HITS, {
+      roundId: `daily-${d}`,
+      mode: 'daily',
+      difficulty: d,
+      dateKey: dailyKeyFromInstant(NOW - 86_400_000),
+      startedAt: NOW - 86_400_000,
+      finishedAt: NOW - 86_400_000 + 500,
+    })
+
+  it('on the server, links to how everyone did once yesterday was played', async () => {
+    await play([yesterday('easy')])
+    home('api')
+    const link = await screen.findByRole('link', { name: 'How everyone did in the last Daily' })
+    expect(link).toHaveAttribute('href', `/daily/${dailyKeyFromInstant(NOW - 86_400_000)}/summary`)
+  })
+
+  it('on this device only, where there is nothing to reveal, has no such link', async () => {
+    await play([yesterday('easy')])
+    home('local')
+    await screen.findByText(/3 rounds: Easy, Medium, Hard/)
+    expect(screen.queryByRole('link', { name: /How everyone did/ })).toBeNull()
+  })
+
+  it('on the server, has no link when yesterday was not played', async () => {
+    home('api')
+    await screen.findByText(/3 rounds: Easy, Medium, Hard/)
+    expect(screen.queryByRole('link', { name: /How everyone did/ })).toBeNull()
   })
 })

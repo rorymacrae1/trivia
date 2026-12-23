@@ -1,0 +1,41 @@
+.wrap {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.head {
+  font: 800 var(--fs-xl) / 1.15 var(--font-display);
+}
+
+.level {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.levelHead {
+  font: 800 var(--fs-lg) / 1.2 var(--font-display);
+}
+
+.players {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.list {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.item {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.prompt {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.line strong {
+  color: var(--gold-300);
+}

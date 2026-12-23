@@ -11,6 +11,7 @@ export {
 export { roundHistoryRoutes, roundsRoutes } from './routes'
 export { createRoundHistory, type FinishedResults, type RoundHistory } from './history'
 export { describeFinishedRound, type RoundFinishedEvent } from './events'
+export { answerTallies, type AnswerTally } from './tallies'
 // Referenced by other modules' foreign keys (progress).
 export { round } from './tables'
 

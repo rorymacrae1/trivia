@@ -1,4 +1,5 @@
 import {
+  missedToRevisit,
   createRound,
   dailyKeyFromInstant,
   resumeRound,
@@ -106,7 +107,8 @@ export async function startRound(s: S, roundId: string, options: StartOptions): 
   } else {
     const filter: UnlimitedFilter = { categories: options.categories, difficulty: meta.difficulty }
     const seen = new Set(await s.progress.loadSeen())
-    const questions = await s.questions.pickUnlimited(filter, seen, QUESTIONS_PER_ROUND)
+    const revisit = missedToRevisit(await s.progress.getLocalResults(), now)
+    const questions = await s.questions.pickUnlimited(filter, seen, QUESTIONS_PER_ROUND, revisit)
     if (questions.length < QUESTIONS_PER_ROUND) return false
     await s.progress.addSeen(questions.map((q) => q.id))
     config = {

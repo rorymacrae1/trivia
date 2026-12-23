@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import type { LastLeagueWeek, LeagueTier, LeagueView } from '@t10/contracts'
+import type { LastLeagueWeek, LeagueView } from '@t10/contracts'
 import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { ChoiceChip } from '../../components/ChoiceChip'
@@ -14,15 +14,8 @@ import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useToday } from '../../hooks/useToday'
+import { leagueTargetText, ordinal, TIER } from '../../lib/leagueTarget'
 import styles from './League.module.css'
-
-const TIER: Record<LeagueTier, string> = {
-  bronze: 'Bronze',
-  silver: 'Silver',
-  gold: 'Gold',
-  platinum: 'Platinum',
-  diamond: 'Diamond',
-}
 
 /** The server gives a place a few seconds after the Daily finishes. */
 const PLACING_RETRY_MS = 4_000
@@ -51,11 +44,6 @@ export function lastWeekText({ tier, rank, points, outcome, review }: LastLeague
   if (outcome === 'promoted') return `${place} and moved up.`
   if (outcome === 'relegated') return `${place} and moved down.`
   return `${place} and stayed.`
-}
-
-export function ordinal(n: number): string {
-  const teen = n % 100 >= 11 && n % 100 <= 13
-  return `${n}${teen ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`
 }
 
 export function League() {
@@ -156,6 +144,7 @@ function Content({
             <p className={styles.muted}>{timeLeft(league.week.endsAt, now)}</p>
           </header>
           {league.lastWeek ? <p className={styles.last}>{lastWeekText(league.lastWeek)}</p> : null}
+          {league.status === 'active' ? <Target rows={league.standings} /> : null}
           {league.status === 'active' ? (
             <Standings league={league} />
           ) : league.reason === 'placing' ? (
@@ -190,6 +179,12 @@ const BOARDS: { id: BoardId; label: string }[] = [
  * Overall decides who moves up or down. Each difficulty is the same players on that difficulty's points alone, for
  * looking at (ADR-0019 §7).
  */
+/** What it takes this week (Overall only: it alone decides who moves). */
+function Target({ rows }: { rows: Parameters<typeof leagueTargetText>[0] }) {
+  const text = leagueTargetText(rows)
+  return text ? <p className={styles.target}>{text}</p> : null
+}
+
 function Standings({ league }: { league: Extract<LeagueView, { status: 'active' }> }) {
   const [board, setBoard] = useState<BoardId>('overall')
   const { boards } = league

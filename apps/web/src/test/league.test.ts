@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   LEAGUE_SIZE,
+  leagueTarget,
+  type LeagueOutcome,
   leagueWeekEndsAt,
   leagueWeekOf,
   leagueZones,
@@ -138,5 +140,51 @@ describe('difficulty boards (ADR-0019 §7)', () => {
 
   it('is empty for an empty league', () => {
     expect(rankBoard([])).toEqual([])
+  })
+})
+
+describe('leagueTarget', () => {
+  const row = (rank: number, points: number, outcome: LeagueOutcome, you = false) => ({
+    rank,
+    username: `P${rank}`,
+    points,
+    you,
+    outcome,
+  })
+  // 3 up, 2 down, of 8.
+  const table = (me: number) =>
+    [
+      row(1, 300, 'promoted'),
+      row(2, 260, 'promoted'),
+      row(3, 250, 'promoted'),
+      row(4, 240, 'stayed'),
+      row(5, 200, 'stayed'),
+      row(6, 150, 'stayed'),
+      row(7, 100, 'relegated'),
+      row(8, 90, 'relegated'),
+    ].map((r) => ({ ...r, you: r.rank === me }))
+
+  it.each([
+    [1, { kind: 'top', lead: 40 }],
+    [3, { kind: 'promoting', cushion: 10 }],
+    [4, { kind: 'climb', pass: { name: 'P3', points: 11 }, promotion: 11 }],
+    [6, { kind: 'climb', pass: { name: 'P5', points: 51 }, promotion: 101 }],
+    [7, { kind: 'escape', pass: { name: 'P6', points: 51 }, safety: 51 }],
+    [8, { kind: 'escape', pass: { name: 'P7', points: 11 }, safety: 61 }],
+  ])('rank %i', (me, want) => {
+    expect(leagueTarget(table(me))).toEqual(want)
+  })
+
+  it('needs at least a point to pass an equal score', () => {
+    const rows = [row(1, 50, 'stayed'), row(2, 50, 'stayed', true)]
+    expect(leagueTarget(rows)).toEqual({
+      kind: 'climb',
+      pass: { name: 'P1', points: 1 },
+      promotion: null,
+    })
+  })
+
+  it('is null when the player is not in the table', () => {
+    expect(leagueTarget(table(0))).toBeNull()
   })
 })

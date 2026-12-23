@@ -194,3 +194,35 @@
     text-align: left;
   }
 }
+
+.answers {
+  grid-column: 1 / -1;
+  width: fit-content;
+  color: var(--gold-500);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+/* The league place, as on Home. */
+.league {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--gold-300);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.league:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.leagueHead {
+  color: var(--text);
+  font: 800 var(--fs-lg) / 1.2 var(--font-display);
+}

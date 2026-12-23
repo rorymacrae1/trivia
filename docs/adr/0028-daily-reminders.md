@@ -1,0 +1,43 @@
+# ADR-0028: Daily reminders by web push
+
+Status: Proposed · Date: 2026-12-23 · Related: [ADR-0007](0007-daily-reset-europe-london-and-any-order.md) (the UK day), [ADR-0009](0009-guest-identity-and-sessions.md) (player data), [ADR-0015](0015-background-jobs.md) (periodic tasks), [ADR-0023](0023-error-tracking-alerts-and-privacy-notice.md) (privacy notice), [ADR-0024](0024-bot-protection.md) (bot gate)
+
+## Context
+
+Streaks are the reason to come back, and the most common way to lose one is to forget. A player who opts in should get one nudge on a day they haven't finished the Daily, at an hour they choose. Nothing else in the app sends anything to a player, so this is a new outbound channel. It also brings a new runtime dependency and a new player-owned table.
+
+## Decision
+
+**1. Web push, with VAPID.** The browser subscribes with the server's public key. The server sends through the browser's push service (Google, Mozilla, Apple, Microsoft), with the payload encrypted end to end. We use the `web-push` package (MPL-2.0, no runtime dependencies beyond Node's crypto, 0 known vulnerabilities at adoption). It is the reference implementation of RFC 8030/8291/8292, and writing the encryption ourselves would be riskier. Declarations are kept minimal in `apps/api/src/types/web-push.d.ts`.
+
+**2. Off until configured.** The feature is on only when all three of `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a `mailto:` or `https:` contact) are set; config refuses some but not all. When off, the routes aren't registered, no job runs, and `/api/v1/features` has `reminderKey: null`, so the SPA shows nothing. Changing the keys invalidates every subscription.
+
+**3. Storage.** `push_subscription`: the endpoint (primary key), `player_id` (cascades from `player`, registered in `playerData.ts` for export and delete), the two client keys, the UK hour (0–23), `last_sent_date` and `created_at`. `t10_app` may update only the columns that change. At most 5 subscriptions per player (one per device); saving a sixth removes the oldest.
+
+**4. Routes.** `PUT /api/v1/me/reminder` saves or moves a subscription; `DELETE /api/v1/me/reminder` removes one. Both need an existing session and **never create a player** (401 `no_session` otherwise), so they sit behind the guest gate that already ran Turnstile, which satisfies the bot-gate rule. A player can only remove their own subscriptions.
+
+**5. Endpoint allow-list (SSRF).** The server makes outbound requests to the stored endpoint, so it must not be a URL of the client's choosing. Only `https:` with no port or credentials, on `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `web.push.apple.com`, `*.push.apple.com` or `*.notify.windows.com`. Anything else is 422 `bad_endpoint`. A new browser vendor means a change here.
+
+**6. Sending.** An hourly periodic task (`reminders.send`) finds subscriptions whose hour is the current London hour and that haven't been sent today. It skips players who have finished all three difficulties today, and handles 500 at a time. It marks the day sent _before_ sending, so a crash sends nothing twice: at most once a day beats at least once. TTL is 12 hours. A 404 or 410 from the push service deletes the subscription.
+
+**7. In the browser.** `public/sw.js` handles only `push` and `notificationclick`. It has no fetch handler and no caching, so the site loads exactly as before. It is served `no-cache`. A small `manifest.webmanifest` lets iPhone and iPad players add the site to the Home Screen, which Safari requires before it allows web push; there the card says so instead of offering a button. The chosen hour is also kept in local settings (`reminderHour`, additive, defaulting to null, no version bump). The card sits on the Daily summary, where a player has just seen their streak.
+
+**8. Privacy.** `/privacy` names the stored subscription and hour, the push services as recipients, and that turning off, a gone subscription or deleting the account removes it.
+
+## Options considered
+
+| Option                                | Why not                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------ |
+| Email reminders                       | Most players have no email with us; another consent and unsubscribe flow |
+| A hosted push vendor (OneSignal etc.) | Another processor, an SDK in the page, and their tracking                |
+| Write RFC 8291 encryption ourselves   | Easy to get subtly wrong; the dependency is small and widely used        |
+| Any endpoint the browser returns      | The server would request URLs a client chose (SSRF)                      |
+| Mark sent after the push succeeds     | A crash or retry between send and mark sends two reminders               |
+| A full PWA with offline caching       | Much larger change with its own staleness bugs; not needed for reminders |
+
+## Consequences
+
+- One more runtime dependency in the API and one more table, both covered by integration tests (`reminders.test.ts`).
+- Staging and production need a key pair generated once (`.env.example`, `render.yaml`).
+- Reminders depend on the browser vendor's push service being up; a missed hour isn't retried.
+- iOS players must install to the Home Screen first; some won't.

@@ -1,0 +1,52 @@
+import { useState } from 'react'
+import { drawShareCard, type ShareCardModel } from '../lib/shareCard'
+import { Button } from './Button'
+
+type Status = '' | 'Shared.' | 'Image saved.' | "Couldn't make the image."
+
+/** Shares the day as a picture where the phone can, else saves it. The picture holds no answers. */
+export function ShareImage({ model, fileName }: { model: ShareCardModel; fileName: string }) {
+  const [status, setStatus] = useState<Status>('')
+  const [busy, setBusy] = useState(false)
+
+  const go = async () => {
+    setBusy(true)
+    setStatus('')
+    try {
+      const blob = await drawShareCard(model)
+      if (!blob) return setStatus("Couldn't make the image.")
+      const file = new File([blob], fileName, { type: 'image/png' })
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: model.title })
+          setStatus('Shared.')
+        } catch {
+          // Closing the share sheet is not a failure.
+        }
+        return
+      }
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = fileName
+      a.click()
+      URL.revokeObjectURL(url)
+      setStatus('Image saved.')
+    } catch {
+      setStatus("Couldn't make the image.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div>
+      <Button size="lg" variant="secondary" onClick={() => void go()} disabled={busy}>
+        Share as image
+      </Button>
+      <p role="status" className="sr-only">
+        {status}
+      </p>
+    </div>
+  )
+}
