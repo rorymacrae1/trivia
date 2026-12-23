@@ -96,7 +96,8 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
           {server
             ? 'We use one cookie to remember who you are between visits, and another for a few minutes while you sign in. The game needs both. We also save some progress in your browser. '
             : 'We use no cookies. The game saves your progress in your browser. '}
-          Clearing your browser data removes {server ? 'these' : 'it'}
+          Your browser also keeps a copy of the app's own files, so it opens without a connection.
+          That copy holds nothing about you. Clearing your browser data removes all of this
           {server ? ', and if you play as a guest you will lose your rounds and streak.' : '.'}
         </p>
       </Section>

@@ -14,6 +14,7 @@ import {
 } from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
+import { useOnline } from '../../hooks/useOnline'
 import { useStorageTick, useToday } from '../../hooks/useToday'
 import { difficultyLabel } from '../../lib/roundId'
 import { formatDate, formatDuration } from '../../lib/format'
@@ -41,6 +42,7 @@ export function Home() {
   const app = useApp()
   const dailyDate = useToday()
   const tick = useStorageTick()
+  const online = useOnline()
   const data = useAsync(() => app.views.daily(dailyDate), `${dailyDate}|${tick}`).data
   const offer = useAsync(() => app.historyImport.offer(), 'import-offer').data ?? 0
   const streak = data?.streak.current ?? 0
@@ -81,6 +83,8 @@ export function Home() {
               <span className={styles.streakDot} aria-hidden="true" />
               {streak}-day streak
             </>
+          ) : !data && !online ? (
+            'Reconnect to see your streak.'
           ) : (
             'Finish a Daily to start a streak.'
           )}

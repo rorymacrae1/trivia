@@ -24,10 +24,17 @@ export class LocalQuestionRepository implements QuestionRepository {
    * needs questions, never at app start: Home and the first paint do not wait for it.
    */
   private load() {
-    this.bankPromise ??= import('../seedQuestions').then((s) => ({
-      bank: this.injected ?? s.seedQuestions,
-      statuses: s.SEED_DAILY_STATUSES,
-    }))
+    this.bankPromise ??= import('../seedQuestions').then(
+      (s) => ({
+        bank: this.injected ?? s.seedQuestions,
+        statuses: s.SEED_DAILY_STATUSES,
+      }),
+      (error: unknown) => {
+        // Offline: the next call tries again.
+        this.bankPromise = null
+        throw error
+      },
+    )
     return this.bankPromise
   }
 

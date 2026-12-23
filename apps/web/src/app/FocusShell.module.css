@@ -10,7 +10,7 @@
   justify-content: space-between;
   width: 100%;
   max-width: var(--page-max);
-  margin-inline: auto;
+  margin: var(--safe-top) auto 0;
   padding: var(--s-2) var(--gutter);
 }
 
@@ -41,11 +41,15 @@
   width: 100%;
   max-width: var(--page-max);
   margin-inline: auto;
-  padding: var(--s-2) var(--gutter) var(--s-7);
+  padding: var(--s-2) var(--gutter) calc(var(--s-7) + var(--safe-bottom));
 }
 
 .main:focus {
   outline: none;
+}
+
+.notice {
+  margin-bottom: var(--s-4);
 }
 
 @media (min-width: 1024px) {

@@ -10,7 +10,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:4317' },
+  // `page.route` can't see what a service worker answers. pwa.spec.ts turns workers on.
+  use: { baseURL: 'http://localhost:4317', serviceWorkers: 'block' },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
     {

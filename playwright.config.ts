@@ -7,7 +7,8 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   // Reduced motion skips the pre-round countdown so tests start rounds at once; countdown.spec.ts turns motion on.
-  use: { baseURL: 'http://localhost:4317', reducedMotion: 'reduce' },
+  // `page.route` can't see what a service worker answers. pwa.spec.ts turns workers on.
+  use: { baseURL: 'http://localhost:4317', serviceWorkers: 'block', reducedMotion: 'reduce' },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
     {

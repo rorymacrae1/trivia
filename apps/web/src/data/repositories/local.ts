@@ -116,6 +116,15 @@ export class LocalProgressRepository implements ProgressRepository {
     writeKey('imported', mark)
   }
 
+  async getInstallDismissedAt() {
+    const { installDismissedSchema } = await loadSchemas()
+    return readKey('install-dismissed', installDismissedSchema, null)
+  }
+
+  async saveInstallDismissedAt(at: number) {
+    writeKey('install-dismissed', at)
+  }
+
   async resetProgress() {
     removeKey('history')
     removeKey('daily')
