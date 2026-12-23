@@ -102,3 +102,6 @@ export const settingsSchema = z.object({
 export const importedSchema = z
   .object({ at: z.number(), count: z.number(), declined: z.boolean().default(false) })
   .nullable()
+
+/** ADR-0013 §1: when the player last put off installing the app. */
+export const installDismissedSchema = z.number().nullable()

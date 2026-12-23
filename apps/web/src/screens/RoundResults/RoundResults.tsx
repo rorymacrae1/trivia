@@ -1,6 +1,7 @@
 import { LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
+import { LoadFailed } from '../../components/LoadFailed'
 import { RankBadge } from '../../components/RankBadge'
 import { ResultBreakdown } from '../../components/ResultBreakdown'
 import { ScoreCurve } from '../../components/ScoreCurve'
@@ -94,6 +95,7 @@ export function RoundResults() {
       />
     )
   }
+  if (loaded.error) return <LoadFailed onRetry={loaded.reload} />
   if (!loaded.data) return null
   const { result, questions, nextDaily } = loaded.data
   const byId = new Map<string, RevealQuestion>(questions.map((q) => [q.id, q]))
