@@ -111,6 +111,22 @@ test.describe('small timer while scrolled', () => {
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(ring(page)).toBeVisible()
   })
+
+  test('stays in view behind the End round question, where the clock keeps running', async ({
+    page,
+  }) => {
+    await startUnlimited(page)
+    await scrollTo(page, 200)
+    await expect(ring(page)).toHaveAttribute('data-compact', 'true')
+    const before = await ring(page).boundingBox()
+    await page.getByRole('button', { name: 'End round' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect.poll(() => ring(page).boundingBox()).toEqual(before)
+    await page.getByRole('button', { name: 'Keep playing' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await expect.poll(() => ring(page).boundingBox()).toEqual(before)
+    await expect(ring(page)).toHaveAttribute('data-compact', 'true')
+  })
 })
 
 test('desktop keeps the full timer in its side panel', async ({ page }) => {
