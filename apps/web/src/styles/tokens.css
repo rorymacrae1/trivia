@@ -22,6 +22,7 @@
   --gold-500: #ffc233;
   --gold-300: #ffdb80;
   --amber-500: #ffa81f;
+  --flame: #ff8a3d;
   --red-500: #ff5468;
   --ink-100: #f4f6ff;
   --ink-300: #b4bcd8;
@@ -43,9 +44,6 @@
   --danger: var(--red-500);
   --danger-text: #ff9aa6;
   --marker: var(--ink-500);
-
-  /* The streak flame; its heart is --gold-300. */
-  --flame: #ff8a3d;
 
   /* Timer states */
   --timer-normal: var(--blue-500);
