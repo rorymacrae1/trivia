@@ -1,9 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AnswerRecord, Question } from '@t10/domain'
 import { seedQuestions } from '../data/seedQuestions'
-import { AnswerReveal } from './AnswerReveal'
+import { AnswerReveal, arrivalMs } from './AnswerReveal'
 
 const question = seedQuestions.find((q) => q.id === 'geo-us-states-by-total-area') as Question
 
@@ -136,5 +136,50 @@ describe('AnswerReveal', () => {
   it('shows no such note for an ordinary answer', () => {
     render(<AnswerReveal record={record(2)} onComplete={vi.fn()} />)
     expect(screen.queryByText(/Counted as/)).not.toBeInTheDocument()
+  })
+})
+
+describe('AnswerReveal with motion', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }))
+    vi.stubGlobal('navigator', { webdriver: false })
+    Element.prototype.scrollIntoView = vi.fn()
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue(null)
+  })
+  afterEach(() => vi.useRealTimers())
+
+  const after = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+
+  it.each([
+    [10, 'Perfect ten!'],
+    [3, 'On the list'],
+    [11, 'So close!'],
+    [null, 'Off the edge'],
+  ])('rank %s ends on "%s" within 4 seconds', (rank, kicker) => {
+    render(<AnswerReveal record={record(rank)} onComplete={vi.fn()} />)
+    expect(screen.queryByText(kicker)).not.toBeInTheDocument()
+    after(4000)
+    expect(screen.getByText(kicker)).toBeVisible()
+  })
+
+  it('looks the same at #10 whether the answer stops there or goes over the edge', () => {
+    const at10 = (rank: number | null) => {
+      const { container, unmount } = render(
+        <AnswerReveal record={record(rank)} onComplete={vi.fn()} />,
+      )
+      after(arrivalMs(10))
+      const html = container.innerHTML
+      unmount()
+      return html
+    }
+    expect(at10(10)).toBe(at10(null))
+  })
+
+  it('Skip reveal goes straight to the result', () => {
+    render(<AnswerReveal record={record(10)} onComplete={vi.fn()} />)
+    after(200)
+    act(() => screen.getByRole('button', { name: 'Skip reveal' }).click())
+    expect(screen.getByText('10 points')).toBeVisible()
   })
 })

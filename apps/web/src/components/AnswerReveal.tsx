@@ -1,18 +1,32 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { AnswerRecord } from '@t10/domain'
-import { RankBadge } from './RankBadge'
 import { Button } from './Button'
+import { cx } from './cx'
 import { Dialog } from './Dialog'
+import { throwConfetti } from '../lib/confetti'
 import { sharedTitleNote } from '../lib/feedback'
 import styles from './AnswerReveal.module.css'
 
 export type AnswerRevealPhase = 'submitted' | 'scanning' | 'landing' | 'locked'
 
 const SUBMIT_MS = 150
-const SCAN_STEP_MS = 300
-const LANDING_MS = 700
+/**
+ * How long the answer takes to reach each position from the one above. Quick at first, slower towards #10, then
+ * quick again. The same for every answer: the pace must never give the result away.
+ */
+const STEP_MS = [0, 90, 90, 90, 110, 140, 190, 250, 330, 430, 170, 110, 110, 110, 110, 110]
+const LANDING_MS = 550
+const BEST_LANDING_MS = 800
+const TOP = 10
 const RESERVE_FROM = 11
 const OUTSIDE_SLOT = 16
+const CONFETTI_PER_POINT = 8
+const BEST_CONFETTI = 200
+
+/** From Lock in until the answer reaches `rank`. */
+export function arrivalMs(rank: number): number {
+  return STEP_MS.slice(0, rank).reduce((sum, ms) => sum + ms, SUBMIT_MS)
+}
 
 function prefersInstantReveal(): boolean {
   return navigator.webdriver || window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -38,7 +52,8 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
   const [activeRank, setActiveRank] = useState(instant ? scanTo : 1)
   const completedRef = useRef(false)
   const timersRef = useRef<number[]>([])
-  const activeSlotRef = useRef<HTMLLIElement>(null)
+  const revealRef = useRef<HTMLDivElement>(null)
+  const confettiRef = useRef<HTMLCanvasElement>(null)
   const clearTimers = useCallback(() => {
     timersRef.current.forEach(window.clearTimeout)
     timersRef.current = []
@@ -58,22 +73,23 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
       timersRef.current.push(window.setTimeout(run, delay))
     }
     for (let rank = 1; rank <= scanTo; rank += 1) {
-      schedule(SUBMIT_MS + (rank - 1) * SCAN_STEP_MS, () => {
+      schedule(arrivalMs(rank), () => {
         setPhase('scanning')
         setActiveRank(rank)
       })
     }
-    const landingAt = SUBMIT_MS + scanTo * SCAN_STEP_MS
+    const landingAt = arrivalMs(scanTo) + 140
     schedule(landingAt, () => setPhase('landing'))
-    schedule(landingAt + LANDING_MS, () => setPhase('locked'))
+    schedule(landingAt + (scanTo === TOP ? BEST_LANDING_MS : LANDING_MS), () => setPhase('locked'))
 
     return clearTimers
   }, [clearTimers, instant, scanTo])
 
+  // Ladder at the top, result at the bottom: the page moves once and then keeps still.
   useEffect(() => {
     if (instant) return
-    activeSlotRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-  }, [activeRank, instant])
+    revealRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [instant])
 
   const retry = () => {
     if (completedRef.current) return
@@ -90,9 +106,21 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
 
   const sharedNote = sharedTitleNote(result)
   const landed = phase === 'landing' || phase === 'locked'
+  const inTop = activeRank <= TOP
+  const best = targetRank === TOP
+
+  // Points earn confetti, more for a better answer. Skipping the reveal still gets it.
+  useEffect(() => {
+    if (instant || !landed || record.points === 0 || !confettiRef.current) return undefined
+    return throwConfetti(
+      confettiRef.current,
+      best ? BEST_CONFETTI : record.points * CONFETTI_PER_POINT,
+    )
+  }, [instant, landed, best, record.points])
 
   return (
-    <div className={styles.reveal} aria-label="Answer reveal">
+    <div className={styles.reveal} ref={revealRef} aria-label="Answer reveal">
+      <canvas className={styles.confetti} ref={confettiRef} aria-hidden="true" />
       <div className={styles.toolbar}>
         <p className={styles.status} role="status" aria-live="polite">
           {phase === 'submitted' && 'Finding your position…'}
@@ -109,10 +137,28 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
             Skip reveal
           </button>
         ) : null}
+        <span
+          key={inTop ? activeRank : 'missed'}
+          className={cx(styles.counter, !inTop && styles.counterLost)}
+          aria-hidden="true"
+        >
+          {inTop ? activeRank : 0}
+        </span>
       </div>
 
       {phase === 'locked' ? (
-        <Dialog open onClose={complete} titleId="lock-title">
+        <Dialog open onClose={complete} titleId="lock-title" className={styles.sheet}>
+          <p className={styles.kicker}>
+            {best
+              ? 'Perfect ten!'
+              : outside
+                ? 'Off the edge'
+                : targetRank === RESERVE_FROM
+                  ? 'So close!'
+                  : reserve
+                    ? 'Just missed'
+                    : 'On the list'}
+          </p>
           <h2 id="lock-title" className={styles.lockTitle}>
             {outside ? (
               <>
@@ -155,50 +201,43 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
         </Dialog>
       ) : null}
 
-      <div className={styles.scanStage}>
+      <div className={cx(styles.ladder, landed && !outside && styles.landed)}>
         <div
-          className={`${styles.movingAnswer} ${landed ? styles.lockedAnswer : ''} ${landed && outside ? styles.missedAnswer : ''}`}
+          className={cx(
+            styles.tile,
+            landed && !outside && styles.tileLanded,
+            landed && outside && styles.tileFalling,
+          )}
           style={
             {
-              '--scan-index': activeRank - 1,
-              // Dividers the marker has passed: before slot 11 and before slot 16.
-              '--breaks': Number(activeRank >= RESERVE_FROM) + Number(activeRank >= OUTSIDE_SLOT),
+              '--rung': Math.min(activeRank, TOP),
+              '--past': Math.max(0, activeRank - TOP),
+              '--over': Number(!inTop),
             } as CSSProperties
           }
         >
-          <span className={styles.answerLabel}>Your answer</span>
+          <span className="sr-only">Your answer</span>
           <strong>{record.input}</strong>
         </div>
         <ol className={styles.slots} aria-label="Ranking positions">
           {Array.from({ length: OUTSIDE_SLOT }, (_, i) => {
             const rank = i + 1
             const isOutsideSlot = rank === OUTSIDE_SLOT
-            const slotClass = [
-              rank === activeRank ? styles.activeSlot : '',
-              rank >= RESERVE_FROM && !isOutsideSlot ? styles.reserveSlot : '',
-              rank === RESERVE_FROM ? styles.breakTop10 : '',
-              isOutsideSlot ? styles.breakTop15 : '',
-              isOutsideSlot ? styles.outsideSlot : '',
-            ]
-              .filter(Boolean)
-              .join(' ')
             return (
               <li
                 key={rank}
-                ref={rank === activeRank ? activeSlotRef : undefined}
-                className={slotClass}
+                className={cx(
+                  rank <= TOP ? styles.rung : styles.reserve,
+                  rank === RESERVE_FROM && styles.cliff,
+                  isOutsideSlot && styles.outsideSlot,
+                  // Every rung passed stays lit, until the answer goes over the edge.
+                  rank <= TOP && inTop && rank <= activeRank && styles.lit,
+                  rank > TOP && !isOutsideSlot && rank === activeRank && styles.reserveLit,
+                )}
                 aria-label={isOutsideSlot ? 'Not in the list' : `Position ${rank}`}
               >
-                {isOutsideSlot ? (
-                  <span className={styles.outsideLabel}>Not in the list</span>
-                ) : (
-                  <>
-                    <RankBadge rank={rank} highlight={landed && rank === activeRank} />
-                    <span className={styles.hiddenAnswer} aria-hidden="true">
-                      ••••••
-                    </span>
-                  </>
-                )}
+                <span aria-hidden="true">{isOutsideSlot ? 'Not in the list' : rank}</span>
+                {rank <= TOP ? <span aria-hidden="true">+{rank}</span> : null}
               </li>
             )
           })}
