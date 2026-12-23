@@ -116,7 +116,7 @@
   display: grid;
   gap: var(--s-3);
   position: sticky;
-  bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  bottom: calc(4.5rem + var(--safe-bottom));
   z-index: 5;
   padding: var(--s-4);
   background: var(--charcoal-800);

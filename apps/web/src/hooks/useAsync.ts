@@ -31,6 +31,15 @@ export function useAsync<T>(load: () => Promise<T>, loadKey: string): AsyncState
     }
   }, [loadKey, nonce])
 
+  // A screen opened offline fills in by itself once the connection is back.
+  const failed = state.error !== undefined
+  useEffect(() => {
+    if (!failed) return
+    const retry = () => setNonce((n) => n + 1)
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
+  }, [failed])
+
   const current = state.key === `${loadKey}#${nonce}`
   return {
     data: current ? state.data : undefined,

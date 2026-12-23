@@ -60,4 +60,7 @@ export interface ProgressRepository {
   getLocalResults(): Promise<RoundResult[]>
   getImportMark(): Promise<ImportMark | null>
   saveImportMark(mark: ImportMark): Promise<void>
+  /** When the player last said "Not now" to installing the app, or null. */
+  getInstallDismissedAt(): Promise<number | null>
+  saveInstallDismissedAt(at: number): Promise<void>
 }

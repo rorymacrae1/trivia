@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { Card } from '../../components/Card'
 import { Chip } from '../../components/Chip'
 import { LinkButton } from '../../components/Button'
+import { LoadFailed } from '../../components/LoadFailed'
 import { NextDaily } from '../../components/NextDaily'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
@@ -23,10 +24,11 @@ export function Daily() {
   const app = useApp()
   const today = useToday()
   const tick = useStorageTick()
-  const data = useAsync(async () => {
+  const loaded = useAsync(async () => {
     const active = await app.rounds.settle()
     return { active, view: await app.views.daily(today) }
-  }, `${today}|${tick}`).data
+  }, `${today}|${tick}`)
+  const data = loaded.data
 
   const rounds = data?.view.summary.rounds ?? []
   const resultOf = (d: Difficulty) => rounds.find((r) => r.difficulty === d)?.result ?? null
@@ -42,6 +44,8 @@ export function Daily() {
           {formatDuration(DAILY_TOTAL_MS)} on the clock in all.
         </p>
       </header>
+
+      {loaded.error ? <LoadFailed level="h2" onRetry={loaded.reload} /> : null}
 
       {allDone ? (
         <>

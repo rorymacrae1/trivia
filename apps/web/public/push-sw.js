@@ -1,8 +1,6 @@
-// Top 10 Trivia service worker (ADR-0028). It only shows the Daily reminder: no caching, no offline, no fetch
-// handler, so the site loads exactly as before.
-self.addEventListener('install', () => self.skipWaiting())
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
-
+// The Daily reminder's half of the service worker (ADR-0028). The worker itself is generated at build time
+// (vite.config.ts, ADR-0013) and imports this file, so it has no install, activate or fetch handlers of its own:
+// updates still wait until the player is between rounds.
 self.addEventListener('push', (event) => {
   let data = { title: 'Your Daily is ready', body: '', url: '/daily' }
   try {
@@ -13,7 +11,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: '/apple-touch-icon.png',
+      icon: '/icons/icon-192.png',
       tag: 'daily-reminder',
       data: { url: data.url },
     }),

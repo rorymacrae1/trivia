@@ -3,7 +3,9 @@ import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
+import { LoadFailed } from '../../components/LoadFailed'
 import { PercentileTrend } from '../../components/PercentileTrend'
+import { InstallCard } from '../../components/InstallCard'
 import { RoundHistoryList } from '../../components/RoundHistoryList'
 import { SaveProgressCard } from '../../components/SaveProgressCard'
 import type { HistoryRow, StatsView } from '../../data/views/types'
@@ -58,6 +60,7 @@ export function Stats() {
   const [more, setMore] = useState<{ from: StatsView; rows: HistoryRow[] } | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
 
+  if (loaded.error) return <LoadFailed onRetry={loaded.reload} />
   if (!loaded.data) return null
   const { view, cats, percentiles, account } = loaded.data
   const { stats, dailiesCompleted: completedDays } = view
@@ -197,6 +200,7 @@ export function Stats() {
       </section>
 
       {accountCard}
+      <InstallCard className={styles.account} />
 
       <footer className={styles.foot}>
         <p className={styles.note}>

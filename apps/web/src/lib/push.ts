@@ -1,4 +1,4 @@
-/** Browser web push for the Daily reminder (ADR-0028). The service worker is `public/sw.js`. */
+/** Browser web push for the Daily reminder (ADR-0028). The service worker is built by vite.config.ts and imports `public/push-sw.js`. */
 
 export type PushSupport = 'supported' | 'install-first' | 'unsupported'
 
@@ -32,7 +32,8 @@ export async function subscribePush(
 ): Promise<{ ok: true; subscription: PushSubscriptionJSON } | { ok: false; reason: 'denied' }> {
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') return { ok: false, reason: 'denied' }
-  const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' })
+  // lib/appUpdate registers this on load; the same options here, so asking again changes nothing.
+  const reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
   await navigator.serviceWorker.ready
   const sub =
     (await reg.pushManager.getSubscription()) ??

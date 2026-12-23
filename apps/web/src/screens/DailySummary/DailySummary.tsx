@@ -3,6 +3,8 @@ import { LinkButton } from '../../components/Button'
 import { SaveProgressCard } from '../../components/SaveProgressCard'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
+import { InstallCard } from '../../components/InstallCard'
+import { LoadFailed } from '../../components/LoadFailed'
 import { NextDaily } from '../../components/NextDaily'
 import { DayRevealList } from '../../components/DayRevealList'
 import { ReminderCard } from '../../components/ReminderCard'
@@ -31,7 +33,8 @@ export function DailySummary() {
   const { date = '' } = useParams()
   const app = useApp()
   useDocumentTitle('Daily summary · Top 10 Trivia')
-  const data = useAsync(async () => (isDateKey(date) ? app.views.daily(date) : null), date).data
+  const loaded = useAsync(async () => (isDateKey(date) ? app.views.daily(date) : null), date)
+  const data = loaded.data
   const today = useToday()
   // A closed day (ADR-0026): how everyone did, for the levels this player finished.
   const reveals = useAsync(
@@ -53,6 +56,7 @@ export function DailySummary() {
     `curve:${date}:${data?.summary.played ?? ''}`,
   ).data
 
+  if (loaded.error) return <LoadFailed onRetry={loaded.reload} />
   if (data === undefined) return null
   const daily = data?.summary ?? null
   if (!data || !daily || daily.played === 0) {
@@ -160,6 +164,7 @@ export function DailySummary() {
         ) : null}
         <SaveProgressCard returnTo="daily" />
         <ReminderCard />
+        <InstallCard />
         <NextDaily className={styles.reset} />
       </div>
     </div>
