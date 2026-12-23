@@ -5,6 +5,7 @@ import type { AnswerRecord, Question } from '@t10/domain'
 import { seedQuestions } from '../data/seedQuestions'
 import { playCue } from '../lib/cues'
 import { AnswerReveal, arrivalMs } from './AnswerReveal'
+import styles from './AnswerReveal.module.css'
 
 vi.mock('../lib/cues', () => ({ playCue: vi.fn() }))
 
@@ -215,6 +216,16 @@ describe('AnswerReveal with motion', () => {
       return html
     }
     expect(at10(10)).toBe(at10(null))
+  })
+
+  it('lights only the row the answer is on, and leaves a trail behind it', () => {
+    render(<AnswerReveal record={record(10)} onComplete={vi.fn()} />)
+    after(arrivalMs(4))
+    const rows = screen.getAllByRole('listitem')
+    const withClass = (name: string | undefined) =>
+      rows.filter((row) => row.classList.contains(name ?? '')).map((row) => row.ariaLabel)
+    expect(withClass(styles.here)).toEqual(['Position 4'])
+    expect(withClass(styles.lit)).toEqual(['Position 1', 'Position 2', 'Position 3'])
   })
 
   it('gives time to follow even an answer that stops near the top', () => {

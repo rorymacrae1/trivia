@@ -215,10 +215,11 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
         </Dialog>
       ) : null}
 
-      <div className={cx(styles.ladder, landed && !outside && styles.landed)}>
+      <div className={styles.ladder}>
         <div
           className={cx(
             styles.tile,
+            !inTop && styles.tilePast,
             landed && !outside && styles.tileLanded,
             landed && outside && styles.tileFalling,
           )}
@@ -244,8 +245,11 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
                   rank <= TOP ? styles.rung : styles.reserve,
                   rank === RESERVE_FROM && styles.cliff,
                   isOutsideSlot && styles.outsideSlot,
-                  // Every rung passed stays lit, until the answer goes over the edge.
-                  rank <= TOP && inTop && rank <= activeRank && styles.lit,
+                  // Every rung passed keeps some colour, until the answer goes over the edge.
+                  rank <= TOP && inTop && rank < activeRank && styles.lit,
+                  rank <= TOP && rank === activeRank && styles.here,
+                  rank === activeRank && landed && !outside && styles.landed,
+                  isOutsideSlot && rank === activeRank && styles.outsideHere,
                   rank > TOP && !isOutsideSlot && rank === activeRank && styles.reserveLit,
                 )}
                 aria-label={isOutsideSlot ? 'Not in the list' : `Position ${rank}`}
