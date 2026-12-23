@@ -123,6 +123,13 @@ describe('AccountMenu', () => {
     const assign = vi.fn()
     vi.stubGlobal('location', { ...window.location, assign })
     const signOut = vi.fn(async () => {})
+    const { progress } = defaultServices
+    await progress.saveLeaguePlace({
+      week: '2026-12-21',
+      tier: 'bronze',
+      username: 'Quiz_Rory',
+      rank: 4,
+    })
     open(signed, ON, { signOut })
     await userEvent.click(screen.getByRole('button', { name: 'Account: Quiz_Rory' }))
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
@@ -133,6 +140,8 @@ describe('AccountMenu', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
     await waitFor(() => expect(assign).toHaveBeenCalledWith(SIGNED_OUT_URL))
     expect(signOut).toHaveBeenCalledOnce()
+    // Nothing with the player's name stays on a shared device.
+    expect(await progress.getLeaguePlace()).toBeNull()
   })
 })
 

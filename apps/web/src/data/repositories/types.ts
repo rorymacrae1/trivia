@@ -77,4 +77,6 @@ export interface ProgressRepository {
   saveFlameLitOn(dateKey: string): Promise<void>
   getLeaguePlace(): Promise<LeaguePlace | null>
   saveLeaguePlace(place: LeaguePlace): Promise<void>
+  /** On signing out, so the player's name doesn't stay behind on a shared device. */
+  clearLeaguePlace(): Promise<void>
 }

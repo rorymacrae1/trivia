@@ -322,12 +322,13 @@ function Join({ username, onJoined }: { username: string; onJoined: () => void }
 }
 
 function Leave({ onLeft }: { onLeft: () => void }) {
-  const { views } = useApp()
+  const { views, progress } = useApp()
   const [asking, setAsking] = useState(false)
   const [failed, setFailed] = useState(false)
   const leave = async () => {
     try {
       await views.leaveLeague()
+      await progress.clearLeaguePlace()
       setAsking(false)
       onLeft()
     } catch {

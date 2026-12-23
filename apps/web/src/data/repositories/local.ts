@@ -143,6 +143,10 @@ export class LocalProgressRepository implements ProgressRepository {
     writeKey('league-place', place)
   }
 
+  async clearLeaguePlace() {
+    removeKey('league-place')
+  }
+
   async resetProgress() {
     removeKey('history')
     removeKey('daily')
