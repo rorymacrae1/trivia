@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Button, LinkButton } from '../../components/Button'
+import { CategoryBadge } from '../../components/CategoryIcon'
+import { cx } from '../../components/cx'
 import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
@@ -22,6 +24,8 @@ const HISTORY_PREVIEW = 10
 
 interface BarRow {
   label: string
+  /** A category id, for a row about one. */
+  category?: string
   value: number
 }
 
@@ -29,8 +33,14 @@ function Bars({ rows, max }: { rows: BarRow[]; max: number }) {
   return (
     <ul className={styles.bars}>
       {rows.map((r) => (
-        <li key={r.label} className={styles.barRow}>
-          <span className={styles.barLabel}>{r.label}</span>
+        <li
+          key={r.label}
+          className={cx(styles.barRow, r.category !== undefined && styles.withBadge)}
+        >
+          <span className={styles.barLabel}>
+            {r.category === undefined ? null : <CategoryBadge id={r.category} />}
+            {r.label}
+          </span>
           <span className={styles.track} aria-hidden="true">
             <span className={styles.fill} style={{ width: `${(r.value / max) * 100}%` }} />
           </span>
@@ -121,7 +131,7 @@ export function Stats() {
   const bestCategories = cats
     .flatMap((c) => {
       const s = stats.byCategory[c.id]
-      return s ? [{ label: c.label, value: s.averagePoints }] : []
+      return s ? [{ label: c.label, category: c.id, value: s.averagePoints }] : []
     })
     .sort((a, b) => b.value - a.value)
     .slice(0, 3)

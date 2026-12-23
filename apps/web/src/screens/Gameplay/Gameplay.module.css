@@ -95,36 +95,63 @@
   align-content: start;
 }
 
+/* The question on its category's colour. */
+.question {
+  position: relative;
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--cat, var(--cat-other));
+  color: var(--navy-950);
+}
+
+.question > * {
+  position: relative;
+}
+
+.question .watermark {
+  position: absolute;
+  right: calc(-1 * var(--s-6));
+  bottom: calc(-1 * var(--s-6));
+  line-height: 0;
+  opacity: 0.14;
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 1.5rem;
+  font: 800 var(--fs-sm) / 1.2 var(--font-display);
+}
+
 .prompt {
-  font-size: clamp(1.875rem, 8.2vw, 2.5rem);
+  font-size: clamp(1.625rem, 7vw, 2.25rem);
   line-height: 1.08;
   letter-spacing: -0.03em;
   text-wrap: pretty;
 }
 
 .hint {
-  margin-top: calc(var(--s-2) * -1);
-  color: var(--text-muted);
   font-size: var(--fs-sm);
   line-height: 1.35;
 }
 
 .moreInfo {
-  margin-top: calc(var(--s-2) * -1);
   font-size: var(--fs-sm);
   line-height: 1.45;
-  color: var(--text-muted);
 }
 
 .moreInfo summary {
   width: fit-content;
   cursor: pointer;
-  color: var(--gold-500);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .moreInfo summary:focus-visible {
-  outline: 2px solid var(--gold-500);
+  outline: 2px solid var(--navy-950);
   outline-offset: 2px;
   border-radius: var(--r-sm);
 }
@@ -132,9 +159,8 @@
 .moreInfo p {
   margin-top: var(--s-2);
   padding: var(--s-3);
-  border: 1px solid var(--border);
   border-radius: var(--r-sm);
-  color: var(--text);
+  background: rgb(255 255 255 / 0.45);
 }
 
 .form {
@@ -316,9 +342,15 @@
     padding-top: var(--s-4);
   }
 
+  .question {
+    gap: var(--s-4);
+    max-width: 48rem;
+    padding: var(--s-6);
+  }
+
   .prompt {
-    font-size: clamp(3rem, 4.6vw, 4.5rem);
-    line-height: 1.02;
+    font-size: clamp(2.5rem, 3.8vw, 3.5rem);
+    line-height: 1.04;
     max-width: 18ch;
   }
 

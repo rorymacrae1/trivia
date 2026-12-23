@@ -54,3 +54,13 @@
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
+
+.category .input:checked + .face {
+  border-color: var(--cat);
+  background: var(--cat);
+  color: var(--navy-950);
+}
+
+.category .input:checked + .face .tick {
+  color: inherit;
+}
