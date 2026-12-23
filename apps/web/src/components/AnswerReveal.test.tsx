@@ -197,10 +197,10 @@ describe('AnswerReveal with motion', () => {
     [3, 'On the list'],
     [11, 'So close!'],
     [null, 'Off the edge'],
-  ])('rank %s ends on "%s" within 4 seconds', (rank, kicker) => {
+  ])('rank %s ends on "%s" within 7 seconds', (rank, kicker) => {
     render(<AnswerReveal record={record(rank)} onComplete={vi.fn()} />)
     expect(screen.queryByText(kicker)).not.toBeInTheDocument()
-    after(4000)
+    after(7000)
     expect(screen.getByText(kicker)).toBeVisible()
   })
 
@@ -215,6 +215,14 @@ describe('AnswerReveal with motion', () => {
       return html
     }
     expect(at10(10)).toBe(at10(null))
+  })
+
+  it('gives time to follow even an answer that stops near the top', () => {
+    render(<AnswerReveal record={record(3)} onComplete={vi.fn()} />)
+    after(2300)
+    expect(screen.queryByText('On the list')).not.toBeInTheDocument()
+    after(700)
+    expect(screen.getByText('On the list')).toBeVisible()
   })
 
   it('Skip reveal goes straight to the result', () => {
