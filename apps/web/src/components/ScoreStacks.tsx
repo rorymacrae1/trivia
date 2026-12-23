@@ -6,7 +6,8 @@ const RUNGS = 10
 
 function outcome({ points, result }: AnswerRecord): string {
   if (points > 0) return `+${points}`
-  return result.kind === 'skipped' ? 'Skip' : 'Miss'
+  // Never reached counts as skipped, as in the breakdown below (`roundBreakdown`).
+  return result.kind === 'skipped' || result.kind === 'unanswered' ? 'Skip' : 'Miss'
 }
 
 interface Props {

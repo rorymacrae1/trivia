@@ -17,6 +17,14 @@ describe('ScoreStacks', () => {
     expect(screen.queryByText('Miss')).not.toBeInTheDocument()
   })
 
+  it('counts a question never reached as skipped, like the breakdown', () => {
+    const cut = records.map((r, i) =>
+      i === 5 ? { ...r, points: 0, result: { kind: 'unanswered' as const } } : r,
+    )
+    render(<ScoreStacks records={cut} />)
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('question 6 Skip')
+  })
+
   it('labels each question once it is reached', () => {
     render(<ScoreStacks records={records} />)
     expect(screen.getAllByText('Miss')).toHaveLength(2)

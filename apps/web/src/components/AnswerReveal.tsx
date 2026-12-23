@@ -42,7 +42,9 @@ interface Props {
 export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props) {
   const result = record.result
   const targetRank = result.kind === 'ranked' || result.kind === 'extra' ? result.rank : null
-  const outside = result.kind === 'none' || result.kind === 'ambiguous'
+  // Fits more than one answer: worth nothing, but not wrong, so it mustn't be called missing from the list.
+  const unclear = result.kind === 'ambiguous'
+  const outside = result.kind === 'none' || unclear
   const scanTo = targetRank ?? OUTSIDE_SLOT
   const reserve = result.kind === 'extra'
   const [instant] = useState(() => typeof window !== 'undefined' && prefersInstantReveal())
@@ -130,11 +132,13 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
           {phase === 'submitted' && 'Finding your position…'}
           {phase === 'scanning' && 'Checking the rankings…'}
           {landed &&
-            (outside
-              ? 'Not in the Top 15'
-              : reserve
-                ? `Just missed · #${targetRank}`
-                : 'Position locked')}
+            (unclear
+              ? 'More than one match'
+              : outside
+                ? 'Not in the Top 15'
+                : reserve
+                  ? `Just missed · #${targetRank}`
+                  : 'Position locked')}
         </p>
         {phase !== 'locked' ? (
           <button type="button" className={styles.skip} onClick={skipReveal}>
@@ -155,18 +159,21 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
           <p className={styles.kicker}>
             {best
               ? 'Perfect ten!'
-              : outside
-                ? 'Off the edge'
-                : targetRank === RESERVE_FROM
-                  ? 'So close!'
-                  : reserve
-                    ? 'Just missed'
-                    : 'On the list'}
+              : unclear
+                ? 'Be more specific'
+                : outside
+                  ? 'Off the edge'
+                  : targetRank === RESERVE_FROM
+                    ? 'So close!'
+                    : reserve
+                      ? 'Just missed'
+                      : 'On the list'}
           </p>
           <h2 id="lock-title" className={styles.lockTitle}>
             {outside ? (
               <>
-                <strong>{record.input}</strong> is not in the Top 15
+                <strong>{record.input}</strong>{' '}
+                {unclear ? 'fits more than one answer' : 'is not in the Top 15'}
               </>
             ) : (
               <>

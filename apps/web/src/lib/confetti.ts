@@ -21,8 +21,13 @@ interface Piece {
 export function throwConfetti(canvas: HTMLCanvasElement, count: number): () => void {
   const ctx = prefersReducedMotion() ? null : canvas.getContext('2d')
   if (!ctx) return () => undefined
-  const w = (canvas.width = canvas.clientWidth)
-  const h = (canvas.height = canvas.clientHeight)
+  const w = canvas.clientWidth
+  const h = canvas.clientHeight
+  // Sharp on phone screens, without paying for a third pixel nobody sees in falling paper.
+  const density = Math.min(2, window.devicePixelRatio || 1)
+  canvas.width = w * density
+  canvas.height = h * density
+  ctx.scale(density, density)
   const style = getComputedStyle(canvas)
   const colours = COLOURS.map((name) => style.getPropertyValue(name).trim())
   const spread = Math.min(w, 700)
