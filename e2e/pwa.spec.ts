@@ -167,3 +167,20 @@ test.describe('Daily reminders', () => {
     expect(push).toContain("addEventListener('notificationclick'")
   })
 })
+
+test.describe('"Get the app" on Home', () => {
+  test.use({
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+  })
+  test('shows an iPhone player the steps on a first visit', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Get the app' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Add Top 10 to your Home Screen' })
+    await expect(dialog.getByRole('listitem')).toHaveCount(3)
+    await expectNoHorizontalOverflow(page)
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    await dialog.getByRole('button', { name: 'Close' }).click()
+    await expect(dialog).toHaveCount(0)
+  })
+})

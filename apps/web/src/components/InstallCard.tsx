@@ -6,6 +6,7 @@ import { installRoute, promptInstall, subscribeInstall } from '../lib/install'
 import { Button } from './Button'
 import { Card } from './Card'
 import { cx } from './cx'
+import { InstallSteps } from './InstallSteps'
 import styles from './InstallCard.module.css'
 
 /** Someone who came back for a second Daily has a reason to keep the app. */
@@ -43,20 +44,7 @@ export function InstallCard({ className }: { className?: string | undefined }) {
         Put Top 10 on your {route === 'ios' ? 'Home Screen' : 'device'}
       </h2>
       <p className={styles.body}>Open it like any other app, full screen.</p>
-      {route === 'ios' ? (
-        <ol className={styles.steps}>
-          <li>
-            Tap <strong>Share</strong>. If you can't see it, tap the three dots by the address bar
-            first.
-          </li>
-          <li>
-            Scroll down and tap <strong>Add to Home Screen</strong>.
-          </li>
-          <li>
-            Tap <strong>Add</strong>.
-          </li>
-        </ol>
-      ) : null}
+      {route === 'ios' ? <InstallSteps /> : null}
       <div className={styles.actions}>
         {route === 'prompt' ? <Button onClick={install}>Install app</Button> : null}
         <Button variant="ghost" onClick={dismiss}>

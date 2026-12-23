@@ -5,7 +5,7 @@ Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.2 §9
 > **Amendment 2026-12-23 (M7a built).** Where this differs from §1, this wins.
 > - **Pages:** network first, then the stored page after 4 s or on failure (`pageOrStoredPage` in `apps/web/vite.config.ts`). Nothing but the app's own files is stored. Stats offline says it needs a connection; the "last loaded view" is not built, because it would mean storing API responses.
 > - **Updates:** a page loaded from the network can already be the new version. Then the waiting worker is switched on silently; otherwise "A new version is ready" shows on Home and the results pages (`src/lib/appUpdate.ts`).
-> - **Install:** one rule for both platforms, two finished Dailies, shown on the Daily summary and Stats, quiet for 30 days after "Not now" (`InstallCard`).
+> - **Install:** one rule for both platforms, two finished Dailies, shown on the Daily summary and Stats, quiet for 30 days after "Not now" (`InstallCard`). Home also has a small "Get the app" button in any browser that can install it, from the first visit (`GetAppButton`); "Never on first visit" in §1 now applies to the card only.
 > - **iOS facts, now checked:** since iOS 17.2 Safari copies its cookies to a Home Screen app when it is added; storage stays separate afterwards. Since iOS 26 any site opens as a web app by default. The device test of our own `HttpOnly` cookie is still to do; if it passes, M7c (transfer code) isn't needed.
 
 ## Context
