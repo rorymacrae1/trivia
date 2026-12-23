@@ -6,18 +6,22 @@ import { LinkButton } from '../../components/Button'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import {
+  addDays,
   DIFFICULTIES,
   durationFor,
   formatDailyTotal,
   summarizeDaily,
   type Difficulty,
 } from '@t10/domain'
+import { DATA_SOURCE, type DataSource } from '../../data/source'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useOnline } from '../../hooks/useOnline'
 import { useStorageTick, useToday } from '../../hooks/useToday'
 import { difficultyLabel } from '../../lib/roundId'
 import { formatDate, formatDuration } from '../../lib/format'
+import { leagueLine } from '../../lib/leagueTarget'
+import { NextDaily } from '../../components/NextDaily'
 import styles from './Home.module.css'
 
 function Ladder() {
@@ -37,7 +41,8 @@ function Ladder() {
   )
 }
 
-export function Home() {
+/** `source` is for tests: the day reveal (ADR-0026) exists only on the server. */
+export function Home({ source = DATA_SOURCE }: { source?: DataSource }) {
   useDocumentTitle('Top 10 Trivia: six questions, one clock')
   const app = useApp()
   const dailyDate = useToday()
@@ -53,6 +58,26 @@ export function Home() {
   const state = done === 0 ? 'fresh' : done === 3 ? 'done' : 'progress'
   const nextIndex = DIFFICULTIES.findIndex((d) => !isDone(d))
   const nextUp = difficultyLabel(DIFFICULTIES[nextIndex] ?? 'hard')
+  const resume = DIFFICULTIES.find((d) => data?.playing.includes(d))
+  const play =
+    state === 'fresh'
+      ? { to: '/daily', label: "Play today's Daily" }
+      : state === 'progress'
+        ? resume
+          ? { to: `/play/daily-${resume}/intro`, label: `Resume ${difficultyLabel(resume)}` }
+          : {
+              to: `/play/daily-${DIFFICULTIES[nextIndex] ?? 'hard'}/intro`,
+              label: `Play ${nextUp}`,
+            }
+        : { to: `/daily/${data?.dateKey ?? dailyDate}/summary`, label: "See today's summary" }
+  const league = useAsync(() => leagueLine(app.views), `league|${dailyDate}|${tick}`).data
+  // Yesterday's Daily, if played: on the server its summary now shows how everyone did (ADR-0026).
+  const yesterday = addDays(dailyDate, -1)
+  const playedYesterday =
+    useAsync(
+      async () => (source === 'api' ? (await app.views.daily(yesterday)).summary.played : 0),
+      `y|${yesterday}|${tick}|${source}`,
+    ).data ?? 0
   const dots: DotStatus[] = DIFFICULTIES.map((d, i) =>
     isDone(d) ? 'hit' : i === nextIndex ? 'current' : 'todo',
   )
@@ -74,8 +99,8 @@ export function Home() {
           </h1>
           <p className={styles.sub}>One shot at each Top 10.</p>
         </div>
-        <LinkButton to="/daily" size="lg" className={styles.primary}>
-          Play today's Daily
+        <LinkButton to={play.to} size="lg" className={styles.primary}>
+          {play.label}
         </LinkButton>
         <p className={styles.streak}>
           {streak >= 1 ? (
@@ -96,6 +121,12 @@ export function Home() {
           <Link to="/how-to-play">How to play</Link>
           <span aria-hidden="true"> · </span>
           <Link to="/stats">Stats</Link>
+          {playedYesterday > 0 ? (
+            <>
+              <span aria-hidden="true"> · </span>
+              <Link to={`/daily/${yesterday}/summary`}>How everyone did in the last Daily</Link>
+            </>
+          ) : null}
         </p>
       </div>
 
@@ -124,13 +155,8 @@ export function Home() {
           ) : (
             <>
               <p className={styles.dailyMain}>Today's Daily is done. {total} / 180.</p>
-              <Link
-                to={`/daily/${data?.dateKey ?? dailyDate}/summary`}
-                className={styles.dailyLink}
-              >
-                View summary
-              </Link>
               <DailyScores daily={daily} />
+              <NextDaily className={styles.dailyNote} />
             </>
           )}
           {state === 'done' ? null : (
@@ -141,6 +167,12 @@ export function Home() {
             />
           )}
         </Card>
+        {league ? (
+          <Link to="/league" className={styles.league}>
+            <span className={styles.leagueHead}>{league.place}</span>
+            {league.target ? <span className={styles.leagueTarget}>{league.target}</span> : null}
+          </Link>
+        ) : null}
         <Ladder />
       </div>
     </div>

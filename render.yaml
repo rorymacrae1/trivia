@@ -69,3 +69,10 @@ services:
         sync: false
       - key: TURNSTILE_SECRET_KEY
         sync: false
+      # Entered in the dashboard: daily reminders (ADR-0028), off until all three are set.
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false

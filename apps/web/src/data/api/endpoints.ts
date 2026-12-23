@@ -1,6 +1,8 @@
+import type { ReminderRequest } from '@t10/contracts'
 import {
   CategoriesResponse,
   DailyToday,
+  DayReveal,
   EmailCodeResponse,
   EmailVerifyResponse,
   Features,
@@ -22,7 +24,7 @@ import {
   type SignInStartRequest,
   type StartRoundRequest,
 } from '@t10/contracts'
-import type { DistributionKey } from '@t10/domain'
+import type { Difficulty, DistributionKey } from '@t10/domain'
 import { ApiClient, ApiError, NetworkError } from './client'
 import { ActionQueue } from './actionQueue'
 
@@ -49,6 +51,12 @@ export function createApi(client: ApiClient = new ApiClient()) {
       client.get(
         `/daily/distribution?difficulty=${difficulty}&date=${encodeURIComponent(date)}`,
         ScoreDistribution,
+      ),
+    /** ADR-0026: a closed day's most and fewest found answers, for a player who finished that difficulty. */
+    dayReveal: (date: string, difficulty: Difficulty) =>
+      client.get(
+        `/daily/reveal?difficulty=${difficulty}&date=${encodeURIComponent(date)}`,
+        DayReveal,
       ),
     /** ADR-0017 §9: the player's placement on their final Daily days. */
     percentiles: () => client.get('/me/percentiles', PercentileHistory),
@@ -100,6 +108,9 @@ export function createApi(client: ApiClient = new ApiClient()) {
     league: () => client.get('/league', LeagueView),
     joinLeague: () => client.send('POST', '/league/join', {}, LeagueView),
     leaveLeague: () => client.sendEmpty('DELETE', '/league'),
+    /** ADR-0028: remind this browser at a London hour, or stop. */
+    saveReminder: (body: ReminderRequest) => client.sendBody('PUT', '/me/reminder', body),
+    removeReminder: (endpoint: string) => client.sendBody('DELETE', '/me/reminder', { endpoint }),
   }
 }
 

@@ -1,6 +1,8 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import {
   DailyToday,
+  DayReveal,
+  DayRevealQuery,
   DistributionQuery,
   PercentileHistory,
   PlayerStats,
@@ -62,6 +64,25 @@ export function progressRoutes(progress: Progress): FastifyPluginAsyncZod {
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
         return progress.distribution(request, reply, request.query)
+      },
+    )
+
+    app.get(
+      '/api/v1/daily/reveal',
+      {
+        schema: {
+          tags: ['progress'],
+          summary:
+            'The most and fewest found Top 10 answer of each question of a closed London Daily (ADR-0026). ' +
+            'Canonical answers and rounded shares only. Null until the player has finished that difficulty on ' +
+            'that day, for a day not yet over, and below the minimum cohort. Never creates a player.',
+          querystring: DayRevealQuery,
+          response: { 200: DayReveal, ...problemResponses([400, 429]) },
+        },
+      },
+      async (request, reply) => {
+        reply.header('cache-control', 'no-store')
+        return progress.reveal(request, reply, request.query)
       },
     )
 

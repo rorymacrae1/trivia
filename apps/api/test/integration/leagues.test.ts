@@ -364,7 +364,11 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         GOOGLE_CLIENT_SECRET: undefined as never,
         LEAGUES_ENABLED: 'false',
       })
-      expect((await get(app, '/api/v1/features')).json()).toEqual({ leagues: false, signIn: [] })
+      expect((await get(app, '/api/v1/features')).json()).toEqual({
+        leagues: false,
+        signIn: [],
+        reminderKey: null,
+      })
       const res = await post(app, '/api/v1/auth/google/start', { returnTo: 'league' })
       expect(res.statusCode).toBe(404)
       expect(await league(app)).toEqual({ status: 'off' })

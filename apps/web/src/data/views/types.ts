@@ -1,4 +1,5 @@
 import type {
+  DayReveal,
   Features,
   LeagueView,
   PercentileHistory,
@@ -116,6 +117,11 @@ export interface PlayerViews {
    * local mode (scores never leave the device), or the server could not be reached.
    */
   distribution(date: string, difficulty: DistributionKey): Promise<ScoreDistribution | null>
+  /**
+   * A closed day's most and fewest found answers (ADR-0026). Null in local mode and on failure; the server leaves its
+   * fields null until the player finished that difficulty and enough people played.
+   */
+  dayReveal(date: string, difficulty: Difficulty): Promise<DayReveal | null>
   /** The player's placement on their final Daily days, newest first (ADR-0017 §9). Empty in local mode. */
   percentiles(): Promise<PercentileHistory['days']>
   moreHistory(cursor: string): Promise<{ rows: HistoryRow[]; cursor: string | null }>
@@ -144,6 +150,9 @@ export interface PlayerViews {
   signOut(): Promise<void>
   /** The name shown in leagues (ADR-0009 §1). */
   updateUsername(username: string): Promise<UsernameChange>
+  /** ADR-0028: saves this browser's push subscription and hour on the server. Throws on failure. Local: never called. */
+  saveReminder(subscription: PushSubscriptionJSON, hour: number): Promise<void>
+  removeReminder(endpoint: string): Promise<void>
   league(): Promise<LeagueView>
   joinLeague(): Promise<LeagueView>
   leaveLeague(): Promise<void>

@@ -73,7 +73,8 @@ test.describe('API mode', () => {
     await expect(page).toHaveURL(/\/play\/[0-9a-f-]{36}\/results$/)
     await expect(page.getByRole('heading', { level: 1, name: '21 / 60' })).toBeVisible()
     await expect(page.getByText('Daily · Easy')).toBeVisible()
-    // The reveal comes from the server once the round is over.
+    // The reveal comes from the server once the round is over, folded away between levels.
+    await page.getByText("This round's answers").click()
     await expect(page.getByRole('list', { name: 'Top 10 rankings' }).first()).toBeVisible()
 
     await page.getByRole('link', { name: 'Next round: Medium' }).click()

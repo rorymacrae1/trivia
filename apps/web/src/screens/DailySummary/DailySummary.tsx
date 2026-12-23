@@ -1,4 +1,4 @@
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { LinkButton } from '../../components/Button'
 import { SaveProgressCard } from '../../components/SaveProgressCard'
 import { Card } from '../../components/Card'
@@ -6,8 +6,11 @@ import { EmptyState } from '../../components/EmptyState'
 import { InstallCard } from '../../components/InstallCard'
 import { LoadFailed } from '../../components/LoadFailed'
 import { NextDaily } from '../../components/NextDaily'
+import { DayRevealList } from '../../components/DayRevealList'
+import { ReminderCard } from '../../components/ReminderCard'
 import { ScoreCurve } from '../../components/ScoreCurve'
 import { ShareAction } from '../../components/ShareAction'
+import { ShareImage } from '../../components/ShareImage'
 import {
   buildShareText,
   DAILY_MAX_SCORE,
@@ -19,7 +22,10 @@ import {
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useToday } from '../../hooks/useToday'
 import { formatDate, formatDuration } from '../../lib/format'
+import { leagueLine } from '../../lib/leagueTarget'
+import { shareCardModel } from '../../lib/shareCard'
 import { difficultyLabel } from '../../lib/roundId'
 import styles from './DailySummary.module.css'
 
@@ -29,6 +35,18 @@ export function DailySummary() {
   useDocumentTitle('Daily summary · Top 10 Trivia')
   const loaded = useAsync(async () => (isDateKey(date) ? app.views.daily(date) : null), date)
   const data = loaded.data
+  const today = useToday()
+  // A closed day (ADR-0026): how everyone did, for the levels this player finished.
+  const reveals = useAsync(
+    async () => {
+      if (!isDateKey(date) || date >= today || !data) return []
+      const done = data.summary.rounds.filter((x) => x.result).map((x) => x.difficulty)
+      const all = await Promise.all(done.map((d) => app.views.dayReveal(date, d)))
+      return all.filter((x) => x !== null)
+    },
+    `reveal:${date}:${today}:${data?.summary.played ?? ''}`,
+  ).data
+  const league = useAsync(() => leagueLine(app.views), `league|${date}`).data
   // ADR-0017: the combined curve, once all three difficulties are finished. Null in local mode.
   const placed = useAsync(
     async () => {
@@ -104,6 +122,12 @@ export function DailySummary() {
                   <span className={styles.bar} aria-hidden="true">
                     <span style={{ width: `${(result.score / 60) * 100}%` }} />
                   </span>
+                  {date === today ? (
+                    // The latest round at this level is today's: the summary itself carries no round ids.
+                    <Link className={styles.answers} to={`/play/daily-${d}/results`}>
+                      {difficultyLabel(d)} answers
+                    </Link>
+                  ) : null}
                 </>
               ) : (
                 <span className={`${styles.pts} ${styles.unplayed}`}>Not played</span>
@@ -114,6 +138,7 @@ export function DailySummary() {
       </ol>
 
       {placed ? <ScoreCurve distribution={placed} /> : null}
+      {reveals ? <DayRevealList reveals={reveals} /> : null}
 
       <div className={styles.side}>
         <Card tone="gold" className={styles.share}>
@@ -123,11 +148,22 @@ export function DailySummary() {
         </Card>
         <div className={styles.actions}>
           <ShareAction text={shareText} title="Top 10 Trivia Daily" />
+          <ShareImage
+            model={shareCardModel(daily, date, streak, placed?.you?.topPercent ?? null)}
+            fileName={`top10-daily-${date}.png`}
+          />
           <LinkButton to="/stats" size="lg" variant="secondary">
             View stats
           </LinkButton>
         </div>
+        {league ? (
+          <Link to="/league" className={styles.league}>
+            <span className={styles.leagueHead}>{league.place}</span>
+            {league.target ? <span>{league.target}</span> : null}
+          </Link>
+        ) : null}
         <SaveProgressCard returnTo="daily" />
+        <ReminderCard />
         <InstallCard />
         <NextDaily className={styles.reset} />
       </div>

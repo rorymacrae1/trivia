@@ -397,6 +397,16 @@ describe.skipIf(templateUrl === null)(
           group,
           at,
         ])
+        // A daily reminder (ADR-0028), whose flow has its own tests.
+        for (const [who, id] of [
+          [me.playerId, 'me'],
+          [other.playerId, 'other'],
+        ])
+          await owner.query(
+            `insert into push_subscription (endpoint, player_id, p256dh, auth, hour, created_at)
+             values ($1, $2, 'p', 'a', 8, $3)`,
+            [`https://fcm.googleapis.com/fcm/send/${id}`, who, at],
+          )
         const before = await ownedCounts(me.playerId)
         expect(Object.values(before).every((n) => n >= 1)).toBe(true)
         const myRounds = await roundIdsOf(me.playerId)

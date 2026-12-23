@@ -163,6 +163,27 @@ describe('loadConfig', () => {
     })
   })
 
+  describe('daily reminders (ADR-0028)', () => {
+    const VAPID = {
+      VAPID_PUBLIC_KEY: 'public',
+      VAPID_PRIVATE_KEY: 'private',
+      VAPID_SUBJECT: 'mailto:ops@example.com',
+    }
+    it('takes all three keys', () => {
+      expect(loadConfig(VAPID)).toMatchObject(VAPID)
+      expect(loadConfig({ ...VAPID, VAPID_SUBJECT: 'https://example.com' }).VAPID_SUBJECT).toBe(
+        'https://example.com',
+      )
+    })
+    it('refuses some but not all of them', () => {
+      expect(() => loadConfig({ VAPID_PUBLIC_KEY: 'public' })).toThrow(/VAPID/)
+      expect(() => loadConfig({ ...VAPID, VAPID_SUBJECT: undefined })).toThrow(/VAPID/)
+    })
+    it('refuses a subject push services cannot reach', () => {
+      expect(() => loadConfig({ ...VAPID, VAPID_SUBJECT: 'ops@example.com' })).toThrow(ConfigError)
+    })
+  })
+
   it('reports every invalid key at once', () => {
     try {
       loadConfig({ PORT: 'abc', LOG_LEVEL: 'loud' })

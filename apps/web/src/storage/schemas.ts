@@ -96,6 +96,8 @@ export const settingsSchema = z.object({
     .object({ categories: z.array(z.string()), difficulty, relaxed: z.boolean() })
     .nullable()
     .default(null),
+  /** ADR-0028: the London hour this browser asked to be reminded at; null when off. Additive, so no new version. */
+  reminderHour: z.number().int().min(0).max(23).nullable().default(null),
 })
 
 /** ADR-0009 §6: the one-time import of this device's history to the server, done or declined. */

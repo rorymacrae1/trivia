@@ -170,7 +170,11 @@ export function RoundIntro() {
           </p>
         ) : null}
         {counting ? (
-          <Countdown label={meta.eyebrow} onDone={() => void start()} />
+          <Countdown
+            label={meta.eyebrow}
+            onDone={() => void start()}
+            onCancel={() => setCounting(false)}
+          />
         ) : (
           <div className={styles.actions}>
             <Button size="lg" variant="gold" onClick={begin} disabled={starting}>

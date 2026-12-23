@@ -40,6 +40,17 @@ export function dailyKeyFromInstant(ms: number): string {
   return `${parts.year}-${parts.month}-${parts.day}`
 }
 
+const londonHour = new Intl.DateTimeFormat('en-GB', {
+  timeZone: DAILY_TIME_ZONE,
+  hour: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** Europe/London hour (0–23) of an instant: when a Daily reminder is due (ADR-0028). */
+export function londonHourOf(ms: number): number {
+  return Number(londonHour.format(new Date(ms)))
+}
+
 /** Epoch ms of the next London midnight strictly after `ms`. */
 export function nextDailyResetAt(ms: number): number {
   const nextDay = utcDay(addDays(dailyKeyFromInstant(ms), 1))

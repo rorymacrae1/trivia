@@ -11,7 +11,7 @@ describe('Countdown', () => {
 
   it('counts down from 3 and finishes once, only at the end', () => {
     const onDone = vi.fn()
-    render(<Countdown label="Daily · Hard" onDone={onDone} />)
+    render(<Countdown label="Daily · Hard" onDone={onDone} onCancel={() => {}} />)
     expect(screen.getByRole('status')).toHaveTextContent(`First question in ${COUNTDOWN_FROM}`)
     act(() => void vi.advanceTimersByTime(1000))
     act(() => void vi.advanceTimersByTime(1000))
@@ -25,8 +25,23 @@ describe('Countdown', () => {
 
   it('starts now on request', () => {
     const onDone = vi.fn()
-    render(<Countdown label="Daily · Hard" onDone={onDone} />)
+    render(<Countdown label="Daily · Hard" onDone={onDone} onCancel={() => {}} />)
     fireEvent.click(screen.getByRole('button', { name: 'Start now' }))
     expect(onDone).toHaveBeenCalledTimes(1)
+  })
+
+  it('backs out with Not now, and never finishes', () => {
+    const onDone = vi.fn()
+    const onCancel = vi.fn()
+    render(<Countdown label="Daily · Hard" onDone={onDone} onCancel={onCancel} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }))
+    expect(onCancel).toHaveBeenCalledTimes(1)
+    expect(onDone).not.toHaveBeenCalled()
+  })
+
+  it('hides Not now once the round is being started', () => {
+    render(<Countdown label="Daily · Hard" onDone={() => {}} onCancel={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Start now' }))
+    expect(screen.queryByRole('button', { name: 'Not now' })).toBeNull()
   })
 })

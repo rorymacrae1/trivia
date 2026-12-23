@@ -44,7 +44,7 @@ export class ContractError extends Error {
   }
 }
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 export interface RequestOptions {
   /** Sent as `Idempotency-Key`. A retry reuses it, so the server applies the request at most once. */
@@ -163,6 +163,11 @@ export class ApiClient {
     options: RequestOptions = {},
   ): Promise<void> {
     await this.request(method, path, undefined, null, { ...options, allowNoContent: true })
+  }
+
+  /** Like `sendEmpty`, with a JSON body, for a 204 answer. */
+  async sendBody(method: Exclude<Method, 'GET'>, path: string, body: unknown): Promise<void> {
+    await this.request(method, path, body, null, { allowNoContent: true })
   }
 
   private backoff(attempt: number): number {

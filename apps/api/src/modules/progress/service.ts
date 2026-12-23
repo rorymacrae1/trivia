@@ -2,6 +2,8 @@ import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type {
   DailyToday,
+  DayReveal,
+  DayRevealQuery,
   DistributionQuery,
   PercentileHistory,
   PlayerStats,
@@ -13,6 +15,7 @@ import {
   MIN_COHORT,
   NO_STREAK,
   placeScore,
+  revealPicks,
   visibleBuckets,
   computeStats,
   computeStreakRecord,
@@ -26,9 +29,15 @@ import {
 import type { Clock } from '../../platform/clock'
 import type { Database, Db } from '../../platform/db'
 import { ProblemError } from '../../platform/problem'
-import { dailyChallenge } from '../content'
+import { dailyChallenge, dailyChallengeQuestion, questionAnswer, questionVersion } from '../content'
 import type { Identity } from '../identity'
-import type { DailyAttempt, RoundFinaliser, RoundHistory, Rounds } from '../rounds'
+import {
+  answerTallies,
+  type DailyAttempt,
+  type RoundFinaliser,
+  type RoundHistory,
+  type Rounds,
+} from '../rounds'
 import { dailyProgress, dailyScoreBucket, playerStreak } from './tables'
 
 const isDifficulty = (d: string): d is Difficulty => (DIFFICULTIES as readonly string[]).includes(d)
@@ -195,6 +204,12 @@ export interface Progress {
     reply: FastifyReply,
     query: DistributionQuery,
   ): Promise<ScoreDistribution>
+  /**
+   * GET /daily/reveal (ADR-0026): the most and fewest found answer of each question of a closed Daily, for a player
+   * who finished that difficulty on the day. Hidden (nulls) otherwise and below the minimum cohort. Never creates a
+   * player.
+   */
+  reveal(request: FastifyRequest, reply: FastifyReply, query: DayRevealQuery): Promise<DayReveal>
   /** GET /me/percentiles (ADR-0017 §9): the player's combined placement on their final days. Never creates a player. */
   percentiles(request: FastifyRequest, reply: FastifyReply): Promise<PercentileHistory>
 }
@@ -393,5 +408,92 @@ export function createProgress({
     }
   }
 
-  return { today, stats, distribution, percentiles }
+  async function reveal(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    query: DayRevealQuery,
+  ): Promise<DayReveal> {
+    const { date, difficulty } = query
+    const hidden: DayReveal = { date, difficulty, minCohort, players: null, questions: null }
+    // Only a day that is over: its counts no longer move, and nobody is still playing it.
+    if (date >= dailyKeyFromInstant(clock.now())) return hidden
+    const session = await identity.currentSession(request, reply)
+    if (!session) return hidden
+    const [progress] = await db()
+      .select()
+      .from(dailyProgress)
+      .where(and(eq(dailyProgress.playerId, session.playerId), eq(dailyProgress.dailyDate, date)))
+      .limit(1)
+    if (!progress || progress[`${difficulty}Score`] === null) return hidden
+
+    const tallies = await answerTallies(db(), date, difficulty)
+    const players = Math.max(0, ...tallies.map((t) => t.players))
+    if (players < minCohort) return hidden
+
+    const order = await db()
+      .select({
+        position: dailyChallengeQuestion.position,
+        questionId: dailyChallengeQuestion.questionId,
+        contentVersion: dailyChallengeQuestion.contentVersion,
+        prompt: questionVersion.prompt,
+      })
+      .from(dailyChallengeQuestion)
+      .innerJoin(
+        questionVersion,
+        and(
+          eq(questionVersion.questionId, dailyChallengeQuestion.questionId),
+          eq(questionVersion.contentVersion, dailyChallengeQuestion.contentVersion),
+        ),
+      )
+      .where(
+        and(
+          eq(dailyChallengeQuestion.dailyDate, date),
+          eq(dailyChallengeQuestion.difficulty, difficulty),
+        ),
+      )
+      .orderBy(dailyChallengeQuestion.position)
+    const names = await db()
+      .select({
+        questionId: questionAnswer.questionId,
+        contentVersion: questionAnswer.contentVersion,
+        rank: questionAnswer.rank,
+        canonical: questionAnswer.canonical,
+      })
+      .from(questionAnswer)
+      .where(
+        and(
+          inArray(
+            questionAnswer.questionId,
+            order.map((q) => q.questionId),
+          ),
+          lte(questionAnswer.rank, 10),
+        ),
+      )
+    const nameOf = (q: { questionId: string; contentVersion: number }, rank: number) =>
+      names.find(
+        (n) =>
+          n.questionId === q.questionId && n.contentVersion === q.contentVersion && n.rank === rank,
+      )?.canonical ?? `#${rank}`
+
+    const questions = order.map((q) => {
+      const t = tallies.find(
+        (x) => x.questionId === q.questionId && x.contentVersion === q.contentVersion,
+      )
+      const picks = revealPicks(t?.players ?? 0, t?.hits ?? new Map())
+      const out = (p: { rank: number; percent: number }) => ({
+        rank: p.rank,
+        canonical: nameOf(q, p.rank),
+        percent: p.percent,
+      })
+      return {
+        position: q.position,
+        prompt: q.prompt,
+        most: picks.most ? out(picks.most) : null,
+        least: out(picks.least),
+      }
+    })
+    return { date, difficulty, minCohort, players, questions }
+  }
+
+  return { today, stats, distribution, reveal, percentiles }
 }

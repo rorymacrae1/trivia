@@ -237,6 +237,14 @@ export class ApiViews implements PlayerViews {
     }
   }
 
+  async dayReveal(date: string, difficulty: Difficulty) {
+    try {
+      return await this.api.dayReveal(date, difficulty)
+    } catch {
+      return null // A nice-to-have, like the distribution.
+    }
+  }
+
   async percentiles() {
     try {
       return (await this.api.percentiles()).days
@@ -382,6 +390,16 @@ export class ApiViews implements PlayerViews {
 
   joinLeague() {
     return this.api.joinLeague()
+  }
+
+  saveReminder(subscription: PushSubscriptionJSON, hour: number) {
+    const { endpoint, keys } = subscription
+    if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error('incomplete push subscription')
+    return this.api.saveReminder({ endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth }, hour })
+  }
+
+  removeReminder(endpoint: string) {
+    return this.api.removeReminder(endpoint)
   }
 
   leaveLeague() {

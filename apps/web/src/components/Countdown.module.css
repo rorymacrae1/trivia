@@ -65,6 +65,9 @@
 
 .start {
   align-self: start;
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
 }
 
 @keyframes count {

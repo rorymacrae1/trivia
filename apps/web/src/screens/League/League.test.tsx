@@ -5,7 +5,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { LeagueStanding, LeagueView } from '@t10/contracts'
 import { AccountContext } from '../../hooks/useAccount'
 import { AppContext, defaultServices } from '../../hooks/useApp'
-import { lastWeekText, League, ordinal, timeLeft } from './League'
+import { ordinal } from '../../lib/leagueTarget'
+import { lastWeekText, League, timeLeft } from './League'
 
 const NOW = Date.UTC(2026, 11, 23, 12)
 const week = {
@@ -291,6 +292,10 @@ describe('League', () => {
     expect(last).toHaveTextContent('going down')
     expect(
       screen.getByText('Last week you came 3rd in Bronze with 210 points and moved up.'),
+    ).toBeInTheDocument()
+    // What it takes: Player1 has 99 and goes up, the player has 98.
+    expect(
+      screen.getByText('2 points to pass Player1. 2 points to reach the promotion places.'),
     ).toBeInTheDocument()
   })
 

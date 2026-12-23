@@ -156,3 +156,13 @@ test.describe('On a phone with a notch', () => {
     await expectNoHorizontalOverflow(page)
   })
 })
+
+test.describe('Daily reminders', () => {
+  // ADR-0028: the worker is generated, so nothing but this keeps the push handlers in it.
+  test('the built worker imports the push handlers', async ({ request }) => {
+    expect(await (await request.get('/sw.js')).text()).toContain('importScripts("push-sw.js")')
+    const push = await (await request.get('/push-sw.js')).text()
+    expect(push).toContain("addEventListener('push'")
+    expect(push).toContain("addEventListener('notificationclick'")
+  })
+})

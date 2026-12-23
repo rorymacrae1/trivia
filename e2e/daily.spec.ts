@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import {
   DAY,
   DAY1,
@@ -37,6 +38,13 @@ test.describe('Daily', () => {
 
     await startDaily(page, 'Hard')
     expect(await playRound(page, LADDER)).toBe(LADDER_SCORE)
+    // A short stop between levels: the day so far, with this round's answers folded away.
+    await expect(page.getByRole('progressbar', { name: '1 of 3 rounds done today' })).toBeVisible()
+    const answers = page.getByText("This round's answers")
+    await expect(answers).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Top 10 rankings' }).first()).toBeHidden()
+    await answers.click()
+    await expect(page.getByRole('list', { name: 'Top 10 rankings' }).first()).toBeVisible()
     await page.getByRole('link', { name: 'Next round: Easy' }).click()
     await page.getByRole('button', { name: 'Start round' }).click()
     await playRound(page, LADDER)
@@ -47,6 +55,21 @@ test.describe('Daily', () => {
 
     await expect(page).toHaveURL(/\/daily\/2026-12-08\/summary$/)
     await expect(page.getByText('63 / 180', { exact: true })).toBeVisible()
+    // Each level's answers are one tap from the summary, and the last round's are not folded.
+    await page.getByRole('link', { name: 'Hard answers' }).click()
+    await expect(page).toHaveURL(/\/play\/daily-hard\/results$/)
+    await expect(page.getByRole('list', { name: 'Top 10 rankings' }).first()).toBeVisible()
+    await page.goBack()
+
+    // The day as a picture: saved where the browser can't share files (here, so the test can read it).
+    await page.evaluate(() => Reflect.deleteProperty(Navigator.prototype, 'canShare'))
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Share as image' }).click()
+    const file = await download
+    expect(file.suggestedFilename()).toBe('top10-daily-2026-12-08.png')
+    const png = readFileSync(await file.path())
+    expect(png.subarray(1, 4).toString()).toBe('PNG')
+    expect(png.readUInt32BE(16)).toBe(1080)
     await expect(page.getByText('1-day streak').first()).toBeVisible()
 
     await page.goto('/daily')

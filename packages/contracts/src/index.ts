@@ -333,6 +333,45 @@ export const ScoreDistribution = z
   .meta({ id: 'ScoreDistribution' })
 export type ScoreDistribution = z.infer<typeof ScoreDistribution>
 
+export const DayRevealQuery = z.object({
+  date: z.iso.date(),
+  difficulty: z.enum(['easy', 'medium', 'hard']),
+})
+export type DayRevealQuery = z.infer<typeof DayRevealQuery>
+
+const RevealPick = z.object({
+  rank: z.number().int().min(1).max(10),
+  canonical: z.string(),
+  /** Share of the day's players whose answer scored this rank, rounded. */
+  percent: z.number().int().min(0).max(100),
+})
+
+/**
+ * GET /api/v1/daily/reveal (ADR-0026): for each question of a closed London Daily, the Top 10 answer most players
+ * found and the one fewest found. Canonical answers and rounded shares only, never typed text. Questions come back in
+ * later Dailies, so it is only for a player who finished that difficulty on the day (they have seen the answers):
+ * `players` and `questions` are null until then, for a day not yet over, and below `minCohort` players.
+ */
+export const DayReveal = z
+  .object({
+    date: z.iso.date(),
+    difficulty: z.enum(['easy', 'medium', 'hard']),
+    minCohort: z.number().int().min(1),
+    players: z.number().int().min(0).nullable(),
+    questions: z
+      .array(
+        z.object({
+          position: z.number().int().min(0).max(5),
+          prompt: z.string(),
+          most: RevealPick.nullable(),
+          least: RevealPick,
+        }),
+      )
+      .nullable(),
+  })
+  .meta({ id: 'DayReveal' })
+export type DayReveal = z.infer<typeof DayReveal>
+
 /**
  * GET /api/v1/me/percentiles (ADR-0017 §9): the player's placement on their final Daily days (at least two days old,
  * so the day's counts no longer move), newest first, at most 30. Only days with all three difficulties finished.
@@ -560,9 +599,29 @@ export const Features = z
     leagues: z.boolean(),
     /** Sign-in providers with credentials configured. Empty: guests only. */
     signIn: z.array(SignInMethod),
+    /**
+     * Daily reminders by web push (ADR-0028): the server's public VAPID key, or null when off. Absent from servers
+     * older than reminders, which means off.
+     */
+    reminderKey: z.string().nullable().optional(),
   })
   .meta({ id: 'Features' })
 export type Features = z.infer<typeof Features>
+
+/** PUT /api/v1/me/reminder (ADR-0028): a browser push subscription and the London hour to be reminded at. */
+export const ReminderRequest = z
+  .object({
+    endpoint: z.url().max(1000),
+    keys: z.object({ p256dh: z.string().min(1).max(200), auth: z.string().min(1).max(100) }),
+    hour: z.number().int().min(0).max(23),
+  })
+  .meta({ id: 'ReminderRequest' })
+export type ReminderRequest = z.infer<typeof ReminderRequest>
+
+export const ReminderRemove = z
+  .object({ endpoint: z.url().max(1000) })
+  .meta({ id: 'ReminderRemove' })
+export type ReminderRemove = z.infer<typeof ReminderRemove>
 
 /**
  * The page to return to after signing in. A fixed list, so the callback can never redirect elsewhere: `home` is

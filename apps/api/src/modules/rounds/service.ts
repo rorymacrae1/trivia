@@ -19,6 +19,8 @@ import {
   dailyKeyFromInstant,
   durationFor,
   firstLetterOf,
+  missedToRevisit,
+  REVISIT_LOOKBACK_ANSWERS,
   mulberry32,
   roundReducer,
   roundScore,
@@ -61,6 +63,8 @@ import { dailyAttempt, round, roundAction, roundAnswer, roundQuestion } from './
 
 /** Unlimited avoids questions served in the player's last N rounds (ADR-0010 §2; **estimate**). */
 export const UNLIMITED_NO_REPEAT_ROUNDS = 50
+/** ADR-0027: how far back a missed question can come from, and how many answers are read to find it. */
+const REVISIT_LOOKBACK_MS = 90 * 86_400_000
 
 /** ADR-0010 §4: a Relaxed round with no action for this long is abandoned (estimate). */
 export const RELAXED_IDLE_MS = 24 * 3_600_000
@@ -565,6 +569,40 @@ export function createRounds({
       .selectDistinct({ id: roundQuestion.questionId })
       .from(roundQuestion)
       .where(inArray(roundQuestion.roundId, recent))
+    // ADR-0027: questions this player missed, newest first, from their last finished rounds.
+    const now = clock.now()
+    const answers = await tx
+      .select({
+        questionId: roundQuestion.questionId,
+        points: roundAnswer.points,
+        kind: roundAnswer.resultKind,
+        finishedAt: round.finishedAt,
+      })
+      .from(round)
+      .innerJoin(roundQuestion, eq(roundQuestion.roundId, round.id))
+      .innerJoin(
+        roundAnswer,
+        and(
+          eq(roundAnswer.roundId, roundQuestion.roundId),
+          eq(roundAnswer.position, roundQuestion.position),
+        ),
+      )
+      .where(
+        and(
+          eq(round.playerId, playerId),
+          eq(round.status, 'finished'),
+          gte(round.finishedAt, new Date(now - REVISIT_LOOKBACK_MS)),
+        ),
+      )
+      .orderBy(desc(round.finishedAt))
+      .limit(REVISIT_LOOKBACK_ANSWERS)
+    const revisit = missedToRevisit(
+      answers.map((a) => ({
+        finishedAt: a.finishedAt?.getTime() ?? 0,
+        records: [{ questionId: a.questionId, points: a.points, result: { kind: a.kind ?? '' } }],
+      })),
+      now,
+    )
     const rand = mulberry32(randomInt(2 ** 32))
     return selectUnlimited(
       candidates,
@@ -572,6 +610,7 @@ export function createRounds({
       new Set(seen.map((s) => s.id)),
       QUESTIONS_PER_ROUND,
       rand,
+      revisit,
     )
   }
 

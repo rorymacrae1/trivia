@@ -26,3 +26,15 @@ test('Start now starts the round at once', async ({ page }) => {
   await page.getByRole('button', { name: 'Start now' }).click()
   await expect(page).toHaveURL(/\/play\/(?!.*intro)/)
 })
+
+test('Not now backs out before anything starts: no round, no clock', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/unlimited')
+  await page.getByRole('button', { name: 'Start round' }).click()
+  await page.getByRole('button', { name: 'Start round' }).click()
+  await page.getByRole('button', { name: 'Not now' }).click()
+  await page.clock.runFor(5_000)
+  await expect(page).toHaveURL(/\/intro/)
+  await expect(page.getByRole('button', { name: 'Start round' })).toBeVisible()
+  await expect(page.getByRole('timer')).toHaveCount(0)
+})

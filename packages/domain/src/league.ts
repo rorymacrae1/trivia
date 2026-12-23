@@ -111,3 +111,47 @@ export function nextLeagueTier(tier: LeagueTier, outcome: LeagueOutcome): League
   const step = outcome === 'promoted' ? 1 : outcome === 'relegated' ? -1 : 0
   return LEAGUE_TIERS[LEAGUE_TIERS.indexOf(tier) + step] ?? tier
 }
+
+/** The parts of a standing that `leagueTarget` reads. A `LeagueStanding` from the API fits. */
+export interface TargetRow {
+  rank: number
+  username: string
+  points: number
+  you: boolean
+  outcome: LeagueOutcome
+}
+
+/**
+ * What the player needs this week, from the live standings: the next name to pass, the points to reach the
+ * promotion places, or the cushion they hold there. Points only: a tie is then broken by best day, so "+1" is
+ * always enough. Null when the player isn't in the table.
+ */
+export type LeagueTarget =
+  | { kind: 'top'; lead: number }
+  | { kind: 'promoting'; cushion: number }
+  | { kind: 'climb'; pass: { name: string; points: number } | null; promotion: number | null }
+  | { kind: 'escape'; pass: { name: string; points: number } | null; safety: number }
+
+export function leagueTarget(rows: readonly TargetRow[]): LeagueTarget | null {
+  const sorted = [...rows].sort((a, b) => a.rank - b.rank)
+  const i = sorted.findIndex((r) => r.you)
+  const me = sorted[i]
+  if (!me) return null
+  const gap = (r: TargetRow) => Math.max(1, r.points - me.points + 1)
+  const above = sorted[i - 1]
+  const pass = above ? { name: above.username, points: gap(above) } : null
+  if (me.outcome === 'relegated') {
+    const safe = sorted.filter((r) => r.outcome !== 'relegated').at(-1)
+    return { kind: 'escape', pass, safety: safe ? gap(safe) : 1 }
+  }
+  if (me.outcome === 'promoted') {
+    if (!pass) {
+      const next = sorted[i + 1]
+      return { kind: 'top', lead: next ? me.points - next.points : me.points }
+    }
+    const firstOut = sorted.find((r) => r.outcome !== 'promoted')
+    return { kind: 'promoting', cushion: firstOut ? me.points - firstOut.points : me.points }
+  }
+  const lastUp = sorted.filter((r) => r.outcome === 'promoted').at(-1)
+  return { kind: 'climb', pass, promotion: lastUp ? gap(lastUp) : null }
+}

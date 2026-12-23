@@ -55,6 +55,13 @@ import {
   type Rounds,
 } from './modules/rounds'
 import { PLAYER_DATA } from './playerData'
+import {
+  createReminders,
+  reminderRoutes,
+  sendDueReminders,
+  webPushSender,
+  type PushSend,
+} from './modules/reminders'
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -77,6 +84,8 @@ export interface BuildAppOptions {
   signInFetch?: typeof fetch
   /** Replaces Sentry in tests (ADR-0023). */
   reporter?: Reporter
+  /** Replaces web push in tests (ADR-0028). Used only when reminders are on. */
+  pushSend?: PushSend
 }
 
 export const API_VERSION = '0.1.0'
@@ -180,6 +189,16 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     inactiveGuestDays: config.RETENTION_INACTIVE_GUEST_DAYS,
     batchSize: config.RETENTION_BATCH_SIZE,
   }
+  // ADR-0028: Daily reminders, on when all three VAPID settings are set (the config checks all or none).
+  const vapid =
+    config.VAPID_PUBLIC_KEY && config.VAPID_PRIVATE_KEY && config.VAPID_SUBJECT
+      ? {
+          publicKey: config.VAPID_PUBLIC_KEY,
+          privateKey: config.VAPID_PRIVATE_KEY,
+          subject: config.VAPID_SUBJECT,
+        }
+      : null
+  const pushSend = vapid ? (options.pushSend ?? webPushSender(vapid)) : null
   const jobs = createJobs({
     database,
     clock,
@@ -223,6 +242,10 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         return settled
       },
       'jobs.purge_failed': purgeFailedJobs,
+      'reminders.send': (_j, { db, now }) =>
+        pushSend
+          ? sendDueReminders(db, now, pushSend)
+          : Promise.resolve({ skipped: 'reminders off' }),
       'content.daily_horizon': async (_j, { db, now }) => {
         const daysAhead = await dailyDaysAhead(db, now)
         if (daysAhead < config.ALERT_MIN_DAILY_DAYS) {
@@ -243,6 +266,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         ? [{ name: 'content.daily_horizon', every: 'day' } as const]
         : []),
       ...(config.LEAGUES_ENABLED ? [{ name: 'league.settle', every: 'hour' } as const] : []),
+      ...(pushSend ? [{ name: 'reminders.send', every: 'hour' } as const] : []),
     ],
   })
   app.decorate('jobs', jobs)
@@ -383,6 +407,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       botCheck,
       providers: { google, apple },
       leagues: config.LEAGUES_ENABLED,
+      reminderKey: vapid?.publicKey ?? null,
       limit: perIp('sign-in'),
       email,
       emailLimit: perIp('email-start'),
@@ -395,6 +420,9 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   await app.register(roundHistoryRoutes(history))
   await app.register(progressRoutes(progress))
   await app.register(leagueRoutes(leagues))
+  await app.register(
+    reminderRoutes(createReminders({ database, clock, identity, enabled: vapid !== null })),
+  )
   if (clock instanceof ControllableClock) await app.register(testClockRoutes(clock))
 
   return app

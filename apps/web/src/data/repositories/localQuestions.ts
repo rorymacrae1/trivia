@@ -62,8 +62,13 @@ export class LocalQuestionRepository implements QuestionRepository {
     return unlimitedPool(this.eligible(bank), filter).length
   }
 
-  async pickUnlimited(filter: UnlimitedFilter, exclude: ReadonlySet<string>, count: number) {
+  async pickUnlimited(
+    filter: UnlimitedFilter,
+    exclude: ReadonlySet<string>,
+    count: number,
+    revisit: readonly string[] = [],
+  ) {
     const { bank } = await this.load()
-    return selectUnlimited(this.eligible(bank), filter, exclude, count, this.rng)
+    return selectUnlimited(this.eligible(bank), filter, exclude, count, this.rng, revisit)
   }
 }

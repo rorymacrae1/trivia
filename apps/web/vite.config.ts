@@ -87,6 +87,8 @@ const serviceWorker = () =>
       globPatterns: ['index.html', 'favicon.svg', 'assets/*.{js,css}'],
       // The local build's questions and schedule, and the error reporter, which is useless offline.
       globIgnores: ['assets/seedQuestions-*', 'assets/dailySchedule-*', 'assets/sentry-*'],
+      // The Daily reminder's push handlers (ADR-0028).
+      importScripts: ['push-sw.js'],
       cleanupOutdatedCaches: true,
       inlineWorkboxRuntime: true,
       sourcemap: false,

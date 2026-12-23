@@ -202,3 +202,40 @@
     top: var(--s-6);
   }
 }
+
+/* The day so far, between levels of today's Daily. */
+.run {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+
+.fact {
+  margin-top: var(--s-4);
+}
+
+.factHead {
+  margin-bottom: var(--s-2);
+  color: var(--purple-300);
+  font: 800 var(--fs-sm) / 1 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.answers {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.answersHead {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--gold-500);
+  font-weight: 700;
+}
+
+.answersHead:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}

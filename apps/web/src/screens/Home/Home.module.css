@@ -231,3 +231,33 @@
     font: 800 var(--fs-sm) / 1 var(--font-display);
   }
 }
+
+/* The player's league place: a quiet card under the Daily, the same surface as the rest of Home. */
+.league {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.league:hover {
+  border-color: var(--border-strong);
+}
+
+.league:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.leagueHead {
+  font: 800 var(--fs-lg) / 1.2 var(--font-display);
+}
+
+.leagueTarget {
+  color: var(--gold-300);
+  font-size: var(--fs-sm);
+}

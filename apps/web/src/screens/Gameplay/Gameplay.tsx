@@ -32,6 +32,7 @@ import {
 } from '@t10/domain'
 import type { RoundSession } from '../../hooks/rounds/types'
 import { useEnter } from '../../hooks/useEnter'
+import { useHitBuzz } from '../../hooks/useHitBuzz'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useCountdown } from '../../hooks/useCountdown'
@@ -242,6 +243,7 @@ function Round({ session }: { session: RoundSession }) {
     return slot?.status === 'skipped' ? 'skipped' : 'todo'
   })
   const left = state.slots.filter((s) => s.status !== 'answered').length
+  useHitBuzz(state.slots.filter((s) => (s.record?.points ?? 0) > 0).length)
   const draftSubmitted = state.slots.some(
     (s) => s.record && duration !== null && s.record.atMs >= duration && s.record.input !== '',
   )
