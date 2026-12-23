@@ -36,8 +36,13 @@
   width: 100%;
 }
 
-.links {
+.getApp {
   order: 6;
+  width: 100%;
+}
+
+.links {
+  order: 7;
   color: var(--text-muted);
 }
 
@@ -157,19 +162,20 @@
   }
 
   .primary,
-  .secondary {
+  .secondary,
+  .getApp {
     width: auto;
   }
 
   .streak {
     flex: 0 0 100%;
-    order: 6;
+    order: 7;
     margin-top: var(--s-2);
   }
 
   .links {
     flex: 0 0 100%;
-    order: 7;
+    order: 8;
   }
 
   .right > .daily {

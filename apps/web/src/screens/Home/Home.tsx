@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Card } from '../../components/Card'
 import { DailyScores } from '../../components/DailyScores'
+import { GetAppButton } from '../../components/GetAppButton'
 import { ImportOffer } from '../../components/ImportOffer'
 import { LinkButton } from '../../components/Button'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
@@ -117,6 +118,7 @@ export function Home({ source = DATA_SOURCE }: { source?: DataSource }) {
         <LinkButton to="/play-more" variant="secondary" size="lg" className={styles.secondary}>
           Play more
         </LinkButton>
+        <GetAppButton className={styles.getApp} />
         <p className={styles.links}>
           <Link to="/how-to-play">How to play</Link>
           <span aria-hidden="true"> · </span>
