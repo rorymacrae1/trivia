@@ -44,16 +44,21 @@
   --danger-text: #ff9aa6;
   --marker: var(--ink-500);
 
+  /* The lower edge a raised button stands on. */
+  --edge-primary: #351c94;
+  --edge-gold: #b67d00;
+  --edge-secondary: #171b2b;
+  --edge-light: var(--ink-300);
+  --edge-danger: #a8283a;
+
   /* Timer states */
   --timer-normal: var(--blue-500);
   --timer-amber: var(--amber-500);
   --timer-red: var(--red-500);
 
   /* Type */
-  --font-display:
-    'Avenir Next', 'SF Pro Display', 'Segoe UI Variable Display', 'Helvetica Neue', Arial,
-    sans-serif;
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Rubik', 'Rubik Fallback', system-ui, sans-serif;
+  --font-display: var(--font-body);
   --fs-xs: 0.8125rem;
   --fs-sm: 0.9375rem;
   --fs-base: 1.0625rem;

@@ -8,6 +8,7 @@ import { reportError, watchWindow } from './app/errorTracking'
 import { router } from './app/router'
 import { registerServiceWorker } from './lib/appUpdate'
 import { watchInstall } from './lib/install'
+import './styles/fonts.css'
 import './styles/tokens.css'
 import './styles/global.css'
 

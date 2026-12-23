@@ -211,6 +211,10 @@
   margin-top: var(--s-5);
 }
 
+.endActions > * {
+  padding-inline: var(--s-4);
+}
+
 .expired {
   display: grid;
   gap: var(--s-3);
