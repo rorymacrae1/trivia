@@ -44,6 +44,18 @@
   --danger-text: #ff9aa6;
   --marker: var(--ink-500);
 
+  /* The ten rungs of a Top 10, worth 1 to 10 points: cool where little is won, gold at the edge. */
+  --rung-1: #4c9bff;
+  --rung-2: #5f8dff;
+  --rung-3: #7681ff;
+  --rung-4: #8f78ff;
+  --rung-5: #ab72f5;
+  --rung-6: #c973d8;
+  --rung-7: #e47cb0;
+  --rung-8: #f58f84;
+  --rung-9: #fda95a;
+  --rung-10: var(--gold-500);
+
   /* Timer states */
   --timer-normal: var(--blue-500);
   --timer-amber: var(--amber-500);
@@ -90,6 +102,7 @@
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.3, 1.7, 0.5, 1);
   --dur-fast: 140ms;
   --dur: 240ms;
   --dur-enter: 260ms;
