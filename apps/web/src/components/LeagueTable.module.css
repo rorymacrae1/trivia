@@ -26,6 +26,12 @@
   border-radius: 0 var(--r-sm) var(--r-sm) 0;
 }
 
+/* Above the rows it passes on a climb. */
+.you {
+  position: relative;
+  z-index: 1;
+}
+
 .you > * {
   background: var(--navy-700);
 }

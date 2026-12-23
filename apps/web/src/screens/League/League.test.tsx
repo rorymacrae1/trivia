@@ -60,6 +60,36 @@ beforeAll(() => {
 afterEach(cleanup)
 
 describe('League', () => {
+  it('says how far the player climbed since they last looked, and only once', async () => {
+    window.localStorage.clear()
+    const board = (mine: number): LeagueView => ({
+      status: 'active',
+      tier: 'bronze',
+      week,
+      lastWeek: null,
+      standings: [1, 2, 3, 4, 5].map((r) =>
+        standing(r, r === mine ? { you: true, username: 'Me' } : {}),
+      ),
+    })
+    const look = async (mine: number) => {
+      const saved = vi.spyOn(defaultServices.progress, 'saveLeaguePlace')
+      open([board(mine)])
+      await waitFor(() => expect(saved).toHaveBeenCalled())
+      // The answer to that look is in; let it render.
+      await act(async () => {})
+      saved.mockRestore()
+      const said = screen.queryByText(/since you last looked/)?.textContent ?? null
+      cleanup()
+      return said
+    }
+    expect(await look(5)).toBeNull()
+    expect(await look(3)).toBe('Up 2 places since you last looked.')
+    expect(await look(3)).toBeNull()
+    // Going down is shown by the board alone.
+    expect(await look(4)).toBeNull()
+    expect(await look(3)).toBe('Up 1 place since you last looked.')
+  })
+
   it('while placing, polls with a growing wait and then says when the place arrives', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     try {

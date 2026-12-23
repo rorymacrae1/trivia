@@ -19,6 +19,15 @@ export interface ImportMark {
   declined: boolean
 }
 
+/** Where the player stood when they last looked at their league, so the board can show a climb. */
+export interface LeaguePlace {
+  /** First day of the league week. */
+  week: string
+  tier: string
+  username: string
+  rank: number
+}
+
 export type DailyProgress = Partial<Record<Difficulty, RoundResult>>
 
 export interface QuestionRepository {
@@ -63,4 +72,9 @@ export interface ProgressRepository {
   /** When the player last said "Not now" to installing the app, or null. */
   getInstallDismissedAt(): Promise<number | null>
   saveInstallDismissedAt(at: number): Promise<void>
+  /** The last day (London key) the streak flame was lit in front of the player, or null. */
+  getFlameLitOn(): Promise<string | null>
+  saveFlameLitOn(dateKey: string): Promise<void>
+  getLeaguePlace(): Promise<LeaguePlace | null>
+  saveLeaguePlace(place: LeaguePlace): Promise<void>
 }

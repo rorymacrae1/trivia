@@ -1,4 +1,6 @@
+import { useLayoutEffect, useRef } from 'react'
 import type { LeagueBoardStanding, LeagueOutcome } from '@t10/contracts'
+import { prefersReducedMotion } from '../lib/motion'
 import { cx } from './cx'
 import styles from './LeagueTable.module.css'
 
@@ -14,6 +16,29 @@ const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
 /** A place in the league. Without `outcome` (a difficulty's board) nothing says who moves. */
 export type TableRow = LeagueBoardStanding & { outcome?: LeagueOutcome | undefined }
 
+const CLIMB_MS = 900
+const CLIMB_DELAY_MS = 350
+
+/** Slides the player's row up from where it stood, and the rows it passed down into their places. */
+function climb(rows: HTMLElement[], mine: number, from: number): Animation[] {
+  const me = rows[mine]
+  const last = rows[Math.min(from, rows.length - 1)]
+  if (!me || !last || last === me || typeof me.animate !== 'function') return []
+  const easing = getComputedStyle(me).getPropertyValue('--ease').trim() || 'ease'
+  const slide = (el: HTMLElement, y: number) =>
+    el.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], {
+      duration: CLIMB_MS,
+      delay: CLIMB_DELAY_MS,
+      easing,
+      fill: 'backwards',
+    })
+  // Rectangles, not `offsetTop`: a positioned row measures from a different parent.
+  const here = me.getBoundingClientRect()
+  const step = (rows[mine + 1]?.getBoundingClientRect().top ?? here.top) - here.top
+  const drop = last.getBoundingClientRect().bottom - here.bottom
+  return [slide(me, drop), ...rows.slice(mine + 1, from + 1).map((r) => slide(r, -step))]
+}
+
 /**
  * The league in order. Direction is said in words as well as colour and arrow. `caption` names what the points
  * are, for a screen reader: all of them, or one difficulty's.
@@ -21,10 +46,28 @@ export type TableRow = LeagueBoardStanding & { outcome?: LeagueOutcome | undefin
 export function LeagueTable({
   standings,
   caption = 'Players in your league, highest points first',
+  climbedFrom = null,
 }: {
   standings: readonly TableRow[]
   caption?: string
+  /** The place the player held when they last looked, if it was lower: their row slides up from it, once. */
+  climbedFrom?: number | null
 }) {
+  const body = useRef<HTMLTableSectionElement>(null)
+  const mine = standings.findIndex((s) => s.you)
+  const played = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    if (climbedFrom === null || played.current === climbedFrom || !body.current) return
+    if (mine < 0 || prefersReducedMotion()) return
+    const slides = climb([...body.current.rows], mine, climbedFrom - 1)
+    const done = window.setTimeout(() => {
+      played.current = climbedFrom
+    }, CLIMB_DELAY_MS)
+    return () => {
+      window.clearTimeout(done)
+      slides.forEach((a) => a.cancel())
+    }
+  }, [climbedFrom, mine])
   return (
     <table className={styles.table}>
       <caption className={styles.hidden}>{caption}</caption>
@@ -35,7 +78,7 @@ export function LeagueTable({
           <th scope="col">Points</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody ref={body}>
         {standings.map((s) => (
           <tr
             key={s.rank}

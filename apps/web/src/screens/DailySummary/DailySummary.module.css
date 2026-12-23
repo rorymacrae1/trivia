@@ -36,6 +36,14 @@
   font-weight: 700;
 }
 
+.flame {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+  font: 800 var(--fs-lg) / 1.2 var(--font-display);
+}
+
 .streak {
   margin-top: var(--s-3);
   color: var(--text-muted);

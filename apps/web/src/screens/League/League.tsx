@@ -13,6 +13,7 @@ import { useAccount } from '../../hooks/useAccount'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useLeagueClimb } from '../../hooks/useLeagueClimb'
 import { useToday } from '../../hooks/useToday'
 import { leagueTargetText, ordinal, TIER } from '../../lib/leagueTarget'
 import styles from './League.module.css'
@@ -186,7 +187,15 @@ function Target({ rows }: { rows: Parameters<typeof leagueTargetText>[0] }) {
 }
 
 function Standings({ league }: { league: Extract<LeagueView, { status: 'active' }> }) {
+  const { progress } = useApp()
   const [board, setBoard] = useState<BoardId>('overall')
+  const me = league.standings.find((r) => r.you)
+  const climbed = useLeagueClimb(
+    progress,
+    me
+      ? { week: league.week.firstDate, tier: league.tier, username: me.username, rank: me.rank }
+      : null,
+  )
   const { boards } = league
   const shown = BOARDS.find((b) => b.id === board) ?? BOARDS[0]
   const rows: readonly TableRow[] =
@@ -216,8 +225,15 @@ function Standings({ league }: { league: Extract<LeagueView, { status: 'active' 
           <Link to="/daily">Go to the Daily</Link>
         </p>
       ) : null}
+      {level === null && climbed !== null && me ? (
+        <p className={styles.climb}>
+          Up {climbed - me.rank} {climbed - me.rank === 1 ? 'place' : 'places'} since you last
+          looked.
+        </p>
+      ) : null}
       <LeagueTable
         standings={rows}
+        climbedFrom={level === null ? climbed : null}
         caption={
           level === null
             ? 'Players in your league, highest points first'
