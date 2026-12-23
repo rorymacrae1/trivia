@@ -18,8 +18,8 @@ type StartFailure = Extract<StartOutcome, { kind: 'failed' }>['reason']
 
 const FAILURE: Record<StartFailure, string> = {
   pool: 'Not enough questions for that mix. Go back and change your choices.',
-  played: "You've already played this round today.",
-  unavailable: "Today's round isn't out yet. Try again in a minute.",
+  played: "You've already played this round.",
+  unavailable: "This round isn't available right now.",
   bot: BOT_CHECK_FAILED,
   error: "Couldn't start the round. Check your connection and try again.",
 }
@@ -70,6 +70,20 @@ export function RoundIntro() {
   }
   if (!inspection) return null
 
+  const catchUp = meta.mode === 'catchup'
+  if (catchUp && (inspection.kind === 'played' || inspection.kind === 'unavailable')) {
+    return (
+      <EmptyState
+        title={inspection.kind === 'played' ? 'Already played' : 'Catch-up closed'}
+        body={
+          inspection.kind === 'played'
+            ? `Your score was ${inspection.score} / ${inspection.maxScore}. Each past Daily can be played once.`
+            : 'Only the last 3 Dailies are open for catch-up.'
+        }
+        action={<LinkButton to="/play-more">Back to Play more</LinkButton>}
+      />
+    )
+  }
   if (inspection.kind === 'played') {
     const result = inspection
     const last = meta.nextDifficulty === null && result.dateKey !== null
@@ -98,7 +112,7 @@ export function RoundIntro() {
     return (
       <EmptyState
         title="Round in progress"
-        body="Finish your Daily round first. The clock is still running."
+        body="Finish the round you started first. The clock is still running."
         action={<LinkButton to={`/play/${inspection.resumeId}/intro`}>Go to it</LinkButton>}
       />
     )
@@ -164,6 +178,11 @@ export function RoundIntro() {
             ? 'Relaxed round: there is no clock.'
             : "The clock starts after the countdown. It doesn't pause."}
         </p>
+        {catchUp ? (
+          <p className={styles.note}>
+            This is practice. It won't change your streak or league points.
+          </p>
+        ) : null}
         {failed ? (
           <p className={styles.note} role="alert">
             {FAILURE[failed]}

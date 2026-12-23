@@ -48,7 +48,7 @@ type Step = { at: number } & (
 
 /** The pure reducer's result for a round played with `steps` (ms after `startedAt`): the oracle. */
 function oracle(o: {
-  mode: 'daily' | 'unlimited'
+  mode: 'daily' | 'catchup' | 'unlimited'
   dateKey?: string
   difficulty: Difficulty | 'mixed'
   timing: 'timed' | 'relaxed'

@@ -110,8 +110,8 @@ export function Home({ source = DATA_SOURCE }: { source?: DataSource }) {
             'Finish a Daily to start a streak.'
           )}
         </p>
-        <LinkButton to="/unlimited" variant="secondary" size="lg" className={styles.secondary}>
-          Play Unlimited
+        <LinkButton to="/play-more" variant="secondary" size="lg" className={styles.secondary}>
+          Play more
         </LinkButton>
         <p className={styles.links}>
           <Link to="/how-to-play">How to play</Link>

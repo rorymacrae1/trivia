@@ -1,4 +1,5 @@
 import {
+  catchUpDates,
   missedToRevisit,
   createRound,
   dailyKeyFromInstant,
@@ -65,19 +66,24 @@ export async function inspectRound(s: S, roundId: string): Promise<RoundInspecti
 
   if (meta.mode === 'unlimited') {
     if (active?.roundId === roundId) return resume(active)
-    if (active?.mode === 'daily') return { kind: 'blocked', resumeId: active.roundId }
+    if (active && active.mode !== 'unlimited') return { kind: 'blocked', resumeId: active.roundId }
     return { kind: 'ready' }
   }
 
   const difficulty = meta.difficulty as Difficulty
-  const done = await s.progress.getDaily(dailyKeyFromInstant(now))
-  const result = done[difficulty]
+  const today = dailyKeyFromInstant(now)
+  const done = await s.progress.getDaily(meta.catchUpDate ?? today)
+  // A catch-up is also played once, whether on the day or since (ADR-0029).
+  const result =
+    done[difficulty] ?? (meta.catchUpDate ? await s.progress.getLatestResult(roundId) : null)
   if (result) {
     const { score, maxScore } = result
     return { kind: 'played', score, maxScore, dateKey: result.dateKey ?? null }
   }
   if (active?.roundId === roundId) return resume(active)
-  if (active?.mode === 'daily') return { kind: 'blocked', resumeId: active.roundId }
+  if (meta.catchUpDate && !catchUpDates(today).includes(meta.catchUpDate))
+    return { kind: 'unavailable' }
+  if (active && active.mode !== 'unlimited') return { kind: 'blocked', resumeId: active.roundId }
   return { kind: 'ready' }
 }
 
@@ -92,13 +98,13 @@ export async function startRound(s: S, roundId: string, options: StartOptions): 
   const now = s.clock.now()
 
   let config
-  if (meta.mode === 'daily') {
-    const dateKey = dailyKeyFromInstant(now)
+  if (meta.mode !== 'unlimited') {
+    const dateKey = meta.catchUpDate ?? dailyKeyFromInstant(now)
     const set = await s.questions.getDaily(dateKey)
     const questions = set.rounds[meta.difficulty as Difficulty]
     config = {
       roundId,
-      mode: 'daily' as const,
+      mode: meta.mode,
       dateKey,
       difficulty: meta.difficulty,
       timing: 'timed' as const,
@@ -144,7 +150,7 @@ export async function loadRound(s: S, roundId: string): Promise<LoadedRound> {
   return { kind: 'none' }
 }
 
-/** Setup always starts a fresh Unlimited round; a Daily round in progress is left alone. */
+/** Setup always starts a fresh Unlimited round; a Daily or catch-up round in progress is left alone. */
 export async function discardUnlimited(s: S): Promise<void> {
   const active = await s.progress.loadActive()
   if (active?.mode === 'unlimited') await s.progress.clearActive()

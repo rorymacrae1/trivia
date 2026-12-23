@@ -17,6 +17,8 @@ test.use({ timezoneId: 'Europe/London', locale: 'en-GB' })
 const ROUTES = [
   '/',
   '/daily',
+  '/play-more',
+  '/play/catchup-2026-12-07-easy/intro',
   '/unlimited',
   '/stats',
   '/how-to-play',
@@ -55,7 +57,7 @@ test.describe('route smoke', () => {
     test.skip(!visible, 'navigation is not shown in this layout')
     for (const [name, url] of [
       ['Daily', /\/daily$/],
-      ['Unlimited', /\/unlimited$/],
+      ['Play more', /\/play-more$/],
       ['Stats', /\/stats$/],
       ['Home', /\/$/],
     ] as const) {

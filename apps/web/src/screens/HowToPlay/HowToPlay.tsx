@@ -64,9 +64,10 @@ export function HowToPlay() {
           </p>
         </section>
         <section>
-          <h2 className={styles.h2}>Daily and Unlimited</h2>
+          <h2 className={styles.h2}>Daily and Play more</h2>
           <p className={styles.body}>
-            Daily gives everyone the same three rounds, once. Unlimited lets you pick and replay.
+            Daily gives everyone the same three rounds, once. Missed one? Play the last 3 days for
+            practice. Unlimited lets you pick and replay.
           </p>
         </section>
         <LinkButton to="/daily" size="lg">

@@ -3,6 +3,7 @@ import pg from 'pg'
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import {
+  CatchUp,
   CategoriesResponse,
   DailyToday,
   MeResponse,
@@ -484,6 +485,61 @@ describe.skipIf(templateUrl === null)(
       expect(days).toEqual([
         { date: TODAY, score: total, beatPercent: 95, topPercent: 5, detail: 'banded' },
       ])
+    })
+
+    const catchUp = async (app: FastifyInstance, token?: string) => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/api/v1/daily/catch-up',
+        ...cookies(token),
+      })
+      expect(res.statusCode).toBe(200)
+      return CatchUp.parse(res.json()).days
+    }
+
+    it('catch-up (ADR-0029): published days only, one attempt each, and it changes no Daily record', async () => {
+      const app = await make()
+      const { playerId, token } = await guest(app)
+      await playDaily(app, token, 'easy', 5)
+      now = noon('2026-12-11')
+      expect((await catchUp(app)).map((d) => d.dateKey)).toEqual(['2026-12-10', TODAY])
+      const before = [await streakRow(playerId), await buckets(), await count('daily_progress')]
+
+      const body = { mode: 'catchup', date: '2026-12-10', difficulty: 'medium' }
+      const v = await start(app, token, body)
+      expect(v).toMatchObject({ mode: 'catchup', dateKey: '2026-12-10', timing: 'timed' })
+      // Leaving and coming back resumes it.
+      const again = await post(app, '/api/v1/rounds', body, token)
+      expect(again.statusCode).toBe(200)
+      expect(RoundView.parse(again.json()).roundId).toBe(v.roundId)
+      expect((await catchUp(app, token))[0]?.difficulties.medium.status).toBe('playing')
+      // Left running, it ends at its deadline and the attempt counts, like a Daily.
+      await act(app, v.roundId, { type: 'SUBMIT', position: 0, text: rank(4) }, token)
+      now += 3 * EASY_MS
+      expect((await catchUp(app, token))[0]?.difficulties.medium).toMatchObject({
+        status: 'finished',
+        score: 4,
+      })
+
+      const refused = async (over: object) => {
+        const res = await post(app, '/api/v1/rounds', { ...body, ...over }, token)
+        return [res.statusCode, res.json<{ type: string }>().type]
+      }
+      expect(await refused({})).toEqual([409, 'daily_already_played'])
+      expect(await refused({ date: TODAY, difficulty: 'easy' })).toEqual([
+        409,
+        'daily_already_played',
+      ])
+      for (const date of ['2026-12-11', '2026-12-07', '2026-12-13'])
+        expect(await refused({ date })).toEqual([409, 'catch_up_closed'])
+      expect(await refused({ date: '2026-12-08' })).toEqual([409, 'daily_not_published'])
+
+      expect([await streakRow(playerId), await buckets(), await count('daily_progress')]).toEqual(
+        before,
+      )
+      // Having caught up on it doesn't open that day's distribution (ADR-0017).
+      const dist = await distribution(app, 'difficulty=medium&date=2026-12-10', token)
+      expect(ScoreDistribution.parse(dist.json()).you).toBeNull()
     })
 
     it('GET /daily/today without a session: nothing played, streak 0, and no player is created', async () => {

@@ -7,7 +7,7 @@ export const SHARE_BRAND = 'Top 10 Trivia'
 
 export type ShareInput =
   | {
-      kind: 'daily-round' | 'unlimited-round'
+      kind: 'daily-round' | 'catchup-round' | 'unlimited-round'
       result: RoundResult
       url: string
       /** ADR-0017: "Top N%" among everyone who played that Daily; leave out when unknown. A number only. */
@@ -41,6 +41,12 @@ function completion(r: RoundResult): string {
   return 'Finished'
 }
 
+const SHARE_MODE = {
+  'daily-round': 'Daily',
+  'catchup-round': 'Daily catch-up',
+  'unlimited-round': 'Unlimited',
+} as const
+
 /** " · Top 12%" for a known placement. Only whole numbers 1–100 are used, whatever the caller passes. */
 function topLine(topPercent: number | null | undefined): string {
   return typeof topPercent === 'number' &&
@@ -72,7 +78,7 @@ export function buildShareText(input: ShareInput): string {
   }
 
   const r = input.result
-  const mode = input.kind === 'daily-round' ? 'Daily' : 'Unlimited'
+  const mode = SHARE_MODE[input.kind]
   const date = formatShareDate(r.dateKey ?? dailyKeyFromInstant(r.finishedAt))
   const head = [SHARE_BRAND, mode, cap(r.difficulty)]
   if (r.timing === 'relaxed') head.push('Relaxed (untimed)')

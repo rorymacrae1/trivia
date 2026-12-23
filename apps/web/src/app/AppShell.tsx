@@ -4,6 +4,7 @@ import { AccountMenu } from '../components/AccountMenu'
 import { Icon, type IconName } from '../components/Icon'
 import { Logo } from '../components/Logo'
 import { SignInNotice } from '../components/SignInNotice'
+import { cx } from '../components/cx'
 import { DATA_SOURCE } from '../data/source'
 import { AccountContext, useAccountState } from '../hooks/useAccount'
 import styles from './AppShell.module.css'
@@ -13,12 +14,14 @@ interface NavItem {
   label: string
   icon: IconName
   end?: boolean
+  /** A page inside this section: the item is marked there too. */
+  also?: string
 }
 
 const items: NavItem[] = [
   { to: '/', label: 'Home', icon: 'home', end: true },
   { to: '/daily', label: 'Daily', icon: 'calendar' },
-  { to: '/unlimited', label: 'Unlimited', icon: 'loop' },
+  { to: '/play-more', label: 'Play more', icon: 'loop', also: '/unlimited' },
   { to: '/stats', label: 'Stats', icon: 'chart' },
 ]
 /** Shown when the server has leagues switched on (ADR-0019). */
@@ -67,7 +70,11 @@ export function AppShell() {
                   </li>
                 ) : (
                   <li key={item.to}>
-                    <NavLink to={item.to} end={item.end} className={styles.link}>
+                    <NavLink
+                      to={item.to}
+                      end={item.end}
+                      className={cx(styles.link, pathname === item.also && styles.current)}
+                    >
                       <Icon name={item.icon} />
                       <span>{item.label}</span>
                     </NavLink>
