@@ -6,7 +6,8 @@ export default defineConfig({
   testIgnore: ['api/**'],
   fullyParallel: true,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:4317' },
+  // Reduced motion skips the pre-round countdown so tests start rounds at once; countdown.spec.ts turns motion on.
+  use: { baseURL: 'http://localhost:4317', reducedMotion: 'reduce' },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
     {

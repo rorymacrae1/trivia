@@ -80,6 +80,14 @@ input {
   border: 0;
 }
 
+/* Shared entrance for content that arrives (questions, results). Reduced motion is handled below. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

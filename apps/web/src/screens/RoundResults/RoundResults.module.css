@@ -6,6 +6,7 @@
 
 .summary {
   container-type: inline-size;
+  animation: rise var(--dur-enter) var(--ease);
 }
 
 .eyebrow {
@@ -40,6 +41,7 @@
 }
 
 .rows {
+  animation: rise var(--dur-enter) var(--ease) 120ms backwards;
   display: grid;
   gap: var(--s-3);
 }

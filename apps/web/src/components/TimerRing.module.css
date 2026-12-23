@@ -45,6 +45,10 @@
   letter-spacing: -0.02em;
 }
 
+.red .value {
+  filter: drop-shadow(0 0 4px var(--tone));
+}
+
 .red .time {
   animation: pulse 1s ease-in-out infinite;
 }

@@ -117,7 +117,8 @@ Rules:
   - `6 questions.`
   - `One 60-second clock for the whole round.`
   - `Position in the Top 10 is your points.`
-- Note: `The clock starts when you press Start. It doesn't pause.`
+- Note: `The clock starts after the countdown. It doesn't pause.`
+- Countdown (after Start): `First question in…` 3, 2, 1. Button: `Start now` (not "Skip", which means skipping a question). Left out for a resumed round and under reduced motion
 - CTA: Start round
 - Secondary: How to play
 - Resumed round: `You left mid-round. {mm:ss} remain.` CTA: `Resume round`

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
+import { Countdown } from '../../components/Countdown'
 import { EmptyState } from '../../components/EmptyState'
 import { durationFor } from '@t10/domain'
 import { BOT_CHECK_FAILED } from '../../hooks/botCheck'
@@ -9,6 +10,7 @@ import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { formatClock, formatDuration } from '../../lib/format'
+import { prefersReducedMotion } from '../../lib/motion'
 import { parseRoundId } from '../../lib/roundId'
 import styles from './RoundIntro.module.css'
 
@@ -40,6 +42,7 @@ export function RoundIntro() {
   const app = useApp()
   const meta = parseRoundId(roundId)
   const [starting, setStarting] = useState(false)
+  const [counting, setCounting] = useState(false)
   const [failed, setFailed] = useState<StartFailure | null>(null)
   const inspected = useAsync(() => app.rounds.inspect(roundId), roundId)
   const inspection = inspected.data
@@ -121,6 +124,13 @@ export function RoundIntro() {
     ...(level ? [level] : []),
   ]
 
+  /** The 3-2-1 comes first and the round is created after it, so the clock never runs during it. */
+  const begin = () => {
+    setFailed(null)
+    if (resumed || prefersReducedMotion()) void start()
+    else setCounting(true)
+  }
+
   const start = async () => {
     setStarting(true)
     setFailed(null)
@@ -135,6 +145,7 @@ export function RoundIntro() {
     else {
       setFailed(outcome.reason)
       setStarting(false)
+      setCounting(false)
     }
   }
 
@@ -151,21 +162,25 @@ export function RoundIntro() {
         <p className={styles.note}>
           {relaxed
             ? 'Relaxed round: there is no clock.'
-            : "The clock starts when you press Start. It doesn't pause."}
+            : "The clock starts after the countdown. It doesn't pause."}
         </p>
         {failed ? (
           <p className={styles.note} role="alert">
             {FAILURE[failed]}
           </p>
         ) : null}
-        <div className={styles.actions}>
-          <Button size="lg" variant="gold" onClick={start} disabled={starting}>
-            {resumed ? 'Resume round' : 'Start round'}
-          </Button>
-          <Link to="/how-to-play" className={styles.help}>
-            How to play
-          </Link>
-        </div>
+        {counting ? (
+          <Countdown label={meta.eyebrow} onDone={() => void start()} />
+        ) : (
+          <div className={styles.actions}>
+            <Button size="lg" variant="gold" onClick={begin} disabled={starting}>
+              {resumed ? 'Resume round' : 'Start round'}
+            </Button>
+            <Link to="/how-to-play" className={styles.help}>
+              How to play
+            </Link>
+          </div>
+        )}
       </div>
 
       <ul className={styles.rules} aria-label="Rules">

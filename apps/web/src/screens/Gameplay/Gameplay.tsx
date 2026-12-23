@@ -31,6 +31,7 @@ import {
   type RoundAction,
 } from '@t10/domain'
 import type { RoundSession } from '../../hooks/rounds/types'
+import { useEnter } from '../../hooks/useEnter'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useCountdown } from '../../hooks/useCountdown'
@@ -245,6 +246,8 @@ function Round({ session }: { session: RoundSession }) {
     (s) => s.record && duration !== null && s.record.atMs >= duration && s.record.input !== '',
   )
   const shown = state.config.questions[index]
+  const promptRef = useEnter<HTMLHeadingElement>(shown?.id)
+  const hintRef = useEnter<HTMLParagraphElement>(shown?.id)
   const shownNumber = Math.min(index + 1, TOTAL)
   const revisit = playing && (state.slots[index]?.skips ?? 0) > 0
   const mayUseSkip = canSkip(state)
@@ -376,8 +379,14 @@ function Round({ session }: { session: RoundSession }) {
       </aside>
 
       <section className={styles.stage} aria-label="Current question">
-        <h1 className={styles.prompt}>{shown?.prompt}</h1>
-        {shown ? <p className={styles.hint}>{shown.rankHint}</p> : null}
+        <h1 className={styles.prompt} ref={promptRef}>
+          {shown?.prompt}
+        </h1>
+        {shown ? (
+          <p className={styles.hint} ref={hintRef}>
+            {shown.rankHint}
+          </p>
+        ) : null}
         {shown?.explainer ? (
           // Keyed by question so it closes again when the question changes.
           <details key={shown.id} className={styles.moreInfo}>

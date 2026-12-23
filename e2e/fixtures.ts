@@ -149,10 +149,18 @@ export async function playRound(page: Page, steps: Step[], viaEnter = false): Pr
   return total
 }
 
+/** With motion on, Start plays a 3-2-1 first (the round does not exist until it ends); start now instead. */
+export async function skipCountdown(page: Page) {
+  const counting = page.getByText(/^First question in \d$/)
+  await expect(counting.or(input(page))).toBeAttached()
+  if ((await counting.count()) > 0) await page.getByRole('button', { name: 'Start now' }).click()
+}
+
 export async function startUnlimited(page: Page) {
   await page.goto('/unlimited')
   await page.getByRole('button', { name: 'Start round' }).click()
   await page.getByRole('button', { name: 'Start round' }).click()
+  await skipCountdown(page)
   await expect(input(page)).toBeVisible()
 }
 
@@ -160,6 +168,7 @@ export async function startDaily(page: Page, difficulty: 'Easy' | 'Medium' | 'Ha
   await page.goto('/daily')
   await page.getByRole('link', { name: new RegExp(`^${difficulty}, (ready|in progress)`) }).click()
   await page.getByRole('button', { name: /^(Start|Resume) round$/ }).click()
+  await skipCountdown(page)
   await expect(input(page)).toBeVisible()
 }
 

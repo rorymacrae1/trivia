@@ -1,0 +1,74 @@
+/*
+ * Fills the screen over the intro and the header. Below the bot check (z-index 40), which can appear while the
+ * round is being created, just after the count ends.
+ */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  gap: var(--s-6);
+  padding: var(--s-6) var(--gutter) max(var(--s-6), env(safe-area-inset-bottom));
+  /* The page's own background (global.css), so it reads as the app, not a cover. Opaque from the first frame. */
+  background:
+    radial-gradient(60rem 36rem at 85% -12%, rgb(124 84 255 / 0.3), transparent 60%),
+    radial-gradient(48rem 30rem at -10% 4%, rgb(46 139 255 / 0.16), transparent 60%), var(--bg);
+}
+
+.head,
+.start {
+  animation: rise var(--dur-enter) var(--ease);
+}
+
+.head {
+  align-self: end;
+  display: grid;
+  gap: var(--s-3);
+  justify-items: center;
+  text-align: center;
+}
+
+.eyebrow {
+  color: var(--purple-300);
+  font: 800 var(--fs-sm) / 1 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.label {
+  color: var(--text-muted);
+  font: 700 var(--fs-lg) / 1.2 var(--font-display);
+}
+
+/* The timer ring's track, at the size of the screen. */
+.dial {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  width: min(72vw, 46dvh, 26rem);
+  aspect-ratio: 1;
+  border: 6px solid var(--border-strong);
+  border-radius: 50%;
+  background: rgb(5 9 25 / 0.6);
+}
+
+.num {
+  color: var(--gold-500);
+  font: 900 56cqi / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  animation: count var(--dur-enter) var(--ease);
+}
+
+.start {
+  align-self: start;
+}
+
+@keyframes count {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
