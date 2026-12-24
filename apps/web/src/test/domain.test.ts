@@ -33,7 +33,7 @@ const bodies = q('sci-largest-solar-system-bodies-by-diameter')
 describe('seed loader', () => {
   it('loads the seed without errors', () => {
     expect(seedErrors).toEqual([])
-    expect(seedQuestions).toHaveLength(1000)
+    expect(seedQuestions).toHaveLength(1189)
   })
   it('reports bad items individually', () => {
     const r = parseQuestions([{ id: 'x' }, states, states])
@@ -256,22 +256,42 @@ describe('daily selection', () => {
     expect(selectDailyIds('2026-12-09', seedQuestions, opts)).not.toEqual(a)
   })
 
-  it('fills 6 per round from one shared pool, whatever the label, with no question twice a day (ADR-0018)', () => {
+  it('gives Easy only easy questions and Medium and Hard the rest, none twice a day (ADR-0032)', () => {
     const ids = selectDailyIds('2026-12-08', seedQuestions, opts)
     for (const d of ['easy', 'medium', 'hard'] as const) {
       expect(ids[d]).toHaveLength(6)
       expect(new Set(ids[d]).size).toBe(6)
     }
     expect(new Set([...ids.easy, ...ids.medium, ...ids.hard]).size).toBe(18)
-    // Over a month, Medium and Hard rounds use questions labelled easy too: the label is ignored.
     const label = new Map(seedQuestions.map((q) => [q.id, q.difficulty]))
-    const hardLabels = new Set<string>()
+    const seen = { easy: new Set(), medium: new Set(), hard: new Set() }
     for (let day = 1; day <= 28; day++) {
       const key = `2027-02-${String(day).padStart(2, '0')}`
-      for (const id of selectDailyIds(key, seedQuestions, opts).hard)
-        hardLabels.add(label.get(id) ?? '')
+      const day6 = selectDailyIds(key, seedQuestions, opts)
+      for (const d of ['easy', 'medium', 'hard'] as const)
+        for (const id of day6[d]) seen[d].add(label.get(id))
     }
-    expect(hardLabels.has('easy')).toBe(true)
+    expect([...seen.easy]).toEqual(['easy'])
+    // Medium and Hard share one pool, so each uses both labels.
+    expect([...seen.medium].sort()).toEqual(['hard', 'medium'])
+    expect([...seen.hard].sort()).toEqual(['hard', 'medium'])
+  })
+
+  it('repeats an easy question before giving Easy a harder one, and borrows only when it must', () => {
+    const q = (id: string, difficulty: Question['difficulty']): Question => ({
+      ...states,
+      id,
+      difficulty,
+      verification: { approvalStatus: 'verified', lastVerifiedOn: '2026-12-01' },
+    })
+    const easy = Array.from({ length: 6 }, (_, i) => q(`e${i}`, 'easy'))
+    const hard = Array.from({ length: 20 }, (_, i) => q(`h${i}`, 'hard'))
+    const resting = new Set(easy.map((x) => x.id))
+    const day = selectDailyIds('2026-12-08', [...easy, ...hard], { exclude: resting })
+    expect([...day.easy].sort()).toEqual([...resting].sort())
+    const short = selectDailyIds('2026-12-08', [...easy.slice(0, 4), ...hard])
+    expect(short.easy).toHaveLength(6)
+    expect(short.easy.filter((id) => id.startsWith('e'))).toHaveLength(4)
   })
 
   it('does not reuse across rounds when the bank is big enough', () => {
@@ -293,7 +313,8 @@ describe('daily selection', () => {
   })
 
   it('returns nothing when no question is eligible', () => {
-    expect(selectDailyIds('2026-12-08', seedQuestions).easy).toEqual([])
+    const drafts = seedQuestions.filter((q) => q.verification.approvalStatus !== 'verified')
+    expect(selectDailyIds('2026-12-08', drafts).easy).toEqual([])
   })
 
   it('prefers the schedule and falls back otherwise', () => {

@@ -48,7 +48,9 @@ export function UnlimitedSetup() {
     selected.size === 0
       ? 'Choose at least one category to start.'
       : pool !== undefined && pool < QUESTIONS_PER_ROUND
-        ? 'Not enough questions in those categories. Add another category.'
+        ? difficulty === 'easy'
+          ? 'Not enough easy questions in those categories. Add another category or change the difficulty.'
+          : 'Not enough questions in those categories. Add another category.'
         : null
 
   const diffLabel = difficulties.find((d) => d.id === difficulty)?.label ?? ''
@@ -146,8 +148,9 @@ export function UnlimitedSetup() {
             ))}
           </div>
           <p className={styles.helper} id="difficulty-helper">
-            Easy, Medium and Hard are all {clock}. Easy has one help. Medium has one second guess.
-            On Hard, one miss scores 0. Mixed uses {formatDuration(durationFor('mixed'))}.
+            Easy, Medium and Hard are all {clock}. Easy has easier questions and one help. Medium
+            has one second guess. On Hard, one miss scores 0. Mixed uses{' '}
+            {formatDuration(durationFor('mixed'))}.
           </p>
         </div>
 

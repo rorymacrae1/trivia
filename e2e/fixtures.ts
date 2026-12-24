@@ -10,6 +10,7 @@ interface SeedAnswer {
   fuzzy?: 'default' | 'off'
 }
 export interface SeedQuestion {
+  verification: { approvalStatus: string }
   id: string
   prompt: string
   categoryId: string

@@ -1,6 +1,7 @@
 # ADR-0018: Difficulty is the clock, not the question
 
 - Status: Accepted (2026-12-21), interim until difficulty can be measured. The shared pool still holds; [ADR-0020](0020-three-games-easy-medium-hard.md) adds different rules per level, so difficulty is no longer only the clock
+- Amended by [ADR-0032](0032-easy-uses-easy-questions.md) (2026-12-24): Easy draws only from questions labelled easy. §1 to §3 below no longer hold for Easy
 - Amends: ADR-0007 §4 and §4a (Daily selection), ADR-0011 (schedule pins), Unlimited selection
 
 ## Context
@@ -15,6 +16,7 @@ Easy, Medium and Hard were both a clock length (2:00, 1:30, 1:00) and a question
 4. **Database:** the trigger that required a pinned question's difficulty to match its challenge is dropped (migration `0016_daily_any_difficulty`), and the importer no longer checks it. Every other schedule guard stays (six verified questions, insert-only, sealed days).
 5. **The label stays** in the question schema and database as editorial metadata. Relabelling every question `easy` was not done: published question identity (including difficulty) is immutable (ADR-0011), so it would break the staging import, and with the label ignored it changes nothing a player sees.
 6. **Schedule:** future prototype days were regenerated under this rule (ADR-0007 §4b), 2026-12-22 to 2027-03-07. Days up to 2026-12-21 keep their tiered questions. The whole schedule now uses all 1,000 questions, and none returns within 55 days.
+7. **Relabelling on staging (added 2026-12-24).** An editorial review relabelled 540 questions and moved one to another category. On staging every seed question is already published, so `content-import --promote-drafts --relabel` (staging pre-deploy, and `npm run staging` locally) lets a published question follow the file's category and difficulty. The flag requires `--promote-drafts`, so it inherits its guards (`DEPLOY_ENV=staging` and a `*_staging` database). The content type stays immutable, and so does everything in production, where `t10_content` has no `UPDATE` grant on these columns. The labels didn't affect which questions a round draws until ADR-0032.
 
 ## Consequences
 

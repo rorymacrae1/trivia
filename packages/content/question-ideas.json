@@ -1,0 +1,695 @@
+[
+  {
+    "id": "top-10-largest-seas",
+    "prompt": "Name one of the top 10 largest seas",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "sourcedAs": "geo-largest-seas-by-area"
+  },
+  {
+    "id": "top-10-longest-rivers",
+    "prompt": "Name one of the top 10 longest rivers",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "coveredBy": "nature-longest-rivers-by-length"
+  },
+  {
+    "id": "top-10-largest-landlocked-countries",
+    "prompt": "Name one of the top 10 largest landlocked countries",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "sourcedAs": "geo-largest-landlocked-countries"
+  },
+  {
+    "id": "top-10-countries-with-the-most-wild-lions",
+    "prompt": "Name one of the top 10 countries with the most wild lions",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "sourcedAs": "nature-countries-most-wild-lions"
+  },
+  {
+    "id": "top-10-countries-with-the-most-spanish-speakers",
+    "prompt": "Name one of the top 10 countries with the most Spanish speakers",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "coveredBy": "lit-countries-most-spanish-speakers"
+  },
+  {
+    "id": "top-10-countries-with-the-most-chinese-mandarin-speakers",
+    "prompt": "Name one of the top 10 countries with the most Chinese Mandarin speakers",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "sourcedAs": "geo-countries-most-native-chinese-speakers"
+  },
+  {
+    "id": "top-10-countries-with-the-most-french-speakers",
+    "prompt": "Name one of the top 10 countries with the most French speakers",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "coveredBy": "lit-countries-most-french-speakers"
+  },
+  {
+    "id": "top-10-countries-with-the-most-german-speakers",
+    "prompt": "Name one of the top 10 countries with the most German speakers",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "coveredBy": "lit-countries-most-german-speakers"
+  },
+  {
+    "id": "top-10-countries-with-the-most-italian-speakers",
+    "prompt": "Name one of the top 10 countries with the most Italian speakers",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "sourcedAs": "lit-countries-most-italian-speakers"
+  },
+  {
+    "id": "top-10-flattest-countries",
+    "prompt": "Name one of the top 10 flattest countries",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "sourcedAs": "geo-flattest-countries"
+  },
+  {
+    "id": "top-10-most-mountainous-countries",
+    "prompt": "Name one of the top 10 most mountainous countries",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "coveredBy": "nature-countries-highest-average-elevation"
+  },
+  {
+    "id": "top-10-largest-countries-beginning-with-a",
+    "prompt": "Name one of the top 10 largest countries beginning with A",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "sourcedAs": "geo-largest-countries-beginning-with-a"
+  },
+  {
+    "id": "top-10-largest-countries-beginning-with-b",
+    "prompt": "Name one of the top 10 largest countries beginning with B",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "sourcedAs": "geo-largest-countries-beginning-with-b"
+  },
+  {
+    "id": "top-10-largest-countries-beginning-with-c",
+    "prompt": "Name one of the top 10 largest countries beginning with C",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "sourcedAs": "geo-largest-countries-beginning-with-c"
+  },
+  {
+    "id": "top-10-largest-countries-beginning-with-d",
+    "prompt": "Name one of the top 10 largest countries beginning with D",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "sourcedAs": "geo-largest-countries-beginning-with-d-or-e"
+  },
+  {
+    "id": "top-10-largest-countries-beginning-with-g",
+    "prompt": "Name one of the top 10 largest countries beginning with G",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "sourcedAs": "geo-largest-countries-beginning-with-g"
+  },
+  {
+    "id": "top-10-largest-countries-beginning-with-h",
+    "prompt": "Name one of the top 10 largest countries beginning with H",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "sourcedAs": "geo-largest-countries-beginning-with-h-or-i"
+  },
+  {
+    "id": "top-10-most-valuable-metals-by-weight",
+    "prompt": "Name one of the top 10 most valuable metals by weight",
+    "categoryId": "science",
+    "difficulty": "medium",
+    "sourcedAs": "econ-most-valuable-metals-by-weight"
+  },
+  {
+    "id": "top-10-most-flammable-elements",
+    "prompt": "Name one of the top 10 most flammable elements",
+    "categoryId": "science",
+    "difficulty": "hard",
+    "unsourced": "Flammability has no agreed scale. Heat given off when burned would work, but no table found covers every element."
+  },
+  {
+    "id": "top-10-largest-organs-in-the-human-body",
+    "prompt": "Name one of the top 10 largest organs in the human body",
+    "categoryId": "science",
+    "difficulty": "medium",
+    "sourcedAs": "sci-heaviest-organs-in-the-human-body"
+  },
+  {
+    "id": "top-10-largest-empires-by-land-area-in-history",
+    "prompt": "Name one of the top 10 largest empires by land area in history",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "sourcedAs": "hist-largest-empires-since-1500"
+  },
+  {
+    "id": "top-10-largest-empires-by-population",
+    "prompt": "Name one of the top 10 largest empires by population",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "sourcedAs": "hist-most-populous-empires"
+  },
+  {
+    "id": "top-10-best-ranked-inventors-in-history",
+    "prompt": "Name one of the top 10 best ranked inventors in history",
+    "categoryId": "history",
+    "difficulty": "hard",
+    "sourcedAs": "sci-most-famous-inventors-pantheon"
+  },
+  {
+    "id": "top-10-countries-with-the-most-casualties-in-ww1",
+    "prompt": "Name one of the top 10 countries with the most casualties in WW1",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "sourcedAs": "hist-ww1-deaths-by-country"
+  },
+  {
+    "id": "top-10-countries-with-the-most-casualties-in-ww2",
+    "prompt": "Name one of the top 10 countries with the most casualties in WW2",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "sourcedAs": "hist-ww2-deaths-by-country"
+  },
+  {
+    "id": "top-10-best-ranked-military-leaders-in-history",
+    "prompt": "Name one of the top 10 best ranked military leaders in history",
+    "categoryId": "history",
+    "difficulty": "hard",
+    "sourcedAs": "hist-best-generals-by-statistics"
+  },
+  {
+    "id": "top-10-countries-by-number-of-nuclear-weapons",
+    "prompt": "Name one of the top 10 countries by number of nuclear weapons",
+    "categoryId": null,
+    "difficulty": "medium",
+    "sourcedAs": "hist-countries-most-nuclear-weapons-on-their-soil"
+  },
+  {
+    "id": "top-10-longest-reigning-roman-emperors",
+    "prompt": "Name one of the top 10 longest reigning Roman emperors",
+    "categoryId": "history",
+    "difficulty": "hard",
+    "sourcedAs": "hist-longest-reigning-roman-emperors"
+  },
+  {
+    "id": "top-10-characters-with-the-most-mentions-in-romeo-and-juliet",
+    "prompt": "Name one of the top 10 characters with the most mentions in Romeo and Juliet",
+    "categoryId": "literature",
+    "difficulty": "medium",
+    "sourcedAs": "lit-romeo-and-juliet-most-speeches"
+  },
+  {
+    "id": "top-10-countries-by-average-number-of-languages-spoken",
+    "prompt": "Name one of the top 10 countries by average number of languages spoken",
+    "categoryId": "geography",
+    "difficulty": "hard",
+    "sourcedAs": "geo-european-countries-most-multilingual"
+  },
+  {
+    "id": "top-10-most-mentions-characters-in-the-harry-potter-series",
+    "prompt": "Name one of the top 10 most mentions characters in the Harry Potter Series",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "sourcedAs": "lit-harry-potter-most-mentioned-characters"
+  },
+  {
+    "id": "top-10-most-mentions-characters-in-the-lord-of-the-rings-books",
+    "prompt": "Name one of the top 10 most mentions characters in the Lord of the Rings Books",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "sourcedAs": "lit-lord-of-the-rings-most-mentioned-characters"
+  },
+  {
+    "id": "top-10-largest-species-of-sharks",
+    "prompt": "Name one of the top 10 largest species of sharks",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "sourcedAs": "nature-longest-shark-species"
+  },
+  {
+    "id": "top-10-largest-species-of-whales",
+    "prompt": "Name one of the top 10 largest species of whales",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "sourcedAs": "nature-heaviest-whales"
+  },
+  {
+    "id": "top-10-largest-species-of-big-cats",
+    "prompt": "Name one of the top 10 largest species of big cats",
+    "categoryId": "nature",
+    "difficulty": "easy",
+    "sourcedAs": "nature-heaviest-wild-cats"
+  },
+  {
+    "id": "top-10-most-common-pets-in-the-uk",
+    "prompt": "Name one of the top 10 most common pets in the UK",
+    "categoryId": "anthropology",
+    "difficulty": "easy",
+    "sourcedAs": "nature-most-common-pets-uk"
+  },
+  {
+    "id": "top-10-most-common-pets-in-the-us",
+    "prompt": "Name one of the top 10 most common pets in the US",
+    "categoryId": "anthropology",
+    "difficulty": "easy",
+    "sourcedAs": "nature-most-common-pets-usa"
+  },
+  {
+    "id": "top-10-most-common-pets-in-the-world",
+    "prompt": "Name one of the top 10 most common pets in the World",
+    "categoryId": "anthropology",
+    "difficulty": "easy",
+    "unsourced": "No worldwide count exists beyond dogs, cats, fish and birds."
+  },
+  {
+    "id": "top-10-most-common-dog-names-in-the-uk",
+    "prompt": "Name one of the top 10 most common dog names in the UK",
+    "categoryId": "anthropology",
+    "difficulty": "medium",
+    "sourcedAs": "nature-most-common-dog-names-uk-2026"
+  },
+  {
+    "id": "top-10-most-common-cat-names-in-the-uk",
+    "prompt": "Name one of the top 10 most common cat names in the UK",
+    "categoryId": "anthropology",
+    "difficulty": "medium",
+    "sourcedAs": "nature-most-common-cat-names-uk-2026"
+  },
+  {
+    "id": "top-10-sports-with-the-most-participants-in-the-uk",
+    "prompt": "Name one of the top 10 sports with the most participants in the UK",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "sourcedAs": "sport-most-played-team-sports-england"
+  },
+  {
+    "id": "top-10-sports-with-the-most-participants-in-the-us",
+    "prompt": "Name one of the top 10 sports with the most participants in the US",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "sourcedAs": "sport-most-played-sports-usa-2023"
+  },
+  {
+    "id": "top-10-sports-with-the-most-participants-in-france",
+    "prompt": "Name one of the top 10 sports with the most participants in France",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "sourcedAs": "sport-most-licensed-sports-france"
+  },
+  {
+    "id": "top-10-most-common-phobias-in-the-uk",
+    "prompt": "Name one of the top 10 most common phobias in the UK",
+    "categoryId": "anthropology",
+    "difficulty": "easy",
+    "sourcedAs": "sci-most-common-fears-britain"
+  },
+  {
+    "id": "top-10-most-common-phobias-in-the-us",
+    "prompt": "Name one of the top 10 most common phobias in the US",
+    "categoryId": "anthropology",
+    "difficulty": "easy",
+    "sourcedAs": "sci-most-common-fears-usa"
+  },
+  {
+    "id": "top-10-most-common-allegies-in-the-uk",
+    "prompt": "Name one of the top 10 most common allegies in the UK",
+    "categoryId": "anthropology",
+    "difficulty": "easy",
+    "sourcedAs": "sci-most-common-food-allergies-uk-adults"
+  },
+  {
+    "id": "top-10-most-common-allergies-in-the-us",
+    "prompt": "Name one of the top 10 most common allergies in the US",
+    "categoryId": "anthropology",
+    "difficulty": "easy",
+    "sourcedAs": "sci-most-common-food-allergies-us-adults"
+  },
+  {
+    "id": "top-10-most-consumed-vegetables-in-the-us",
+    "prompt": "Name one of the top 10 most consumed vegetables in the US",
+    "categoryId": "anthropology",
+    "difficulty": "easy",
+    "sourcedAs": "food-most-eaten-vegetables-usa-2023"
+  },
+  {
+    "id": "top-10-most-consumed-animals-in-the-world",
+    "prompt": "Name one of the top 10 most consumed animals in the world",
+    "categoryId": "anthropology",
+    "difficulty": "easy",
+    "sourcedAs": "food-most-produced-meats"
+  },
+  {
+    "id": "top-10-most-practiced-religions-in-the-world",
+    "prompt": "Name one of the top 10 most practiced religions in the world",
+    "categoryId": "anthropology",
+    "difficulty": "easy",
+    "sourcedAs": "hist-largest-religions-2010"
+  },
+  {
+    "id": "top-10-most-consumed-alcoholic-spirits-in-the-world",
+    "prompt": "Name one of the top 10 most consumed alcoholic spirits in the world",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "sourcedAs": "food-best-selling-spirits-brands-2025"
+  },
+  {
+    "id": "top-10-most-common-animals-hit-by-cars-in-the-us",
+    "prompt": "Name one of the top 10 most common animals hit by cars in the US",
+    "categoryId": "nature",
+    "difficulty": "easy",
+    "unsourced": "The only national estimate names seven animals, scaled up from a 1993 school project in New England."
+  },
+  {
+    "id": "top-10-most-common-modes-of-transport-for-communting-in-the-uk",
+    "prompt": "Name one of the top 10 most common modes of transport for communting in the UK",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "unsourced": "The census has only 11 ways to travel to work, too few for a top 10 with three near misses."
+  },
+  {
+    "id": "top-10-sports-with-the-most-participants-over-65-in-the-uk",
+    "prompt": "Name one of the top 10 sports with the most participants over 65 in the UK",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "sourcedAs": "sport-most-popular-activities-early-sixties-britain"
+  },
+  {
+    "id": "top-10-countries-with-the-most-wild-elephants-in-the-world",
+    "prompt": "Name one of the top 10 countries with the most wild elephants in the world",
+    "categoryId": "nature",
+    "difficulty": "easy",
+    "sourcedAs": "nature-african-countries-most-elephants"
+  },
+  {
+    "id": "top-10-smartest-animals-ranked-by-scientists",
+    "prompt": "Name one of the top 10 smartest animals ranked by scientists",
+    "categoryId": "nature",
+    "difficulty": "easy",
+    "sourcedAs": "nature-most-cortical-neurons"
+  },
+  {
+    "id": "top-10-most-common-animals-in-the-world",
+    "prompt": "Name one of the top 10 most common animals in the world",
+    "categoryId": "nature",
+    "difficulty": "easy",
+    "sourcedAs": "nature-most-numerous-farm-animals"
+  },
+  {
+    "id": "top-10-countries-with-highest-gun-ownership-in-the-world",
+    "prompt": "Name one of the top 10 countries with highest gun ownership in the world",
+    "categoryId": "anthropology",
+    "difficulty": "medium",
+    "sourcedAs": "geo-countries-most-civilian-owned-guns"
+  },
+  {
+    "id": "top-10-most-popular-cuisines-in-the-uk",
+    "prompt": "Name one of the top 10 most popular cuisines in the UK",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "sourcedAs": "food-favourite-cuisines-britain"
+  },
+  {
+    "id": "top-10-most-viewed-sporting-events-of-all-time",
+    "prompt": "Name one of the top 10 most viewed sporting events of all time",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "unsourced": "Audience claims mix real counts with guesses at total reach, and the published lists contradict each other."
+  },
+  {
+    "id": "top-10-teams-with-the-most-superbowl-wins",
+    "prompt": "Name one of the top 10 teams with the most superbowl wins",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "sourcedAs": "sport-super-bowl-most-wins"
+  },
+  {
+    "id": "top-10-formula-1-constructors-to-have-taken-part-in-the-most-races",
+    "prompt": "Name one of the top 10 formula 1 constructors to have taken part in the most races",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "sourcedAs": "sport-f1-constructors-most-race-starts"
+  },
+  {
+    "id": "top-10-mens-golfers-with-the-most-major-championships",
+    "prompt": "Name one of the top 10 mens golfers with the most major championships",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "sourcedAs": "sport-mens-golf-most-weeks-at-world-number-one"
+  },
+  {
+    "id": "top-10-world-s-most-liveable-cities",
+    "prompt": "Name one of the top 10 World's most liveable cities",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "sourcedAs": "geo-most-liveable-cities-2025"
+  },
+  {
+    "id": "top-10-happiest-countries",
+    "prompt": "Name one of the top 10 happiest countries",
+    "categoryId": "geography",
+    "difficulty": "hard",
+    "coveredBy": "geo-happiest-countries-2026"
+  },
+  {
+    "id": "top-10-coffee-consuming-nations-per-person",
+    "prompt": "Name one of the top 10 coffee consuming nations per person",
+    "categoryId": "food-drink",
+    "difficulty": "hard",
+    "sourcedAs": "food-most-coffee-per-person"
+  },
+  {
+    "id": "top-10-countries-with-the-most-eurovision-wins-of-all-time",
+    "prompt": "Name one of the top 10 Countries with the most Eurovision wins of all time",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "sourcedAs": "music-eurovision-most-wins"
+  },
+  {
+    "id": "top-10-nationalities-with-a-uk-number-one-single-of-all-time",
+    "prompt": "Name one of the top 10 nationalities with a UK number one single of all time",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "unsourced": "No published count by nationality was found, and no open dataset to count from."
+  },
+  {
+    "id": "top-10-nationalities-with-a-us-number-one-single-of-all-time",
+    "prompt": "Name one of the top 10 nationalities with a US number one single of all time",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "sourcedAs": "music-us-number-ones-by-nationality"
+  },
+  {
+    "id": "top-10-womens-golfers-with-the-most-major-championships",
+    "prompt": "Name one of the top 10 womens golfers with the most major championships",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "sourcedAs": "sport-womens-golf-major-titles"
+  },
+  {
+    "id": "top-10-mens-tennis-players-with-the-most-grand-slams",
+    "prompt": "Name one of the top 10 mens tennis players with the most grand slams",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "sourcedAs": "sport-mens-grand-slam-singles-titles"
+  },
+  {
+    "id": "top-10-womens-tennis-players-with-the-most-grand-slams",
+    "prompt": "Name one of the top 10 womens tennis players with the most grand slams",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "sourcedAs": "sport-wta-most-weeks-at-world-number-one"
+  },
+  {
+    "id": "top-10-mens-tennis-players-with-the-most-wimbledon-wins",
+    "prompt": "Name one of the top 10 mens tennis players with the most wimbledon wins",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "sourcedAs": "sport-wimbledon-mens-singles-titles"
+  },
+  {
+    "id": "top-10-womens-tennis-players-with-the-most-wimbledon-wins",
+    "prompt": "Name one of the top 10 womens tennis players with the most wimbledon wins",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "sourcedAs": "sport-wimbledon-womens-singles-titles"
+  },
+  {
+    "id": "top-10-mens-footballers-with-the-most-world-cup-goals",
+    "prompt": "Name one of the top 10 mens footballers with the most world cup goals",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "sourcedAs": "sport-mens-world-cup-top-goalscorers"
+  },
+  {
+    "id": "top-10-wine-producing-countries-in-the-world",
+    "prompt": "Name one of the top 10 wine producing countries in the world",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "coveredBy": "food-wine-producing-countries-2021"
+  },
+  {
+    "id": "top-10-beer-drinking-countries-per-person-in-the-world",
+    "prompt": "Name one of the top 10 beer drinking countries per person in the world",
+    "categoryId": "food-drink",
+    "difficulty": "medium",
+    "coveredBy": "food-beer-consumption-per-capita"
+  },
+  {
+    "id": "top-10-countries-by-number-of-people-sent-into-space",
+    "prompt": "Name one of the top 10 countries by number of people sent into space",
+    "categoryId": "science",
+    "difficulty": "easy",
+    "sourcedAs": "sci-most-people-in-orbit-by-country"
+  },
+  {
+    "id": "top-10-selling-beatles-singles-of-all-time",
+    "prompt": "Name one of the top 10 selling Beatles singles of all time",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "sourcedAs": "music-beatles-best-selling-uk-singles"
+  },
+  {
+    "id": "top-10-selling-elvis-presley-singles-of-all-time",
+    "prompt": "Name one of the top 10 selling Elvis Presley singles of all time",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "sourcedAs": "music-elvis-presley-best-selling-uk-singles"
+  },
+  {
+    "id": "top-10-selling-queen-singles-of-all-time",
+    "prompt": "Name one of the top 10 selling Queen singles of all time",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "sourcedAs": "music-queen-best-selling-uk-singles"
+  },
+  {
+    "id": "top-10-selling-abba-singles-of-all-time",
+    "prompt": "Name one of the top 10 selling Abba singles of all time",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "sourcedAs": "music-abba-best-selling-uk-singles"
+  },
+  {
+    "id": "top-10-selling-michael-jackson-singles-of-all-time",
+    "prompt": "Name one of the top 10 selling Michael Jackson singles of all time",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "sourcedAs": "music-michael-jackson-best-selling-uk-singles"
+  },
+  {
+    "id": "top-10-selling-madonna-singles-of-all-time",
+    "prompt": "Name one of the top 10 selling Madonna singles of all time",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "sourcedAs": "music-madonna-best-selling-uk-singles"
+  },
+  {
+    "id": "top-10-most-common-birds-in-the-world",
+    "prompt": "Name one of the top 10 most common birds in the world",
+    "categoryId": "nature",
+    "difficulty": "easy",
+    "sourcedAs": "nature-most-abundant-wild-birds"
+  },
+  {
+    "id": "top-10-most-common-insects-in-the-world",
+    "prompt": "Name one of the top 10 most common insects in the world",
+    "categoryId": "nature",
+    "difficulty": "easy",
+    "sourcedAs": "nature-insect-orders-most-species"
+  },
+  {
+    "id": "name-one-the-top-10-most-venemous-animals-in-the-world",
+    "prompt": "Name one the top 10 most venemous animals in the world",
+    "categoryId": "nature",
+    "difficulty": "hard",
+    "sourcedAs": "nature-most-venomous-snakes"
+  },
+  {
+    "id": "top-10-largest-reptiles-by-length-in-the-world",
+    "prompt": "Name one of the top 10 largest reptiles by length in the world",
+    "categoryId": "nature",
+    "difficulty": "hard",
+    "sourcedAs": "nature-heaviest-living-reptiles"
+  },
+  {
+    "id": "top-10-animals-with-the-largest-eggs-in-the-world",
+    "prompt": "Name one of the top 10 animals with the largest eggs in the world",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "sourcedAs": "nature-heaviest-eggs"
+  },
+  {
+    "id": "top-10-tallest-penguins-in-the-world",
+    "prompt": "Name one of the top 10 tallest penguins in the world",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "sourcedAs": "nature-heaviest-penguin-species"
+  },
+  {
+    "id": "top-10-countries-by-number-of-buddha-statues",
+    "prompt": "Name one of the top 10 countries by number of buddha statues",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "sourcedAs": "geo-countries-most-buddhists"
+  },
+  {
+    "id": "top-10-most-worn-types-of-hat",
+    "prompt": "Name one of the top 10 most worn types of hat",
+    "categoryId": "anthropology",
+    "difficulty": "hard",
+    "unsourced": "No survey or sales data ranks ten types of hat."
+  },
+  {
+    "id": "top-10-countries-with-the-most-wild-bears",
+    "prompt": "Name one of the top 10 countries with the most wild bears",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "unsourced": "Counts are missing for some countries and out by several times for others, such as Japan and Romania."
+  },
+  {
+    "id": "top-10-largest-dinsosaurs-ever-discovered",
+    "prompt": "Name one of the top 10 largest dinsosaurs ever discovered",
+    "categoryId": "science",
+    "difficulty": "medium",
+    "sourcedAs": "nature-heaviest-dinosaurs"
+  },
+  {
+    "id": "top-10-best-selling-novels-by-charles-dickens",
+    "prompt": "Name one of the top 10 best selling novels by Charles Dickens",
+    "categoryId": "literature",
+    "difficulty": "hard",
+    "sourcedAs": "lit-charles-dickens-most-rated-books"
+  },
+  {
+    "id": "top-10-countries-with-the-most-rainforrest-by-area",
+    "prompt": "Name one of the top 10 countries with the most rainforrest by area",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "sourcedAs": "geo-largest-tropical-rainforest-area"
+  },
+  {
+    "id": "top-10-most-drunk-beers-in-the-uk",
+    "prompt": "Name one of the top 10 most drunk beers in the UK",
+    "categoryId": "food-drink",
+    "difficulty": "medium",
+    "sourcedAs": "food-best-selling-beer-brands-gb-shops-2025"
+  },
+  {
+    "id": "top-10-countries-flags-with-the-most-stars",
+    "prompt": "Name one of the top 10 countries flags with the most stars",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "sourcedAs": "geo-flags-with-most-stars"
+  },
+  {
+    "id": "top-10-most-consumed-sauces-in-the-uk",
+    "prompt": "Name one of the top 10 most consumed sauces in the UK",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "sourcedAs": "food-favourite-condiments-uk-2021"
+  }
+]

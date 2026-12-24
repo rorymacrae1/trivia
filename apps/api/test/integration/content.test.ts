@@ -124,7 +124,7 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       expect(summary).toMatchObject({
         changed: true,
         categories: { created: 13, updated: 0 },
-        questions: { created: N, newVersions: 0, editorialUpdated: 0, unchanged: 0 },
+        questions: { created: N, newVersions: 0, editorialUpdated: 0, unchanged: 0, relabelled: 0 },
         schedule: { challengesInserted: 0, daysSkippedPrototype: DAYS, daysSkippedPast: 0 },
       })
       expect(await counts()).toMatchObject({
@@ -151,6 +151,7 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
         newVersions: 0,
         editorialUpdated: 0,
         unchanged: N,
+        relabelled: 0,
       })
       expect(await counts()).toEqual(before)
     })
@@ -277,6 +278,54 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       )
       await expect(run({ questions: changed })).rejects.toThrow(
         /difficulty changed on a version bump/,
+      )
+    })
+
+    it('relabel (staging, ADR-0018 §7): follows changed category and difficulty labels, never the content type', async () => {
+      await run()
+      const first = committed.questions[0] as Question
+      const second = committed.questions[1] as Question
+      const moved = {
+        categoryId: (committed.categories.find((c) => c.id !== first.categoryId) as { id: string })
+          .id,
+        difficulty: first.difficulty === 'hard' ? ('easy' as const) : ('hard' as const),
+      }
+      const relabelled = committed.questions.map((q) =>
+        q.id === first.id ? { ...q, ...moved } : q,
+      )
+      const summary = await run({ questions: relabelled, relabel: true })
+      expect(summary.questions).toEqual({
+        created: 0,
+        newVersions: 0,
+        editorialUpdated: 1,
+        unchanged: N - 1,
+        relabelled: 1,
+      })
+      const row = await client.query(
+        'select category_id, difficulty, current_version from question where id = $1',
+        [first.id],
+      )
+      expect(row.rows[0]).toEqual({
+        category_id: moved.categoryId,
+        difficulty: moved.difficulty,
+        current_version: first.contentVersion,
+      })
+      // A second run with the same file changes nothing.
+      expect(await run({ questions: relabelled, relabel: true })).toMatchObject({ changed: false })
+
+      const retyped = relabelled.map((q) =>
+        q.id === second.id
+          ? {
+              ...q,
+              contentType:
+                q.contentType === 'objective'
+                  ? ('data-dependent' as const)
+                  : ('objective' as const),
+            }
+          : q,
+      )
+      await expect(run({ questions: retyped, relabel: true })).rejects.toThrow(
+        /contentType changed/,
       )
     })
 

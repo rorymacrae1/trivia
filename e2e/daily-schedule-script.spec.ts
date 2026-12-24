@@ -42,10 +42,24 @@ test.describe('generate-daily-schedule', () => {
     expect(readFileSync(path, 'utf8')).toBe(text)
   })
 
-  test('refuses draft questions without --allow-draft', () => {
+  test('without --allow-draft it never schedules a draft', () => {
     const path = scratch()
     const result = run(path, '--days', '1')
-    expect(result.status).not.toBe(0)
-    expect(result.stderr).toMatch(/allow-draft/)
+    // Too few approved questions: it stops and names the flag. Enough: every pick is approved.
+    if (result.status !== 0) {
+      expect(result.stderr).toMatch(/allow-draft/)
+      return
+    }
+    const { entries } = JSON.parse(readFileSync(path, 'utf8')) as {
+      entries: Record<string, Record<'easy' | 'medium' | 'hard', { id: string }[]>>
+    }
+    const picked = Object.values(entries).flatMap((day) => [
+      ...day.easy,
+      ...day.medium,
+      ...day.hard,
+    ])
+    expect(picked).not.toHaveLength(0)
+    const status = new Map(bank.map((q) => [q.id, q.verification.approvalStatus]))
+    expect(picked.filter((ref) => status.get(ref.id) !== 'verified')).toEqual([])
   })
 })

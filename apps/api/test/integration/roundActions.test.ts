@@ -863,7 +863,11 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
   it('a title two answers share counts as the lower one, in play and in the results (ADR-0025)', async () => {
     const app = await make()
     const { token } = await guest(app)
-    const v = await startRound(app, token, { ...unlimitedEasy, categories: [EMPTY] })
+    const v = await startRound(app, token, {
+      ...unlimitedEasy,
+      difficulty: 'mixed',
+      categories: [EMPTY],
+    })
     const shared = {
       kind: 'ranked',
       rank: 1,

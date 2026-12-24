@@ -26,11 +26,12 @@ const bank = [
 ]
 const ids = (qs: readonly UnlimitedCandidate[]) => qs.map((q) => q.id).sort()
 
-describe('unlimitedPool (ADR-0018: the difficulty sets the clock, never the pool)', () => {
+describe('unlimitedPool (ADR-0032: Easy takes easy questions only, the other levels take any)', () => {
   it.each([
-    [['geo'], 'easy', ['a1', 'a2', 'a3']],
+    [['geo'], 'easy', ['a1', 'a2']],
     [['geo'], 'mixed', ['a1', 'a2', 'a3']],
-    [['geo', 'film'], 'easy', ['a1', 'a2', 'a3', 'b1', 'b2']],
+    [['geo', 'film'], 'easy', ['a1', 'a2', 'b1']],
+    [['geo', 'film'], 'medium', ['a1', 'a2', 'a3', 'b1', 'b2']],
     [['film'], 'hard', ['b1', 'b2']],
     [[], 'mixed', []],
   ] as const)('%j %s → %j', (categories, difficulty, expected) => {
@@ -55,6 +56,12 @@ describe('selectUnlimited', () => {
       expect(picked.slice(0, 2).sort()).toEqual(['b2', 'b3'])
       expect(picked.slice(2).every((id) => exclude.has(id))).toBe(true)
     }
+  })
+
+  it('never gives Easy a harder question, even one missed before or when the pool is short', () => {
+    const easy = { ...filter, difficulty: 'easy' } as const
+    const picked = selectUnlimited(bank, easy, new Set(['a1']), 6, mulberry32(2), ['a3', 'b2'])
+    expect(ids(picked)).toEqual(['a1', 'a2', 'b1', 'b3'])
   })
 
   it('returns fewer than count when the pool is small', () => {

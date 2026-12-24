@@ -26,6 +26,7 @@ import {
   roundReducer,
   roundScore,
   selectUnlimited,
+  unlimitedPool,
   type Difficulty,
   type EndReason,
   type Question,
@@ -465,11 +466,14 @@ export function createRounds({
           eq(question.approvalStatus, 'verified'),
           eq(category.active, true),
           inArray(question.categoryId, categories),
-          // ADR-0018: every question in the categories is eligible, whatever its difficulty label.
         ),
       )
-    const candidates = rows.flatMap((q) =>
-      isDifficulty(q.difficulty) ? [{ ...q, questionId: q.id, difficulty: q.difficulty }] : [],
+    // Easy takes only easy questions (ADR-0032).
+    const candidates = unlimitedPool(
+      rows.flatMap((q) =>
+        isDifficulty(q.difficulty) ? [{ ...q, questionId: q.id, difficulty: q.difficulty }] : [],
+      ),
+      { categories, difficulty: body.difficulty },
     )
     if (candidates.length < QUESTIONS_PER_ROUND) {
       throw new ProblemError(
