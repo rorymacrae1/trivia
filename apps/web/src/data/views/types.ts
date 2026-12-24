@@ -116,9 +116,8 @@ export interface AccountView {
 /** Why a code wasn't sent or didn't sign the player in. */
 export type EmailCodeProblem = 'wrong' | 'expired' | 'busy' | 'bot'
 
-/** A username change: saved, or why the server said no. Other failures (network, 5xx) throw. */
-export type UsernameChange =
-  { ok: true; name: string } | { ok: false; reason: 'taken' | 'not-allowed' | 'invalid' }
+/** A new made-up name, or `busy`: too many in the last hour. Other failures (network, 5xx) throw. */
+export type NameShuffle = { ok: true; name: string } | { ok: false; reason: 'busy' }
 
 export interface PlayerViews {
   categories(): Promise<CategoryInfo[]>
@@ -163,8 +162,8 @@ export interface PlayerViews {
     link: boolean,
   ): Promise<{ ok: true; location: string } | { ok: false; reason: EmailCodeProblem }>
   signOut(): Promise<void>
-  /** The name shown in leagues (ADR-0009 §1). */
-  updateUsername(username: string): Promise<UsernameChange>
+  /** Swaps the name shown in leagues for another made-up one (ADR-0031). */
+  shuffleName(): Promise<NameShuffle>
   /** ADR-0028: saves this browser's push subscription and hour on the server. Throws on failure. Local: never called. */
   saveReminder(subscription: PushSubscriptionJSON, hour: number): Promise<void>
   removeReminder(endpoint: string): Promise<void>

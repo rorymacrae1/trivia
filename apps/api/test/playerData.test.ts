@@ -10,8 +10,6 @@ import { loadConfig } from '../src/platform/config'
 import { generateOpenApi } from '../src/openapi'
 import { PLAYER_DATA } from '../src/playerData'
 import { SESSION_COOKIE } from '../src/modules/identity'
-import { generateUsername } from '../src/modules/identity/tokens'
-import { isUsernameDisallowed } from '../src/modules/identity/usernamePolicy'
 
 const JSON_SAME_ORIGIN = { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' }
 const CLEARED = `${SESSION_COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`
@@ -40,54 +38,17 @@ const patch = (
     payload: JSON.stringify(payload),
   })
 
-describe('username policy (ADR-0009 §1)', () => {
-  it.each([
-    ['admin', true],
-    ['Admin42', true],
-    ['ADM1N', true],
-    ['_moderator_', true],
-    ['Top10', true],
-    ['top10trivia', true],
-    ['xxFuCkxx', true],
-    ['sh1tlord', true],
-    ['BraveOtter42', false],
-    ['Grape_Escape', false],
-    ['Administrate', false],
-  ])('%s → disallowed=%s', (name, expected) => {
-    expect(isUsernameDisallowed(name)).toBe(expected)
-  })
-
-  it('generated usernames always pass', () => {
-    for (let i = 0; i < 1000; i++) expect(isUsernameDisallowed(generateUsername())).toBe(false)
-  })
-})
-
 describe('PATCH /api/v1/me/profile checks before any write', () => {
   it.each([
-    ['too short', { username: 'ab' }],
-    ['too long', { username: 'a'.repeat(21) }],
-    ['space', { username: 'brave otter' }],
-    ['non-ASCII look-alike', { username: 'аdmin' }],
-    ['hyphen', { username: 'brave-otter' }],
-    ['dot', { username: 'brave.otter' }],
-    ['emoji', { username: 'otter🦦🦦' }],
-    ['trailing newline', { username: 'BraveOtter\n' }],
-    ['wrong type', { username: 12345 }],
-    ['null username', { username: null }],
+    ['a typed username', { username: 'BraveOtter1' }],
+    ['a typed username beside an avatar', { username: 'BraveOtter1', avatarId: 'default' }],
     ['unknown avatar', { avatarId: 'pirate' }],
-    ['unknown field', { username: 'BraveOtter1', kind: 'registered' }],
+    ['unknown field', { avatarId: 'default', kind: 'registered' }],
     ['empty body', {}],
   ])('%s → 400 validation_failed, no cookie', async (_name, body) => {
     const res = await patch(await make(), body)
     expect(res.statusCode).toBe(400)
     expect(Problem.parse(res.json()).type).toBe('validation_failed')
-    expect(res.headers['set-cookie']).toBeUndefined()
-  })
-
-  it('a reserved username → 422 before a guest could be created', async () => {
-    const res = await patch(await make(), { username: 'Admin' })
-    expect(res.statusCode).toBe(422)
-    expect(Problem.parse(res.json()).type).toBe('username_not_allowed')
     expect(res.headers['set-cookie']).toBeUndefined()
   })
 
@@ -97,7 +58,7 @@ describe('PATCH /api/v1/me/profile checks before any write', () => {
       (
         await patch(
           a,
-          { username: 'BraveOtter1' },
+          { avatarId: 'default' },
           { 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' },
         )
       ).statusCode,
@@ -106,7 +67,7 @@ describe('PATCH /api/v1/me/profile checks before any write', () => {
       (
         await patch(
           a,
-          { username: 'BraveOtter1' },
+          { avatarId: 'default' },
           { 'content-type': 'text/plain', 'sec-fetch-site': 'same-origin' },
         )
       ).statusCode,
@@ -114,7 +75,16 @@ describe('PATCH /api/v1/me/profile checks before any write', () => {
   })
 })
 
-describe('export and delete without a session', () => {
+describe('export, delete and a new name without a session', () => {
+  it('POST /api/v1/me/name → 401 no_session, and no guest', async () => {
+    const res = await (
+      await make()
+    ).inject({ method: 'POST', url: '/api/v1/me/name', headers: JSON_SAME_ORIGIN, payload: '{}' })
+    expect(res.statusCode).toBe(401)
+    expect(Problem.parse(res.json()).type).toBe('no_session')
+    expect(res.headers['set-cookie']).toBeUndefined()
+  })
+
   it('GET /api/v1/me/export → 401 no_session, no-store', async () => {
     const res = await (await make()).inject({ method: 'GET', url: '/api/v1/me/export' })
     expect(res.statusCode).toBe(401)

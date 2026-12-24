@@ -148,8 +148,8 @@ export class LocalViews implements PlayerViews {
 
   async signOut() {}
 
-  async updateUsername(): Promise<never> {
-    throw new Error('Usernames need the API')
+  async shuffleName(): Promise<never> {
+    throw new Error('Names need the API')
   }
 
   async league() {

@@ -116,9 +116,13 @@ test('a guest signs in, keeps their round, joins a league and moves up on Monday
   await expect(page).toHaveURL('/league?signin=linked')
   await expect(page.getByText(/Your rounds and streak are saved/)).toBeVisible()
   await axe(page)
-  // Joining is where the name becomes public, so it can be changed there.
-  const name = `Tester_${randomUUID().slice(0, 8)}`
-  await page.getByRole('textbox', { name: 'Your name in the league' }).fill(name)
+  // Joining is where the name becomes public, so it can be swapped there. Names are made up, never typed (ADR-0031).
+  const form = page.getByRole('main')
+  const shown = form.getByRole('status').filter({ hasText: /^([A-Z][a-z]+){2}\d{2,4}$/ })
+  const given = await shown.innerText()
+  await form.getByRole('button', { name: 'Shuffle name' }).click()
+  await expect(shown).not.toHaveText(given)
+  await expect(page.getByRole('textbox')).toHaveCount(0)
   await page.getByRole('button', { name: 'Join' }).click()
   await expect(page.getByRole('button', { name: 'Join' })).toBeHidden()
 
@@ -127,6 +131,15 @@ test('a guest signs in, keeps their round, joins a league and moves up on Monday
   await page.goto('/league')
   await expect(page.getByRole('heading', { name: 'Bronze League' })).toBeVisible()
   const you = page.locator('tr[aria-current="true"]')
+  // A new name from the header shows on the open board without a reload.
+  const menu = page.getByRole('button', { name: /^Account: / })
+  const before = await menu.getAttribute('aria-label')
+  await menu.click()
+  await axe(page)
+  await page.getByRole('button', { name: 'Shuffle name' }).click()
+  await expect(menu).not.toHaveAttribute('aria-label', String(before))
+  await page.getByRole('button', { name: 'Done' }).click()
+  const name = String(await menu.getAttribute('aria-label')).replace('Account: ', '')
   await expect(you).toContainText(`${name} (you)`)
   await expect(you).toContainText('53')
   await expect(you).toContainText('going up')

@@ -6134,7 +6134,7 @@
     },
     "/api/v1/me/profile": {
       "patch": {
-        "summary": "Change username and/or avatar. A write: creates a guest when there is no session (ADR-0009 §1).",
+        "summary": "Change avatar. A write: creates a guest when there is no session (ADR-0009 §1).",
         "tags": [
           "identity"
         ],
@@ -6145,12 +6145,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "username": {
-                    "type": "string",
-                    "minLength": 3,
-                    "maxLength": 20,
-                    "pattern": "^[A-Za-z0-9_]+$"
-                  },
                   "avatarId": {
                     "type": "string",
                     "enum": [
@@ -6158,6 +6152,9 @@
                     ]
                   }
                 },
+                "required": [
+                  "avatarId"
+                ],
                 "additionalProperties": false
               }
             }
@@ -6275,16 +6272,6 @@
               }
             }
           },
-          "409": {
-            "description": "Conflict, for example `username_taken`",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "415": {
             "description": "Body is not application/json (`unsupported_media_type`, ADR-0009 §3)",
             "content": {
@@ -6295,8 +6282,147 @@
               }
             }
           },
-          "422": {
-            "description": "Request refused by a rule, for example `username_not_allowed`",
+          "429": {
+            "description": "Rate limited (`rate_limited`); see Retry-After (ADR-0009 §4)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a retry may succeed",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/name": {
+      "post": {
+        "summary": "Swap the username for another made-up one, picked by the server (ADR-0031). Needs a session; never creates a player.",
+        "tags": [
+          "identity"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "playerId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "guest",
+                        "registered"
+                      ]
+                    },
+                    "profile": {
+                      "type": "object",
+                      "properties": {
+                        "username": {
+                          "type": "string"
+                        },
+                        "playerCode": {
+                          "type": "string"
+                        },
+                        "avatarId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "username",
+                        "playerCode",
+                        "avatarId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "streak": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "current": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "longest": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "current",
+                            "longest"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "logins": {
+                      "default": [],
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "google",
+                          "apple",
+                          "email"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "playerId",
+                    "kind",
+                    "profile",
+                    "streak",
+                    "logins"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No session (`no_session`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Body is not application/json (`unsupported_media_type`, ADR-0009 §3)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7256,7 +7382,7 @@
             }
           },
           "409": {
-            "description": "Conflict, for example `username_taken`",
+            "description": "Conflict with the current state",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7276,7 +7402,7 @@
             }
           },
           "422": {
-            "description": "Request refused by a rule, for example `username_not_allowed`",
+            "description": "Request refused by a rule",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7426,7 +7552,7 @@
             }
           },
           "409": {
-            "description": "Conflict, for example `username_taken`",
+            "description": "Conflict with the current state",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7536,7 +7662,7 @@
             }
           },
           "409": {
-            "description": "Conflict, for example `username_taken`",
+            "description": "Conflict with the current state",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7556,7 +7682,7 @@
             }
           },
           "422": {
-            "description": "Request refused by a rule, for example `username_not_allowed`",
+            "description": "Request refused by a rule",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8271,7 +8397,7 @@
             }
           },
           "422": {
-            "description": "Request refused by a rule, for example `username_not_allowed`",
+            "description": "Request refused by a rule",
             "content": {
               "application/problem+json": {
                 "schema": {

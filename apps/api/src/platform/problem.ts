@@ -13,9 +13,9 @@ const PROBLEM_DESCRIPTIONS: Record<string, string> = {
   401: 'No session (`no_session`)',
   403: 'Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)',
   404: 'Not found',
-  409: 'Conflict, for example `username_taken`',
+  409: 'Conflict with the current state',
   415: 'Body is not application/json (`unsupported_media_type`, ADR-0009 §3)',
-  422: 'Request refused by a rule, for example `username_not_allowed`',
+  422: 'Request refused by a rule',
   429: 'Rate limited (`rate_limited`); see Retry-After (ADR-0009 §4)',
 }
 

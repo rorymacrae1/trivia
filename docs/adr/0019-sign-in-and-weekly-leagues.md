@@ -2,6 +2,8 @@
 
 Status: Proposed · Date: 2026-12-21 · Implements: [PRD](../../PRD.md) §4.2, §6 (FR-017) · Builds on: [ADR-0009](0009-guest-identity-and-sessions.md) §5 (registration design), [ADR-0010](0010-server-authoritative-rounds.md) §5 (finalisation), [ADR-0015](0015-background-jobs.md) (jobs) · Related: [ADR-0012](0012-scale-and-capacity.md) §7, [ADR-0017](0017-daily-score-distribution.md) (named boards left to a separate ADR)
 
+> **Amendment 2026-12-24 ([ADR-0031](0031-made-up-names-only.md)).** Names are made up by the server and can be shuffled, not typed. This replaces the editable name in §7.
+
 > **Amendment 2026-12-22 (§7).** Sign-in has entry points in the header and after a Daily, and can return to `/` and `/daily` too. The name can be changed when joining and in the account menu. The "not merged" caveat is shown after sign-in only, not before.
 
 > **Amendment 2026-12-22 ([ADR-0022](0022-more-ways-to-sign-in.md)).** Apple and a code by email join Google, and a player can have more than one login. Leagues need any one of them, not Google.
@@ -102,4 +104,4 @@ Easy, Medium and Hard are different games (ADR-0020), so their points aren't equ
 ## Before opening leagues to the public
 
 - Legal review: names shown to strangers, and children (the ICO Children's code applies to services children are likely to use).
-- A way to report a username, and wider blocklists than `usernamePolicy.ts`.
+- ~~A way to report a username, and wider blocklists than `usernamePolicy.ts`.~~ Not needed: names are made up (ADR-0031).

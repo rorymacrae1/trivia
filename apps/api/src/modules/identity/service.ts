@@ -10,7 +10,6 @@ import type { PlayerOwnedTable } from '../../platform/playerData'
 import { ProblemError } from '../../platform/problem'
 import type { KeyedRateLimitCheck, RateLimitCheck } from '../../platform/rateLimit'
 import { account, emailCode, player, playerProfile, playerSession } from './tables'
-import { isUsernameDisallowed } from './usernamePolicy'
 import {
   generatePlayerCode,
   generateUsername,
@@ -63,6 +62,8 @@ export interface Identity {
     reply: FastifyReply,
     update: ProfileUpdateRequest,
   ): Promise<MeResponse>
+  /** Gives the player another made-up name (ADR-0031). Needs a session; never creates a player. */
+  shuffleName(request: FastifyRequest, reply: FastifyReply): Promise<MeResponse>
   /**
    * After a provider has proved who this is (ADR-0019 §2). A new login registers the current guest, keeping its
    * rounds and streak, or creates a player when there is none. A known login signs in to its player; the guest
@@ -404,42 +405,39 @@ export function createIdentity({
     reply: FastifyReply,
     update: ProfileUpdateRequest,
   ): Promise<MeResponse> {
-    // Checked before ensurePlayer, so a refused name never creates a guest.
-    if (update.username !== undefined && isUsernameDisallowed(update.username)) {
-      throw new ProblemError(
-        422,
-        'username_not_allowed',
-        'Username not allowed',
-        'Choose a different username.',
-      )
-    }
     const session = await ensurePlayer(request, reply)
     await profileUpdateLimit(request, `player:${session.playerId}`)
-    try {
-      const updated = await db()
-        .update(playerProfile)
-        .set({
-          ...(update.username !== undefined ? { username: update.username } : {}),
-          ...(update.avatarId !== undefined ? { avatarId: update.avatarId } : {}),
-          updatedAt: new Date(clock.now()),
-        })
-        .where(eq(playerProfile.playerId, session.playerId))
-        .returning({ playerId: playerProfile.playerId })
-      if (updated.length === 0) throw new ProblemError(404, 'player_not_found', 'Player not found')
-    } catch (err) {
-      if (isUniqueViolation(err)) {
-        throw new ProblemError(
-          409,
-          'username_taken',
-          'Username taken',
-          'Choose a different username.',
-        )
-      }
-      throw err
-    }
-    const result = await me(session.playerId)
+    await saveProfile(db(), session.playerId, { avatarId: update.avatarId })
+    return meOrGone(session.playerId)
+  }
+
+  async function shuffleName(request: FastifyRequest, reply: FastifyReply): Promise<MeResponse> {
+    const session = await currentSession(request, reply)
+    if (!session) throw new ProblemError(401, 'no_session', 'No session')
+    await profileUpdateLimit(request, `player:${session.playerId}`)
+    await retryCollisions((tx) =>
+      saveProfile(tx, session.playerId, { username: generateUsername() }),
+    )
+    return meOrGone(session.playerId)
+  }
+
+  async function meOrGone(playerId: string): Promise<MeResponse> {
+    const result = await me(playerId)
     if (!result) throw new ProblemError(404, 'player_not_found', 'Player not found')
     return result
+  }
+
+  async function saveProfile(
+    on: Pick<Db, 'update'>,
+    playerId: string,
+    change: { username: string } | { avatarId: string },
+  ) {
+    const updated = await on
+      .update(playerProfile)
+      .set({ ...change, updatedAt: new Date(clock.now()) })
+      .where(eq(playerProfile.playerId, playerId))
+      .returning({ playerId: playerProfile.playerId })
+    if (updated.length === 0) throw new ProblemError(404, 'player_not_found', 'Player not found')
   }
 
   async function exportData(playerId: string): Promise<PlayerExport> {
@@ -489,6 +487,7 @@ export function createIdentity({
     me,
     logout,
     updateProfile,
+    shuffleName,
     signIn,
     addLogin,
     hasLogin,

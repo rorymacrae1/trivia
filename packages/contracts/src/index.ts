@@ -33,24 +33,15 @@ export const MeResponse = z.object({
 })
 export type MeResponse = z.infer<typeof MeResponse>
 
-/** ASCII letters, digits and underscore only, so look-alike characters can't impersonate another player. */
-export const Username = z
-  .string()
-  .min(3)
-  .max(20)
-  .regex(/^[A-Za-z0-9_]+$/, 'letters, digits and underscore only')
-export type Username = z.infer<typeof Username>
-
 /** The avatar catalogue. Additive changes only; the Product Designer owns the list. */
 export const AvatarId = z.enum(['default'])
 export type AvatarId = z.infer<typeof AvatarId>
 
-/** PATCH /api/v1/me/profile (ADR-0009 §1). At least one field. Responds with MeResponse. */
-export const ProfileUpdateRequest = z
-  .strictObject({ username: Username.optional(), avatarId: AvatarId.optional() })
-  .refine((b) => b.username !== undefined || b.avatarId !== undefined, {
-    message: 'nothing to update',
-  })
+/**
+ * PATCH /api/v1/me/profile (ADR-0009 §1). Responds with MeResponse. No username: the server makes names up, and
+ * POST /api/v1/me/name asks for another (ADR-0031).
+ */
+export const ProfileUpdateRequest = z.strictObject({ avatarId: AvatarId })
 export type ProfileUpdateRequest = z.infer<typeof ProfileUpdateRequest>
 
 /**

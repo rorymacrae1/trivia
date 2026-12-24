@@ -45,10 +45,10 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
             <>
               <li>
                 <strong>Your game.</strong> When you first play, we create a guest account with a
-                made-up name. We keep your rounds, the answers you type, scores, times, streak and
-                any name you choose. We need this to run the game you asked to play. After a Daily
-                is over, the players who finished it see totals for that day, such as how many
-                people found each answer. Totals never include your name or what you typed.
+                made-up name. We keep your rounds, the answers you type, scores, times and streak.
+                We need this to run the game you asked to play. After a Daily is over, the players
+                who finished it see totals for that day, such as how many people found each answer.
+                Totals never include your name or what you typed.
               </li>
               <li>
                 <strong>Signing in, if you choose to.</strong> With Google or Apple, we keep an ID
@@ -58,8 +58,9 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
               </li>
               <li>
                 <strong>Leagues, if you join one.</strong> Other players in your league see your
-                player name and points, so don't use your real name if you'd rather not share it. We
-                look for scores that seem automated. A person checks them before anything happens.
+                made-up name, points and days played. You can swap the name for another made-up one,
+                but you can't type your own. We look for scores that seem automated. A person checks
+                them before anything happens.
               </li>
               <li>
                 <strong>Reminders, if you turn them on.</strong> We keep the address your browser
