@@ -17749,7 +17749,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "geo-england-ceremonial-counties-by-population-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 English counties where the most people live (2024).",
@@ -17871,7 +17871,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "geo-asian-countries-by-area",
     "contentType": "objective",
     "prompt": "Name one of the 10 largest countries in Asia, counting only their land in Asia.",
