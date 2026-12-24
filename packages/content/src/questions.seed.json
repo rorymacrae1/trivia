@@ -146552,8 +146552,9 @@
     ],
     "explanation": "Five of the top 10 are in Africa. Scotland is part of the UK, so it does not count here.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["countries", "area", "letters"],
     "provenance": {
@@ -146561,6 +146562,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -146671,8 +146679,9 @@
     ],
     "explanation": "Madagascar is the only island country in this top 10.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["countries", "area", "letters"],
     "provenance": {
@@ -146680,6 +146689,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -146796,8 +146812,9 @@
     ],
     "explanation": "China keeps more pigs than the rest of the top 10 put together.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["pigs", "countries"],
     "provenance": {
@@ -146805,6 +146822,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -146921,8 +146945,9 @@
     ],
     "explanation": "Eight of the top 10 are in Africa. Egypt does not make the list.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["camels", "countries"],
     "provenance": {
@@ -146930,6 +146955,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -147046,8 +147078,9 @@
     ],
     "explanation": "China has more than five billion chickens.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["chickens", "countries"],
     "provenance": {
@@ -147055,6 +147088,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -147171,8 +147211,9 @@
     ],
     "explanation": "Brazil grows about twice as many oranges as any other country.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["oranges", "fruit", "countries"],
     "provenance": {
@@ -147180,6 +147221,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -147281,8 +147329,9 @@
     ],
     "explanation": "Shout Out to My Ex came first. Wings, one of their earliest hits, still makes the top 10.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["pop", "uk charts"],
     "provenance": {
@@ -147290,6 +147339,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -147391,8 +147447,9 @@
     ],
     "explanation": "Angels came first. It only got to number 4 in the charts, but people never stopped playing it.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["pop", "uk charts"],
     "provenance": {
@@ -147400,6 +147457,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -147501,8 +147565,9 @@
     ],
     "explanation": "Spinning Around got to number 1 in 2000 but misses this top 10.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["pop", "uk charts"],
     "provenance": {
@@ -147510,6 +147575,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -147611,8 +147683,9 @@
     ],
     "explanation": "Wonderwall came first, even though it only got to number 2 in the charts.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["pop", "uk charts"],
     "provenance": {
@@ -147620,6 +147693,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -147716,8 +147796,9 @@
     ],
     "explanation": "Elvis had 21 and The Beatles had 18. ABBA, Rihanna and the Spice Girls all just miss out with 9 each.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["pop", "uk charts", "number ones"],
     "provenance": {
@@ -147725,6 +147806,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -147836,8 +147924,9 @@
     ],
     "explanation": "The lead singer and his band took the top two places. Adele just misses out in 11th.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["pop", "britain"],
     "provenance": {
@@ -147845,6 +147934,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -147956,8 +148052,9 @@
     ],
     "explanation": "Nine out of ten people like the winner. Graham Norton and Bradley Walsh just miss out.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["tv", "britain"],
     "provenance": {
@@ -147965,6 +148062,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -148076,8 +148180,9 @@
     ],
     "explanation": "Pingu the penguin just misses the top 10.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["tv", "children"],
     "provenance": {
@@ -148085,6 +148190,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -148201,8 +148313,9 @@
     ],
     "explanation": "A small garden bird beat the horse to third place.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["animals", "britain"],
     "provenance": {
@@ -148210,6 +148323,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -148331,8 +148451,9 @@
     ],
     "explanation": "Football came first. The 1914 Christmas truce just misses out in 12th.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["history", "britain"],
     "provenance": {
@@ -148340,6 +148461,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   },
   {
@@ -148446,8 +148574,9 @@
     ],
     "explanation": "A bacon butty won, but the BLT just misses out in 11th. Plain cheese came 17th.",
     "verification": {
-      "approvalStatus": "draft",
-      "lastVerifiedOn": null
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-24",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
     },
     "tags": ["sandwiches", "britain"],
     "provenance": {
@@ -148455,6 +148584,13 @@
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-24",
       "generatedOn": "2026-12-24"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
   }
 ]
