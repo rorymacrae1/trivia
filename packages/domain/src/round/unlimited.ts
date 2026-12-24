@@ -13,15 +13,18 @@ export interface UnlimitedCandidate {
 }
 
 /**
- * Candidates in the chosen categories. The difficulty only sets the clock (ADR-0018), so it does not narrow the
- * pool. Eligibility by approval status is the caller's (it differs per data source).
+ * Candidates in the chosen categories. Easy takes only questions labelled easy; every other level takes any
+ * question (ADR-0032). Eligibility by approval status is the caller's (it differs per data source).
  */
 export function unlimitedPool<T extends UnlimitedCandidate>(
   candidates: readonly T[],
   filter: UnlimitedFilter,
 ): T[] {
   const categories = new Set(filter.categories)
-  return candidates.filter((q) => categories.has(q.categoryId))
+  return candidates.filter(
+    (q) =>
+      categories.has(q.categoryId) && (filter.difficulty !== 'easy' || q.difficulty === 'easy'),
+  )
 }
 
 /** A question the player missed may come back in Unlimited after this rest (ADR-0027). */

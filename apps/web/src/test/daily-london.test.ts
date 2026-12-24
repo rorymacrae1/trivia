@@ -258,9 +258,10 @@ describe('extendSchedule (append-only)', () => {
   })
 
   it('needs --allow-draft while every question is draft', () => {
-    expect(() =>
-      extendSchedule(emptySchedule(), seedQuestions, { ...opts, allowDraft: false }),
-    ).toThrow(/allow-draft/)
+    const drafts = seedQuestions.filter((q) => q.verification.approvalStatus !== 'verified')
+    expect(() => extendSchedule(emptySchedule(), drafts, { ...opts, allowDraft: false })).toThrow(
+      /allow-draft/,
+    )
   })
 
   it('marks entries containing drafts as prototype', () => {
@@ -269,7 +270,7 @@ describe('extendSchedule (append-only)', () => {
   })
 })
 
-describe('extendSchedule: no-repeat window (ADR-0007 §4a, one pool per ADR-0018)', () => {
+describe('extendSchedule: no-repeat window (ADR-0007 §4a, one window per pool: ADR-0032)', () => {
   const template = seedQuestions[0] as Question
   /** A bank of `n` draft questions per tier, two categories each, ids `<tier>-<i>`. */
   const bank = (sizes: Partial<Record<'easy' | 'medium' | 'hard', number>>): Question[] =>
@@ -300,19 +301,19 @@ describe('extendSchedule: no-repeat window (ADR-0007 §4a, one pool per ADR-0018
   }
 
   it.each([
-    [0, 0],
-    [18, 0],
-    [36, 1],
-    [108, 5],
-    [558, 30],
-    [1000, 54],
-    [5000, 60],
-  ])('a pool of %i questions rests each for %i days', (size, days) => {
-    expect(noRepeatDays(size)).toBe(days)
+    [0, 6, 0],
+    [6, 6, 0],
+    [12, 6, 1],
+    [186, 6, 30],
+    [192, 6, 31],
+    [600, 12, 49],
+    [5000, 12, 60],
+  ])('a pool of %i questions giving %i a day rests each for %i days', (size, perDay, days) => {
+    expect(noRepeatDays(size, perDay)).toBe(days)
   })
 
-  it('never brings a question back inside the window, across separate runs, whatever the labels', () => {
-    const questions = bank({ easy: 100, medium: 50, hard: 30 }) // 180 questions: window 9
+  it("never brings a question back inside its pool's window, across separate runs", () => {
+    const questions = bank({ easy: 60, medium: 70, hard: 50 }) // 60 at 6 a day and 120 at 12: window 9
     const first = extendSchedule(emptySchedule(), questions, { ...opts, days: 20 })
     const both = extendSchedule(first, questions, { ...opts, days: 20 })
     expect(minGap(both)).toBeGreaterThan(9)
@@ -320,16 +321,18 @@ describe('extendSchedule: no-repeat window (ADR-0007 §4a, one pool per ADR-0018
 
   it('warns about a pool too small for a month without repeats, and stays quiet otherwise', () => {
     const warnings: string[] = []
-    extendSchedule(emptySchedule(), bank({ easy: 20 }), {
+    extendSchedule(emptySchedule(), bank({ easy: 20, hard: 400 }), {
       ...opts,
       days: 3,
       warn: (m) => warnings.push(m),
     })
     expect(warnings).toEqual([
-      expect.stringMatching(/^20 eligible questions, so a question can return after 1 days/),
+      expect.stringMatching(
+        /^20 eligible questions for Easy, so a question can return after 3 days/,
+      ),
     ])
     const quiet: string[] = []
-    extendSchedule(emptySchedule(), bank({ easy: 600 }), {
+    extendSchedule(emptySchedule(), bank({ easy: 186, medium: 200, hard: 172 }), {
       ...opts,
       days: 3,
       warn: (m) => quiet.push(m),
@@ -337,8 +340,8 @@ describe('extendSchedule: no-repeat window (ADR-0007 §4a, one pool per ADR-0018
     expect(quiet).toEqual([])
   })
 
-  it('the committed seed: no question twice in 44 days, across all three rounds', () => {
-    const f = extendSchedule(emptySchedule(), seedQuestions, { ...opts, days: 44 })
+  it('the committed seed: no question twice in 25 days, across all three rounds', () => {
+    const f = extendSchedule(emptySchedule(), seedQuestions, { ...opts, days: 25 })
     const all = Object.values(f.entries).flatMap((e) =>
       [...e.easy, ...e.medium, ...e.hard].map((r) => r.id),
     )

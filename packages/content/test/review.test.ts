@@ -88,6 +88,9 @@ const ALL = {
   difficultyAppropriate: true,
   interestingReveal: true,
 }
+const verifiedInBank = seedQuestions.filter(
+  (q) => q.verification.approvalStatus === 'verified',
+).length
 const logLines = (ws: Workspace) =>
   readFileSync(ws.logPath, 'utf8')
     .split('\n')
@@ -107,7 +110,7 @@ describe('quota', () => {
     const quota = computeQuota(ws, seedQuestions, { entries: {} })
     expect(quota.cells).toHaveLength(categories.length * 3)
     expect(quota.cells[0]?.target).toBe(Math.ceil(1080 / (categories.length * 3)))
-    expect(quota.verified).toBe(0)
+    expect(quota.verified).toBe(verifiedInBank)
     const verified = {
       ...proto,
       verification: { ...proto.verification, approvalStatus: 'verified' as const },
@@ -141,7 +144,7 @@ describe('approve', () => {
       note: 'checked against the source',
       reviewSeconds: 321,
     })
-    expect(out.verified).toBe(1)
+    expect(out.verified).toBe(verifiedInBank + 1)
     const after = readFileSync(ws.bankPath, 'utf8')
     const parsed = parseQuestions(JSON.parse(after))
     expect(parsed.errors).toEqual([])

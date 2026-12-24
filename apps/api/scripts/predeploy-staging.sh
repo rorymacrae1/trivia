@@ -6,4 +6,4 @@
 set -eu
 cd /app/apps/api
 node dist/bin/migrate.mjs
-CONTENT_DATABASE_URL="${CONTENT_DATABASE_URL:-$DATABASE_URL}" node dist/bin/content-import.mjs --promote-drafts --replace-future-days
+CONTENT_DATABASE_URL="${CONTENT_DATABASE_URL:-$DATABASE_URL}" node dist/bin/content-import.mjs --promote-drafts --replace-future-days --relabel

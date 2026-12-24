@@ -28,6 +28,12 @@ if (replaceFutureDays && !promote) {
   console.error('--replace-future-days needs --promote-drafts (staging only).')
   process.exit(1)
 }
+// Staging only (ADR-0018 §7): published questions follow the file's category and difficulty labels.
+const relabel = process.argv.includes('--relabel')
+if (relabel && !promote) {
+  console.error('--relabel needs --promote-drafts (staging only).')
+  process.exit(1)
+}
 
 function gitSha(): string | null {
   try {
@@ -59,6 +65,7 @@ try {
     gitSha: process.env.GIT_SHA ?? gitSha(),
     dryRun,
     replaceFutureDays,
+    relabel,
   })
   console.log(
     `${dryRun ? 'Dry run (rolled back)' : summary.changed ? 'Import applied' : 'No changes (already up to date)'}`,

@@ -172,11 +172,12 @@ jobs:
               run: |
                   docker run --rm --network host -e DATABASE_URL="$STAGING_URL" t10-api:ci node dist/bin/migrate.mjs
                   docker run --rm --network host -e DATABASE_URL="$STAGING_URL" t10-api:ci node dist/bin/migrate.mjs
-            - name: Draft promotion and future-day replacement are refused outside staging
+            - name: Draft promotion, future-day replacement and relabelling are refused outside staging
               run: |
-                  ! docker run --rm --network host -e CONTENT_DATABASE_URL="$STAGING_URL" t10-api:ci node dist/bin/content-import.mjs --promote-drafts
-                  ! docker run --rm --network host -e CONTENT_DATABASE_URL="$OTHER_URL" -e DEPLOY_ENV=staging t10-api:ci node dist/bin/content-import.mjs --promote-drafts
-                  ! docker run --rm --network host -e CONTENT_DATABASE_URL="$STAGING_URL" -e DEPLOY_ENV=staging t10-api:ci node dist/bin/content-import.mjs --replace-future-days
+                  ! docker run --rm --network host -e CONTENT_DATABASE_URL="$STAGING_URL" t10-api:ci node dist/bin/content-import.mjs --promote-drafts || exit 1
+                  ! docker run --rm --network host -e CONTENT_DATABASE_URL="$OTHER_URL" -e DEPLOY_ENV=staging t10-api:ci node dist/bin/content-import.mjs --promote-drafts || exit 1
+                  ! docker run --rm --network host -e CONTENT_DATABASE_URL="$STAGING_URL" -e DEPLOY_ENV=staging t10-api:ci node dist/bin/content-import.mjs --replace-future-days || exit 1
+                  ! docker run --rm --network host -e CONTENT_DATABASE_URL="$STAGING_URL" -e DEPLOY_ENV=staging t10-api:ci node dist/bin/content-import.mjs --relabel || exit 1
             - name: Staging pre-deploy, as render.yaml runs it (twice, idempotent)
               run: |
                   docker run --rm --network host -e DATABASE_URL="$STAGING_URL" -e DEPLOY_ENV=staging t10-api:ci sh /app/apps/api/scripts/predeploy-staging.sh

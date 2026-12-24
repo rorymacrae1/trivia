@@ -3,6 +3,7 @@
 - Status: Accepted (2026-12-22)
 - Amendment 2026-12-22: the clock is 2:00 for Easy, Medium and Hard alike (Daily total 6:00). Mixed stays 1:30. The levels now differ by rules only. Rounds already started keep the length stored on them.
 - Amends: ADR-0006 (one locked answer), ADR-0010 §3 (actions, grace), ADR-0011 (`round`), ADR-0018 (difficulty is no longer only the clock; its shared pool stays)
+- Amended by [ADR-0032](0032-easy-uses-easy-questions.md) (2026-12-24): §5 no longer holds for Easy
 
 ## Context
 

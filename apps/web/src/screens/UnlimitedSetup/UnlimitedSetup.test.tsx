@@ -99,7 +99,7 @@ describe('UnlimitedSetup', () => {
   })
 
   it('too few questions in the chosen categories blocks Start and says to add one', async () => {
-    // Every real category has plenty since ADR-0018 (any difficulty), so stub a short pool.
+    // Stubbed, so the test doesn't depend on how many easy questions a real category has (ADR-0032).
     const base = new LocalViews(questions, progress)
     const views = Object.create(base) as LocalViews
     views.countUnlimited = async () => 3
@@ -109,6 +109,9 @@ describe('UnlimitedSetup', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Not enough questions in those categories. Add another category.',
     )
+    // Easy has fewer questions, so it says so (ADR-0032).
+    await user.click(screen.getByRole('radio', { name: 'Easy' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Not enough easy questions')
     expect(screen.queryByTestId('where')).not.toBeInTheDocument()
   })
 

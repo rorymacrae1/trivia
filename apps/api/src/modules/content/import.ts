@@ -36,6 +36,12 @@ export interface ImportInput {
    * is kept as published. Refused for any day a player has an attempt on. Never set in production.
    */
   replaceFutureDays?: boolean
+  /**
+   * STAGING ONLY (`content-import --promote-drafts --relabel`, ADR-0018 §7). A published question follows the
+   * file's category and difficulty label, which are otherwise immutable. Its content type never changes. Needs
+   * the owner role: t10_content has no UPDATE grant on these columns. Never set in production.
+   */
+  relabel?: boolean
 }
 
 export interface ImportSummary {
@@ -43,7 +49,14 @@ export interface ImportSummary {
   /** False when the database already matched the input: nothing was written. */
   changed: boolean
   categories: { created: number; updated: number }
-  questions: { created: number; newVersions: number; editorialUpdated: number; unchanged: number }
+  questions: {
+    created: number
+    newVersions: number
+    editorialUpdated: number
+    unchanged: number
+    /** `relabel` only: published questions whose category or difficulty changed (also counted above). */
+    relabelled: number
+  }
   schedule: {
     challengesInserted: number
     challengesExisting: number
@@ -222,7 +235,7 @@ async function apply(
     dryRun: input.dryRun === true,
     changed: false,
     categories: { created: 0, updated: 0 },
-    questions: { created: 0, newVersions: 0, editorialUpdated: 0, unchanged: 0 },
+    questions: { created: 0, newVersions: 0, editorialUpdated: 0, unchanged: 0, relabelled: 0 },
     schedule: {
       challengesInserted: 0,
       challengesExisting: 0,
@@ -271,6 +284,7 @@ async function apply(
     q: Question
     kind: 'create' | 'newVersion' | 'editorial'
     retiredAt: Date | null
+    relabel?: boolean
   }
   const ops: QuestionOp[] = []
   for (const q of input.questions) {
@@ -291,7 +305,11 @@ async function apply(
     const identityChanged = Object.entries(identityOf(q))
       .filter(([k, v]) => v !== identityOfRow(row)[k as keyof ReturnType<typeof identityOfRow>])
       .map(([k]) => k)
-    if (identityChanged.length > 0) {
+    const relabel =
+      input.relabel === true &&
+      identityChanged.length > 0 &&
+      !identityChanged.includes('contentType')
+    if (identityChanged.length > 0 && !relabel) {
       const bumped = q.contentVersion > row.currentVersion
       problems.push(
         `${q.id}: ${identityChanged.join(', ')} changed ${bumped ? 'on a version bump' : 'without bumping contentVersion'}; ` +
@@ -310,16 +328,17 @@ async function apply(
       const stale =
         canonicalJson(editorialOf(q)) !== canonicalJson(editorialOfRow(row)) ||
         (row.retiredAt !== null) !== (q.verification.approvalStatus === 'retired')
-      if (stale) ops.push({ q, kind: 'editorial', retiredAt: retiredAt(row) })
+      if (stale || relabel) ops.push({ q, kind: 'editorial', retiredAt: retiredAt(row), relabel })
       else summary.questions.unchanged++
       continue
     }
-    ops.push({ q, kind: 'newVersion', retiredAt: retiredAt(row) })
+    ops.push({ q, kind: 'newVersion', retiredAt: retiredAt(row), relabel })
   }
   for (const op of ops) {
     if (op.kind === 'create') summary.questions.created++
     else if (op.kind === 'newVersion') summary.questions.newVersions++
     else summary.questions.editorialUpdated++
+    if (op.relabel) summary.questions.relabelled++
     if (op.kind !== 'editorial') knownVersions.add(versionKey(op.q.id, op.q.contentVersion))
   }
 
@@ -417,7 +436,7 @@ async function apply(
       .where(eq(category.id, c.id))
   }
 
-  for (const { q, kind, retiredAt } of ops) {
+  for (const { q, kind, retiredAt, relabel } of ops) {
     const editorial = { ...editorialOf(q), retiredAt }
     if (kind === 'create') {
       await tx
@@ -429,6 +448,7 @@ async function apply(
         .set({
           ...editorial,
           ...(kind === 'newVersion' ? { currentVersion: q.contentVersion } : {}),
+          ...(relabel ? { categoryId: q.categoryId, difficulty: q.difficulty } : {}),
           updatedAt: sql`now()`,
         })
         .where(eq(question.id, q.id))

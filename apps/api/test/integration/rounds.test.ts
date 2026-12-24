@@ -187,8 +187,8 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
           prompt: `Prompt for ${q.questionId}?`,
           rankHint: template.rankHint,
         })
-        // Any MAIN question: the difficulty is only the clock (ADR-0018).
-        expect(q.questionId).toMatch(/^round-(easy|medium|hard)-/)
+        // Easy takes only easy questions (ADR-0032).
+        expect(q.questionId).toMatch(/^round-easy-/)
       }
       expect(view.slots).toEqual(
         [0, 1, 2, 3, 4, 5].map((position) => ({

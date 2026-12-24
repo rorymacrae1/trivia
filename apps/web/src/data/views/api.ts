@@ -186,12 +186,12 @@ export class ApiViews implements PlayerViews {
     return (await this.cats()).categories.map(({ id, label }) => ({ id, label }))
   }
 
-  /** Every question in the chosen categories: the difficulty sets the clock only (ADR-0018). */
-  async countUnlimited({ categories }: UnlimitedFilter) {
+  /** Questions in the chosen categories: easy ones only for Easy, all of them otherwise (ADR-0032). */
+  async countUnlimited({ categories, difficulty }: UnlimitedFilter) {
     const chosen = new Set(categories)
     return (await this.cats()).categories
       .filter((c) => chosen.has(c.id))
-      .reduce((n, c) => n + c.questions.total, 0)
+      .reduce((n, c) => n + (difficulty === 'easy' ? c.questions.easy : c.questions.total), 0)
   }
 
   async daily(dateKey: string): Promise<DailyView> {

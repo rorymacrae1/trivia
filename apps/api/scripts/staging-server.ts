@@ -58,6 +58,8 @@ await importContent(db, {
   gitSha: null,
   // Like the hosted staging deploy: future prototype days follow a regenerated schedule (ADR-0007 §4b).
   replaceFutureDays: true,
+  // Labels follow the file too (ADR-0018 §7).
+  relabel: true,
 })
 await pool.end()
 
