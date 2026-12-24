@@ -39,6 +39,7 @@
     "report:questions": "npm run report:questions -w @t10/content --",
     "content:verify": "npm run verify -w @t10/content --",
     "content:check-log": "npm run check:editorial-log -w @t10/content --",
+    "content:check-versions": "npm run check:versions -w @t10/content --",
     "content:review": "npm run review -w @t10/content",
     "schedule:daily": "npm run schedule:daily -w @t10/content --",
     "verify:fast": "npm run typecheck && npm run lint && npm run test:unit",

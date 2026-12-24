@@ -18,6 +18,7 @@
     "schedule:daily": "node scripts/generate-daily-schedule.mjs --allow-draft",
     "verify": "tsx scripts/verify.ts",
     "check:editorial-log": "tsx scripts/check-editorial-log.ts",
+    "check:versions": "tsx scripts/check-versions.ts",
     "review": "tsx review/server.ts"
   },
   "dependencies": {
