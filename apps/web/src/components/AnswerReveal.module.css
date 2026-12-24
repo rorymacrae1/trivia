@@ -76,15 +76,11 @@
   --reserve-h: clamp(1.125rem, 2.4dvh, 1.5rem);
   --gap: var(--s-1);
   --cliff-h: 1.5rem;
-  --tile-h: calc(var(--rung-h) + 0.5rem);
 
   position: relative;
 }
 
-.landed {
-  animation: shake 320ms var(--ease);
-}
-
+/* The answer itself, written on the row it has reached. The lit row is its box. */
 .tile {
   position: absolute;
   z-index: 2;
@@ -93,25 +89,27 @@
   left: 3.5rem;
   display: grid;
   place-items: center;
-  height: var(--tile-h);
-  padding: 0 var(--s-3);
-  border-radius: var(--r-sm);
-  background: var(--ink-100);
-  box-shadow:
-    0 4px 0 var(--ink-300),
-    0 14px 22px rgb(0 0 0 / 0.45);
+  height: var(--rung-h);
   color: var(--navy-950);
   font: 800 var(--fs-base) / 1 var(--font-display);
   /* Down to its rung; past the edge, over the divider and on to the smaller positions below it. */
   transform: translateY(
     calc(
-      (var(--rung) - 1) * (var(--rung-h) + var(--gap)) - 0.25rem + var(--over) *
+      (var(--rung) - 1) * (var(--rung-h) + var(--gap)) + var(--over) *
         (var(--rung-h) + var(--gap) + var(--cliff-h) + (var(--reserve-h) - var(--rung-h)) / 2) +
         max(0, var(--past) - 1) * (var(--reserve-h) + var(--gap))
     )
   );
   /* No longer than the shortest step, so it reaches each rung before it sets off again. */
-  transition: transform 220ms var(--ease);
+  transition:
+    transform 220ms var(--ease),
+    color 160ms var(--ease);
+}
+
+/* The rows past the edge are dark. */
+.tilePast {
+  color: var(--text);
+  font-size: var(--fs-sm);
 }
 
 .tile strong {
@@ -154,9 +152,20 @@
     color 160ms var(--ease);
 }
 
+/* Passed: a trail of its colour. */
 .slots .lit {
+  background: color-mix(in srgb, var(--tone) 34%, var(--navy-950));
+  color: var(--text-muted);
+}
+
+/* Where the answer is now. */
+.slots .here {
   background: var(--tone);
   color: var(--navy-950);
+}
+
+.slots .landed {
+  animation: pop 500ms var(--ease-bounce);
 }
 
 .rung:nth-child(1) {
@@ -237,6 +246,11 @@
   background: transparent;
 }
 
+/* The answer is written here now, and the status line says the same as the label. */
+.slots .outsideHere {
+  color: transparent;
+}
+
 /* The result comes up from the bottom, and the ladder stays in sight above it. */
 .sheet {
   margin-bottom: max(var(--s-4), var(--safe-bottom));
@@ -298,15 +312,9 @@
   }
 }
 
-@keyframes shake {
-  20% {
-    transform: translateY(5px);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-  80% {
-    transform: translateY(2px);
+@keyframes pop {
+  40% {
+    transform: scale(1.04, 1.25);
   }
 }
 
