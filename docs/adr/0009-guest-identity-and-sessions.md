@@ -4,6 +4,8 @@ Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §4
 
 > **Amendment 2026-12-08 (PRD v1.2).** Decided: usernames generated and editable (§1); one session table with two transports, cookie for web/PWA and bearer for Capacitor builds (§2, §3, ADR-0013 §3); registration providers email magic link + Apple + Google, post-MVP (§5); EU data residency and cookieless analytics (§7); device transfer code (§8). Rate limits extended (§4).
 
+> **Amendment 2026-12-24 ([ADR-0031](0031-made-up-names-only.md)).** Usernames can no longer be typed: the player swaps one made-up name for another (`POST /me/name`). §1's blocklist and reserved words are gone with it.
+
 > **Amendment 2026-12-21 ([ADR-0019](0019-sign-in-and-weekly-leagues.md)).** Google sign-in is built first (§5): `account` stores the provider's subject id and no email address. Signing in to an existing player does not merge the current guest yet.
 
 > **Amendment 2026-12-22 ([ADR-0022](0022-more-ways-to-sign-in.md)).** Apple and email are built (§5). Email uses a six-digit code instead of a magic link, and stores the address.

@@ -1,13 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useLocation } from 'react-router'
 import type { SignInMethod, SignInReturnTo } from '@t10/contracts'
 import { useAccount } from '../hooks/useAccount'
 import { useApp } from '../hooks/useApp'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { NamePicker } from './NamePicker'
 import { SignInOptions } from './SignInOptions'
 import { METHOD_LABEL } from './signInMethods'
-import { UsernameField, checkUsername, usernameMessage } from './UsernameField'
 import styles from './AccountMenu.module.css'
 
 /** The listed page nearest to where the player is, to come back to after signing in. */
@@ -138,35 +138,8 @@ function Signed({
   onDone: () => void
 }) {
   const { views, progress } = useApp()
-  const { setName } = useAccount()
-  const [value, setValue] = useState(name)
-  const [error, setError] = useState<string | null>(null)
-  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'confirm' | 'signing-out'>(
-    'idle',
-  )
+  const [state, setState] = useState<'idle' | 'confirm' | 'signing-out'>('idle')
   const [signOutFailed, setSignOutFailed] = useState(false)
-
-  const save = async (e: FormEvent) => {
-    e.preventDefault()
-    const problem = checkUsername(value)
-    if (problem) return setError(problem)
-    setState('saving')
-    setError(null)
-    try {
-      const result = await views.updateUsername(value)
-      if (result.ok) {
-        setName(result.name)
-        setValue(result.name)
-        setState('saved')
-      } else {
-        setError(usernameMessage(result.reason))
-        setState('idle')
-      }
-    } catch {
-      setError(usernameMessage('failed'))
-      setState('idle')
-    }
-  }
 
   const signOut = async () => {
     setState('signing-out')
@@ -210,30 +183,7 @@ function Signed({
       <h2 id="account-title" className={styles.title} tabIndex={-1} ref={focusOnMount}>
         Your account
       </h2>
-      <form className={styles.form} onSubmit={save} noValidate>
-        <UsernameField
-          id="account-name"
-          label="Your name"
-          value={value}
-          onChange={(v) => {
-            setValue(v)
-            setError(null)
-            if (state === 'saved') setState('idle')
-          }}
-          error={error}
-          disabled={state === 'saving'}
-        />
-        <div className={styles.row}>
-          <Button type="submit" variant="secondary" disabled={state === 'saving' || value === name}>
-            Save name
-          </Button>
-          {state === 'saved' ? (
-            <p role="status" className={styles.saved}>
-              Saved.
-            </p>
-          ) : null}
-        </div>
-      </form>
+      <NamePicker label="Your name" name={name} />
       <Logins logins={logins} />
       <div className={styles.actions}>
         <Button variant="ghost" onClick={() => setState('confirm')}>

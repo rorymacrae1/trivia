@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest'
@@ -16,6 +18,7 @@ import {
 } from '../../src/modules/identity'
 import { seedRoundContent } from './fixtures'
 
+const MADE_UP = /^[A-Z][a-z]+[A-Z][a-z]+\d{2,4}$/
 const templateUrl = inject('databaseUrl')
 
 const T0 = Date.parse('2026-12-09T10:00:00Z')
@@ -117,6 +120,16 @@ describe.skipIf(templateUrl === null)(
         ...cookies(token),
         ...(remoteAddress ? { remoteAddress } : {}),
       })
+    const shuffle = (app: FastifyInstance, token: string) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/v1/me/name',
+        headers: JSON_SAME_ORIGIN,
+        payload: '{}',
+        ...cookies(token),
+      })
+    const nameOf = async (app: FastifyInstance, token: string) =>
+      MeResponse.parse((await getMe(app, token)).json()).profile.username
     const exportMe = (app: FastifyInstance, token?: string) =>
       app.inject({ method: 'GET', url: '/api/v1/me/export', ...cookies(token) })
     const deleteMe = (app: FastifyInstance, token?: string) =>
@@ -248,50 +261,12 @@ describe.skipIf(templateUrl === null)(
     })
 
     describe('PATCH /api/v1/me/profile', () => {
-      it('updates username and avatar for the session player and returns /me', async () => {
+      it('refuses a typed name and keeps the made-up one', async () => {
         const app = await make()
-        const { playerId, token } = await guest(app)
-        now = T0 + 1000
-        const res = await patchProfile(app, { username: 'Quiz_Fox_7' }, token)
-        expect(res.statusCode).toBe(200)
-        expect(res.headers['cache-control']).toBe('no-store')
-        expect(MeResponse.parse(res.json())).toMatchObject({
-          playerId,
-          profile: { username: 'Quiz_Fox_7', avatarId: 'default' },
-        })
-        expect(MeResponse.parse((await getMe(app, token)).json()).profile.username).toBe(
-          'Quiz_Fox_7',
-        )
-        const { rows } = await owner.query<{ updated_at: Date }>(
-          'select updated_at from player_profile where player_id = $1',
-          [playerId],
-        )
-        expect(rows[0]?.updated_at.getTime()).toBe(now)
-        // Changing only the case of one's own name is not a conflict.
-        expect((await patchProfile(app, { username: 'QUIZ_FOX_7' }, token)).statusCode).toBe(200)
-      })
-
-      it('without a session it is a write: exactly one guest, with the chosen name', async () => {
-        const app = await make()
-        const res = await patchProfile(app, { username: 'FirstTimer' })
-        expect(res.statusCode).toBe(200)
-        expect(tokenOf(res)).toBeTruthy()
-        const { rows } = await owner.query<{ username: string }>(
-          'select username from player_profile',
-        )
-        expect(rows).toEqual([{ username: 'FirstTimer' }])
-      })
-
-      it('a name taken case-insensitively → 409 username_taken, nothing changed', async () => {
-        const app = await make()
-        const a = await guest(app)
-        const b = await guest(app)
-        expect((await patchProfile(app, { username: 'QuizFox' }, a.token)).statusCode).toBe(200)
-        const before = MeResponse.parse((await getMe(app, b.token)).json()).profile.username
-        const res = await patchProfile(app, { username: 'quizfox' }, b.token)
-        expect(res.statusCode).toBe(409)
-        expect(Problem.parse(res.json()).type).toBe('username_taken')
-        expect(MeResponse.parse((await getMe(app, b.token)).json()).profile.username).toBe(before)
+        const { token } = await guest(app)
+        const before = await nameOf(app, token)
+        expect((await patchProfile(app, { username: 'Quiz_Fox_7' }, token)).statusCode).toBe(400)
+        expect(await nameOf(app, token)).toBe(before)
       })
 
       it('rate limit is per player → 429 with Retry-After; another player is unaffected', async () => {
@@ -304,6 +279,56 @@ describe.skipIf(templateUrl === null)(
         expect(Problem.parse(limited.json()).type).toBe('rate_limited')
         expect(Number(limited.headers['retry-after'])).toBeGreaterThan(0)
         expect((await patchProfile(app, { avatarId: 'default' }, b.token)).statusCode).toBe(200)
+      })
+    })
+
+    describe('POST /api/v1/me/name (ADR-0031)', () => {
+      it('gives the session player another made-up name, and nobody else', async () => {
+        const app = await make()
+        const { playerId, token } = await guest(app)
+        const other = await guest(app)
+        const [before, others] = [await nameOf(app, token), await nameOf(app, other.token)]
+        now = T0 + 1000
+        const res = await shuffle(app, token)
+        expect(res.statusCode).toBe(200)
+        expect(res.headers['cache-control']).toBe('no-store')
+        const { username } = MeResponse.parse(res.json()).profile
+        expect(username).toMatch(MADE_UP)
+        expect(username).not.toBe(before)
+        expect(await nameOf(app, token)).toBe(username)
+        expect(await nameOf(app, other.token)).toBe(others)
+        const { rows } = await owner.query<{ updated_at: Date }>(
+          'select updated_at from player_profile where player_id = $1',
+          [playerId],
+        )
+        expect(rows[0]?.updated_at.getTime()).toBe(now)
+      })
+
+      it('has a limit per player → 429', async () => {
+        const app = await make({ RATE_LIMIT_PROFILE_UPDATE_PER_HOUR: '2' })
+        const { token } = await guest(app) // 1st update
+        expect((await shuffle(app, token)).statusCode).toBe(200)
+        expect((await shuffle(app, token)).statusCode).toBe(429)
+      })
+
+      it('the migration replaces typed names only', async () => {
+        const app = await make()
+        const typed = await guest(app)
+        const lookalike = await guest(app, '10.0.0.2')
+        const madeUp = await guest(app, '10.0.0.3')
+        const rename = (id: string, name: string) =>
+          owner.query('update player_profile set username = $2 where player_id = $1', [id, name])
+        await rename(typed.playerId, 'Quiz_Rory')
+        await rename(lookalike.playerId, 'braveotter42')
+        const kept = await nameOf(app, madeUp.token)
+        const sql = await readFile(
+          fileURLToPath(new URL('../../migrations/0029_generated_names.sql', import.meta.url)),
+          'utf8',
+        )
+        await owner.query(sql)
+        expect(await nameOf(app, typed.token)).toMatch(MADE_UP)
+        expect(await nameOf(app, lookalike.token)).toMatch(MADE_UP)
+        expect(await nameOf(app, madeUp.token)).toBe(kept)
       })
     })
 
@@ -432,7 +457,7 @@ describe.skipIf(templateUrl === null)(
       it('a stale cookie cannot resurrect the deleted player', async () => {
         const app = await make()
         const me = await guest(app)
-        expect((await patchProfile(app, { username: 'GoneSoon' }, me.token)).statusCode).toBe(200)
+        const gone = await nameOf(app, me.token)
         expect((await deleteMe(app, me.token)).statusCode).toBe(204)
 
         const read = await getMe(app, me.token)
@@ -445,13 +470,9 @@ describe.skipIf(templateUrl === null)(
         expect(write.statusCode).toBe(200)
         const fresh = MeResponse.parse(write.json())
         expect(fresh.playerId).not.toBe(me.playerId)
-        expect(fresh.profile.username).not.toBe('GoneSoon')
+        expect(fresh.profile.username).not.toBe(gone)
         expect(tokenOf(write)).not.toBe(me.token)
         expect(Object.values(await ownedCounts(me.playerId)).every((n) => n === 0)).toBe(true)
-        // The freed username can be taken again.
-        expect((await patchProfile(app, { username: 'GoneSoon' }, tokenOf(write))).statusCode).toBe(
-          200,
-        )
       })
 
       it('without a session: 204, cleared cookie, nothing deleted, nothing created', async () => {

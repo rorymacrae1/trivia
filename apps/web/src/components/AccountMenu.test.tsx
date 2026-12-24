@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router'
@@ -71,20 +71,16 @@ describe('AccountMenu', () => {
     expect(startSignIn).toHaveBeenCalledWith('google', 'stats', false)
   })
 
-  it('shows the signed-in name and saves a new one everywhere', async () => {
-    const updateUsername = vi.fn(async (name: string) => ({ ok: true as const, name }))
-    open(signed, ON, { updateUsername })
+  it('shows the signed-in name and shuffles it everywhere, with nothing to type in', async () => {
+    const shuffleName = vi.fn(async () => ({ ok: true as const, name: 'LuckyYak77' }))
+    open(signed, ON, { shuffleName })
     await userEvent.click(screen.getByRole('button', { name: 'Account: Quiz_Rory' }))
-    // The title, not the name field: no phone keyboard on open.
     expect(screen.getByRole('heading', { name: 'Your account' })).toHaveFocus()
-    const input = screen.getByRole('textbox', { name: 'Your name' })
-    expect(screen.getByRole('button', { name: 'Save name' })).toBeDisabled()
-    await userEvent.clear(input)
-    await userEvent.type(input, 'Trivia_Ace')
-    await userEvent.click(screen.getByRole('button', { name: 'Save name' }))
-    expect(await screen.findByText('Saved.')).toHaveAttribute('role', 'status')
-    expect(updateUsername).toHaveBeenCalledWith('Trivia_Ace')
-    expect(screen.getByLabelText('Header name')).toHaveTextContent('Trivia_Ace')
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Shuffle name' }))
+    expect(await screen.findByRole('button', { name: 'Account: LuckyYak77' })).toBeInTheDocument()
+    expect(within(screen.getByRole('dialog')).getByRole('status')).toHaveTextContent('LuckyYak77')
+    expect(shuffleName).toHaveBeenCalledOnce()
   })
 
   it('says how the player signs in, and adds only the ways they lack', async () => {
@@ -106,17 +102,6 @@ describe('AccountMenu', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Account: Quiz_Rory' }))
     expect(screen.getByText(/^You sign in with Google, Apple and email\./)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Add / })).not.toBeInTheDocument()
-  })
-
-  it('says why a name was refused', async () => {
-    open(signed, ON, { updateUsername: async () => ({ ok: false, reason: 'taken' }) })
-    await userEvent.click(screen.getByRole('button', { name: 'Account: Quiz_Rory' }))
-    const input = screen.getByRole('textbox', { name: 'Your name' })
-    await userEvent.clear(input)
-    await userEvent.type(input, 'Taken_One')
-    await userEvent.click(screen.getByRole('button', { name: 'Save name' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Someone already has that name')
-    expect(screen.getByLabelText('Header name')).toHaveTextContent('Quiz_Rory')
   })
 
   it('signs out only after confirming, to a page that says so', async () => {

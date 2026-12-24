@@ -66,25 +66,13 @@
   font-size: var(--fs-base);
 }
 
-/* Focused on open so a phone keyboard doesn't pop up for the name field; not a control. */
+/* Focused on open so the dialog is read from its title; not a control. */
 .title:focus {
   outline: none;
 }
 
 .body {
   color: var(--text-muted);
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-3);
-}
-
-.saved {
-  color: var(--text-muted);
-  font-weight: 600;
 }
 
 .actions {

@@ -29,9 +29,9 @@ import type {
   DailyView,
   EmailCodeProblem,
   HistoryRow,
+  NameShuffle,
   PlayerViews,
   RoundReveal,
-  UsernameChange,
 } from './types'
 
 /** First page of the Stats history list; the rest comes in MORE_PAGE pages. */
@@ -394,16 +394,11 @@ export class ApiViews implements PlayerViews {
     this.resultsCache.clear()
   }
 
-  async updateUsername(username: string): Promise<UsernameChange> {
+  async shuffleName(): Promise<NameShuffle> {
     try {
-      const me = await this.api.updateProfile({ username })
-      return { ok: true, name: me.profile.username }
+      return { ok: true, name: (await this.api.shuffleName()).profile.username }
     } catch (e) {
-      if (e instanceof ApiError) {
-        if (e.type === 'username_taken') return { ok: false, reason: 'taken' }
-        if (e.type === 'username_not_allowed') return { ok: false, reason: 'not-allowed' }
-        if (e.status === 400) return { ok: false, reason: 'invalid' }
-      }
+      if (e instanceof ApiError && e.status === 429) return { ok: false, reason: 'busy' }
       throw e
     }
   }

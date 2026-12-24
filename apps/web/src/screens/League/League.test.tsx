@@ -136,9 +136,8 @@ describe('League', () => {
       ],
       { joinLeague },
     )
-    expect(await screen.findByRole('textbox', { name: 'Your name in the league' })).toHaveValue(
-      'BraveOtter42',
-    )
+    expect(await screen.findByText('BraveOtter42')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Join' }))
     expect(joinLeague).toHaveBeenCalledOnce()
     expect(await screen.findByRole('heading', { name: 'Bronze League' })).toBeInTheDocument()
@@ -243,60 +242,53 @@ describe('League', () => {
     })
   })
 
-  it('saves a changed name before joining', async () => {
-    const calls: string[] = []
-    const updateUsername = vi.fn(async (name: string) => {
-      calls.push(`name:${name}`)
-      return { ok: true as const, name }
-    })
-    const joinLeague = vi.fn(async () => {
-      calls.push('join')
-      return { status: 'off' as const }
-    })
-    open(
-      [
-        { status: 'not-joined', username: 'BraveOtter42' },
-        { status: 'waiting', reason: 'play', tier: 'bronze', week, lastWeek: null },
-      ],
-      { updateUsername, joinLeague },
-    )
-    const input = await screen.findByRole('textbox', { name: 'Your name in the league' })
-    await userEvent.clear(input)
-    await userEvent.type(input, 'Quiz_Rory')
-    await userEvent.click(screen.getByRole('button', { name: 'Join' }))
-    await screen.findByRole('heading', { name: 'Bronze League' })
-    expect(calls).toEqual(['name:Quiz_Rory', 'join'])
-  })
-
-  it.each([
-    ['taken', 'Someone already has that name'],
-    ['not-allowed', "That name isn't allowed"],
-  ] as const)('stays on the form when the name is %s', async (reason, text) => {
-    const joinLeague = vi.fn()
+  it('shuffles the name before joining', async () => {
     open([{ status: 'not-joined', username: 'BraveOtter42' }], {
-      updateUsername: async () => ({ ok: false, reason }),
-      joinLeague,
+      shuffleName: async () => ({ ok: true, name: 'LuckyYak77' }),
     })
-    const input = await screen.findByRole('textbox', { name: 'Your name in the league' })
-    await userEvent.clear(input)
-    await userEvent.type(input, 'Taken_Name')
-    await userEvent.click(screen.getByRole('button', { name: 'Join' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(text)
-    expect(input).toHaveAttribute('aria-invalid', 'true')
-    expect(joinLeague).not.toHaveBeenCalled()
+    await userEvent.click(await screen.findByRole('button', { name: 'Shuffle name' }))
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('LuckyYak77'))
   })
 
-  it('checks the name before sending it', async () => {
-    const updateUsername = vi.fn()
-    const joinLeague = vi.fn()
-    open([{ status: 'not-joined', username: 'BraveOtter42' }], { updateUsername, joinLeague })
-    const input = await screen.findByRole('textbox', { name: 'Your name in the league' })
-    await userEvent.clear(input)
-    await userEvent.type(input, 'no spaces!')
-    await userEvent.click(screen.getByRole('button', { name: 'Join' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('3 to 20 letters')
-    expect(updateUsername).not.toHaveBeenCalled()
-    expect(joinLeague).not.toHaveBeenCalled()
+  it('shows a name changed in the header while the board is open', async () => {
+    const standings = (username: string): LeagueView => ({
+      status: 'active',
+      tier: 'bronze',
+      week,
+      lastWeek: null,
+      standings: [standing(1, { you: true, username })],
+    })
+    const league = vi
+      .fn<() => Promise<LeagueView>>()
+      .mockResolvedValueOnce(standings('BraveOtter42'))
+      .mockResolvedValue(standings('LuckyYak77'))
+    const views = Object.assign(
+      Object.create(defaultServices.views) as typeof defaultServices.views,
+      { league },
+    )
+    const page = (name: string | null) => (
+      <AppContext.Provider value={{ ...defaultServices, views, clock: { now: () => NOW } }}>
+        <AccountContext.Provider
+          value={{
+            account: name === null ? null : { kind: 'registered', name, streak: 0, logins: [] },
+            features: null,
+            setName: () => {},
+          }}
+        >
+          <MemoryRouter>
+            <League />
+          </MemoryRouter>
+        </AccountContext.Provider>
+      </AppContext.Provider>
+    )
+    const { rerender } = render(page(null))
+    expect(await screen.findByText('BraveOtter42 (you)')).toBeInTheDocument()
+    // The account arriving is not a change.
+    rerender(page('BraveOtter42'))
+    expect(league).toHaveBeenCalledOnce()
+    rerender(page('LuckyYak77'))
+    expect(await screen.findByText('LuckyYak77 (you)')).toBeInTheDocument()
+    expect(league).toHaveBeenCalledTimes(2)
   })
 
   it('lists the league in order, says who is moving, and marks the player', async () => {

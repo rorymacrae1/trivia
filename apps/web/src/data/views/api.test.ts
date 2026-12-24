@@ -397,9 +397,9 @@ describe('ApiViews: account (ADR-0019)', () => {
       status,
       headers: { 'content-type': 'application/problem+json' },
     })
-  const withPatch = (answer: () => Response) => {
+  const withShuffle = (answer: () => Response) => {
     const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
-      if (url.endsWith('/me/profile') && init?.method === 'PATCH') return answer()
+      if (url.endsWith('/me/name') && init?.method === 'POST') return answer()
       if (url.endsWith('/me')) return new Response(JSON.stringify(ME), { status: 200 })
       return problem(404, 'not_found')
     })
@@ -410,7 +410,7 @@ describe('ApiViews: account (ADR-0019)', () => {
   }
 
   it('reports the current streak with the account', async () => {
-    const { v } = withPatch(() => problem(500, 'x'))
+    const { v } = withShuffle(() => problem(500, 'x'))
     expect(await v.account()).toEqual({
       kind: 'registered',
       name: 'Quiz_Rory',
@@ -419,28 +419,22 @@ describe('ApiViews: account (ADR-0019)', () => {
     })
   })
 
-  it('saves a username and returns the stored name', async () => {
-    const { v, fetchImpl } = withPatch(
+  it('asks for a new name and returns the one the server picked', async () => {
+    const { v } = withShuffle(
       () =>
-        new Response(JSON.stringify({ ...ME, profile: { ...ME.profile, username: 'New_Name' } })),
+        new Response(JSON.stringify({ ...ME, profile: { ...ME.profile, username: 'LuckyYak77' } })),
     )
-    expect(await v.updateUsername('New_Name')).toEqual({ ok: true, name: 'New_Name' })
-    const patch = fetchImpl.mock.calls.find(([, init]) => init?.method === 'PATCH')
-    expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ username: 'New_Name' })
+    expect(await v.shuffleName()).toEqual({ ok: true, name: 'LuckyYak77' })
   })
 
-  it.each([
-    [409, 'username_taken', 'taken'],
-    [422, 'username_not_allowed', 'not-allowed'],
-    [400, 'validation', 'invalid'],
-  ] as const)('maps %s %s to %s', async (code, type, reason) => {
-    const { v } = withPatch(() => problem(code, type))
-    expect(await v.updateUsername('Some_Name')).toEqual({ ok: false, reason })
+  it('says when there were too many shuffles', async () => {
+    const { v } = withShuffle(() => problem(429, 'rate_limited'))
+    expect(await v.shuffleName()).toEqual({ ok: false, reason: 'busy' })
   })
 
   it('throws on anything else, for the page to say "try again"', async () => {
-    const { v } = withPatch(() => problem(403, 'csrf'))
-    await expect(v.updateUsername('Some_Name')).rejects.toThrow()
+    const { v } = withShuffle(() => problem(403, 'csrf'))
+    await expect(v.shuffleName()).rejects.toThrow()
   })
 })
 

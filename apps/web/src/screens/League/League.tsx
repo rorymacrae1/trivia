@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { LastLeagueWeek, LeagueView } from '@t10/contracts'
 import { Button, LinkButton } from '../../components/Button'
@@ -7,8 +7,8 @@ import { ChoiceChip } from '../../components/ChoiceChip'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { LeagueTable, type TableRow } from '../../components/LeagueTable'
+import { NamePicker } from '../../components/NamePicker'
 import { SignInOptions } from '../../components/SignInOptions'
-import { UsernameField, checkUsername, usernameMessage } from '../../components/UsernameField'
 import { useAccount } from '../../hooks/useAccount'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
@@ -56,6 +56,14 @@ export function League() {
   // Kept while a newer answer loads, so the board doesn't blink.
   const [shown, setShown] = useState<LeagueView | null>(null)
   if (data && data !== shown) setShown(data)
+
+  // The header can change the name while this page is open; the board has the old one until it is asked again.
+  const name = useAccount().account?.name ?? null
+  const boardName = useRef(name)
+  useEffect(() => {
+    if (boardName.current !== null && name !== null && boardName.current !== name) reload()
+    boardName.current = name
+  }, [name, reload])
 
   // From the kept answer, so a reload in flight does not look like the end of the wait.
   const placing = shown?.status === 'waiting' && shown.reason === 'placing'
@@ -264,30 +272,13 @@ function Rules() {
   )
 }
 
-/** Joining is when the name becomes public, so it can be changed right here (amendment 2026-12-22). */
+/** Joining is when the name becomes public, so it can be swapped right here (ADR-0019 §7, ADR-0031). */
 function Join({ username, onJoined }: { username: string; onJoined: () => void }) {
   const { views } = useApp()
-  const { setName } = useAccount()
-  const [name, setValue] = useState(username)
-  const [saved, setSaved] = useState(username)
-  const [nameError, setNameError] = useState<string | null>(null)
   const [state, setState] = useState<'idle' | 'joining' | 'failed'>('idle')
-  const join = async (e: FormEvent) => {
-    e.preventDefault()
-    const problem = checkUsername(name)
-    if (problem) return setNameError(problem)
+  const join = async () => {
     setState('joining')
     try {
-      if (name !== saved) {
-        const result = await views.updateUsername(name)
-        if (!result.ok) {
-          setNameError(usernameMessage(result.reason))
-          setState('idle')
-          return
-        }
-        setSaved(result.name)
-        setName(result.name)
-      }
       await views.joinLeague()
       onJoined()
     } catch {
@@ -298,24 +289,12 @@ function Join({ username, onJoined }: { username: string; onJoined: () => void }
     <Card className={styles.panel}>
       <h2 className={styles.h2}>Join a weekly league</h2>
       <Rules />
-      <form className={styles.panel} onSubmit={join} noValidate>
-        <UsernameField
-          id="league-name"
-          label="Your name in the league"
-          value={name}
-          onChange={(v) => {
-            setValue(v)
-            setNameError(null)
-          }}
-          error={nameError}
-          disabled={state === 'joining'}
-        />
-        <div className={styles.actions}>
-          <Button type="submit" disabled={state === 'joining'}>
-            Join
-          </Button>
-        </div>
-      </form>
+      <NamePicker label="Your name in the league" name={username} />
+      <div className={styles.actions}>
+        <Button onClick={join} disabled={state === 'joining'}>
+          Join
+        </Button>
+      </div>
       {state === 'failed' ? <p role="alert">Couldn't join just now. Try again.</p> : null}
     </Card>
   )

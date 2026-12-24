@@ -34,17 +34,34 @@ export function identityRoutes(identity: Identity): FastifyPluginAsyncZod {
         schema: {
           tags: ['identity'],
           summary:
-            'Change username and/or avatar. A write: creates a guest when there is no session (ADR-0009 §1).',
+            'Change avatar. A write: creates a guest when there is no session (ADR-0009 §1).',
           body: ProfileUpdateRequest,
           response: {
             200: MeResponse,
-            ...problemResponses([400, 409, 422, ...UNSAFE_PROBLEMS]),
+            ...problemResponses([400, ...UNSAFE_PROBLEMS]),
           },
         },
       },
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
         return identity.updateProfile(request, reply, request.body)
+      },
+    )
+
+    app.post(
+      '/api/v1/me/name',
+      {
+        schema: {
+          tags: ['identity'],
+          summary:
+            'Swap the username for another made-up one, picked by the server (ADR-0031). Needs a session; never ' +
+            'creates a player.',
+          response: { 200: MeResponse, ...problemResponses([401, ...UNSAFE_PROBLEMS]) },
+        },
+      },
+      async (request, reply) => {
+        reply.header('cache-control', 'no-store')
+        return identity.shuffleName(request, reply)
       },
     )
 
