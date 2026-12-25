@@ -113,3 +113,15 @@ Average 5.7/10 across 18 questions
 - Bare "Adams" is deliberately not an alias for presidents (ambiguous between John and John Quincy). `John Adams` has `fuzzy: "off"` because `John Q. Adams` is two edits away.
 - `fuzzy: "off"` is set on confusable or number-bearing entries (Toy Story 3 / 4, Inside Out / Inside Out 2, Titan, Gasherbrum I / II).
 - No `matchingFixtures` yet.
+
+## Music decade questions (2026-12-25)
+
+The owner found single-year music questions too hard. All 50 `music-billboard-year-end-hot-100-YYYY` questions (1975 to 2025, there was never one for 1990) are now `retired`. 16 decade questions (batch `music-decades-2026-12-25`, all `draft`) replace them. There are fewer because each one needs a published ranking of the whole decade.
+
+- **Biggest songs in the US, 1960s to 2010s:** Billboard's own decade lists. The 1960s to 2000s lists count chart weeks up to November 2014. The 2010s list is the decade-end chart from 2019, read from two copies.
+- **Biggest acts in the US, 2000s and 2010s:** Billboard's decade charts. For the 2010s, places 13 and 14 were not found, so the near misses are places 11, 12 and 15. Places 11 to 13 for the 2000s come from a forum copy.
+- **Most-streamed albums in the UK, 1960s to 2020s:** Official Charts, July 2026. The decade is when the album came out. The streams are all-time.
+- **Best-selling singles from the 1970s in the UK:** Official Charts, 2022, counting sales since the 1970s. Wikipedia's list stops at the end of 1979 and has a different order.
+- **2020s:** only the albums question, from the same Official Charts series. No reliable ranking of the decade's songs so far was found.
+- **Artists count on album questions:** all 14 in play accept the artist as well as the title, and their explainers say so. An artist with several albums in the list counts as the best-placed one, which scores the fewest points, unless an album is named after them (The Beatles, Simon and Garfunkel's Greatest Hits). Cast recordings and many-artist soundtracks have no artist. `packages/content/test/albumArtists.ts` holds the names.
+- **Year kept:** questions where the year only dates the figures, such as "Spotify (2026)", are unchanged.

@@ -28906,12 +28906,12 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "music-best-selling-albums-21st-century-uk",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling albums in the UK since 2000.",
     "rankHint": "Ranked by UK sales, most first. #10 scores 10.",
-    "explainer": "UK sales count physical copies, downloads and, more recently, streams converted into album sales. This asks for the top 10 by UK sales.",
+    "explainer": "UK sales count physical copies, downloads and, more recently, streams converted into album sales. This asks for the top 10 by UK sales. You can name the album or the artist.",
     "categoryId": "music",
     "difficulty": "medium",
     "ranking": {
@@ -28925,13 +28925,13 @@
       {
         "rank": 1,
         "canonical": "21",
-        "aliases": ["Adele 21", "twenty one"],
+        "aliases": ["Adele 21", "twenty one", "Adele"],
         "value": "5,400,000"
       },
       {
         "rank": 2,
         "canonical": "Back to Black",
-        "aliases": [],
+        "aliases": ["Amy Winehouse", "Winehouse"],
         "value": "4,200,000"
       },
       {
@@ -28943,13 +28943,13 @@
       {
         "rank": 4,
         "canonical": "x (Multiply)",
-        "aliases": ["Multiply", "Ed Sheeran Multiply", "x", "Times"],
+        "aliases": ["Multiply", "Ed Sheeran Multiply", "x", "Times", "Ed Sheeran", "Sheeran"],
         "value": "3,380,000"
       },
       {
         "rank": 5,
         "canonical": "Back to Bedlam",
-        "aliases": [],
+        "aliases": ["James Blunt"],
         "value": "3,370,000"
       },
       {
@@ -28961,25 +28961,25 @@
       {
         "rank": 7,
         "canonical": "1",
-        "aliases": ["One", "The Beatles 1", "Beatles One", "Number 1"],
+        "aliases": ["One", "The Beatles 1", "Beatles One", "Number 1", "The Beatles"],
         "value": "3,230,000"
       },
       {
         "rank": 8,
         "canonical": "Spirit",
-        "aliases": [],
+        "aliases": ["Leona Lewis"],
         "value": "3,180,000"
       },
       {
         "rank": 9,
         "canonical": "Crazy Love",
-        "aliases": [],
+        "aliases": ["Michael Bublé", "Bublé"],
         "value": "3,150,000"
       },
       {
         "rank": 10,
         "canonical": "No Angel",
-        "aliases": [],
+        "aliases": ["Dido"],
         "value": "3,090,000"
       }
     ],
@@ -28987,19 +28987,19 @@
       {
         "rank": 11,
         "canonical": "White Ladder",
-        "aliases": [],
+        "aliases": ["David Gray"],
         "value": "3,040,000"
       },
       {
         "rank": 12,
         "canonical": "A Rush of Blood to the Head",
-        "aliases": ["Rush of Blood"],
+        "aliases": ["Rush of Blood", "Coldplay"],
         "value": "3,031,882"
       },
       {
         "rank": 13,
         "canonical": "The Fame",
-        "aliases": [],
+        "aliases": ["Lady Gaga", "Gaga"],
         "value": "3,000,000"
       }
     ],
@@ -30083,12 +30083,12 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "music-best-selling-albums-1970s-uk",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling albums of the 1970s in the UK.",
     "rankHint": "Ranked by UK sales, most first. #10 scores 10.",
-    "explainer": "An album is a collection of songs released together; this counts UK sales during the 1970s. This asks for the top 10 by UK sales, for 1970s (1970 to 1979).",
+    "explainer": "An album is a collection of songs released together; this counts UK sales during the 1970s. This asks for the top 10 by UK sales, for 1970s (1970 to 1979). You can name the album or the artist.",
     "categoryId": "music",
     "difficulty": "medium",
     "ranking": {
@@ -30107,12 +30107,12 @@
       {
         "rank": 2,
         "canonical": "Greatest Hits (ABBA)",
-        "aliases": ["ABBA Greatest Hits"]
+        "aliases": ["ABBA Greatest Hits", "ABBA"]
       },
       {
         "rank": 3,
         "canonical": "Tubular Bells",
-        "aliases": []
+        "aliases": ["Mike Oldfield"]
       },
       {
         "rank": 4,
@@ -30120,13 +30120,14 @@
         "aliases": [
           "Simon and Garfunkels Greatest Hits",
           "Simon and Garfunkel",
-          "Simon and Garfunkel Greatest Hits"
+          "Simon and Garfunkel Greatest Hits",
+          "Simon & Garfunkel"
         ]
       },
       {
         "rank": 5,
         "canonical": "Saturday Night Fever",
-        "aliases": []
+        "aliases": ["Bee Gees"]
       },
       {
         "rank": 6,
@@ -30146,7 +30147,7 @@
       {
         "rank": 8,
         "canonical": "The Dark Side of the Moon",
-        "aliases": ["Dark Side of the Moon", "Dark Side"]
+        "aliases": ["Dark Side of the Moon", "Dark Side", "Pink Floyd"]
       },
       {
         "rank": 9,
@@ -30156,24 +30157,30 @@
       {
         "rank": 10,
         "canonical": "40 Greatest Hits",
-        "aliases": ["Elvis 40 Greatest Hits", "Elvis Greatest Hits", "forty Greatest Hits"]
+        "aliases": [
+          "Elvis 40 Greatest Hits",
+          "Elvis Greatest Hits",
+          "forty Greatest Hits",
+          "Elvis Presley",
+          "Elvis"
+        ]
       }
     ],
     "extraAnswers": [
       {
         "rank": 11,
         "canonical": "20 Golden Greats",
-        "aliases": ["Beach Boys 20 Golden Greats", "twenty Golden Greats"]
+        "aliases": ["Beach Boys 20 Golden Greats", "twenty Golden Greats", "The Beach Boys"]
       },
       {
         "rank": 12,
         "canonical": "Band on the Run",
-        "aliases": []
+        "aliases": ["Paul McCartney", "Wings", "Paul McCartney and Wings"]
       },
       {
         "rank": 13,
         "canonical": "Rumours",
-        "aliases": ["Rumors"]
+        "aliases": ["Rumors", "Fleetwood Mac"]
       }
     ],
     "sources": [
@@ -30201,12 +30208,12 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "music-best-selling-albums-1990s-uk",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling albums of the 1990s in the UK.",
     "rankHint": "Ranked by UK sales, most first. #10 scores 10.",
-    "explainer": "An album is a collection of songs released together; this counts UK sales during the 1990s. This asks for the top 10 by UK sales, for 1990s (1990 to 1999).",
+    "explainer": "An album is a collection of songs released together; this counts UK sales during the 1990s. This asks for the top 10 by UK sales, for 1990s (1990 to 1999). You can name the album or the artist.",
     "categoryId": "music",
     "difficulty": "medium",
     "ranking": {
@@ -30220,27 +30227,27 @@
       {
         "rank": 1,
         "canonical": "(What's the Story) Morning Glory?",
-        "aliases": ["Morning Glory", "What's the Story Morning Glory"]
+        "aliases": ["Morning Glory", "What's the Story Morning Glory", "Oasis"]
       },
       {
         "rank": 2,
         "canonical": "Stars",
-        "aliases": []
+        "aliases": ["Simply Red"]
       },
       {
         "rank": 3,
         "canonical": "Spice",
-        "aliases": []
+        "aliases": ["Spice Girls"]
       },
       {
         "rank": 4,
         "canonical": "Talk on Corners",
-        "aliases": []
+        "aliases": ["The Corrs"]
       },
       {
         "rank": 5,
         "canonical": "Jagged Little Pill",
-        "aliases": []
+        "aliases": ["Alanis Morissette", "Alanis"]
       },
       {
         "rank": 6,
@@ -30250,29 +30257,29 @@
       {
         "rank": 7,
         "canonical": "The Immaculate Collection",
-        "aliases": ["Immaculate Collection", "Immaculate"]
+        "aliases": ["Immaculate Collection", "Immaculate", "Madonna"]
       },
       {
         "rank": 8,
         "canonical": "Urban Hymns",
-        "aliases": []
+        "aliases": ["The Verve"]
       },
       {
         "rank": 9,
         "canonical": "Gold: Greatest Hits",
-        "aliases": ["ABBA Gold", "Gold", "Gold Abba", "Abba Greatest Hits"]
+        "aliases": ["ABBA Gold", "Gold", "Gold Abba", "Abba Greatest Hits", "ABBA"]
       },
       {
         "rank": 10,
         "canonical": "Falling into You",
-        "aliases": []
+        "aliases": ["Celine Dion"]
       }
     ],
     "extraAnswers": [
       {
         "rank": 11,
         "canonical": "Greatest Hits II",
-        "aliases": ["Queen Greatest Hits 2", "Greatest Hits 2", "Queen Greatest Hits II"]
+        "aliases": ["Queen Greatest Hits 2", "Greatest Hits 2", "Queen Greatest Hits II", "Queen"]
       },
       {
         "rank": 12,
@@ -30282,7 +30289,7 @@
       {
         "rank": 13,
         "canonical": "The Bodyguard",
-        "aliases": ["The Bodyguard soundtrack"]
+        "aliases": ["The Bodyguard soundtrack", "Whitney Houston"]
       }
     ],
     "sources": [
@@ -30310,12 +30317,12 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "music-best-selling-albums-2000s-uk",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling albums of the 2000s in the UK.",
     "rankHint": "Ranked by UK sales, most first. #10 scores 10.",
-    "explainer": "An album is a collection of songs released together; this counts UK sales during the 2000s. This asks for the top 10 by UK sales, for 2000s (2000 to 2009).",
+    "explainer": "An album is a collection of songs released together; this counts UK sales during the 2000s. This asks for the top 10 by UK sales, for 2000s (2000 to 2009). You can name the album or the artist.",
     "categoryId": "music",
     "difficulty": "medium",
     "ranking": {
@@ -30329,32 +30336,32 @@
       {
         "rank": 1,
         "canonical": "Back to Bedlam",
-        "aliases": []
+        "aliases": ["James Blunt"]
       },
       {
         "rank": 2,
         "canonical": "No Angel",
-        "aliases": []
+        "aliases": ["Dido"]
       },
       {
         "rank": 3,
         "canonical": "Back to Black",
-        "aliases": []
+        "aliases": ["Amy Winehouse", "Winehouse"]
       },
       {
         "rank": 4,
         "canonical": "Spirit",
-        "aliases": []
+        "aliases": ["Leona Lewis"]
       },
       {
         "rank": 5,
         "canonical": "White Ladder",
-        "aliases": []
+        "aliases": ["David Gray"]
       },
       {
         "rank": 6,
         "canonical": "1",
-        "aliases": ["One", "The Beatles 1", "Beatles One", "Number 1"]
+        "aliases": ["One", "The Beatles 1", "Beatles One", "Number 1", "The Beatles"]
       },
       {
         "rank": 7,
@@ -30364,12 +30371,12 @@
       {
         "rank": 8,
         "canonical": "A Rush of Blood to the Head",
-        "aliases": ["Rush of Blood"]
+        "aliases": ["Rush of Blood", "Coldplay"]
       },
       {
         "rank": 9,
         "canonical": "Hopes and Fears",
-        "aliases": []
+        "aliases": ["Keane"]
       },
       {
         "rank": 10,
@@ -30381,7 +30388,7 @@
       {
         "rank": 11,
         "canonical": "Beautiful World",
-        "aliases": []
+        "aliases": ["Take That"]
       },
       {
         "rank": 12,
@@ -33523,12 +33530,12 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "music-best-selling-albums-all-time-uk",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling albums of all time in the UK.",
     "rankHint": "Ranked by UK sales, most first. #10 scores 10.",
-    "explainer": "An album is a collection of songs released together; this counts all UK sales since records began. This asks for the top 10 by UK sales.",
+    "explainer": "An album is a collection of songs released together; this counts all UK sales since records began. This asks for the top 10 by UK sales. You can name the album or the artist.",
     "categoryId": "music",
     "difficulty": "medium",
     "ranking": {
@@ -33547,17 +33554,17 @@
       {
         "rank": 2,
         "canonical": "Gold: Greatest Hits (ABBA)",
-        "aliases": ["ABBA Gold", "Gold", "Gold Greatest Hits", "Abba Greatest Hits"]
+        "aliases": ["ABBA Gold", "Gold", "Gold Greatest Hits", "Abba Greatest Hits", "ABBA"]
       },
       {
         "rank": 3,
         "canonical": "(What's the Story) Morning Glory?",
-        "aliases": ["Morning Glory", "What's the Story Morning Glory"]
+        "aliases": ["Morning Glory", "What's the Story Morning Glory", "Oasis"]
       },
       {
         "rank": 4,
         "canonical": "21 (Adele)",
-        "aliases": ["21", "Adele 21", "twenty one (Adele)"]
+        "aliases": ["21", "Adele 21", "twenty one (Adele)", "Adele"]
       },
       {
         "rank": 5,
@@ -33568,40 +33575,47 @@
           "Sgt Peppers",
           "Sergeant Peppers",
           "Sergeant Pepper's Lonely Hearts Club Band",
-          "Lonely Hearts Club Band"
+          "Lonely Hearts Club Band",
+          "The Beatles"
         ]
       },
       {
         "rank": 6,
         "canonical": "Rumours",
-        "aliases": ["Rumors"]
+        "aliases": ["Rumors", "Fleetwood Mac"]
       },
       {
         "rank": 7,
         "canonical": "The Dark Side of the Moon",
-        "aliases": ["Dark Side of the Moon", "Dark Side"]
+        "aliases": ["Dark Side of the Moon", "Dark Side", "Pink Floyd"]
       },
       {
         "rank": 8,
         "canonical": "Thriller",
-        "aliases": ["Michael Jackson Thriller"]
+        "aliases": ["Michael Jackson Thriller", "Michael Jackson"]
       },
       {
         "rank": 9,
         "canonical": "Legend (Bob Marley)",
-        "aliases": ["Legend", "Bob Marley", "Bob Marley Legend"]
+        "aliases": [
+          "Legend",
+          "Bob Marley",
+          "Bob Marley Legend",
+          "Bob Marley and the Wailers",
+          "Marley"
+        ]
       },
       {
         "rank": 10,
         "canonical": "Brothers in Arms",
-        "aliases": []
+        "aliases": ["Dire Straits"]
       }
     ],
     "extraAnswers": [
       {
         "rank": 11,
         "canonical": "Back to Black",
-        "aliases": []
+        "aliases": ["Amy Winehouse", "Winehouse"]
       },
       {
         "rank": 12,
@@ -33611,7 +33625,7 @@
       {
         "rank": 13,
         "canonical": "÷ (Divide)",
-        "aliases": ["Divide", "Ed Sheeran Divide"]
+        "aliases": ["Divide", "Ed Sheeran Divide", "Ed Sheeran", "Sheeran"]
       }
     ],
     "sources": [
@@ -33752,12 +33766,12 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "music-best-selling-albums-2010s-uk",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling albums of the 2010s in the UK.",
     "rankHint": "Ranked by UK sales, most first. #10 scores 10.",
-    "explainer": "An album is a collection of songs released together; UK sales in the 2010s include downloads and streams. This asks for the top 10 by UK sales, for 2010s (2010 to 2019).",
+    "explainer": "An album is a collection of songs released together; UK sales in the 2010s include downloads and streams. This asks for the top 10 by UK sales, for 2010s (2010 to 2019). You can name the album or the artist.",
     "categoryId": "music",
     "difficulty": "hard",
     "ranking": {
@@ -33771,7 +33785,7 @@
       {
         "rank": 1,
         "canonical": "21 (Adele)",
-        "aliases": ["21", "Adele 21", "twenty one (Adele)"]
+        "aliases": ["21", "Adele 21", "twenty one (Adele)", "Adele"]
       },
       {
         "rank": 2,
@@ -33781,7 +33795,7 @@
       {
         "rank": 3,
         "canonical": "x (Multiply)",
-        "aliases": ["Multiply", "Ed Sheeran Multiply", "x", "Times"]
+        "aliases": ["Multiply", "Ed Sheeran Multiply", "x", "Times", "Ed Sheeran", "Sheeran"]
       },
       {
         "rank": 4,
@@ -33791,12 +33805,19 @@
       {
         "rank": 5,
         "canonical": "Christmas (Michael Bublé)",
-        "aliases": ["Christmas", "Michael Buble", "Buble", "Michael Buble Christmas"]
+        "aliases": [
+          "Christmas",
+          "Michael Buble",
+          "Buble",
+          "Michael Buble Christmas",
+          "Michael Bublé",
+          "Bublé"
+        ]
       },
       {
         "rank": 6,
         "canonical": "In the Lonely Hour",
-        "aliases": []
+        "aliases": ["Sam Smith"]
       },
       {
         "rank": 7,
@@ -33806,12 +33827,12 @@
       {
         "rank": 8,
         "canonical": "Our Version of Events",
-        "aliases": []
+        "aliases": ["Emeli Sandé"]
       },
       {
         "rank": 9,
         "canonical": "Progress",
-        "aliases": []
+        "aliases": ["Take That"]
       },
       {
         "rank": 10,
@@ -33823,7 +33844,7 @@
       {
         "rank": 11,
         "canonical": "Loud",
-        "aliases": []
+        "aliases": ["Rihanna"]
       },
       {
         "rank": 12,
@@ -38574,7 +38595,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "film-highest-grossing-sports-films",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 highest-grossing sports films worldwide.",
@@ -38641,7 +38662,7 @@
       {
         "rank": 9,
         "canonical": "Kung Fu Soccer",
-        "aliases": [],
+        "aliases": ["Kung Fu Football"],
         "value": "344,740,000"
       },
       {
@@ -40024,7 +40045,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-best-selling-nes-games",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling Nintendo Entertainment System (NES) games.",
@@ -40122,7 +40143,7 @@
       {
         "rank": 11,
         "canonical": "Teenage Mutant Ninja Turtles",
-        "aliases": ["TMNT"],
+        "aliases": ["TMNT", "Teenage Mutant Hero Turtles"],
         "value": "4,000,000"
       },
       {
@@ -42664,7 +42685,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "lit-bbc-big-read-top-novels-2003",
     "contentType": "data-dependent",
     "prompt": "Name one of the top 10 novels in the BBC's Big Read poll (2003).",
@@ -42693,7 +42714,7 @@
       {
         "rank": 3,
         "canonical": "His Dark Materials",
-        "aliases": ["Dark Materials", "Northern Lights"]
+        "aliases": ["Dark Materials", "Northern Lights", "The Golden Compass"]
       },
       {
         "rank": 4,
@@ -43003,7 +43024,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "lit-le-monde-100-books-of-the-century",
     "contentType": "data-dependent",
     "prompt": "Name one of the top 10 books in Le Monde's 100 Books of the Century poll (1999).",
@@ -43042,7 +43063,7 @@
       {
         "rank": 5,
         "canonical": "Man's Fate",
-        "aliases": ["La Condition humaine"]
+        "aliases": ["La Condition humaine", "Man's Estate"]
       },
       {
         "rank": 6,
@@ -47505,12 +47526,12 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "music-uk-best-selling-albums-1960s",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling albums of the 1960s in the UK.",
     "rankHint": "Ranked by UK sales in the 1960s, best-selling first. #10 scores 10.",
-    "explainer": "An album is a collection of songs released together; this counts UK sales during the 1960s. This asks for the top 10 by UK sales in the 1960s, in rank in published list.",
+    "explainer": "An album is a collection of songs released together; this counts UK sales during the 1960s. This asks for the top 10 by UK sales in the 1960s, in rank in published list. You can name the album or the artist.",
     "categoryId": "music",
     "difficulty": "hard",
     "ranking": {
@@ -59732,7 +59753,7 @@
     ],
     "explanation": "\"Love Will Keep Us Together\" by Captain & Tennille was the number one song of 1975 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -59743,7 +59764,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -59852,7 +59873,7 @@
     ],
     "explanation": "\"Call Me\" by Blondie was the number one song of 1980 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -59863,7 +59884,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -59961,7 +59982,7 @@
     ],
     "explanation": "\"Every Breath You Take\" by The Police was the number one song of 1983 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -59972,7 +59993,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -60070,7 +60091,7 @@
     ],
     "explanation": "\"Careless Whisper\" by George Michael was the number one song of 1985 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -60081,7 +60102,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -60185,7 +60206,7 @@
     ],
     "explanation": "\"Walk Like an Egyptian\" by The Bangles was the number one song of 1987 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -60196,7 +60217,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -60299,7 +60320,7 @@
     ],
     "explanation": "\"Look Away\" by Chicago was the number one song of 1989 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -60310,7 +60331,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -60412,7 +60433,7 @@
     ],
     "explanation": "\"(Everything I Do) I Do It for You\" by Bryan Adams was the number one song of 1991 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -60423,7 +60444,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -60521,7 +60542,7 @@
     ],
     "explanation": "\"The Sign\" by Ace of Base was the number one song of 1994 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -60532,7 +60553,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -60634,7 +60655,7 @@
     ],
     "explanation": "\"Candle in the Wind 1997\" by Elton John was the number one song of 1997 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -60645,7 +60666,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -60743,7 +60764,7 @@
     ],
     "explanation": "\"Believe\" by Cher was the number one song of 1999 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -60754,7 +60775,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -60852,7 +60873,7 @@
     ],
     "explanation": "\"Hanging by a Moment\" by Lifehouse was the number one song of 2001 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -60863,7 +60884,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -60961,7 +60982,7 @@
     ],
     "explanation": "\"In da Club\" by 50 Cent was the number one song of 2003 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -60972,7 +60993,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -61070,7 +61091,7 @@
     ],
     "explanation": "\"We Belong Together\" by Mariah Carey was the number one song of 2005 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -61081,7 +61102,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -61179,7 +61200,7 @@
     ],
     "explanation": "\"Low\" by Flo Rida featuring T-Pain was the number one song of 2008 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -61190,7 +61211,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -61288,7 +61309,7 @@
     ],
     "explanation": "\"Tik Tok\" by Kesha was the number one song of 2010 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -61299,7 +61320,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -61397,7 +61418,7 @@
     ],
     "explanation": "\"Somebody That I Used to Know\" by Gotye featuring Kimbra was the number one song of 2012 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -61408,7 +61429,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -61506,7 +61527,7 @@
     ],
     "explanation": "\"Happy\" by Pharrell Williams was the number one song of 2014 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -61517,7 +61538,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -61615,7 +61636,7 @@
     ],
     "explanation": "\"Love Yourself\" by Justin Bieber was the number one song of 2016 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -61626,7 +61647,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -61724,7 +61745,7 @@
     ],
     "explanation": "\"God's Plan\" by Drake was the number one song of 2018 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -61735,7 +61756,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -61833,7 +61854,7 @@
     ],
     "explanation": "\"Blinding Lights\" by The Weeknd was the number one song of 2020 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -61844,7 +61865,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -61942,7 +61963,7 @@
     ],
     "explanation": "\"Heat Waves\" by Glass Animals was the number one song of 2022 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -61953,7 +61974,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -62051,7 +62072,7 @@
     ],
     "explanation": "\"Lose Control\" by Teddy Swims was the number one song of 2024 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -62062,7 +62083,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -69778,7 +69799,7 @@
     ],
     "explanation": "\"Shadow Dancing\" by Andy Gibb was the number one song of 1978 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -69789,7 +69810,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -69887,7 +69908,7 @@
     ],
     "explanation": "\"Physical\" by Olivia Newton-John was the number one song of 1982 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -69898,7 +69919,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -70004,7 +70025,7 @@
     ],
     "explanation": "\"When Doves Cry\" by Prince was the number one song of 1984 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -70015,7 +70036,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -70113,7 +70134,7 @@
     ],
     "explanation": "\"That's What Friends Are For\" by Dionne Warwick and Friends was the number one song of 1986 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -70124,7 +70145,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -70222,7 +70243,7 @@
     ],
     "explanation": "\"Faith\" by George Michael was the number one song of 1988 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -70233,7 +70254,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -70342,7 +70363,7 @@
     ],
     "explanation": "\"I Will Always Love You\" by Whitney Houston was the number one song of 1993 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -70353,7 +70374,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -70457,7 +70478,7 @@
     ],
     "explanation": "\"Macarena (Bayside Boys Mix)\" by Los del Río was the number one song of 1996 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -70468,7 +70489,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -70570,7 +70591,7 @@
     ],
     "explanation": "\"Too Close\" by Next was the number one song of 1998 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -70581,7 +70602,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -70679,7 +70700,7 @@
     ],
     "explanation": "\"Breathe\" by Faith Hill was the number one song of 2000 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -70690,7 +70711,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -70788,7 +70809,7 @@
     ],
     "explanation": "\"How You Remind Me\" by Nickelback was the number one song of 2002 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -70799,7 +70820,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -70897,7 +70918,7 @@
     ],
     "explanation": "\"Yeah!\" by Usher featuring Lil Jon and Ludacris was the number one song of 2004 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -70908,7 +70929,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -71006,7 +71027,7 @@
     ],
     "explanation": "\"Bad Day\" by Daniel Powter was the number one song of 2006 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -71017,7 +71038,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -71120,7 +71141,7 @@
     ],
     "explanation": "\"Boom Boom Pow\" by The Black Eyed Peas was the number one song of 2009 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -71131,7 +71152,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -71229,7 +71250,7 @@
     ],
     "explanation": "\"Rolling in the Deep\" by Adele was the number one song of 2011 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -71240,7 +71261,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -71338,7 +71359,7 @@
     ],
     "explanation": "\"Thrift Shop\" by Macklemore & Ryan Lewis featuring Wanz was the number one song of 2013 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -71349,7 +71370,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -71447,7 +71468,7 @@
     ],
     "explanation": "\"Uptown Funk\" by Mark Ronson featuring Bruno Mars was the number one song of 2015 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -71458,7 +71479,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -71556,7 +71577,7 @@
     ],
     "explanation": "\"Shape of You\" by Ed Sheeran was the number one song of 2017 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -71567,7 +71588,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -71665,7 +71686,7 @@
     ],
     "explanation": "\"Old Town Road\" by Lil Nas X featuring Billy Ray Cyrus was the number one song of 2019 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -71676,7 +71697,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -71774,7 +71795,7 @@
     ],
     "explanation": "\"Levitating\" by Dua Lipa was the number one song of 2021 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -71785,7 +71806,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -71883,7 +71904,7 @@
     ],
     "explanation": "\"Last Night\" by Morgan Wallen was the number one song of 2023 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -71894,7 +71915,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -71992,7 +72013,7 @@
     ],
     "explanation": "\"Die with a Smile\" by Lady Gaga and Bruno Mars was the number one song of 2025 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -72003,7 +72024,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -79188,7 +79209,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tv-britains-best-sitcom-poll-2004",
     "contentType": "data-dependent",
     "prompt": "Name one of the top 10 programmes in the BBC's Britain's Best Sitcom poll (2004).",
@@ -79247,7 +79268,7 @@
       {
         "rank": 9,
         "canonical": "The Good Life",
-        "aliases": ["Good Life"]
+        "aliases": ["Good Life", "Good Neighbors"]
       },
       {
         "rank": 10,
@@ -116955,7 +116976,7 @@
     ],
     "explanation": "\"Silly Love Songs\" by Wings was the number one song of 1976 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -116966,7 +116987,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -117076,7 +117097,7 @@
     ],
     "explanation": "\"Tonight's the Night (Gonna Be Alright)\" by Rod Stewart was the number one song of 1977 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -117087,7 +117108,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -117185,7 +117206,7 @@
     ],
     "explanation": "\"My Sharona\" by The Knack was the number one song of 1979 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -117196,7 +117217,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -117299,7 +117320,7 @@
     ],
     "explanation": "\"Bette Davis Eyes\" by Kim Carnes was the number one song of 1981 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -117310,7 +117331,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -117414,7 +117435,7 @@
     ],
     "explanation": "\"End of the Road\" by Boyz II Men was the number one song of 1992 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -117425,7 +117446,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -117528,7 +117549,7 @@
     ],
     "explanation": "\"Gangsta's Paradise\" by Coolio featuring L.V. was the number one song of 1995 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -117539,7 +117560,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -117644,7 +117665,7 @@
     ],
     "explanation": "\"Irreplaceable\" by Beyoncé was the number one song of 2007 in the US.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["billboard", "usa", "charts", "songs"],
@@ -117655,7 +117676,7 @@
       "generatedOn": "2026-12-20"
     },
     "checklist": {
-      "reviewerNote": "changed to hard"
+      "reviewerNote": "Too hard: asks about a single year. Replaced by the decade questions."
     }
   },
   {
@@ -128027,7 +128048,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-most-produced-meats",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 animals that give the world the most meat.",
@@ -128052,7 +128073,7 @@
       {
         "rank": 2,
         "canonical": "Pig",
-        "aliases": ["Pigs", "Pork"],
+        "aliases": ["Pigs", "Pork", "Hog"],
         "value": "125.4 million tonnes"
       },
       {
@@ -128641,7 +128662,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-favourite-condiments-uk-2021",
     "contentType": "data-dependent",
     "prompt": "Name one of the UK's 10 favourite sauces (2021 poll).",
@@ -128660,7 +128681,7 @@
       {
         "rank": 1,
         "canonical": "Tomato ketchup",
-        "aliases": ["Ketchup", "Tomato sauce", "Red sauce"],
+        "aliases": ["Ketchup", "Tomato sauce", "Red sauce", "Catsup"],
         "value": "50%"
       },
       {
@@ -129636,7 +129657,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sport-most-played-sports-usa-2023",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most-played sports in the US (2023).",
@@ -129673,7 +129694,7 @@
       {
         "rank": 4,
         "canonical": "Cycling",
-        "aliases": ["Road cycling", "Biking", "Bike riding"],
+        "aliases": ["Road cycling", "Biking", "Bike riding", "Bicycling"],
         "value": "42.243 million"
       },
       {
@@ -129709,7 +129730,7 @@
       {
         "rank": 10,
         "canonical": "Soccer",
-        "aliases": ["Football (soccer)", "Outdoor soccer", "Association football"],
+        "aliases": ["Football (soccer)", "Outdoor soccer", "Association football", "Football"],
         "value": "14.1 million"
       }
     ],
@@ -129763,7 +129784,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sport-most-licensed-sports-france",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 sports with the most club players in France.",
@@ -129794,7 +129815,7 @@
       {
         "rank": 3,
         "canonical": "Horse riding",
-        "aliases": ["Equestrian", "Equestrianism", "Riding"],
+        "aliases": ["Equestrian", "Equestrianism", "Riding", "Horseback riding"],
         "value": "648,254"
       },
       {
@@ -129806,7 +129827,7 @@
       {
         "rank": 5,
         "canonical": "Handball",
-        "aliases": [],
+        "aliases": ["Team handball"],
         "value": "591,324"
       },
       {
@@ -129844,7 +129865,7 @@
       {
         "rank": 11,
         "canonical": "Athletics",
-        "aliases": ["Track and field"],
+        "aliases": ["Track and field", "Track"],
         "value": "313,957"
       },
       {
@@ -129856,7 +129877,7 @@
       {
         "rank": 13,
         "canonical": "Sailing",
-        "aliases": [],
+        "aliases": ["Yachting"],
         "value": "302,042"
       }
     ],
@@ -131706,7 +131727,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sci-most-common-food-allergies-us-adults",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most common food allergies among adults in the US.",
@@ -131735,7 +131756,7 @@
       {
         "rank": 3,
         "canonical": "Peanut",
-        "aliases": ["Peanuts"]
+        "aliases": ["Peanuts", "Groundnut"]
       },
       {
         "rank": 4,
@@ -131787,7 +131808,7 @@
       {
         "rank": 13,
         "canonical": "Soya",
-        "aliases": ["Soy", "Soybeans"]
+        "aliases": ["Soy", "Soybeans", "Soya beans"]
       },
       {
         "rank": 14,
@@ -132451,7 +132472,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "nature-insect-orders-most-species",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 groups of insects with the most different kinds.",
@@ -132512,7 +132533,7 @@
       {
         "rank": 8,
         "canonical": "Cockroaches and termites",
-        "aliases": ["Cockroaches", "Termites", "Cockroach", "Termite", "Blattodea"],
+        "aliases": ["Cockroaches", "Termites", "Cockroach", "Termite", "Blattodea", "Roaches"],
         "value": "8,600 species"
       },
       {
@@ -133258,7 +133279,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sport-most-played-team-sports-england",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 team sports played by the most adults in England.",
@@ -133339,12 +133360,12 @@
       {
         "rank": 11,
         "canonical": "Handball",
-        "aliases": []
+        "aliases": ["Team handball"]
       },
       {
         "rank": 12,
         "canonical": "American football",
-        "aliases": []
+        "aliases": ["Gridiron", "Gridiron football"]
       },
       {
         "rank": 13,
@@ -133734,7 +133755,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sport-most-popular-activities-early-sixties-britain",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 sports or hobbies most popular with Britons aged 60 to 64.",
@@ -133765,7 +133786,7 @@
       {
         "rank": 3,
         "canonical": "Cycling",
-        "aliases": [],
+        "aliases": ["Biking", "Bicycling", "Bike riding"],
         "value": "328"
       },
       {
@@ -133789,7 +133810,7 @@
       {
         "rank": 7,
         "canonical": "Bowls",
-        "aliases": ["Bowling", "Lawn bowls"],
+        "aliases": ["Bowling", "Lawn bowls", "Lawn bowling"],
         "value": "161"
       },
       {
@@ -133815,7 +133836,7 @@
       {
         "rank": 11,
         "canonical": "Sailing",
-        "aliases": [],
+        "aliases": ["Yachting"],
         "value": "85"
       },
       {
@@ -133861,7 +133882,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sci-most-common-fears-usa",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 things people in the US are most afraid of (2022).",
@@ -133942,7 +133963,7 @@
       {
         "rank": 13,
         "canonical": "Needles",
-        "aliases": ["Injections"]
+        "aliases": ["Injections", "Shots"]
       }
     ],
     "sources": [
@@ -133975,7 +133996,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sci-most-common-fears-britain",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 things people in Britain are most afraid of (2014).",
@@ -134024,7 +134045,7 @@
       {
         "rank": 7,
         "canonical": "Needles",
-        "aliases": ["Injections", "Needle", "Getting shots"]
+        "aliases": ["Injections", "Needle", "Getting shots", "Shots"]
       },
       {
         "rank": 8,
@@ -134208,7 +134229,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sci-most-common-food-allergies-uk-adults",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most common food allergies among adults in the UK.",
@@ -134251,7 +134272,7 @@
       {
         "rank": 5,
         "canonical": "Peanut",
-        "aliases": ["Peanuts"],
+        "aliases": ["Peanuts", "Groundnut"],
         "value": "1.76 %"
       },
       {
@@ -134942,7 +134963,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-most-eaten-vegetables-usa-2023",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most eaten vegetables in the US (2023).",
@@ -134981,7 +135002,7 @@
       {
         "rank": 5,
         "canonical": "Bell pepper",
-        "aliases": ["Peppers", "Bell peppers", "Pepper", "Capsicum"]
+        "aliases": ["Peppers", "Bell peppers", "Pepper", "Capsicum", "Sweet pepper"]
       },
       {
         "rank": 6,
@@ -135013,7 +135034,7 @@
       {
         "rank": 11,
         "canonical": "Sweet potato",
-        "aliases": ["Sweet potatoes"]
+        "aliases": ["Sweet potatoes", "Yam"]
       },
       {
         "rank": 12,
@@ -135901,7 +135922,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "business-biggest-grocery-brands-uk-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 food, drink or pet food brands the UK spends the most on (2024).",
@@ -135932,7 +135953,7 @@
       {
         "rank": 3,
         "canonical": "Walkers",
-        "aliases": ["Walkers Crisps"],
+        "aliases": ["Walkers Crisps", "Lay's"],
         "value": "£1,456.4 million"
       },
       {
@@ -136028,7 +136049,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-most-bought-fruit-and-veg-uk-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 fresh fruits and vegetables people in the UK buy most (year to March 2024).",
@@ -136139,7 +136160,7 @@
       {
         "rank": 13,
         "canonical": "Lettuce and salad leaves",
-        "aliases": ["Lettuce", "Salad"],
+        "aliases": ["Lettuce", "Salad", "Salad greens"],
         "value": "45.5 g a week"
       }
     ],
@@ -138310,7 +138331,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-favourite-crisps-uk-2020",
     "contentType": "objective",
     "prompt": "Name one of Britain's 10 favourite crisps, brand and flavour (2020 poll).",
@@ -138333,7 +138354,8 @@
           "Cheese and Onion",
           "Cheese & Onion",
           "Walkers Cheese & Onion",
-          "Cheese and Onion Crisps"
+          "Cheese and Onion Crisps",
+          "Lay's Cheese and Onion"
         ]
       },
       {
@@ -138344,7 +138366,12 @@
       {
         "rank": 3,
         "canonical": "Walkers Salt and Vinegar",
-        "aliases": ["Salt and Vinegar", "Salt & Vinegar", "Salt and Vinegar Crisps"]
+        "aliases": [
+          "Salt and Vinegar",
+          "Salt & Vinegar",
+          "Salt and Vinegar Crisps",
+          "Lay's Salt and Vinegar"
+        ]
       },
       {
         "rank": 4,
@@ -138354,7 +138381,7 @@
       {
         "rank": 5,
         "canonical": "Walkers Ready Salted",
-        "aliases": ["Ready Salted", "Ready Salted Crisps"]
+        "aliases": ["Ready Salted", "Ready Salted Crisps", "Lay's Ready Salted", "Lay's Classic"]
       },
       {
         "rank": 6,
@@ -138391,7 +138418,13 @@
       {
         "rank": 12,
         "canonical": "Doritos Cool Original",
-        "aliases": ["Cool Original Doritos", "Cool Original", "Doritos"]
+        "aliases": [
+          "Cool Original Doritos",
+          "Cool Original",
+          "Doritos",
+          "Cool Ranch",
+          "Doritos Cool Ranch"
+        ]
       },
       {
         "rank": 13,
@@ -140385,7 +140418,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "art-channel-4-greatest-toys-2010",
     "contentType": "objective",
     "prompt": "Name one of the 10 best toys and games ever, as voted for Channel 4 in 2010.",
@@ -140439,7 +140472,7 @@
       {
         "rank": 8,
         "canonical": "Scalextric",
-        "aliases": []
+        "aliases": ["Slot cars"]
       },
       {
         "rank": 9,
@@ -140792,7 +140825,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-favourite-pizza-toppings-uk-2017",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 pizza toppings British people like most (2017 poll).",
@@ -140828,7 +140861,7 @@
       {
         "rank": 4,
         "canonical": "Peppers",
-        "aliases": ["Pepper", "Bell peppers"],
+        "aliases": ["Pepper", "Bell peppers", "Sweet peppers", "Capsicum"],
         "value": "60%"
       },
       {
@@ -140880,13 +140913,13 @@
       {
         "rank": 13,
         "canonical": "Chillies",
-        "aliases": ["Chilli"],
+        "aliases": ["Chilli", "Chilis", "Chili peppers", "Hot peppers"],
         "value": "31%"
       },
       {
         "rank": 14,
         "canonical": "Jalapeños",
-        "aliases": ["Jalapenos", "Jalapeno"],
+        "aliases": ["Jalapenos", "Jalapeno", "Jalapeno peppers"],
         "value": "30%"
       },
       {
@@ -140926,7 +140959,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-full-english-breakfast-items-2017",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 foods people in England most want in a full English breakfast (2017 poll).",
@@ -140998,7 +141031,7 @@
       {
         "rank": 10,
         "canonical": "Black pudding",
-        "aliases": [],
+        "aliases": ["Blood sausage"],
         "value": "35%"
       }
     ],
@@ -141006,13 +141039,13 @@
       {
         "rank": 11,
         "canonical": "Sautéed potatoes",
-        "aliases": ["Saute potatoes"],
+        "aliases": ["Saute potatoes", "Home fries", "Fried potatoes"],
         "value": "17%"
       },
       {
         "rank": 12,
         "canonical": "Chips",
-        "aliases": [],
+        "aliases": ["Fries", "French fries"],
         "value": "9%"
       },
       {
@@ -141052,7 +141085,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-christmas-dinner-trimmings-2025",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 side dishes British people have most with Christmas dinner (2025 poll).",
@@ -141088,13 +141121,13 @@
       {
         "rank": 4,
         "canonical": "Stuffing",
-        "aliases": [],
+        "aliases": ["Dressing"],
         "value": "76%"
       },
       {
         "rank": 5,
         "canonical": "Pigs in blankets",
-        "aliases": ["Pig in blanket"],
+        "aliases": ["Pig in blanket", "Pigs in a blanket"],
         "value": "75%"
       },
       {
@@ -141190,7 +141223,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-favourite-british-dishes-2019",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 savoury British foods people in Britain like most (2019 poll).",
@@ -141242,7 +141275,7 @@
       {
         "rank": 7,
         "canonical": "Bangers and mash",
-        "aliases": ["Sausage and mash", "Sausages and mash"],
+        "aliases": ["Sausage and mash", "Sausages and mash", "Sausage and mashed potatoes"],
         "value": "75%"
       },
       {
@@ -141442,7 +141475,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "tv-most-liked-cartoons-britain-2015",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 cartoons British people like most (2015 poll).",
@@ -141484,7 +141517,7 @@
       {
         "rank": 5,
         "canonical": "Top Cat",
-        "aliases": [],
+        "aliases": ["Boss Cat"],
         "value": "38%"
       },
       {
@@ -141941,7 +141974,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "science-greatest-inventions-uk-poll-2010",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 greatest inventions ever, as voted by people in the UK in 2010.",
@@ -142004,14 +142037,14 @@
       {
         "rank": 10,
         "canonical": "Combustion engine",
-        "aliases": ["Engine", "Internal combustion engine"]
+        "aliases": ["Engine", "Internal combustion engine", "Gas engine", "Petrol engine"]
       }
     ],
     "extraAnswers": [
       {
         "rank": 11,
         "canonical": "Washing machine",
-        "aliases": []
+        "aliases": ["Clothes washer", "Washer"]
       },
       {
         "rank": 12,
@@ -142021,7 +142054,7 @@
       {
         "rank": 13,
         "canonical": "Fridge",
-        "aliases": ["Refrigerator"]
+        "aliases": ["Refrigerator", "Icebox"]
       }
     ],
     "sources": [
@@ -143142,7 +143175,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "business-jobs-children-want-uk-2018",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 jobs UK primary school children most want to do (2018 study).",
@@ -143160,7 +143193,14 @@
       {
         "rank": 1,
         "canonical": "Sportsperson",
-        "aliases": ["Footballer", "Sports player", "Athlete", "Sportsman", "Sportswoman"],
+        "aliases": [
+          "Footballer",
+          "Sports player",
+          "Athlete",
+          "Sportsman",
+          "Sportswoman",
+          "Soccer player"
+        ],
         "value": "21.3%"
       },
       {
@@ -143184,7 +143224,7 @@
       {
         "rank": 5,
         "canonical": "Police officer",
-        "aliases": ["Police", "Policeman", "Policewoman"]
+        "aliases": ["Police", "Policeman", "Policewoman", "Cop"]
       },
       {
         "rank": 6,
@@ -143212,7 +143252,7 @@
       {
         "rank": 10,
         "canonical": "Army, navy, air force or firefighter",
-        "aliases": ["Firefighter", "Soldier", "Army", "Fireman", "Navy", "Air force"],
+        "aliases": ["Firefighter", "Soldier", "Army", "Fireman", "Navy", "Air force", "Military"],
         "value": "3.3%"
       }
     ],
@@ -143236,7 +143276,7 @@
       {
         "rank": 14,
         "canonical": "Hairdresser",
-        "aliases": []
+        "aliases": ["Hair stylist"]
       }
     ],
     "sources": [
@@ -143269,7 +143309,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "art-school-subjects-children-enjoy-2018",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 school subjects children in Britain enjoy most (2018 poll).",
@@ -143304,7 +143344,7 @@
       {
         "rank": 4,
         "canonical": "PE",
-        "aliases": ["P.E.", "Physical education", "Sport", "Games"]
+        "aliases": ["P.E.", "Physical education", "Sport", "Games", "Gym class", "Gym", "Phys ed"]
       },
       {
         "rank": 5,
@@ -143331,7 +143371,7 @@
       {
         "rank": 9,
         "canonical": "Design and technology",
-        "aliases": ["DT", "D&T", "Design & technology"],
+        "aliases": ["DT", "D&T", "Design & technology", "Shop class", "Woodshop"],
         "value": "62%"
       },
       {
@@ -143351,13 +143391,13 @@
       {
         "rank": 12,
         "canonical": "Religious education",
-        "aliases": ["RE", "R.E.", "Religious studies"],
+        "aliases": ["RE", "R.E.", "Religious studies", "Religion"],
         "value": "40%"
       },
       {
         "rank": 13,
         "canonical": "Citizenship",
-        "aliases": [],
+        "aliases": ["Civics"],
         "value": "24%"
       }
     ],
@@ -143391,7 +143431,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-most-liked-tub-chocolates-uk-2017",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-liked chocolates in Heroes, Celebrations, Roses and Quality Street (2017 poll).",
@@ -143429,7 +143469,7 @@
       {
         "rank": 5,
         "canonical": "Galaxy",
-        "aliases": [],
+        "aliases": ["Dove"],
         "value": "80%"
       },
       {
@@ -143456,7 +143496,7 @@
       {
         "rank": 10,
         "canonical": "Galaxy Caramel",
-        "aliases": []
+        "aliases": ["Dove Caramel"]
       }
     ],
     "extraAnswers": [
@@ -143521,7 +143561,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "art-new-years-resolutions-britain-2025",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most common New Year's resolutions British people made for 2025.",
@@ -143602,7 +143642,7 @@
       {
         "rank": 11,
         "canonical": "Travel more",
-        "aliases": ["Travel", "Take a holiday"]
+        "aliases": ["Travel", "Take a holiday", "Take a vacation"]
       },
       {
         "rank": 12,
@@ -143920,7 +143960,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "art-most-liked-household-chores-2025",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 household chores British people like most (2025 poll).",
@@ -143951,7 +143991,7 @@
       {
         "rank": 3,
         "canonical": "Tidying up",
-        "aliases": ["Tidying"],
+        "aliases": ["Tidying", "Straightening up", "Picking up"],
         "value": "40%"
       },
       {
@@ -143963,12 +144003,17 @@
       {
         "rank": 5,
         "canonical": "Doing the laundry",
-        "aliases": ["Laundry", "Washing clothes"]
+        "aliases": ["Laundry", "Washing clothes", "Doing laundry", "Doing the washing"]
       },
       {
         "rank": 6,
         "canonical": "Hanging out the washing",
-        "aliases": ["Hanging up the washing", "Hanging up clothes"]
+        "aliases": [
+          "Hanging up the washing",
+          "Hanging up clothes",
+          "Hanging out the laundry",
+          "Hanging laundry"
+        ]
       },
       {
         "rank": 7,
@@ -143991,7 +144036,7 @@
       {
         "rank": 10,
         "canonical": "Washing up",
-        "aliases": ["Doing the dishes", "Washing the dishes"],
+        "aliases": ["Doing the dishes", "Washing the dishes", "Washing dishes"],
         "value": "25%"
       }
     ],
@@ -144015,7 +144060,14 @@
       {
         "rank": 14,
         "canonical": "Taking the bins out",
-        "aliases": ["Putting the bins out", "Taking out the rubbish"],
+        "aliases": [
+          "Putting the bins out",
+          "Taking out the rubbish",
+          "Taking out the trash",
+          "Taking the trash out",
+          "Taking out the garbage",
+          "Taking the garbage out"
+        ],
         "value": "16%"
       }
     ],
@@ -144054,7 +144106,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "art-most-annoying-public-behaviour-2025",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 things people do in public that bother British people most (2025 poll).",
@@ -144079,7 +144131,7 @@
       {
         "rank": 2,
         "canonical": "Dropping litter",
-        "aliases": ["Littering", "Litter"],
+        "aliases": ["Littering", "Litter", "Dropping trash"],
         "value": "96%"
       },
       {
@@ -144096,12 +144148,22 @@
       {
         "rank": 5,
         "canonical": "Not making room on the pavement",
-        "aliases": ["Blocking the pavement", "Not moving out of the way"]
+        "aliases": [
+          "Blocking the pavement",
+          "Not moving out of the way",
+          "Not making room on the sidewalk",
+          "Blocking the sidewalk"
+        ]
       },
       {
         "rank": 6,
         "canonical": "Playing music or videos out loud on a phone",
-        "aliases": ["Loud music", "Playing music out loud", "Playing videos out loud"],
+        "aliases": [
+          "Loud music",
+          "Playing music out loud",
+          "Playing videos out loud",
+          "Playing music on a cell phone"
+        ],
         "value": "79%"
       },
       {
@@ -144110,14 +144172,21 @@
         "aliases": [
           "Leaving e-bikes on the pavement",
           "Leaving e-scooters on the pavement",
-          "Abandoned e-scooters"
+          "Abandoned e-scooters",
+          "Leaving e-bikes on the sidewalk",
+          "Leaving e-scooters on the sidewalk"
         ],
         "value": "74%"
       },
       {
         "rank": 8,
         "canonical": "Riding bikes or scooters on the pavement",
-        "aliases": ["Cycling on the pavement"]
+        "aliases": [
+          "Cycling on the pavement",
+          "Riding bikes on the sidewalk",
+          "Cycling on the sidewalk",
+          "Riding scooters on the sidewalk"
+        ]
       },
       {
         "rank": 9,
@@ -144127,7 +144196,7 @@
       {
         "rank": 10,
         "canonical": "Talking loudly on the phone",
-        "aliases": ["Loud phone calls"],
+        "aliases": ["Loud phone calls", "Talking loudly on a cell phone"],
         "value": "69%"
       }
     ],
@@ -144141,7 +144210,7 @@
       {
         "rank": 12,
         "canonical": "Parking on the pavement",
-        "aliases": ["Pavement parking"],
+        "aliases": ["Pavement parking", "Parking on the sidewalk", "Sidewalk parking"],
         "value": "62%"
       },
       {
@@ -144594,7 +144663,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "art-things-grown-ups-say-are-for-children-2025",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 things British grown-ups are most likely to say are really for children (2025 poll).",
@@ -144613,13 +144682,27 @@
       {
         "rank": 1,
         "canonical": "Soft toys",
-        "aliases": ["Stuffed animals", "Teddy bears", "Teddies", "Cuddly toys"],
+        "aliases": [
+          "Stuffed animals",
+          "Teddy bears",
+          "Teddies",
+          "Cuddly toys",
+          "Stuffed toys",
+          "Plush toys",
+          "Plushies"
+        ],
         "value": "71%"
       },
       {
         "rank": 2,
         "canonical": "Dressing up",
-        "aliases": ["Dressing up in costumes", "Fancy dress", "Costumes"],
+        "aliases": [
+          "Dressing up in costumes",
+          "Fancy dress",
+          "Costumes",
+          "Playing dress-up",
+          "Dress-up"
+        ],
         "value": "66%"
       },
       {
@@ -144661,7 +144744,14 @@
       {
         "rank": 9,
         "canonical": "Wearing a full football kit to a match",
-        "aliases": ["Football kit", "Wearing a football kit"],
+        "aliases": [
+          "Football kit",
+          "Wearing a football kit",
+          "Football uniform",
+          "Soccer kit",
+          "Soccer uniform",
+          "Soccer jersey"
+        ],
         "value": "47%"
       },
       {
@@ -144692,7 +144782,7 @@
       {
         "rank": 14,
         "canonical": "Theme parks",
-        "aliases": []
+        "aliases": ["Amusement parks"]
       }
     ],
     "sources": [
@@ -144730,7 +144820,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "science-most-irritating-sounds-us-2022",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 sounds that annoy people in the US most (2022 poll).",
@@ -144779,7 +144869,7 @@
       {
         "rank": 6,
         "canonical": "Farting",
-        "aliases": ["Fart", "Trumping", "Passing wind"]
+        "aliases": ["Fart", "Trumping", "Passing wind", "Passing gas"]
       },
       {
         "rank": 7,
@@ -144874,7 +144964,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "technology-most-common-lost-property-london-2026",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 things most often handed in to London transport's lost property office (2025-26).",
@@ -144899,13 +144989,29 @@
       {
         "rank": 2,
         "canonical": "Wallets, purses and cash",
-        "aliases": ["Wallets", "Wallet", "Purses", "Purse", "Money", "Cash"],
+        "aliases": [
+          "Wallets",
+          "Wallet",
+          "Purses",
+          "Purse",
+          "Money",
+          "Cash",
+          "Billfolds",
+          "Pocketbooks"
+        ],
         "value": "30,562 items"
       },
       {
         "rank": 3,
         "canonical": "Phones",
-        "aliases": ["Phone", "Mobile phones", "Mobile phone", "Telephones"],
+        "aliases": [
+          "Phone",
+          "Mobile phones",
+          "Mobile phone",
+          "Telephones",
+          "Cell phones",
+          "Mobiles"
+        ],
         "value": "17,273 items"
       },
       {
@@ -144923,7 +145029,7 @@
       {
         "rank": 6,
         "canonical": "Glasses",
-        "aliases": ["Sunglasses", "Spectacles"],
+        "aliases": ["Sunglasses", "Spectacles", "Eyeglasses"],
         "value": "12,241 items"
       },
       {
@@ -144947,7 +145053,7 @@
       {
         "rank": 10,
         "canonical": "Umbrellas",
-        "aliases": ["Umbrella"],
+        "aliases": ["Umbrella", "Brollies"],
         "value": "7,035 items"
       }
     ],
@@ -144961,13 +145067,13 @@
       {
         "rank": 12,
         "canonical": "Coats, jackets and jumpers",
-        "aliases": ["Coats", "Coat", "Jackets", "Jacket", "Jumpers", "Jumper"],
+        "aliases": ["Coats", "Coat", "Jackets", "Jacket", "Jumpers", "Jumper", "Sweaters"],
         "value": "6,661 items"
       },
       {
         "rank": 13,
         "canonical": "Shopping bags",
-        "aliases": ["Shopping bag"],
+        "aliases": ["Shopping bag", "Grocery bags"],
         "value": "6,341 items"
       },
       {
@@ -144979,7 +145085,7 @@
       {
         "rank": 15,
         "canonical": "Jewellery",
-        "aliases": [],
+        "aliases": ["Jewelry"],
         "value": "4,866 items"
       },
       {
@@ -145011,7 +145117,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-most-popular-vegetables-uk-2026",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 vegetables people in the UK like most (YouGov, September 2026).",
@@ -145058,7 +145164,14 @@
       {
         "rank": 6,
         "canonical": "Peppers",
-        "aliases": ["Pepper", "Red peppers", "Bell peppers", "Yellow peppers"]
+        "aliases": [
+          "Pepper",
+          "Red peppers",
+          "Bell peppers",
+          "Yellow peppers",
+          "Sweet peppers",
+          "Capsicum"
+        ]
       },
       {
         "rank": 7,
@@ -145068,12 +145181,12 @@
       {
         "rank": 8,
         "canonical": "Green beans",
-        "aliases": ["Green bean"]
+        "aliases": ["Green bean", "French beans", "String beans"]
       },
       {
         "rank": 9,
         "canonical": "Spring onions",
-        "aliases": ["Spring onion"]
+        "aliases": ["Spring onion", "Scallions", "Green onions"]
       },
       {
         "rank": 10,
@@ -145512,7 +145625,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "history-most-popular-special-days-uk-2026",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 special days people in the UK like most (YouGov, September 2026).",
@@ -145549,7 +145662,7 @@
       {
         "rank": 4,
         "canonical": "Pancake Day",
-        "aliases": ["Shrove Tuesday"],
+        "aliases": ["Shrove Tuesday", "Fat Tuesday", "Mardi Gras"],
         "value": "65%"
       },
       {
@@ -145774,7 +145887,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sport-most-popular-events-uk-2026",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 sports events people in the UK like most (YouGov, September 2026).",
@@ -145823,7 +145936,7 @@
       {
         "rank": 6,
         "canonical": "FIFA World Cup",
-        "aliases": ["World Cup", "Football World Cup", "Men's World Cup"],
+        "aliases": ["World Cup", "Football World Cup", "Men's World Cup", "Soccer World Cup"],
         "value": "47%",
         "fuzzy": "off"
       },
@@ -146177,7 +146290,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "tv-most-popular-current-programmes-uk-2026",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most popular current TV programmes in the UK (YouGov, September 2026).",
@@ -146263,7 +146376,7 @@
       {
         "rank": 13,
         "canonical": "The Great British Bake Off",
-        "aliases": ["Bake Off", "Great British Bake Off"],
+        "aliases": ["Bake Off", "Great British Bake Off", "The Great British Baking Show"],
         "value": "52%"
       },
       {
@@ -146303,7 +146416,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-most-popular-snack-brands-uk-2026",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 food and snack brands people in the UK like most (YouGov, September 2026).",
@@ -146328,13 +146441,13 @@
       {
         "rank": 2,
         "canonical": "Walkers",
-        "aliases": ["Walkers Crisps"],
+        "aliases": ["Walkers Crisps", "Lay's"],
         "value": "80%"
       },
       {
         "rank": 3,
         "canonical": "Galaxy",
-        "aliases": []
+        "aliases": ["Dove"]
       },
       {
         "rank": 4,
@@ -148472,7 +148585,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-favourite-sandwiches-uk-2020",
     "contentType": "data-dependent",
     "prompt": "Name one of the UK's 10 favourite sandwiches (2020 poll).",
@@ -148495,7 +148608,7 @@
       {
         "rank": 2,
         "canonical": "Egg mayonnaise",
-        "aliases": ["Egg mayo", "Egg"]
+        "aliases": ["Egg mayo", "Egg", "Egg salad"]
       },
       {
         "rank": 3,
@@ -148510,7 +148623,7 @@
       {
         "rank": 5,
         "canonical": "Tuna mayonnaise",
-        "aliases": ["Tuna mayo", "Tuna", "Tuna and mayonnaise"]
+        "aliases": ["Tuna mayo", "Tuna", "Tuna and mayonnaise", "Tuna salad"]
       },
       {
         "rank": 6,
@@ -148547,17 +148660,17 @@
       {
         "rank": 12,
         "canonical": "Fish fingers",
-        "aliases": ["Fish finger"]
+        "aliases": ["Fish finger", "Fish sticks"]
       },
       {
         "rank": 13,
         "canonical": "Prawn salad",
-        "aliases": ["Prawn"]
+        "aliases": ["Prawn", "Shrimp salad", "Shrimp"]
       },
       {
         "rank": 14,
         "canonical": "Tuna and sweetcorn",
-        "aliases": ["Tuna sweetcorn"]
+        "aliases": ["Tuna sweetcorn", "Tuna and corn"]
       },
       {
         "rank": 15,
@@ -149202,7 +149315,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "food-favourite-soups-uk-2011",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 soup flavours British people like most (2011 poll).",
@@ -149244,7 +149357,7 @@
       {
         "rank": 4,
         "canonical": "Carrot and coriander",
-        "aliases": ["Carrot & coriander", "Carrot"],
+        "aliases": ["Carrot & coriander", "Carrot", "Carrot and cilantro"],
         "value": "13%"
       },
       {
@@ -149437,7 +149550,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sport-largest-balls-by-size",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 sports that use the biggest round balls.",
@@ -149520,7 +149633,7 @@
       {
         "rank": 13,
         "canonical": "Handball",
-        "aliases": []
+        "aliases": ["Team handball"]
       },
       {
         "rank": 14,
@@ -150082,7 +150195,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sport-activities-most-injuries-us-2024",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 sports or activities that hurt the most people in the US (2024).",
@@ -150114,7 +150227,7 @@
       {
         "rank": 2,
         "canonical": "Cycling",
-        "aliases": ["Bicycles", "Bikes", "Bike riding", "Biking"],
+        "aliases": ["Bicycles", "Bikes", "Bike riding", "Biking", "Bicycling"],
         "value": "454,008"
       },
       {
@@ -150126,7 +150239,7 @@
       {
         "rank": 4,
         "canonical": "American football",
-        "aliases": ["Football", "NFL"],
+        "aliases": ["Football", "NFL", "Gridiron", "Gridiron football"],
         "value": "318,243"
       },
       {
@@ -150139,7 +150252,9 @@
           "Minibikes",
           "Dirt bikes",
           "Off-road biking",
-          "Motocross"
+          "Motocross",
+          "Four-wheelers",
+          "Quad bikes"
         ],
         "value": "312,924"
       },
@@ -151780,7 +151895,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sci-most-studied-uk-university-subjects",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 subject areas with the most students at UK universities.",
@@ -151903,7 +152018,7 @@
       {
         "rank": 15,
         "canonical": "Maths",
-        "aliases": ["Mathematics"]
+        "aliases": ["Mathematics", "Math"]
       },
       {
         "rank": 16,
@@ -152071,6 +152186,1727 @@
       "origin": "ai",
       "model": "claude-opus-5-6",
       "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-us-biggest-songs-1960s",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest songs of the 1960s in the US.",
+    "rankHint": "Ranked by US chart performance, best first. #10 scores 10.",
+    "explainer": "The Billboard Hot 100 is the main US song chart. This asks for the 10 songs of the 1960s that did best on it, counting how high they got and how long they stayed. The song title is enough.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "US chart performance",
+      "order": "desc",
+      "rankingEffectiveDate": "November 2014",
+      "methodology": "US chart performance on the weekly Billboard Hot 100, for hits of the 1960s, as ranked by Billboard in November 2014. Weeks at number 1 earn the most points and weeks at number 100 the fewest, adjusted for how fast songs moved in each era. Billboard publishes the order, not the points."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Twist",
+        "aliases": ["Twist"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Hey Jude",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "The Theme from 'A Summer Place'",
+        "aliases": ["A Summer Place", "Theme from A Summer Place", "Summer Place"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Tossin' and Turnin'",
+        "aliases": ["Tossing and Turning"]
+      },
+      {
+        "rank": 5,
+        "canonical": "I Want to Hold Your Hand",
+        "aliases": ["Hold Your Hand", "I Wanna Hold Your Hand"]
+      },
+      {
+        "rank": 6,
+        "canonical": "I'm a Believer",
+        "aliases": ["Im a Believer"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Aquarius/Let the Sunshine In",
+        "aliases": ["Aquarius", "Let the Sunshine In"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Sugar, Sugar",
+        "aliases": ["Sugar Sugar"]
+      },
+      {
+        "rank": 9,
+        "canonical": "I Heard It Through the Grapevine",
+        "aliases": ["Heard It Through the Grapevine", "Grapevine"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Are You Lonesome Tonight?",
+        "aliases": ["Are You Lonesome Tonight", "Lonesome Tonight"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "It's Now or Never",
+        "aliases": ["Its Now or Never", "Now or Never"]
+      },
+      {
+        "rank": 12,
+        "canonical": "I Can't Stop Loving You",
+        "aliases": ["Cant Stop Loving You"]
+      },
+      {
+        "rank": 13,
+        "canonical": "I'm Sorry",
+        "aliases": ["Im Sorry"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 20 Billboard Hot 100 Hits of the 1960s (Billboard)",
+        "url": "https://www.billboard.com/?p=6296373",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Chubby Checker's The Twist reached number 1 in 1960 and again in 1962.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "songs", "usa", "1960s"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-us-biggest-songs-1970s",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest songs of the 1970s in the US.",
+    "rankHint": "Ranked by US chart performance, best first. #10 scores 10.",
+    "explainer": "The Billboard Hot 100 is the main US song chart. This asks for the 10 songs of the 1970s that did best on it, counting how high they got and how long they stayed. The song title is enough.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "US chart performance",
+      "order": "desc",
+      "rankingEffectiveDate": "November 2014",
+      "methodology": "US chart performance on the weekly Billboard Hot 100, for hits of the 1970s, as ranked by Billboard in November 2014. Weeks at number 1 earn the most points and weeks at number 100 the fewest, adjusted for how fast songs moved in each era. Billboard publishes the order, not the points."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "You Light Up My Life",
+        "aliases": ["Light Up My Life"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Tonight's the Night (Gonna Be Alright)",
+        "aliases": ["Tonight's the Night", "Gonna Be Alright"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Le Freak",
+        "aliases": ["Freak Out"]
+      },
+      {
+        "rank": 4,
+        "canonical": "How Deep Is Your Love",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "I Just Want to Be Your Everything",
+        "aliases": ["Want to Be Your Everything", "I Just Wanna Be Your Everything"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Silly Love Songs",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Let's Get It On",
+        "aliases": ["Lets Get It On"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Night Fever",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Tie a Yellow Ribbon Round the Ole Oak Tree",
+        "aliases": [
+          "Tie a Yellow Ribbon",
+          "Yellow Ribbon",
+          "Tie a Yellow Ribbon Round the Old Oak Tree"
+        ]
+      },
+      {
+        "rank": 10,
+        "canonical": "Shadow Dancing",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Stayin' Alive",
+        "aliases": ["Staying Alive"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Hot Stuff",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "You're So Vain",
+        "aliases": ["Youre So Vain"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 20 Billboard Hot 100 Hits of the 1970s (Billboard)",
+        "url": "https://www.billboard.com/?p=6296842",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Debby Boone's You Light Up My Life spent 10 weeks at number 1 in 1977.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "songs", "usa", "1970s"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-us-biggest-songs-1980s",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest songs of the 1980s in the US.",
+    "rankHint": "Ranked by US chart performance, best first. #10 scores 10.",
+    "explainer": "The Billboard Hot 100 is the main US song chart. This asks for the 10 songs of the 1980s that did best on it, counting how high they got and how long they stayed. The song title is enough.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "US chart performance",
+      "order": "desc",
+      "rankingEffectiveDate": "November 2014",
+      "methodology": "US chart performance on the weekly Billboard Hot 100, for hits of the 1980s, as ranked by Billboard in November 2014. Weeks at number 1 earn the most points and weeks at number 100 the fewest, adjusted for how fast songs moved in each era. Billboard publishes the order, not the points."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Physical",
+        "aliases": ["Let's Get Physical"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Bette Davis Eyes",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "Endless Love",
+        "aliases": []
+      },
+      {
+        "rank": 4,
+        "canonical": "Eye of the Tiger",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Every Breath You Take",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Flashdance... What a Feeling",
+        "aliases": ["Flashdance", "What a Feeling"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Another One Bites the Dust",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "Say Say Say",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Call Me",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "Lady",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Centerfold",
+        "aliases": ["Centrefold"]
+      },
+      {
+        "rank": 12,
+        "canonical": "(Just Like) Starting Over",
+        "aliases": ["Starting Over", "Just Like Starting Over"]
+      },
+      {
+        "rank": 13,
+        "canonical": "I Love Rock 'n' Roll",
+        "aliases": ["I Love Rock and Roll"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 20 Billboard Hot 100 Hits of the 1980s (Billboard)",
+        "url": "https://www.billboard.com/?p=6296897",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Olivia Newton-John's Physical spent 10 weeks at number 1.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "songs", "usa", "1980s"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-us-biggest-songs-1990s",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest songs of the 1990s in the US.",
+    "rankHint": "Ranked by US chart performance, best first. #10 scores 10.",
+    "explainer": "The Billboard Hot 100 is the main US song chart. This asks for the 10 songs of the 1990s that did best on it, counting how high they got and how long they stayed. The song title is enough.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "US chart performance",
+      "order": "desc",
+      "rankingEffectiveDate": "November 2014",
+      "methodology": "US chart performance on the weekly Billboard Hot 100, for hits of the 1990s, as ranked by Billboard in November 2014. Weeks at number 1 earn the most points and weeks at number 100 the fewest, adjusted for how fast songs moved in each era. Billboard publishes the order, not the points."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "How Do I Live",
+        "aliases": []
+      },
+      {
+        "rank": 2,
+        "canonical": "Macarena",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "Un-Break My Heart",
+        "aliases": ["Unbreak My Heart"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Foolish Games/You Were Meant for Me",
+        "aliases": ["Foolish Games", "You Were Meant for Me"]
+      },
+      {
+        "rank": 5,
+        "canonical": "(Everything I Do) I Do It for You",
+        "aliases": ["Everything I Do", "I Do It for You"]
+      },
+      {
+        "rank": 6,
+        "canonical": "I'll Make Love to You",
+        "aliases": ["Ill Make Love to You"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Too Close",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "One Sweet Day",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Truly Madly Deeply",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "Candle in the Wind 1997",
+        "aliases": [
+          "Candle in the Wind",
+          "Goodbye England's Rose",
+          "Something About the Way You Look Tonight"
+        ]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "End of the Road",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "The Sign",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "The Boy Is Mine",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 20 Billboard Hot 100 Hits of the 1990s (Billboard)",
+        "url": "https://www.billboard.com/?p=6297023",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "LeAnn Rimes's How Do I Live never got to number 1, but it stayed on the chart for 69 weeks.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "songs", "usa", "1990s"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-us-biggest-songs-2000s",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest songs of the 2000s in the US.",
+    "rankHint": "Ranked by US chart performance, best first. #10 scores 10.",
+    "explainer": "The Billboard Hot 100 is the main US song chart. This asks for the 10 songs of the 2000s that did best on it, counting how high they got and how long they stayed. The song title is enough.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "US chart performance",
+      "order": "desc",
+      "rankingEffectiveDate": "November 2014",
+      "methodology": "US chart performance on the weekly Billboard Hot 100, for hits of the 2000s, as ranked by Billboard in November 2014. Weeks at number 1 earn the most points and weeks at number 100 the fewest, adjusted for how fast songs moved in each era. Billboard publishes the order, not the points."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "We Belong Together",
+        "aliases": []
+      },
+      {
+        "rank": 2,
+        "canonical": "Yeah!",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "Low",
+        "aliases": ["Apple Bottom Jeans"]
+      },
+      {
+        "rank": 4,
+        "canonical": "I Gotta Feeling",
+        "aliases": ["I've Got a Feeling", "I Got a Feeling"]
+      },
+      {
+        "rank": 5,
+        "canonical": "How You Remind Me",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "No One",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Boom Boom Pow",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "Let Me Love You",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Gold Digger",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "Apologize",
+        "aliases": ["Too Late to Apologize"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Dilemma",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Family Affair",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Big Girls Don't Cry",
+        "aliases": ["Big Girls Dont Cry"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 20 Billboard Hot 100 Hits of the 2000s (Billboard)",
+        "url": "https://www.billboard.com/?p=6304098",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Mariah Carey's We Belong Together spent 14 weeks at number 1 in 2005.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "songs", "usa", "2000s"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-us-biggest-songs-2010s",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest songs of the 2010s in the US.",
+    "rankHint": "Ranked by US chart performance, best first. #10 scores 10.",
+    "explainer": "The Billboard Hot 100 is the main US song chart. This asks for the 10 songs that did best on it across the whole of the 2010s. The song title is enough.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "US chart performance",
+      "order": "desc",
+      "rankingEffectiveDate": "2010s (2010 to 2019)",
+      "methodology": "US chart performance on the weekly Billboard Hot 100 over the 2010s, as ranked in Billboard's decade-end chart, published in 2019. Billboard publishes the order, not the points."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Uptown Funk",
+        "aliases": []
+      },
+      {
+        "rank": 2,
+        "canonical": "Party Rock Anthem",
+        "aliases": ["Party Rock", "Party Rocking"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Shape of You",
+        "aliases": []
+      },
+      {
+        "rank": 4,
+        "canonical": "Closer",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Girls Like You",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "We Found Love",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Old Town Road",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "Somebody That I Used to Know",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Despacito",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "Rolling in the Deep",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Sunflower",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Without Me",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Call Me Maybe",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "These were the top Billboard Hot 100 songs of the decade (ClickOnDetroit)",
+        "url": "https://www.clickondetroit.com/entertainment/2019/12/30/these-were-the-top-billboard-hot-100-songs-of-the-decade",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "Billboard: 2010s Top 100 songs (Sporcle)",
+        "url": "https://www.sporcle.com/games/rockgolf/billboard-top-100-songs-2010s",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Mark Ronson and Bruno Mars's Uptown Funk spent 14 weeks at number 1.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "songs", "usa", "2010s"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-us-top-artists-2010s",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest singers or bands of the 2010s in the US.",
+    "rankHint": "Ranked by US chart success, most successful first. #10 scores 10.",
+    "explainer": "Billboard magazine ranks music acts by how well their songs and albums do in the US charts, and by how many concert tickets they sell. This asks for the top 10 acts of the 2010s.",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "US chart success",
+      "order": "desc",
+      "rankingEffectiveDate": "2010s (2010 to 2019)",
+      "methodology": "US chart success over the 2010s, as ranked in Billboard's Top Artists of the 2010s chart, published in 2019, from song and album charts, social media and touring revenue. Billboard publishes the order, not the points. Ranks 13 and 14 are not listed here."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Drake",
+        "aliases": []
+      },
+      {
+        "rank": 2,
+        "canonical": "Taylor Swift",
+        "aliases": ["Taylor", "Swift"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Bruno Mars",
+        "aliases": ["Bruno"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Rihanna",
+        "aliases": ["Riri"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Adele",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Ed Sheeran",
+        "aliases": ["Sheeran", "Ed"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Justin Bieber",
+        "aliases": ["Bieber"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Katy Perry",
+        "aliases": ["Katy"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Maroon 5",
+        "aliases": ["Maroon Five", "Adam Levine"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Post Malone",
+        "aliases": ["Posty"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Lady Gaga",
+        "aliases": ["Gaga"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Ariana Grande",
+        "aliases": ["Ariana"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Nicki Minaj",
+        "aliases": ["Nicki", "Minaj"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Who Are The Top 100 Artists Of The 2010s? (WBAB, quoting Billboard)",
+        "url": "https://www.wbab.com/entertainment/who-are-top-100-artists-2010s/GPR7C6NMGVHBBEV2G3KU37UAGU/",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "Billboard top artists of the 2010s, places 100 to 11 (DJ Rob Blog)",
+        "url": "https://djrobblog.com/archives/9423",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Drake finished ahead of Taylor Swift.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "artists", "usa", "2010s"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-us-top-artists-2000s",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest singers or bands of the 2000s in the US.",
+    "rankHint": "Ranked by US chart success, most successful first. #10 scores 10.",
+    "explainer": "Billboard magazine ranks music acts by how well their songs and albums do in the US charts. This asks for the top 10 acts of the 2000s.",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "US chart success",
+      "order": "desc",
+      "rankingEffectiveDate": "2000s (2000 to 2009)",
+      "methodology": "US chart success over the 2000s, as ranked in Billboard's Artists of the Decade chart, published in December 2009. Billboard publishes the order, not the points."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Eminem",
+        "aliases": ["Slim Shady", "Marshall Mathers"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Usher",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "Nelly",
+        "aliases": []
+      },
+      {
+        "rank": 4,
+        "canonical": "Beyoncé",
+        "aliases": ["Beyonce Knowles"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Alicia Keys",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "50 Cent",
+        "aliases": ["Fifty Cent", "Fiddy"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Nickelback",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "Britney Spears",
+        "aliases": ["Britney"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Destiny's Child",
+        "aliases": ["Destinys Child"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Jay-Z",
+        "aliases": ["Jay Z"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Mariah Carey",
+        "aliases": ["Mariah"]
+      },
+      {
+        "rank": 12,
+        "canonical": "The Black Eyed Peas",
+        "aliases": ["Black Eyed Peas"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Pink",
+        "aliases": ["P!nk"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Artists of the Decade (Billboard)",
+        "url": "https://www.billboard.com/?p=266342",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "Billboard's 2000s Best-Of-The-Decade Result (Cari forum copy)",
+        "url": "https://m2023.cari.com.my/forum.php?mod=viewthread&tid=454396",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Beyoncé is in the top 10 twice: on her own and with Destiny's Child.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "artists", "usa", "2000s"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-best-selling-singles-1970s-uk",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 best-selling singles from the 1970s in the UK.",
+    "rankHint": "Ranked by UK sales, most first. #10 scores 10.",
+    "explainer": "A single is one song released on its own. This asks for the 10 singles from the 1970s that have sold the most copies in the UK. The song title is enough.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "UK sales",
+      "order": "desc",
+      "rankingEffectiveDate": "2022",
+      "methodology": "UK sales of singles from the 1970s, as listed by the Official Charts Company in 2022 for the chart's 70th anniversary. Sales since the 1970s count too, so the order differs from lists that stop at the end of 1979."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Bohemian Rhapsody",
+        "aliases": ["Bo Rhap"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Mull of Kintyre",
+        "aliases": ["Mull of Kintyre/Girls' School", "Girls' School"]
+      },
+      {
+        "rank": 3,
+        "canonical": "You're the One That I Want",
+        "aliases": ["Youre the One That I Want"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Rivers of Babylon",
+        "aliases": ["Rivers of Babylon/Brown Girl in the Ring", "Brown Girl in the Ring"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Mary's Boy Child",
+        "aliases": ["Mary's Boy Child/Oh My Lord", "Mary's Boy Child – Oh My Lord", "Oh My Lord"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Imagine",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Summer Nights",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "Y.M.C.A.",
+        "aliases": ["YMCA"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Heart of Glass",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "Merry Xmas Everybody",
+        "aliases": ["Merry Christmas Everybody"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Bright Eyes",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Dancing Queen",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Don't Give Up on Us",
+        "aliases": ["Dont Give Up on Us"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The Official best-selling singles from the 1970s (Official Charts)",
+        "url": "https://officialcharts.com/chart-news/official-charts-70th-anniversary-the-official-top-10-best-selling-singles-from-the-1970s__37736",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Queen's Bohemian Rhapsody has sold more than 2.6 million copies in the UK.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "singles", "uk", "1970s"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-most-streamed-albums-1960s-uk",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most-played albums from the 1960s in the UK today (streaming, 2026).",
+    "rankHint": "Ranked by UK streams, most first. #10 scores 10.",
+    "explainer": "An album is a collection of songs released together. This asks for the 10 albums from the 1960s that people in the UK have streamed the most, on services such as Spotify. You can name the album or the artist.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "UK streams",
+      "order": "desc",
+      "rankingEffectiveDate": "July 2026",
+      "methodology": "UK streams of albums from the 1960s, as listed by the Official Charts Company in July 2026. It publishes the order, not the number of streams."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Abbey Road",
+        "aliases": []
+      },
+      {
+        "rank": 2,
+        "canonical": "Sgt. Pepper's Lonely Hearts Club Band",
+        "aliases": [
+          "Sgt Pepper",
+          "Sgt Peppers",
+          "Sergeant Pepper",
+          "Sergeant Pepper's Lonely Hearts Club Band"
+        ]
+      },
+      {
+        "rank": 3,
+        "canonical": "The Beatles",
+        "aliases": ["The White Album", "White Album"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Revolver",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Magical Mystery Tour",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Rubber Soul",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Electric Ladyland",
+        "aliases": ["Jimi Hendrix", "Jimi Hendrix Experience", "Hendrix"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Pet Sounds",
+        "aliases": ["The Beach Boys"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Help!",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "Please Please Me",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "A Man and His Music",
+        "aliases": ["Frank Sinatra", "Sinatra"]
+      },
+      {
+        "rank": 12,
+        "canonical": "A Hard Day's Night",
+        "aliases": ["Hard Days Night"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Are You Experienced",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most-streamed albums of the 1960s (Official Charts)",
+        "url": "https://www.officialcharts.com/chart-news/most-streamed-albums-of-1960s/",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Eight of the top 10 are by The Beatles.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "albums", "uk", "1960s", "streaming"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-most-streamed-albums-1970s-uk",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most-played albums from the 1970s in the UK today (streaming, 2026).",
+    "rankHint": "Ranked by UK streams, most first. #10 scores 10.",
+    "explainer": "An album is a collection of songs released together. This asks for the 10 albums from the 1970s that people in the UK have streamed the most, on services such as Spotify. You can name the album or the artist.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "UK streams",
+      "order": "desc",
+      "rankingEffectiveDate": "July 2026",
+      "methodology": "UK streams of albums from the 1970s, as listed by the Official Charts Company in July 2026. It publishes the order, not the number of streams."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Rumours",
+        "aliases": ["Rumors", "Fleetwood Mac"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Exodus",
+        "aliases": ["Bob Marley", "Bob Marley and the Wailers", "Marley"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Voulez-Vous",
+        "aliases": ["ABBA"]
+      },
+      {
+        "rank": 4,
+        "canonical": "The Dark Side of the Moon",
+        "aliases": ["Dark Side of the Moon", "Dark Side", "Pink Floyd"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Goodbye Yellow Brick Road",
+        "aliases": ["Yellow Brick Road", "Elton John"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Bat Out of Hell",
+        "aliases": ["Meat Loaf"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Hotel California",
+        "aliases": ["Eagles"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Bridge over Troubled Water",
+        "aliases": ["Troubled Water", "Simon & Garfunkel"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Kaya",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "Sticky Fingers",
+        "aliases": ["The Rolling Stones"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Arrival",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Grease",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "The Wall",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most-streamed albums of the 1970s (Official Charts)",
+        "url": "https://www.officialcharts.com/chart-news/most-streamed-albums-of-1970s/",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Fleetwood Mac's Rumours came out in 1977.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "albums", "uk", "1970s", "streaming"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-most-streamed-albums-1980s-uk",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most-played albums from the 1980s in the UK today (streaming, 2026).",
+    "rankHint": "Ranked by UK streams, most first. #10 scores 10.",
+    "explainer": "An album is a collection of songs released together. This asks for the 10 albums from the 1980s that people in the UK have streamed the most, on services such as Spotify. You can name the album or the artist.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "UK streams",
+      "order": "desc",
+      "rankingEffectiveDate": "July 2026",
+      "methodology": "UK streams of albums from the 1980s, as listed by the Official Charts Company in July 2026. It publishes the order, not the number of streams."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Stone Roses",
+        "aliases": ["Stone Roses"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Bad",
+        "aliases": ["Michael Jackson"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Thriller",
+        "aliases": []
+      },
+      {
+        "rank": 4,
+        "canonical": "Back in Black",
+        "aliases": ["AC/DC"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Appetite for Destruction",
+        "aliases": ["Guns N' Roses", "Guns and Roses"]
+      },
+      {
+        "rank": 6,
+        "canonical": "The Joshua Tree",
+        "aliases": ["U2"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Brothers in Arms",
+        "aliases": ["Dire Straits"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Born in the U.S.A.",
+        "aliases": ["Born in the USA", "Bruce Springsteen", "Springsteen"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Tango in the Night",
+        "aliases": ["Fleetwood Mac"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Super Trouper",
+        "aliases": ["ABBA"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Queen Is Dead",
+        "aliases": ["The Smiths"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Tracy Chapman",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Reckless",
+        "aliases": ["Bryan Adams"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most-streamed albums of the 1980s (Official Charts)",
+        "url": "https://www.officialcharts.com/chart-news/most-streamed-albums-of-1980s/",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "The Stone Roses's first album only reached number 5, but it is streamed more than Michael Jackson's Bad and Thriller.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "albums", "uk", "1980s", "streaming"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-most-streamed-albums-1990s-uk",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most-played albums from the 1990s in the UK today (streaming, 2026).",
+    "rankHint": "Ranked by UK streams, most first. #10 scores 10.",
+    "explainer": "An album is a collection of songs released together. This asks for the 10 albums from the 1990s that people in the UK have streamed the most, on services such as Spotify. You can name the album or the artist.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "UK streams",
+      "order": "desc",
+      "rankingEffectiveDate": "July 2026",
+      "methodology": "UK streams of albums from the 1990s, as listed by the Official Charts Company in July 2026. It publishes the order, not the number of streams."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "(What's the Story) Morning Glory?",
+        "aliases": ["Morning Glory", "What's the Story Morning Glory", "What's the Story", "Oasis"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Definitely Maybe",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "Nevermind",
+        "aliases": ["Nirvana"]
+      },
+      {
+        "rank": 4,
+        "canonical": "2001",
+        "aliases": ["The Chronic 2001", "Chronic 2001", "Dr. Dre"]
+      },
+      {
+        "rank": 5,
+        "canonical": "In Utero",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "The Lion King",
+        "aliases": ["Lion King soundtrack"]
+      },
+      {
+        "rank": 7,
+        "canonical": "OK Computer",
+        "aliases": ["Radiohead"]
+      },
+      {
+        "rank": 8,
+        "canonical": "All Eyez on Me",
+        "aliases": ["All Eyes on Me", "2Pac", "Tupac", "Tupac Shakur"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Californication",
+        "aliases": ["Red Hot Chili Peppers", "RHCP"]
+      },
+      {
+        "rank": 10,
+        "canonical": "The Bends",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Metallica",
+        "aliases": ["The Black Album", "Black Album"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Come On Over",
+        "aliases": ["Shania Twain"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Ready to Die",
+        "aliases": ["The Notorious B.I.G.", "Notorious BIG", "Biggie Smalls", "Biggie"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most-streamed albums of the 1990s (Official Charts)",
+        "url": "https://www.officialcharts.com/chart-news/most-streamed-albums-of-1990s/",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Oasis, Nirvana and Radiohead each have two albums in the top 10.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "albums", "uk", "1990s", "streaming"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-most-streamed-albums-2000s-uk",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most-played albums from the 2000s in the UK today (streaming, 2026).",
+    "rankHint": "Ranked by UK streams, most first. #10 scores 10.",
+    "explainer": "An album is a collection of songs released together. This asks for the 10 albums from the 2000s that people in the UK have streamed the most, on services such as Spotify. You can name the album or the artist.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "UK streams",
+      "order": "desc",
+      "rankingEffectiveDate": "July 2026",
+      "methodology": "UK streams of albums from the 2000s, as listed by the Official Charts Company in July 2026. It publishes the order, not the number of streams."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Whatever People Say I Am, That's What I'm Not",
+        "aliases": [
+          "Whatever People Say I Am",
+          "Whatever People Say I Am That's What I'm Not",
+          "Arctic Monkeys"
+        ]
+      },
+      {
+        "rank": 2,
+        "canonical": "The Fame",
+        "aliases": ["Lady Gaga", "Gaga"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Good Girl Gone Bad",
+        "aliases": ["Rihanna"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Graduation",
+        "aliases": ["Kanye West", "Kanye"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Get Rich or Die Tryin'",
+        "aliases": ["Get Rich or Die Trying", "50 Cent", "Fifty Cent"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Back to Black",
+        "aliases": ["Amy Winehouse", "Winehouse"]
+      },
+      {
+        "rank": 7,
+        "canonical": "The Eminem Show",
+        "aliases": ["Eminem"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Favourite Worst Nightmare",
+        "aliases": ["Favorite Worst Nightmare"]
+      },
+      {
+        "rank": 9,
+        "canonical": "One Love",
+        "aliases": ["David Guetta", "Guetta"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Mamma Mia!",
+        "aliases": ["Mamma Mia soundtrack"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Hybrid Theory",
+        "aliases": ["Linkin Park"]
+      },
+      {
+        "rank": 12,
+        "canonical": "I Am... Sasha Fierce",
+        "aliases": ["Sasha Fierce", "Beyoncé"]
+      },
+      {
+        "rank": 13,
+        "canonical": "American Idiot",
+        "aliases": ["Green Day"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most-streamed albums of the 2000s (Official Charts)",
+        "url": "https://www.officialcharts.com/chart-news/most-streamed-albums-of-2000s/",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Arctic Monkeys have two albums in the top 10.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "albums", "uk", "2000s", "streaming"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-most-streamed-albums-2010s-uk",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most-played albums from the 2010s in the UK today (streaming, 2026).",
+    "rankHint": "Ranked by UK streams, most first. #10 scores 10.",
+    "explainer": "An album is a collection of songs released together. This asks for the 10 albums from the 2010s that people in the UK have streamed the most, on services such as Spotify. You can name the album or the artist.",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "UK streams",
+      "order": "desc",
+      "rankingEffectiveDate": "July 2026",
+      "methodology": "UK streams of albums from the 2010s, as listed by the Official Charts Company in July 2026. It publishes the order, not the number of streams."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "÷ (Divide)",
+        "aliases": ["Divide", "Ed Sheeran", "Sheeran"]
+      },
+      {
+        "rank": 2,
+        "canonical": "The Greatest Showman",
+        "aliases": ["Greatest Showman soundtrack"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Divinely Uninspired to a Hellish Extent",
+        "aliases": ["Divinely Uninspired", "Lewis Capaldi", "Capaldi"]
+      },
+      {
+        "rank": 4,
+        "canonical": "AM",
+        "aliases": ["Arctic Monkeys"]
+      },
+      {
+        "rank": 5,
+        "canonical": "x (Multiply)",
+        "aliases": ["X", "Multiply"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Dua Lipa",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "In the Lonely Hour",
+        "aliases": ["Sam Smith"]
+      },
+      {
+        "rank": 8,
+        "canonical": "When We All Fall Asleep, Where Do We Go?",
+        "aliases": ["When We All Fall Asleep", "Billie Eilish"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Fine Line",
+        "aliases": ["Harry Styles"]
+      },
+      {
+        "rank": 10,
+        "canonical": "No.6 Collaborations Project",
+        "aliases": [
+          "Number 6 Collaborations Project",
+          "No 6 Collaborations",
+          "Collaborations Project"
+        ]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Lover",
+        "aliases": ["Taylor Swift"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Teenage Dream",
+        "aliases": ["Katy Perry"]
+      },
+      {
+        "rank": 13,
+        "canonical": "1989",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most-streamed albums of the 2010s (Official Charts)",
+        "url": "https://www.officialcharts.com/chart-news/most-streamed-albums-of-2010s/",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Ed Sheeran has three albums in the top 10.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "albums", "uk", "2010s", "streaming"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-most-streamed-albums-2020s-uk",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most-played albums from the 2020s in the UK today (streaming, 2026).",
+    "rankHint": "Ranked by UK streams, most first. #10 scores 10.",
+    "explainer": "An album is a collection of songs released together. This asks for the 10 albums from the 2020s that people in the UK have streamed the most, on services such as Spotify. You can name the album or the artist.",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "UK streams",
+      "order": "desc",
+      "rankingEffectiveDate": "July 2026",
+      "methodology": "UK streams of albums from the 2020s, as listed by the Official Charts Company in July 2026. It publishes the order, not the number of streams."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Sour",
+        "aliases": ["Olivia Rodrigo"]
+      },
+      {
+        "rank": 2,
+        "canonical": "= (Equals)",
+        "aliases": ["Equals", "Ed Sheeran", "Sheeran"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Folklore",
+        "aliases": ["Taylor Swift"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Short n' Sweet",
+        "aliases": ["Short and Sweet", "Sabrina Carpenter"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Midnights",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Stick Season",
+        "aliases": ["Noah Kahan"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Future Nostalgia",
+        "aliases": ["Dua Lipa"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Harry's House",
+        "aliases": ["Harrys House", "Harry Styles"]
+      },
+      {
+        "rank": 9,
+        "canonical": "SOS",
+        "aliases": ["SZA"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Shoot for the Stars, Aim for the Moon",
+        "aliases": ["Shoot for the Stars", "Pop Smoke"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Tortured Poets Department",
+        "aliases": ["Tortured Poets"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Guts",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "KPop Demon Hunters",
+        "aliases": ["K-Pop Demon Hunters"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Hit Me Hard and Soft",
+        "aliases": ["Billie Eilish"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most-streamed albums of the 2020s (Official Charts)",
+        "url": "https://www.officialcharts.com/chart-news/most-streamed-albums-of-2020s/",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Olivia Rodrigo, Taylor Swift and Ed Sheeran are the top three.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["music", "albums", "uk", "2020s", "streaming"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "music-decades-2026-12-25",
       "generatedOn": "2026-12-25"
     }
   }
