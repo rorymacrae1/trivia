@@ -419,6 +419,45 @@
                 "type": "null"
               }
             ]
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "near"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "text"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "vague"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -458,6 +497,10 @@
               "text": {
                 "type": "string",
                 "maxLength": 1000
+              },
+              "suggest": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -3320,6 +3363,47 @@
                 "type": "null"
               }
             ]
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "near"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "vague"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3360,6 +3444,10 @@
               "text": {
                 "type": "string",
                 "maxLength": 1000
+              },
+              "suggest": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [

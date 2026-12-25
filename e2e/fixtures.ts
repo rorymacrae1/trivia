@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, test as base, type Page } from '@playwright/test'
+import { suggestAnswer, type Question } from '@t10/domain'
 
 interface SeedAnswer {
   rank: number
@@ -77,6 +78,19 @@ export async function openAt(page: Page, time: number, path = '/') {
   await page.clock.install({ time })
   await page.goto(path)
   await page.clock.pauseAt(time + 10_000)
+}
+
+/**
+ * Something to type on this question that names an answer without matching it (ADR-0033): a scoring answer with its
+ * words the other way round. Null when none of its answers can be turned like that.
+ */
+export function nearAnswer(q: SeedQuestion): { typed: string; full: string; rank: number } | null {
+  for (const { canonical, rank } of q.answers) {
+    const typed = canonical.split(' ').reverse().join(' ')
+    const s = suggestAnswer(typed, q as unknown as Question)
+    if (s?.kind === 'near' && s.text === canonical) return { typed, full: canonical, rank }
+  }
+  return null
 }
 
 export const input = (page: Page) => page.getByRole('textbox', { name: 'Your answer' })

@@ -1,4 +1,4 @@
-import type { AnswerRecord, RoundAction, RoundState } from '@t10/domain'
+import type { AnswerRecord, RoundAction, RoundState, Suggestion } from '@t10/domain'
 
 /**
  * Where rounds are played (plan M5f step 3): the reducer and localStorage (`local`), or the server (`api`,
@@ -53,6 +53,10 @@ export interface SessionStatus {
   settled: boolean
 }
 
+/** What came of locking an answer in: its score, or a suggestion with nothing scored yet (ADR-0033). */
+export type SubmitOutcome =
+  { kind: 'scored'; record: AnswerRecord } | { kind: 'suggested'; suggestion: Suggestion }
+
 /** One running round. */
 export interface RoundSession {
   /** Route round id: `daily-easy`, `unl-mixed`. */
@@ -62,8 +66,11 @@ export interface RoundSession {
   subscribe(listener: () => void): () => void
   /** Every action but SUBMIT. API mode applies it at once and sends it in order. */
   act(action: Exclude<RoundAction, { type: 'SUBMIT' }>): void
-  /** Scores the draft. Resolves with the answered record, or null if nothing was scored. */
-  submit(text: string, now: number): Promise<AnswerRecord | null>
+  /**
+   * Scores the draft, or suggests an answer it nearly fits: a `near` one is then the draft, for the player to
+   * confirm. Null if neither happened (the round ended first, or the server moved on).
+   */
+  submit(text: string, now: number): Promise<SubmitOutcome | null>
   /**
    * While the round is on screen: retries, timers and the browser's `online` event. Returns the disconnect.
    * Actions already sent keep going after it, so leaving the screen loses nothing.

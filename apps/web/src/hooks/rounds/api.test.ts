@@ -95,6 +95,12 @@ class FakeServer {
     switch (body.type) {
       case 'SUBMIT': {
         r.pausedAt = null
+        const near = /^near (\d+)$/i.exec(body.text.trim())
+        if (body.suggest && near) {
+          this.round = r
+          const suggestion = { kind: 'near', text: `hit ${near[1]}` }
+          return { status: 200, json: { ...r, suggestion } }
+        }
         const hit = /^hit (\d+)$/.exec(body.text.trim())
         const rank = hit ? Number(hit[1]) : null
         slot.status = 'answered'
@@ -291,12 +297,9 @@ describe('ApiRoundSession', () => {
     expect(session.status().state.draft).toBe('')
     server.hold = false
     server.release()
-    const record = await answered
-    expect(record).toMatchObject({
-      input: 'hit 7',
-      points: 7,
-      atMs: 4000,
-      result: { kind: 'ranked', rank: 7 },
+    expect(await answered).toMatchObject({
+      kind: 'scored',
+      record: { input: 'hit 7', points: 7, atMs: 4000, result: { kind: 'ranked', rank: 7 } },
     })
     const s = session.status()
     expect(s.checking).toBe(false)
@@ -313,6 +316,39 @@ describe('ApiRoundSession', () => {
     expect(session.status().state.endsAt).toBe(T0 + 125_000)
   })
 
+  describe('suggestions (ADR-0033)', () => {
+    it('puts a near answer in the box, scores nothing, then scores it once confirmed', async () => {
+      const { session } = setup(view({ suggestion: null }))
+      expect(await session.submit('near 7', T0 + 1000)).toEqual({
+        kind: 'suggested',
+        suggestion: { kind: 'near', text: 'hit 7' },
+      })
+      const { state, checking } = session.status()
+      expect(checking).toBe(false)
+      expect(state).toMatchObject({ current: 0, draft: 'hit 7', pausedAt: null })
+      expect(state.slots[0]).toMatchObject({ status: 'unanswered', record: null })
+      expect(await session.submit(state.draft, T0 + 2000)).toMatchObject({
+        kind: 'scored',
+        record: { input: 'hit 7', points: 7 },
+      })
+    })
+
+    it('typing the same thing again asks for it to be scored as it is', async () => {
+      const { session } = setup(view({ suggestion: null }))
+      await session.submit('near 7', T0 + 1000)
+      expect(await session.submit(' Near 7 ', T0 + 2000)).toMatchObject({
+        record: { points: 0, result: { kind: 'none' } },
+      })
+      expect(server.requests.map((r) => 'suggest' in r.body)).toEqual([true, false])
+    })
+
+    it('never asks a server that predates suggestions, which would refuse the request', async () => {
+      const { session } = setup()
+      expect(await session.submit('near 7', T0 + 1000)).toMatchObject({ kind: 'scored' })
+      expect(server.requests[0]?.body).toEqual({ type: 'SUBMIT', position: 0, text: 'near 7' })
+    })
+  })
+
   it('ignores other actions while an answer is being checked', async () => {
     const { session } = setup()
     server.hold = true
@@ -321,7 +357,7 @@ describe('ApiRoundSession', () => {
     expect(await session.submit('again', T0 + 1200)).toBeNull()
     server.hold = false
     server.release()
-    expect(await answered).toMatchObject({ result: { kind: 'none' }, points: 0 })
+    expect(await answered).toMatchObject({ record: { result: { kind: 'none' }, points: 0 } })
     expect(server.requests.map((r) => r.body.type)).toEqual(['SUBMIT'])
   })
 
@@ -365,7 +401,7 @@ describe('ApiRoundSession', () => {
     expect(session.status()).toMatchObject({ checking: true, offline: true })
     await vi.advanceTimersByTimeAsync(2000)
     await flush()
-    expect((await record)?.points).toBe(4)
+    expect(await record).toMatchObject({ record: { points: 4 } })
     expect(session.status()).toMatchObject({ checking: false, offline: false })
     expect(server.requests.map((r) => r.body.type)).toEqual(['SUBMIT'])
   })

@@ -25,7 +25,9 @@ import type {
   SessionStatus,
   StartOptions,
   StartOutcome,
+  SubmitOutcome,
 } from './types'
+import { UnscoredAnswers } from './unscored'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const ms = (iso: string) => Date.parse(iso)
@@ -197,6 +199,9 @@ export class ApiRoundSession implements RoundSession {
   private checking = 0
   private offline = false
   private expireRetries = 0
+  private readonly unscored = new UnscoredAnswers()
+  /** The server knows suggestions. One that predates them refuses `suggest` (ADR-0033). */
+  private suggests = false
   private readonly memo: Memo = { inputs: new Map(), at: new Map() }
   private readonly queue
   private readonly listeners = new Set<() => void>()
@@ -214,6 +219,7 @@ export class ApiRoundSession implements RoundSession {
     this.roundId = view.roundId
     this.resultsPath = `/play/${view.roundId}/results`
     this.confirmed = stateOf(view, this.memo)
+    this.suggests = view.suggestion !== undefined
     this.queue = createRoundQueue(api, view.roundId)
     this.queue.subscribe(({ stalled }) => {
       const offline = stalled !== null && stalled !== undefined
@@ -287,6 +293,7 @@ export class ApiRoundSession implements RoundSession {
   }
 
   private adopt(view: RoundView) {
+    this.suggests = view.suggestion !== undefined
     this.confirmed = stateOf(view, this.memo)
   }
 
@@ -368,21 +375,37 @@ export class ApiRoundSession implements RoundSession {
     })
   }
 
-  async submit(text: string, now: number): Promise<AnswerRecord | null> {
+  async submit(text: string, now: number): Promise<SubmitOutcome | null> {
     const before = this.shown()
     const trimmed = text.trim()
     if (this.disposed || this.checking > 0 || before.phase !== 'playing' || !trimmed) return null
     const position = before.current
+    const lastAt = this.memo.at.get(position)
     this.memo.inputs.set(position, trimmed)
     this.memo.at.set(position, now - this.startedAt)
     this.setDraft('')
     this.checking++
     this.emit()
-    const outcome = await this.send({ type: 'SUBMIT', position, text }, null)
+    const suggest = this.suggests && !this.unscored.has(position, text)
+    const outcome = await this.send(
+      { type: 'SUBMIT', position, text, ...(suggest && { suggest }) },
+      null,
+    )
     this.checking--
+    const suggestion = outcome.kind === 'ok' ? outcome.result.suggestion : null
+    if (suggestion) {
+      this.memo.inputs.delete(position)
+      if (lastAt === undefined) this.memo.at.delete(position)
+      else this.memo.at.set(position, lastAt)
+      this.unscored.add(position, text)
+      this.setDraft(suggestion.kind === 'near' ? suggestion.text : text)
+      this.emit()
+      return { kind: 'suggested', suggestion }
+    }
     this.emit()
     if (outcome.kind === 'dropped') return null
-    return this.confirmed.slots[position]?.record ?? null
+    const record = this.confirmed.slots[position]?.record
+    return record ? { kind: 'scored', record } : null
   }
 
   connect() {

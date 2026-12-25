@@ -49,6 +49,8 @@ import type { AnswerRecord } from '@t10/domain'
 import styles from './Gameplay.module.css'
 
 const TOTAL = QUESTIONS_PER_ROUND
+/** A second tap this soon after a suggestion is a double tap: nobody has read it yet (ADR-0033). */
+const DOUBLE_TAP_MS = 400
 
 /** Spoken once per band: half-time, the last 10 s and the last 5 s, so long rounds stay quiet. */
 function milestone(remainingMs: number, totalMs: number): string {
@@ -96,6 +98,8 @@ interface PendingReveal {
   previousScore: number
   questionIndex: number
   frozenRemaining: number | null
+  /** Stays in the box while the answer is checked. */
+  typed: string
 }
 
 function Round({ session }: { session: RoundSession }) {
@@ -118,6 +122,8 @@ function Round({ session }: { session: RoundSession }) {
   const revealingRef = useRef(false)
   const [confirming, setConfirming] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const selectOnRender = useRef(false)
+  const suggestedAt = useRef(-Infinity)
   const bannerRef = useRef<HTMLDivElement>(null)
   const statusRef = useRef<HTMLDivElement>(null)
   const clockRef = useRef<HTMLDivElement>(null)
@@ -166,11 +172,19 @@ function Round({ session }: { session: RoundSession }) {
     else inputRef.current?.focus()
   }, [index, expired])
 
+  useEffect(() => {
+    if (!selectOnRender.current) return
+    selectOnRender.current = false
+    // Backwards, so a long answer shows its beginning.
+    inputRef.current?.setSelectionRange(0, inputRef.current.value.length, 'backward')
+  }, [noticeSeq])
+
   const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault()
 
   const lockIn = (e: FormEvent) => {
     e.preventDefault()
     if (revealingRef.current || checking || !playing) return
+    if (performance.now() - suggestedAt.current < DOUBLE_TAP_MS) return
     if (!state.draft.trim()) {
       setNotice({ kind: 'empty' })
       setNoticeSeq((n) => n + 1)
@@ -183,19 +197,32 @@ function Round({ session }: { session: RoundSession }) {
       previousScore: roundScore(state),
       questionIndex: state.current,
       frozenRemaining: remainingMs(state, now),
+      typed: state.draft,
     }
     revealingRef.current = true
     setNotice(null)
     setHelpNote('')
     setReveal({ ...pending, record: null })
-    void session.submit(state.draft, now).then((record) => {
-      if (record) {
-        setReveal({ ...pending, record })
+    void session.submit(state.draft, now).then((outcome) => {
+      if (outcome?.kind === 'scored') {
+        setReveal({ ...pending, record: outcome.record })
         return
       }
-      // Nothing was scored (the round ended first, or the server moved on): back to the round as it is.
+      // Nothing was scored: a suggestion (ADR-0033), or the round ended first or moved on. Back to the round as it is.
       revealingRef.current = false
       setReveal(null)
+      if (outcome) {
+        suggestedAt.current = performance.now()
+        const { suggestion } = outcome
+        setNotice(
+          suggestion.kind === 'near'
+            ? { kind: 'suggested', text: suggestion.text }
+            : { kind: 'vague', input: pending.typed.trim() },
+        )
+        setNoticeSeq((n) => n + 1)
+        // Selected, so typing replaces a suggestion the player didn't mean.
+        if (suggestion.kind === 'near') selectOnRender.current = true
+      }
       queueMicrotask(() => inputRef.current?.focus())
     })
   }
@@ -457,7 +484,7 @@ function Round({ session }: { session: RoundSession }) {
             onRetry={offered ? guessAgain : undefined}
             lostPoints={state.endReason === 'busted' ? reveal.previousScore : undefined}
           />
-        ) : reveal || checking ? (
+        ) : checking && !reveal ? (
           <p className={styles.checking} role="status">
             <Chip tone="blue">Checking…</Chip>
           </p>
@@ -476,10 +503,19 @@ function Round({ session }: { session: RoundSession }) {
           </div>
         ) : (
           <form className={styles.form} onSubmit={lockIn} noValidate>
-            <AnswerFeedback feedback={feedback} token={noticeSeq + index} />
+            {/* The box stays while the answer is checked: taking it away would close a phone's keyboard. */}
+            {reveal ? (
+              <p className={styles.checkingLine} role="status">
+                <Chip tone="blue">Checking…</Chip>
+              </p>
+            ) : (
+              <AnswerFeedback feedback={feedback} token={noticeSeq + index} />
+            )}
             <AnswerInput
-              value={state.draft}
+              value={reveal ? reveal.typed : state.draft}
+              suggested={!reveal && notice?.kind === 'suggested'}
               onChange={(text) => {
+                if (revealingRef.current) return
                 setNotice(null)
                 act({ type: 'SET_DRAFT', text })
               }}
@@ -501,6 +537,7 @@ function Round({ session }: { session: RoundSession }) {
                     variant="secondary"
                     onMouseDown={keepFocus}
                     onClick={addTime}
+                    disabled={revealing}
                   >
                     Add {EXTRA_TIME_MS / 1000} seconds
                   </Button>
@@ -511,6 +548,7 @@ function Round({ session }: { session: RoundSession }) {
                     variant="secondary"
                     onMouseDown={keepFocus}
                     onClick={showClue}
+                    disabled={revealing}
                   >
                     Show a clue
                   </Button>
@@ -527,7 +565,7 @@ function Round({ session }: { session: RoundSession }) {
                 size="lg"
                 onMouseDown={keepFocus}
                 onClick={skip}
-                disabled={!mayUseSkip}
+                disabled={!mayUseSkip || revealing}
               >
                 Skip
               </Button>
@@ -545,6 +583,7 @@ function Round({ session }: { session: RoundSession }) {
               type="button"
               variant="ghost"
               className={styles.endRound}
+              disabled={revealing}
               onClick={() => (pending > 0 ? setConfirming(true) : endRound())}
             >
               End round

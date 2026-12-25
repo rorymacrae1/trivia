@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocalProgressRepository } from '../../data/repositories/local'
 import { LocalQuestionRepository } from '../../data/repositories/localQuestions'
 import { LocalViews } from '../../data/views/local'
-import { LocalRounds } from '../../hooks/rounds/local'
+import { LocalRoundSession, LocalRounds } from '../../hooks/rounds/local'
 import { noHistoryImport } from '../../hooks/historyImport'
 import { seedQuestions } from '../../data/seedQuestions'
 import {
@@ -154,6 +154,106 @@ describe('Gameplay: skip availability', () => {
     await open(s)
     expect(screen.getByText('Question 1 of 6')).toBeInTheDocument()
     expect(skipButton()).toBeDisabled()
+  })
+})
+
+describe('Gameplay: suggestions (ADR-0033)', () => {
+  const box = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Your answer' })
+  let time = 0
+  beforeEach(() => {
+    time = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => time)
+  })
+  afterEach(() => {
+    vi.mocked(performance.now).mockRestore()
+  })
+  /** Long enough after a suggestion that the next Enter is no double tap. */
+  const readIt = () => {
+    time += 400
+  }
+
+  /** A Hard round, where a wrong lock-in would wipe it, on question `n`: 4 is films, 5 is mountains. */
+  const onQuestion = async (n: 4 | 5) => {
+    let s = started(config({ difficulty: 'hard', roundId: 'unl-hard' }))
+    for (const text of ONE.slice(0, n - 1)) s = submit(s, text)
+    await open(s)
+    return userEvent.setup()
+  }
+
+  it('the first Enter fills in the full answer, the second locks it in', async () => {
+    const user = await onQuestion(4)
+    await user.type(box(), 'infinity avengers{Enter}')
+    expect(await screen.findByText('Did you mean?')).toBeInTheDocument()
+    expect(box()).toHaveValue('Avengers: Infinity War')
+    expect(box()).toHaveFocus()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByText('Question 4 of 6')).toBeInTheDocument()
+    readIt()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Infinity War')
+  })
+
+  it('a suggestion is selected, so typing replaces it', async () => {
+    const user = await onQuestion(4)
+    await user.type(box(), 'infinity avengers{Enter}')
+    await screen.findByText('Did you mean?')
+    expect([box().selectionStart, box().selectionEnd]).toEqual([0, box().value.length])
+    await user.keyboard('Titanic')
+    expect(box()).toHaveValue('Titanic')
+    expect(screen.queryByText('Did you mean?')).toBeNull()
+  })
+
+  it('a vague answer asks for another word instead of wiping a Hard round', async () => {
+    const user = await onQuestion(5)
+    await user.type(box(), 'gasherbrum{Enter}')
+    expect(await screen.findByText('Be more specific')).toBeInTheDocument()
+    expect(box()).toHaveValue('gasherbrum')
+    await user.keyboard(' II')
+    expect(box()).toHaveValue('gasherbrum II')
+  })
+
+  it('a double tap neither accepts a suggestion nor scores a vague answer', async () => {
+    const user = await onQuestion(5)
+    await user.type(box(), 'gasherbrum{Enter}')
+    await screen.findByText('Be more specific')
+    await user.keyboard('{Enter}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByText('Question 5 of 6')).toBeInTheDocument()
+    // Pressed again on purpose, it means "score it".
+    readIt()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('while an answer is checked the box stays and nothing else can be pressed', async () => {
+    let answer: (outcome: null) => void = () => {}
+    const submit = vi
+      .spyOn(LocalRoundSession.prototype, 'submit')
+      .mockImplementation(() => new Promise((resolve) => (answer = resolve)))
+    try {
+      const user = userEvent.setup()
+      await open(started(config()))
+      const before = box()
+      await user.type(before, 'Alaska{Enter}')
+      expect(screen.getByText('Checking…')).toBeInTheDocument()
+      expect(box()).toBe(before)
+      expect(before).toHaveFocus()
+      await user.keyboard('x')
+      expect(before).toHaveValue('Alaska')
+      for (const name of [/^Skip$/, /30 seconds/, /clue/i, /^End round$/])
+        expect(screen.getByRole('button', { name })).toBeDisabled()
+      await act(async () => answer(null))
+      expect(skipButton()).toBeEnabled()
+    } finally {
+      submit.mockRestore()
+    }
+  })
+
+  it('a wrong answer is still a miss at once', async () => {
+    const user = await onQuestion(5)
+    await user.type(box(), 'Ben Nevis{Enter}')
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(screen.queryByText('Did you mean?')).toBeNull()
   })
 })
 

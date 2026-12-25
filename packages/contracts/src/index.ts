@@ -127,6 +127,16 @@ export const RoundHelp = z.object({
 export type RoundHelp = z.infer<typeof RoundHelp>
 
 /**
+ * The last SUBMIT nearly fitted and was not scored (ADR-0033). `near` names one answer on the list, for the player
+ * to confirm; it never says whether that answer scores. `vague` asks for another word.
+ */
+export const Suggestion = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('near'), text: z.string() }),
+  z.object({ kind: z.literal('vague') }),
+])
+export type Suggestion = z.infer<typeof Suggestion>
+
+/**
  * A round as the player may see it before the end (ADR-0010 §2, §8): prompts, rank hints, categories and the
  * player's own feedback only. No answers, rankings, aliases or sources; serialisation strips anything else.
  */
@@ -177,6 +187,11 @@ export const RoundView = z
      * `current` is a miss held open: RETRY takes the second guess, CONTINUE moves on.
      */
     help: RoundHelp.nullable().optional(),
+    /**
+     * Only in the answer to the SUBMIT it is about; null in every other view. A server that predates it leaves it
+     * out, and refuses `suggest`.
+     */
+    suggestion: Suggestion.nullable().optional(),
   })
   .meta({ id: 'RoundView' })
 export type RoundView = z.infer<typeof RoundView>
@@ -193,7 +208,13 @@ const AnswerText = z.string().max(1000)
  */
 export const RoundActionRequest = z
   .discriminatedUnion('type', [
-    z.strictObject({ type: z.literal('SUBMIT'), position: Position, text: AnswerText }),
+    z.strictObject({
+      type: z.literal('SUBMIT'),
+      position: Position,
+      text: AnswerText,
+      /** The client can show a `suggestion`: don't score an answer that nearly fits (ADR-0033). */
+      suggest: z.literal(true).optional(),
+    }),
     z.strictObject({ type: z.literal('SKIP'), position: Position }),
     z.strictObject({ type: z.literal('GOTO'), position: Position, target: Position }),
     z.strictObject({ type: z.literal('FINISH') }),

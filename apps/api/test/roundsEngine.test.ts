@@ -52,6 +52,35 @@ const submit = (text: string, position = 0): RoundActionRequest => ({
   text,
 })
 
+describe('decide: suggestions (ADR-0033)', () => {
+  const near = { ...submit('mexico new'), suggest: true } as RoundActionRequest
+  const late = T0 + 120_000 + 1000
+
+  it('ends a running rest but leaves the question open', () => {
+    const resting = { ...started(), pausedAt: T0 + 5000 }
+    const d = decide(resting, near, T0 + 8000, GRACE)
+    expect(d).toMatchObject({
+      outcome: 'suggested',
+      problem: null,
+      suggestion: { kind: 'near', text: 'New Mexico' },
+      state: { pausedAt: null, endsAt: T0 + 123_000, current: 0 },
+    })
+    expect(d.state.slots[0]?.record).toBeNull()
+  })
+
+  it('on Hard, one that arrives in grace is dropped and the round keeps its points', () => {
+    const d = decide(started('timed', 'daily', 'hard'), near, late, GRACE)
+    expect(d).toMatchObject({ outcome: 'rejected_late', problem: 'round_expired' })
+    expect(d.state).toMatchObject({ phase: 'finished', endReason: 'expired' })
+  })
+
+  it('on Hard, a wrong answer in grace still wipes the round', () => {
+    const wrong = { ...submit('atlantis'), suggest: true } as RoundActionRequest
+    const d = decide(started('timed', 'daily', 'hard'), wrong, late, GRACE)
+    expect(d).toMatchObject({ outcome: 'grace', state: { endReason: 'busted' } })
+  })
+})
+
 describe('decide: deadline and grace (ADR-0010 §3, test 3)', () => {
   const clock = new ControllableClock()
   const deadline = T0 + 120_000
