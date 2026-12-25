@@ -48,6 +48,17 @@ A reviewer went through the bank as it stood on 2026-12-22. Merged into the seed
 - **Fixed during that check:** Elon Musk removed from `sci-most-famous-inventors-pantheon` (not on Pantheon's inventor list), the United Kingdom added to the near misses of `lit-countries-most-italian-speakers`, the Rams added to those of `sport-super-bowl-most-wins`, and `hist-ww1-deaths-by-country` limited to countries that fought, because neutral Persia may have lost two million people to famine.
 - **Level totals:** title-count questions (Super Bowl, Eurovision, tennis and golf majors) put the more recent winner higher when totals are level. The methodology of each question says so, and values are left out.
 
+## Colleague's second list, questions 1101 to 1151 (2026-12-25)
+
+The reviewer sent 51 more ideas, again with a prompt but no answers. `packages/content/question-ideas.json` tracks them with `"batch": "1101-1151"`.
+
+- **Added:** 27, batch `colleague-2026-12-25`, all `draft`: compared with their sources by Claude, not approved by a person. That makes 1,216 questions, 874 in play: 217 easy, 285 medium and 372 hard.
+- **Already in the bank:** 9 (`coveredBy`). **Left out:** 15, each with its reason in `unsourced`.
+- **Weakest sources:** `sci-most-studied-uk-university-subjects` (a student site quoting HESA, whose own site blocks automated access, with near misses in no known order), `tech-best-selling-board-games` (makers' rounded totals, with Cluedo, Battleship and The Game of Life resting on Fun.com alone) and `nature-largest-kinds-of-rodent` (places 9 to 11 are within half a kilogram).
+- **Best source chosen at the owner's request:** `food-favourite-curries-uk-2016` uses YouGov, although its poll named only ten curries. `geo-countries-most-ski-resorts` uses the 2026 Vanat report, whose chart has no printed figures. `geo-countries-most-earthquakes-2025` is counted from the USGS catalogue: magnitude 4.5 or more, within 300 km of Natural Earth 1:10m borders, overseas territories left out.
+- **Goes out of date:** `hist-shortest-reigning-english-british-monarchs` counts Charles III up to 2026-12-25. He moves up past Mary I in January 2028 and leaves the top 10 in September 2029.
+- **The Daily schedule is unchanged.** It already runs to 2027-03-07, so these questions reach the Daily when more days are added.
+
 ## Uncertain items
 | Question | Concern |
 |---|---|

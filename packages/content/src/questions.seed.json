@@ -148592,5 +148592,3486 @@
       "interestingReveal": true,
       "reviewerNote": "Answers and order compared by AI with the listed source on 24 December 2026. Not checked line by line by a person."
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-favourite-cheeses-uk-2015",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 cheeses British people like most (2015 poll).",
+    "rankHint": "Ranked by share of people who picked the cheese, highest first. #10 scores 10.",
+    "explainer": "People in Britain were given a list of cheeses and asked to pick up to three favourites. This asks for the 10 that the most people picked. Mozzarella and Wensleydale were not on the list, so they do not count.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of people who picked the cheese",
+      "order": "desc",
+      "rankingEffectiveDate": "May 2015",
+      "methodology": "Share of people who picked the cheese as one of up to three favourites, from a YouGov poll of 1,667 British adults, May 2015. Brie and Stilton are level at 19%, Parmesan and Camembert at 12%, feta and goat's cheese at 9%, and Roquefort and Emmental at 5%, so those figures are not shown. Mozzarella and Wensleydale were not on the list."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Cheddar",
+        "aliases": ["Cheddar cheese"],
+        "value": "64%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Red Leicester",
+        "aliases": ["Leicester"],
+        "value": "20%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Brie",
+        "aliases": []
+      },
+      {
+        "rank": 4,
+        "canonical": "Stilton",
+        "aliases": ["Blue Stilton"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Edam",
+        "aliases": [],
+        "value": "13%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Parmesan",
+        "aliases": ["Parmigiano Reggiano", "Parmigiano"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Camembert",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "Halloumi",
+        "aliases": [],
+        "value": "10%"
+      },
+      {
+        "rank": 9,
+        "canonical": "Feta",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "Goat's cheese",
+        "aliases": ["Goats cheese", "Goat cheese"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Danish Blue",
+        "aliases": [],
+        "value": "8%"
+      },
+      {
+        "rank": 12,
+        "canonical": "Roquefort",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Emmental",
+        "aliases": ["Emmenthal"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Gouda",
+        "aliases": [],
+        "value": "4%"
+      }
+    ],
+    "sources": [
+      {
+        "title": "European cheese survey results, May 2015 (YouGov)",
+        "url": "https://ygo-assets-websites-editorial-emea.yougov.net/documents/Eurotrack_Cheese_W.pdf",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Nearly two in three people picked the winner. No other cheese got more than one in five.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cheese", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-countries-most-golf-courses",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries with the most golf courses (end of 2020).",
+    "rankHint": "Ranked by golf courses, highest first. #10 scores 10.",
+    "explainer": "Golf courses are counted in every country. This asks for the 10 countries with the most, at the end of 2020. England, Scotland, Wales and Northern Ireland count together as the UK.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Golf courses",
+      "order": "desc",
+      "rankingEffectiveDate": "End of 2020",
+      "methodology": "Golf courses in each country at the end of 2020, from the R&A report Golf Around the World 2021, as published by Golf Monthly. The four UK nations are counted together."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "U.S.", "United States of America", "The States"],
+        "value": "16,156"
+      },
+      {
+        "rank": 2,
+        "canonical": "Japan",
+        "aliases": ["Nippon"],
+        "value": "3,140"
+      },
+      {
+        "rank": 3,
+        "canonical": "United Kingdom",
+        "aliases": ["UK", "Great Britain", "Britain", "England", "Scotland", "GB"],
+        "value": "3,101"
+      },
+      {
+        "rank": 4,
+        "canonical": "Canada",
+        "aliases": [],
+        "value": "2,564"
+      },
+      {
+        "rank": 5,
+        "canonical": "Australia",
+        "aliases": ["Aus", "Oz"],
+        "value": "1,584"
+      },
+      {
+        "rank": 6,
+        "canonical": "Germany",
+        "aliases": ["Deutschland", "Federal Republic of Germany", "West Germany"],
+        "value": "1,054"
+      },
+      {
+        "rank": 7,
+        "canonical": "France",
+        "aliases": ["French Republic"],
+        "value": "811"
+      },
+      {
+        "rank": 8,
+        "canonical": "South Korea",
+        "aliases": [
+          "Korea",
+          "Republic of Korea",
+          "ROK",
+          "S Korea",
+          "Korea Republic",
+          "Korea, Rep."
+        ],
+        "value": "810"
+      },
+      {
+        "rank": 9,
+        "canonical": "Sweden",
+        "aliases": ["Sverige"],
+        "value": "650"
+      },
+      {
+        "rank": 10,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China", "Mainland China", "China (mainland)"],
+        "value": "617"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Spain",
+        "aliases": ["España"],
+        "value": "493"
+      },
+      {
+        "rank": 12,
+        "canonical": "South Africa",
+        "aliases": ["RSA", "S Africa", "Republic of South Africa"],
+        "value": "477"
+      },
+      {
+        "rank": 13,
+        "canonical": "New Zealand",
+        "aliases": ["NZ", "Aotearoa", "N Zealand"],
+        "value": "416"
+      },
+      {
+        "rank": 14,
+        "canonical": "Ireland",
+        "aliases": ["Republic of Ireland", "Eire", "ROI", "Ireland Island", "Isle of Ireland"],
+        "value": "365"
+      }
+    ],
+    "sources": [
+      {
+        "title": "How many golf courses are there in the world? (Golf Monthly, using R&A figures)",
+        "url": "https://golfmonthly.com/features/the-game/how-many-golf-courses-are-there-in-the-world-182153",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "The winner has more golf courses than the other nine countries in the top 10 put together.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["golf", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-countries-lemon-lime-production-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries that grow the most lemons and limes (2024).",
+    "rankHint": "Ranked by lemons and limes grown, highest first. #10 scores 10.",
+    "explainer": "The United Nations adds up how much fruit each country grows. It counts lemons and limes together. This asks for the 10 countries that grew the most in 2024.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Lemons and limes grown",
+      "unit": "tonnes",
+      "order": "desc",
+      "rankingEffectiveDate": "2024",
+      "methodology": "Lemons and limes grown in 2024, in tonnes, from the UN Food and Agriculture Organization (FAOSTAT). The figures for China, Argentina and Iran are estimates. China means mainland China."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "India",
+        "aliases": ["Bharat"],
+        "value": "3.84 million tonnes"
+      },
+      {
+        "rank": 2,
+        "canonical": "Mexico",
+        "aliases": ["Mejico"],
+        "value": "3.29 million tonnes"
+      },
+      {
+        "rank": 3,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China", "Mainland China", "China (mainland)"],
+        "value": "2.32 million tonnes"
+      },
+      {
+        "rank": 4,
+        "canonical": "Argentina",
+        "aliases": ["Argentine Republic"],
+        "value": "2.15 million tonnes"
+      },
+      {
+        "rank": 5,
+        "canonical": "Turkey",
+        "aliases": ["Türkiye", "Turkiye", "Republic of Turkey", "Tuerkiye"],
+        "value": "1.73 million tonnes"
+      },
+      {
+        "rank": 6,
+        "canonical": "Brazil",
+        "aliases": ["Brasil"],
+        "value": "1.72 million tonnes"
+      },
+      {
+        "rank": 7,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "U.S.", "United States of America", "The States"],
+        "value": "0.93 million tonnes"
+      },
+      {
+        "rank": 8,
+        "canonical": "Spain",
+        "aliases": ["España"],
+        "value": "0.92 million tonnes"
+      },
+      {
+        "rank": 9,
+        "canonical": "South Africa",
+        "aliases": ["RSA", "S Africa", "Republic of South Africa"],
+        "value": "0.75 million tonnes"
+      },
+      {
+        "rank": 10,
+        "canonical": "Colombia",
+        "aliases": ["Columbia"],
+        "value": "0.59 million tonnes"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Iran",
+        "aliases": ["Persia", "Islamic Republic of Iran", "Iran, Islamic Republic of"],
+        "value": "0.51 million tonnes"
+      },
+      {
+        "rank": 12,
+        "canonical": "Italy",
+        "aliases": ["Italia"],
+        "value": "0.43 million tonnes"
+      },
+      {
+        "rank": 13,
+        "canonical": "Peru",
+        "aliases": [],
+        "value": "0.42 million tonnes"
+      }
+    ],
+    "sources": [
+      {
+        "title": "FAOSTAT: Crops and livestock products (FAO, CC BY 4.0)",
+        "url": "https://www.fao.org/faostat/en/#data/QCL",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "The top two countries grew more than seven million tonnes between them.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["fruit", "farming", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-countries-olive-production-2023",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries that grow the most olives (2023).",
+    "rankHint": "Ranked by olives grown, highest first. #10 scores 10.",
+    "explainer": "The United Nations adds up how many olives each country grows. Most olives are pressed to make olive oil. This asks for the 10 countries that grew the most in 2023.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Olives grown",
+      "unit": "tonnes",
+      "order": "desc",
+      "rankingEffectiveDate": "2023",
+      "methodology": "Olives grown in 2023, in tonnes, from the UN Food and Agriculture Organization (FAOSTAT). The figures for Tunisia, Algeria and Argentina are estimates. 2023 is used because Greece has no 2024 figure yet."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Spain",
+        "aliases": ["España"],
+        "value": "5.10 million tonnes"
+      },
+      {
+        "rank": 2,
+        "canonical": "Greece",
+        "aliases": ["Hellas", "Hellenic Republic"],
+        "value": "2.50 million tonnes"
+      },
+      {
+        "rank": 3,
+        "canonical": "Italy",
+        "aliases": ["Italia"],
+        "value": "2.40 million tonnes"
+      },
+      {
+        "rank": 4,
+        "canonical": "Turkey",
+        "aliases": ["Türkiye", "Turkiye", "Republic of Turkey", "Tuerkiye"],
+        "value": "1.52 million tonnes"
+      },
+      {
+        "rank": 5,
+        "canonical": "Portugal",
+        "aliases": [],
+        "value": "1.195 million tonnes"
+      },
+      {
+        "rank": 6,
+        "canonical": "Egypt",
+        "aliases": [],
+        "value": "1.185 million tonnes"
+      },
+      {
+        "rank": 7,
+        "canonical": "Tunisia",
+        "aliases": [],
+        "value": "1.09 million tonnes"
+      },
+      {
+        "rank": 8,
+        "canonical": "Morocco",
+        "aliases": [],
+        "value": "0.99 million tonnes"
+      },
+      {
+        "rank": 9,
+        "canonical": "Algeria",
+        "aliases": [],
+        "value": "0.91 million tonnes"
+      },
+      {
+        "rank": 10,
+        "canonical": "Syria",
+        "aliases": [],
+        "value": "0.70 million tonnes"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Argentina",
+        "aliases": ["Argentine Republic"],
+        "value": "0.342 million tonnes"
+      },
+      {
+        "rank": 12,
+        "canonical": "Saudi Arabia",
+        "aliases": ["KSA", "Saudi", "Kingdom of Saudi Arabia"],
+        "value": "0.339 million tonnes"
+      },
+      {
+        "rank": 13,
+        "canonical": "Peru",
+        "aliases": [],
+        "value": "0.18 million tonnes"
+      }
+    ],
+    "sources": [
+      {
+        "title": "FAOSTAT: Crops and livestock products (FAO, CC BY 4.0)",
+        "url": "https://www.fao.org/faostat/en/#data/QCL",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Nearly all of the top 10 have a coast on the Mediterranean Sea.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["olives", "farming", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "lit-most-taught-shakespeare-plays-uk-schools",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 Shakespeare plays taught most in UK secondary schools (2017-18).",
+    "rankHint": "Ranked by times the play was taught, highest first. #10 scores 10.",
+    "explainer": "Teachers across the UK were asked which Shakespeare plays they had taught to each year group. This asks for the 10 plays that were taught the most.",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Times the play was taught",
+      "order": "desc",
+      "rankingEffectiveDate": "2017-18",
+      "methodology": "Times the play was taught, counted once for each teacher and year group, from a University of Oxford and University of York survey of 211 secondary school teachers across the UK, 2017-18. Tenth place beat eleventh by one."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Macbeth",
+        "aliases": ["The Scottish Play"],
+        "value": "284"
+      },
+      {
+        "rank": 2,
+        "canonical": "Romeo and Juliet",
+        "aliases": ["Romeo & Juliet"],
+        "value": "226"
+      },
+      {
+        "rank": 3,
+        "canonical": "A Midsummer Night's Dream",
+        "aliases": ["Midsummer Night's Dream"],
+        "value": "124"
+      },
+      {
+        "rank": 4,
+        "canonical": "Othello",
+        "aliases": [],
+        "value": "101"
+      },
+      {
+        "rank": 5,
+        "canonical": "The Tempest",
+        "aliases": ["Tempest"],
+        "value": "99"
+      },
+      {
+        "rank": 6,
+        "canonical": "Hamlet",
+        "aliases": [],
+        "value": "87"
+      },
+      {
+        "rank": 7,
+        "canonical": "Much Ado About Nothing",
+        "aliases": ["Much Ado"],
+        "value": "67"
+      },
+      {
+        "rank": 8,
+        "canonical": "The Merchant of Venice",
+        "aliases": ["Merchant of Venice"],
+        "value": "64"
+      },
+      {
+        "rank": 9,
+        "canonical": "Julius Caesar",
+        "aliases": [],
+        "value": "39"
+      },
+      {
+        "rank": 10,
+        "canonical": "King Lear",
+        "aliases": ["Lear"],
+        "value": "37"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Twelfth Night",
+        "aliases": [],
+        "value": "36"
+      },
+      {
+        "rank": 12,
+        "canonical": "Antony and Cleopatra",
+        "aliases": ["Anthony and Cleopatra"]
+      },
+      {
+        "rank": 13,
+        "canonical": "The Taming of the Shrew",
+        "aliases": ["Taming of the Shrew"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Richard III",
+        "aliases": ["Richard the Third"],
+        "value": "16"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Secondary Shakespeare in the UK: what gets taught and why? (Elliott and Olive, Oxford University Research Archive)",
+        "url": "https://ora.ox.ac.uk/objects/uuid:c04de0c9-abfb-410f-a7b2-dd3204b9231e/files/m5141e075bcf55a195cdb57d62dacf445",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Four times out of ten, the play being taught was one of the top two.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["shakespeare", "school"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-favourite-soups-uk-2011",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 soup flavours British people like most (2011 poll).",
+    "rankHint": "Ranked by share of people who picked the soup, highest first. #10 scores 10.",
+    "explainer": "People in Britain were asked to pick up to three favourite soups from a list. This asks for the 10 that the most people picked. Soups with the same main ingredient count as one answer.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of people who picked the soup",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2011",
+      "methodology": "Share of people who picked the soup as one of up to three favourites, from a YouGov poll of 2,333 British adults, September 2011. Soups that mix chicken with something else count as chicken, which is ranked on plain chicken alone. Pea and ham, broccoli and Stilton, and French onion are level at 10%, winter vegetable and oxtail at 9%, and minestrone and lentil at 8%, so those figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Tomato",
+        "aliases": ["Tomato soup", "Cream of tomato"],
+        "value": "37%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Potato and leek",
+        "aliases": ["Leek and potato", "Leek & potato", "Potato & leek", "Leek"],
+        "value": "17%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Chicken",
+        "aliases": [
+          "Chicken soup",
+          "Cream of chicken",
+          "Chicken noodle",
+          "Chicken and mushroom",
+          "Chicken and vegetable"
+        ],
+        "value": "16%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Carrot and coriander",
+        "aliases": ["Carrot & coriander", "Carrot"],
+        "value": "13%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Mushroom",
+        "aliases": ["Cream of mushroom"],
+        "value": "12%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Pea and ham",
+        "aliases": ["Pea & ham"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Broccoli and Stilton",
+        "aliases": ["Broccoli & Stilton", "Broccoli"]
+      },
+      {
+        "rank": 8,
+        "canonical": "French onion",
+        "aliases": ["Onion"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Winter vegetable",
+        "aliases": ["Vegetable", "Vegetable soup"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Oxtail",
+        "aliases": ["Oxtail soup"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Minestrone",
+        "aliases": ["Italian minestrone"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Lentil",
+        "aliases": ["Lentil soup"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Scotch broth",
+        "aliases": [],
+        "value": "7%"
+      },
+      {
+        "rank": 14,
+        "canonical": "Mulligatawny",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Daybreak soups survey results, September 2011 (YouGov)",
+        "url": "https://ygo-assets-websites-editorial-emea.yougov.net/documents/YG-Archives-YouGov-Daybreak-Soups-041111_RTHFuTQ.pdf",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "More than one in three people picked the winner.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["soup", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-most-played-instruments-uk-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 musical instruments played by the most people in the UK (2024 survey).",
+    "rankHint": "Ranked by share of players who play the instrument, highest first. #10 scores 10.",
+    "explainer": "Adults and children in the UK were asked which musical instruments they play. This asks for the 10 that the most people play. Electric and acoustic versions count as the same instrument. Singing does not count.",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of players who play the instrument",
+      "order": "desc",
+      "rankingEffectiveDate": "2024",
+      "methodology": "Share of players who play the instrument now, from the ABRSM Making Music 2025 report, which asked 1,359 adults and children in the UK who have learned an instrument. Electric guitar (19%) and classical guitar (18%) are counted as one answer. Bass guitar and drums are level at 15%, flute and violin at 10%, recorder and ukulele at 7%, and the four near misses at 4%, so those figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Piano",
+        "aliases": [],
+        "value": "35%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Keyboard",
+        "aliases": ["Electric keyboard", "Electronic keyboard"],
+        "value": "27%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Guitar",
+        "aliases": ["Electric guitar", "Acoustic guitar", "Classical guitar"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Bass guitar",
+        "aliases": ["Bass", "Electric bass"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Drums",
+        "aliases": ["Drum kit", "Drum"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Flute",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Violin",
+        "aliases": ["Fiddle"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Recorder",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Ukulele",
+        "aliases": ["Uke"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Saxophone",
+        "aliases": ["Sax"],
+        "value": "5%"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Trumpet",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Cello",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Clarinet",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Double bass",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Making Music 2025 (ABRSM)",
+        "url": "https://www.abrsm.org/sites/default/files/2025-04/Making%20Music%202025%20-%20Extending%20our%20Ambition%20for%20Music%20Education%20in%20the%20UK.pdf",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "More than one in three players said they play the top instrument.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["instruments", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-largest-balls-by-size",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 sports that use the biggest round balls.",
+    "rankHint": "Ranked by size of the ball, highest first. #10 scores 10.",
+    "explainer": "Some sports use a much bigger ball than others. This asks for the 10 sports with the biggest balls, measured across the middle. Only round balls count, so rugby and American football do not.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Size of the ball",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Size of the ball in 2026, measured across the middle at the largest size the rules allow for adults, from Topend Sports and Wikipedia. Only round balls count, so rugby and American football are left out. Exercise and medicine balls are left out because they are not used in a match. Several balls differ by a few millimetres, so most sizes are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Kin-ball",
+        "aliases": ["Kinball", "Kin ball"],
+        "value": "120 cm across"
+      },
+      {
+        "rank": 2,
+        "canonical": "Goalball",
+        "aliases": ["Goal ball"],
+        "value": "24 cm across"
+      },
+      {
+        "rank": 3,
+        "canonical": "Basketball",
+        "aliases": []
+      },
+      {
+        "rank": 4,
+        "canonical": "Netball",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Water polo",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Korfball",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Football",
+        "aliases": ["Soccer", "Association football"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Gaelic football",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Bowling",
+        "aliases": ["Ten-pin bowling", "Tenpin bowling", "Ten pin bowling"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Volleyball",
+        "aliases": ["Beach volleyball"],
+        "value": "21 cm across"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Futsal",
+        "aliases": ["Indoor football"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Rhythmic gymnastics",
+        "aliases": ["Gymnastics"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Handball",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Shot put",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Sports ball size (diameter) comparison (Topend Sports)",
+        "url": "https://www.topendsports.com/resources/equipment/ball-size.htm",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "Goalball (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Goalball",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "Kin-Ball (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Kin-Ball",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "The biggest ball by far is used in kin-ball, a team game from Canada. It is taller than many six-year-olds.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["balls", "equipment"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-tour-de-france-stage-wins-by-country",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries whose riders have won the most Tour de France stages.",
+    "rankHint": "Ranked by stage wins, highest first. #10 scores 10.",
+    "explainer": "The Tour de France is a bike race split into daily races called stages. This asks for the 10 countries whose riders have won the most stages, up to July 2026.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Stage wins",
+      "order": "desc",
+      "rankingEffectiveDate": "25 July 2026",
+      "methodology": "Stage wins by riders from each country, from the first Tour de France in 1903 to 25 July 2026, as listed on Wikipedia."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "France",
+        "aliases": ["French Republic"],
+        "value": "717"
+      },
+      {
+        "rank": 2,
+        "canonical": "Belgium",
+        "aliases": ["Belgique", "België"],
+        "value": "509"
+      },
+      {
+        "rank": 3,
+        "canonical": "Italy",
+        "aliases": ["Italia"],
+        "value": "273"
+      },
+      {
+        "rank": 4,
+        "canonical": "Netherlands",
+        "aliases": ["Holland", "The Netherlands", "Nederland"],
+        "value": "190"
+      },
+      {
+        "rank": 5,
+        "canonical": "Spain",
+        "aliases": ["España"],
+        "value": "131"
+      },
+      {
+        "rank": 6,
+        "canonical": "Germany",
+        "aliases": ["Deutschland", "Federal Republic of Germany", "West Germany"],
+        "value": "90"
+      },
+      {
+        "rank": 7,
+        "canonical": "United Kingdom",
+        "aliases": ["Great Britain", "UK", "Britain", "England", "GB"],
+        "value": "79"
+      },
+      {
+        "rank": 8,
+        "canonical": "Luxembourg",
+        "aliases": ["Luxemburg"],
+        "value": "71"
+      },
+      {
+        "rank": 9,
+        "canonical": "Switzerland",
+        "aliases": ["Swiss Confederation", "Schweiz", "Suisse"],
+        "value": "62"
+      },
+      {
+        "rank": 10,
+        "canonical": "Australia",
+        "aliases": ["Aus", "Oz"],
+        "value": "40"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Slovenia",
+        "aliases": ["Slovenija"],
+        "value": "32"
+      },
+      {
+        "rank": 12,
+        "canonical": "Denmark",
+        "aliases": ["Danmark"],
+        "value": "30"
+      },
+      {
+        "rank": 13,
+        "canonical": "Colombia",
+        "aliases": ["Columbia"],
+        "value": "22"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Tour de France records and statistics (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Tour_de_France_records_and_statistics",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Riders from the home country have won more than 700 stages.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cycling", "tour-de-france", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-countries-most-earthquakes-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries with the most earthquakes in or near them in 2025.",
+    "rankHint": "Ranked by earthquakes of magnitude 4.5 or more, highest first. #10 scores 10.",
+    "explainer": "Many earthquakes are too small to feel. This counts stronger ones, of magnitude 4.5 or more, in 2025. They count if they were inside the country or within 300 km of it. Overseas territories do not count.",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Earthquakes of magnitude 4.5 or more",
+      "order": "desc",
+      "rankingEffectiveDate": "2025",
+      "methodology": "Earthquakes of magnitude 4.5 or more in 2025 inside a country or within 300 km of it, counted from the US Geological Survey's earthquake catalogue on 25 December 2026, using Natural Earth map borders. One earthquake can count for more than one country. Overseas territories, such as Guam, are left out. Greece and Bolivia are level at 164."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Russia",
+        "aliases": ["Russian Federation", "Soviet Union", "USSR"],
+        "value": "1,955"
+      },
+      {
+        "rank": 2,
+        "canonical": "Indonesia",
+        "aliases": [],
+        "value": "1,019"
+      },
+      {
+        "rank": 3,
+        "canonical": "Japan",
+        "aliases": ["Nippon"],
+        "value": "696"
+      },
+      {
+        "rank": 4,
+        "canonical": "Papua New Guinea",
+        "aliases": ["PNG", "Papua"],
+        "value": "531"
+      },
+      {
+        "rank": 5,
+        "canonical": "Philippines",
+        "aliases": ["The Philippines", "Phillipines", "Philipines", "Philippine Islands"],
+        "value": "487"
+      },
+      {
+        "rank": 6,
+        "canonical": "Chile",
+        "aliases": [],
+        "value": "348"
+      },
+      {
+        "rank": 7,
+        "canonical": "Tonga",
+        "aliases": [],
+        "value": "322"
+      },
+      {
+        "rank": 8,
+        "canonical": "Argentina",
+        "aliases": ["Argentine Republic"],
+        "value": "296"
+      },
+      {
+        "rank": 9,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China", "Mainland China", "China (mainland)"],
+        "value": "282"
+      },
+      {
+        "rank": 10,
+        "canonical": "Vanuatu",
+        "aliases": [],
+        "value": "261"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "India",
+        "aliases": ["Bharat"],
+        "value": "240"
+      },
+      {
+        "rank": 12,
+        "canonical": "Solomon Islands",
+        "aliases": ["The Solomon Islands"],
+        "value": "217"
+      },
+      {
+        "rank": 13,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "U.S.", "United States of America", "The States"],
+        "value": "191"
+      },
+      {
+        "rank": 14,
+        "canonical": "New Zealand",
+        "aliases": ["NZ", "Aotearoa", "N Zealand"],
+        "value": "178"
+      },
+      {
+        "rank": 15,
+        "canonical": "Fiji",
+        "aliases": [],
+        "value": "169"
+      },
+      {
+        "rank": 16,
+        "canonical": "Greece",
+        "aliases": ["Hellas", "Hellenic Republic"]
+      },
+      {
+        "rank": 17,
+        "canonical": "Bolivia",
+        "aliases": ["Plurinational State of Bolivia"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Peru",
+        "aliases": [],
+        "value": "160"
+      },
+      {
+        "rank": 19,
+        "canonical": "Turkey",
+        "aliases": ["Türkiye", "Turkiye", "Republic of Turkey", "Tuerkiye"],
+        "value": "156"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Earthquake catalogue (US Geological Survey)",
+        "url": "https://earthquake.usgs.gov/earthquakes/search/",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "One very strong earthquake in July 2025 set off thousands of smaller ones, which put its country top.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["earthquakes", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sci-countries-tallest-people",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries with the tallest people on average.",
+    "rankHint": "Ranked by average height at age 19, highest first. #10 scores 10.",
+    "explainer": "Scientists worked out how tall 19-year-olds are in each country. This asks for the 10 countries where they are tallest, taking men and women together (2019).",
+    "categoryId": "science",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Average height at age 19",
+      "unit": "cm",
+      "order": "desc",
+      "rankingEffectiveDate": "2019",
+      "methodology": "Average height at age 19 in 2019, halfway between the figures for men and women, from the NCD Risk Factor Collaboration, as ranked by Business Insider. Latvia and Bosnia and Herzegovina are level at 175 cm, so those figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Netherlands",
+        "aliases": ["Holland", "The Netherlands", "Nederland"],
+        "value": "177.10 cm"
+      },
+      {
+        "rank": 2,
+        "canonical": "Montenegro",
+        "aliases": ["Crna Gora"],
+        "value": "176.65 cm"
+      },
+      {
+        "rank": 3,
+        "canonical": "Estonia",
+        "aliases": ["Eesti"],
+        "value": "175.75 cm"
+      },
+      {
+        "rank": 4,
+        "canonical": "Denmark",
+        "aliases": ["Danmark"],
+        "value": "175.70 cm"
+      },
+      {
+        "rank": 5,
+        "canonical": "Iceland",
+        "aliases": [],
+        "value": "175.50 cm"
+      },
+      {
+        "rank": 6,
+        "canonical": "Latvia",
+        "aliases": ["Latvija"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Bosnia and Herzegovina",
+        "aliases": [
+          "Bosnia",
+          "Bosnia & Herzegovina",
+          "Bosnia-Herzegovina",
+          "BiH",
+          "Bosnia Hercegovina"
+        ]
+      },
+      {
+        "rank": 8,
+        "canonical": "Czech Republic",
+        "aliases": ["Czechia", "Czech"],
+        "value": "174.60 cm"
+      },
+      {
+        "rank": 9,
+        "canonical": "Serbia",
+        "aliases": ["Srbija"],
+        "value": "174.50 cm"
+      },
+      {
+        "rank": 10,
+        "canonical": "Lithuania",
+        "aliases": ["Lietuva"],
+        "value": "174.15 cm"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Slovenia",
+        "aliases": ["Slovenija"],
+        "value": "174.10 cm"
+      },
+      {
+        "rank": 12,
+        "canonical": "Slovakia",
+        "aliases": ["Slovak Republic"],
+        "value": "174.05 cm"
+      },
+      {
+        "rank": 13,
+        "canonical": "Croatia",
+        "aliases": ["Hrvatska"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Ukraine",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Ranked: the countries with the tallest people in the world (Business Insider, using NCD-RisC figures)",
+        "url": "https://ca.style.yahoo.com/ranked-countries-tallest-people-world-154929947.html",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "In the top country the average 19-year-old man is about 6 feet tall.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["height", "people", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sci-countries-shortest-people",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries with the shortest people on average.",
+    "rankHint": "Ranked by average height at age 19, lowest first. #10 scores 10.",
+    "explainer": "Scientists worked out how tall 19-year-olds are in each country. This asks for the 10 countries where they are shortest, taking men and women together (2019). Food and health in childhood make a big difference.",
+    "categoryId": "science",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Average height at age 19",
+      "unit": "cm",
+      "order": "asc",
+      "rankingEffectiveDate": "2019",
+      "methodology": "Average height at age 19 in 2019, halfway between the figures for men and women, from the NCD Risk Factor Collaboration, as ranked by Business Insider."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "East Timor",
+        "aliases": ["Timor-Leste", "Timor Leste"],
+        "value": "155.47 cm"
+      },
+      {
+        "rank": 2,
+        "canonical": "Laos",
+        "aliases": ["Lao PDR", "Lao"],
+        "value": "155.89 cm"
+      },
+      {
+        "rank": 3,
+        "canonical": "Madagascar",
+        "aliases": ["Madagascar Island"],
+        "value": "156.36 cm"
+      },
+      {
+        "rank": 4,
+        "canonical": "Guatemala",
+        "aliases": [],
+        "value": "156.39 cm"
+      },
+      {
+        "rank": 5,
+        "canonical": "Philippines",
+        "aliases": ["The Philippines", "Phillipines", "Philipines", "Philippine Islands"],
+        "value": "156.41 cm"
+      },
+      {
+        "rank": 6,
+        "canonical": "Nepal",
+        "aliases": [],
+        "value": "156.58 cm"
+      },
+      {
+        "rank": 7,
+        "canonical": "Yemen",
+        "aliases": [],
+        "value": "156.92 cm"
+      },
+      {
+        "rank": 8,
+        "canonical": "Marshall Islands",
+        "aliases": ["The Marshall Islands"],
+        "value": "157.05 cm"
+      },
+      {
+        "rank": 9,
+        "canonical": "Bangladesh",
+        "aliases": [],
+        "value": "157.29 cm"
+      },
+      {
+        "rank": 10,
+        "canonical": "Cambodia",
+        "aliases": ["Kampuchea"],
+        "value": "158.11 cm"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Indonesia",
+        "aliases": [],
+        "value": "158.17 cm"
+      },
+      {
+        "rank": 12,
+        "canonical": "Malawi",
+        "aliases": [],
+        "value": "158.31 cm"
+      },
+      {
+        "rank": 13,
+        "canonical": "Rwanda",
+        "aliases": [],
+        "value": "158.73 cm"
+      },
+      {
+        "rank": 14,
+        "canonical": "India",
+        "aliases": ["Bharat"],
+        "value": "158.76 cm"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The 25 countries with the shortest populations, ranked (Business Insider, using NCD-RisC figures)",
+        "url": "https://www.aol.com/articles/25-countries-shortest-populations-ranked-131801006.html",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "The gap between the tallest and shortest countries is about 22 cm.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["height", "people", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-activities-most-injuries-us-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 sports or activities that hurt the most people in the US (2024).",
+    "rankHint": "Ranked by injuries treated in hospital, highest first. #10 scores 10.",
+    "explainer": "American hospitals count people hurt playing sport or having fun. This asks for the 10 sports or activities that sent the most people to hospital in 2024. Popular ones score high because so many people do them.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Injuries treated in hospital",
+      "order": "desc",
+      "rankingEffectiveDate": "2024",
+      "methodology": "Injuries treated in hospital emergency departments in the United States in 2024, estimated by the US Consumer Product Safety Commission from a sample of hospitals (NEISS). It counts injuries, not how risky each sport is for one person."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Gym exercise",
+        "aliases": [
+          "Exercise",
+          "Gym",
+          "Working out",
+          "Weightlifting",
+          "Weight lifting",
+          "Fitness",
+          "Running"
+        ],
+        "value": "564,845"
+      },
+      {
+        "rank": 2,
+        "canonical": "Cycling",
+        "aliases": ["Bicycles", "Bikes", "Bike riding", "Biking"],
+        "value": "454,008"
+      },
+      {
+        "rank": 3,
+        "canonical": "Basketball",
+        "aliases": [],
+        "value": "385,777"
+      },
+      {
+        "rank": 4,
+        "canonical": "American football",
+        "aliases": ["Football", "NFL"],
+        "value": "318,243"
+      },
+      {
+        "rank": 5,
+        "canonical": "Quad bikes and mopeds",
+        "aliases": [
+          "Quad biking",
+          "ATVs",
+          "Mopeds",
+          "Minibikes",
+          "Dirt bikes",
+          "Off-road biking",
+          "Motocross"
+        ],
+        "value": "312,924"
+      },
+      {
+        "rank": 6,
+        "canonical": "Skateboards and scooters",
+        "aliases": ["Skateboarding", "Scooters", "Scootering", "Hoverboards"],
+        "value": "295,067"
+      },
+      {
+        "rank": 7,
+        "canonical": "Soccer",
+        "aliases": ["Association football"],
+        "value": "265,761"
+      },
+      {
+        "rank": 8,
+        "canonical": "Playground equipment",
+        "aliases": ["Playgrounds", "Playground", "Swings", "Climbing frames"],
+        "value": "231,245"
+      },
+      {
+        "rank": 9,
+        "canonical": "Swimming",
+        "aliases": ["Swimming pools"],
+        "value": "182,344"
+      },
+      {
+        "rank": 10,
+        "canonical": "Baseball and softball",
+        "aliases": ["Baseball", "Softball"],
+        "value": "154,757"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Trampolining",
+        "aliases": ["Trampolines", "Trampoline"],
+        "value": "118,179"
+      },
+      {
+        "rank": 12,
+        "canonical": "Rugby and lacrosse",
+        "aliases": ["Rugby", "Lacrosse"],
+        "value": "97,511"
+      },
+      {
+        "rank": 13,
+        "canonical": "Skating",
+        "aliases": ["Ice skating", "Roller skating"],
+        "value": "74,331"
+      },
+      {
+        "rank": 14,
+        "canonical": "Fishing",
+        "aliases": ["Angling"],
+        "value": "73,812"
+      },
+      {
+        "rank": 15,
+        "canonical": "Golf",
+        "aliases": [],
+        "value": "72,026"
+      }
+    ],
+    "sources": [
+      {
+        "title": "NEISS Data Highlights 2024 (US Consumer Product Safety Commission)",
+        "url": "https://www.cpsc.gov/cgibin/NEISSQuery/Data/Highlights/2024/2024%20NEISS%20Data%20Highlights.pdf",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Rugby is rough, but it misses the top 10 because far fewer Americans play it.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["injuries", "safety", "usa"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-coldest-countries",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 coldest countries in the world.",
+    "rankHint": "Ranked by average yearly temperature, coldest first. #10 scores 10.",
+    "explainer": "This is the average temperature over the whole year and the whole country, from 1991 to 2020. This asks for the 10 coldest. Only countries count, so Greenland and Antarctica do not.",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Average yearly temperature",
+      "unit": "°C",
+      "order": "asc",
+      "rankingEffectiveDate": "1991-2020",
+      "methodology": "Average yearly temperature across the whole country from 1991 to 2020, from World Bank climate data as listed on Wikipedia. Only countries count, so Greenland, Svalbard and other territories are left out. Antarctica is not a country."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Canada",
+        "aliases": [],
+        "value": "-4.03 °C"
+      },
+      {
+        "rank": 2,
+        "canonical": "Russia",
+        "aliases": ["Russian Federation", "Soviet Union", "USSR"],
+        "value": "-3.79 °C"
+      },
+      {
+        "rank": 3,
+        "canonical": "Mongolia",
+        "aliases": [],
+        "value": "1.07 °C"
+      },
+      {
+        "rank": 4,
+        "canonical": "Iceland",
+        "aliases": [],
+        "value": "1.85 °C"
+      },
+      {
+        "rank": 5,
+        "canonical": "Norway",
+        "aliases": ["Norge"],
+        "value": "2.21 °C"
+      },
+      {
+        "rank": 6,
+        "canonical": "Finland",
+        "aliases": ["Suomi"],
+        "value": "2.46 °C"
+      },
+      {
+        "rank": 7,
+        "canonical": "Kyrgyzstan",
+        "aliases": [],
+        "value": "2.65 °C"
+      },
+      {
+        "rank": 8,
+        "canonical": "Sweden",
+        "aliases": ["Sverige"],
+        "value": "3.23 °C"
+      },
+      {
+        "rank": 9,
+        "canonical": "Tajikistan",
+        "aliases": ["Tadjikistan"],
+        "value": "3.85 °C"
+      },
+      {
+        "rank": 10,
+        "canonical": "Estonia",
+        "aliases": ["Eesti"],
+        "value": "6.34 °C"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Switzerland",
+        "aliases": ["Swiss Confederation", "Schweiz", "Suisse"],
+        "value": "6.47 °C"
+      },
+      {
+        "rank": 12,
+        "canonical": "Latvia",
+        "aliases": ["Latvija"],
+        "value": "6.87 °C"
+      },
+      {
+        "rank": 13,
+        "canonical": "North Korea",
+        "aliases": ["Democratic People's Republic of Korea", "DPRK", "N Korea"],
+        "value": "7.00 °C"
+      },
+      {
+        "rank": 14,
+        "canonical": "Kazakhstan",
+        "aliases": ["Kazakstan", "Khazakhstan"],
+        "value": "7.11 °C"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of countries by average yearly temperature (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_countries_by_average_yearly_temperature",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "In the two coldest countries the average is below freezing.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["climate", "weather", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "hist-shortest-reigning-english-british-monarchs",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 English or British kings and queens with the shortest reigns since William the Conqueror.",
+    "rankHint": "Ranked by length of reign, shortest first. #10 scores 10.",
+    "explainer": "Some kings and queens ruled for only days, others for years. This asks for the 10 shortest reigns since William the Conqueror. The current reign is counted up to Christmas Day 2026.",
+    "categoryId": "history",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Length of reign",
+      "order": "asc",
+      "rankingEffectiveDate": "25 December 2026",
+      "methodology": "Length of reign for kings and queens of England, Great Britain and the UK from William the Conqueror to 25 December 2026, worked out from the dates on Wikipedia's list of English and British monarchs. Lady Jane Grey is counted, although some historians leave her out. Charles III is counted up to 25 December 2026."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Lady Jane Grey",
+        "aliases": ["Jane Grey", "Jane", "Nine Days Queen"],
+        "value": "9 days"
+      },
+      {
+        "rank": 2,
+        "canonical": "Edward V",
+        "aliases": [],
+        "value": "78 days"
+      },
+      {
+        "rank": 3,
+        "canonical": "Edward VIII",
+        "aliases": [],
+        "value": "326 days"
+      },
+      {
+        "rank": 4,
+        "canonical": "Richard III",
+        "aliases": ["Richard the Third", "King Richard III"],
+        "value": "788 days (2 years)"
+      },
+      {
+        "rank": 5,
+        "canonical": "James II",
+        "aliases": ["James the Second", "King James II", "James VII"],
+        "value": "1,404 days (3 years)"
+      },
+      {
+        "rank": 6,
+        "canonical": "Charles III",
+        "aliases": ["Charles the Third", "King Charles", "King Charles III"],
+        "value": "1,569 days so far (4 years)"
+      },
+      {
+        "rank": 7,
+        "canonical": "Mary I",
+        "aliases": ["Mary Tudor", "Bloody Mary"],
+        "value": "1,947 days (5 years)"
+      },
+      {
+        "rank": 8,
+        "canonical": "Mary II",
+        "aliases": [],
+        "value": "2,144 days (5 years)"
+      },
+      {
+        "rank": 9,
+        "canonical": "Edward VI",
+        "aliases": [],
+        "value": "2,351 days (6 years)"
+      },
+      {
+        "rank": 10,
+        "canonical": "William IV",
+        "aliases": ["William the Fourth", "King William IV"],
+        "value": "2,551 days (6 years)"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Edward VII",
+        "aliases": [],
+        "value": "3,391 days (9 years)"
+      },
+      {
+        "rank": 12,
+        "canonical": "Richard I",
+        "aliases": ["Richard the Lionheart", "Lionheart"],
+        "value": "3,502 days (9 years)"
+      },
+      {
+        "rank": 13,
+        "canonical": "George IV",
+        "aliases": ["George the Fourth", "King George IV"],
+        "value": "3,801 days (10 years)"
+      },
+      {
+        "rank": 14,
+        "canonical": "Anne",
+        "aliases": ["Queen Anne"],
+        "value": "4,529 days (12 years)"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of English monarchs (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_English_monarchs",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "List of British monarchs (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_British_monarchs",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "The shortest reign lasted only nine days.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["monarchs", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-most-watched-netflix-series",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most-watched Netflix series of all time.",
+    "rankHint": "Ranked by views over 91 days, highest first. #10 scores 10.",
+    "explainer": "Netflix counts how many times a series is watched in the 91 days after it comes out. This asks for the 10 shows with the most views around the world. A show with several series counts once, using its best one.",
+    "categoryId": "television",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Views over 91 days",
+      "unit": "views",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Views over 91 days (Netflix counts from the day of release) for each show's most-watched series, worldwide, from Netflix figures as listed by What's on Netflix in December 2026. Each show is counted once, using its best series. His & Hers, The Night Agent and Fool Me Once are level at 98.2 million."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Squid Game",
+        "aliases": [],
+        "value": "265.2 million views"
+      },
+      {
+        "rank": 2,
+        "canonical": "Wednesday",
+        "aliases": [],
+        "value": "252.1 million views"
+      },
+      {
+        "rank": 3,
+        "canonical": "Adolescence",
+        "aliases": [],
+        "value": "142.6 million views"
+      },
+      {
+        "rank": 4,
+        "canonical": "Stranger Things",
+        "aliases": [],
+        "value": "140.7 million views"
+      },
+      {
+        "rank": 5,
+        "canonical": "I Will Find You",
+        "aliases": [],
+        "value": "120.8 million views"
+      },
+      {
+        "rank": 6,
+        "canonical": "Dahmer",
+        "aliases": [
+          "Monster",
+          "Monster: The Jeffrey Dahmer Story",
+          "Jeffrey Dahmer",
+          "Dahmer - Monster: The Jeffrey Dahmer Story"
+        ],
+        "value": "115.6 million views"
+      },
+      {
+        "rank": 7,
+        "canonical": "Bridgerton",
+        "aliases": [],
+        "value": "113.3 million views"
+      },
+      {
+        "rank": 8,
+        "canonical": "The Queen's Gambit",
+        "aliases": ["Queen's Gambit"],
+        "value": "112.8 million views"
+      },
+      {
+        "rank": 9,
+        "canonical": "Money Heist",
+        "aliases": ["La Casa de Papel"],
+        "value": "106.0 million views"
+      },
+      {
+        "rank": 10,
+        "canonical": "Lupin",
+        "aliases": [],
+        "value": "99.5 million views"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "His & Hers",
+        "aliases": ["His and Hers"]
+      },
+      {
+        "rank": 12,
+        "canonical": "The Night Agent",
+        "aliases": ["Night Agent"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Fool Me Once",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Baby Reindeer",
+        "aliases": [],
+        "value": "84.5 million views"
+      },
+      {
+        "rank": 15,
+        "canonical": "The Witcher",
+        "aliases": ["Witcher"],
+        "value": "83.0 million views"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Most watched series and movies of all time on Netflix (What's on Netflix)",
+        "url": "https://www.whats-on-netflix.com/what-to-watch/most-watched-series-movies-of-all-time-hours-watched/",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Two of the top shows are not in English. One is Korean and one is Spanish.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["netflix", "streaming"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-highest-earning-sports-stars",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 sports stars who have earned the most money ever (to the end of 2025).",
+    "rankHint": "Ranked by career earnings, highest first. #10 scores 10.",
+    "explainer": "This adds up what each sports star has earned from wages, prizes and adverts in their career. Old earnings are raised to match today's prices. This asks for the top 10 up to the end of 2025.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Career earnings",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "End of 2025",
+      "methodology": "Career earnings from wages, prizes and adverts to the end of 2025, in US dollars, adjusted for rising prices. Estimates by Sportico, as published by Visual Capitalist in August 2026."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Michael Jordan",
+        "aliases": ["Jordan"],
+        "value": "4.50 billion dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Tiger Woods",
+        "aliases": ["Woods"],
+        "value": "2.88 billion dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Cristiano Ronaldo",
+        "aliases": ["Ronaldo", "CR7"],
+        "value": "2.52 billion dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "LeBron James",
+        "aliases": ["LeBron"],
+        "value": "2.03 billion dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Lionel Messi",
+        "aliases": ["Messi", "Leo Messi"],
+        "value": "1.99 billion dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Arnold Palmer",
+        "aliases": ["Palmer"],
+        "value": "1.85 billion dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Jack Nicklaus",
+        "aliases": ["Nicklaus"],
+        "value": "1.83 billion dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "David Beckham",
+        "aliases": ["Beckham"],
+        "value": "1.68 billion dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Roger Federer",
+        "aliases": ["Federer"],
+        "value": "1.67 billion dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Floyd Mayweather",
+        "aliases": ["Mayweather", "Floyd Mayweather Jr"],
+        "value": "1.57 billion dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Phil Mickelson",
+        "aliases": ["Mickelson"],
+        "value": "1.53 billion dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Michael Schumacher",
+        "aliases": ["Schumacher"],
+        "value": "1.42 billion dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Shaquille O'Neal",
+        "aliases": ["Shaq"],
+        "value": "1.32 billion dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "Neymar",
+        "aliases": [],
+        "value": "1.24 billion dollars"
+      },
+      {
+        "rank": 15,
+        "canonical": "Greg Norman",
+        "aliases": [],
+        "value": "1.21 billion dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Ranked: the highest-earning athletes ever (Visual Capitalist, using Sportico figures)",
+        "url": "https://www.visualcapitalist.com/ranked-the-highest-earning-athletes-ever/",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "The winner stopped playing in 2003 but still earns a fortune from a brand of trainers.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["money", "athletes"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-robert-de-niro-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Robert De Niro in the cast.",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Robert De Niro has been in more than 100 films, both funny and serious. This asks for the 10 that took the most money at cinemas around the world. Films where he only did a voice count too.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Robert De Niro as an actor or voice actor. Retrieved in December 2026."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Joker",
+        "aliases": [],
+        "value": "1,078.8 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Meet the Fockers",
+        "aliases": [],
+        "value": "516.6 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Shark Tale",
+        "aliases": [],
+        "value": "371.7 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Meet the Parents",
+        "aliases": [],
+        "value": "330.4 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Little Fockers",
+        "aliases": ["Meet the Parents: Little Fockers"],
+        "value": "310.7 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Silver Linings Playbook",
+        "aliases": [],
+        "value": "236.4 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "The Intern",
+        "aliases": ["Intern"],
+        "value": "197.1 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "Heat",
+        "aliases": [],
+        "value": "187.4 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Cape Fear",
+        "aliases": [],
+        "value": "182.3 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Analyze This",
+        "aliases": ["Analyse This"],
+        "value": "176.9 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Sleepers",
+        "aliases": [],
+        "value": "165.6 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Killers of the Flower Moon",
+        "aliases": [],
+        "value": "156.4 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Limitless",
+        "aliases": [],
+        "value": "155.6 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "Backdraft",
+        "aliases": [],
+        "value": "152.4 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Robert De Niro (The Numbers)",
+        "url": "https://www.the-numbers.com/people/RDENI.php",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "His biggest film is one where he plays a chat show host, not the main part.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-leonardo-dicaprio-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Leonardo DiCaprio in the cast.",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Leonardo DiCaprio became famous as a teenager and has starred in films ever since. This asks for the 10 that took the most money at cinemas around the world.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Leonardo DiCaprio as an actor. Retrieved in December 2026."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Titanic",
+        "aliases": [],
+        "value": "2,223.0 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Inception",
+        "aliases": [],
+        "value": "825.8 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "The Revenant",
+        "aliases": ["Revenant"],
+        "value": "532.9 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Django Unchained",
+        "aliases": ["Django"],
+        "value": "449.8 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "The Wolf of Wall Street",
+        "aliases": ["Wolf of Wall Street"],
+        "value": "389.8 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Once Upon a Time in Hollywood",
+        "aliases": ["Once Upon a Time... in Hollywood"],
+        "value": "377.4 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Catch Me If You Can",
+        "aliases": [],
+        "value": "355.6 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "The Great Gatsby",
+        "aliases": ["Great Gatsby", "Gatsby"],
+        "value": "353.5 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Shutter Island",
+        "aliases": [],
+        "value": "299.5 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "The Departed",
+        "aliases": ["Departed"],
+        "value": "289.7 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Aviator",
+        "aliases": ["Aviator"],
+        "value": "208.4 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Gangs of New York",
+        "aliases": [],
+        "value": "183.1 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Blood Diamond",
+        "aliases": [],
+        "value": "171.4 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "Killers of the Flower Moon",
+        "aliases": [],
+        "value": "156.5 million dollars"
+      },
+      {
+        "rank": 15,
+        "canonical": "Romeo + Juliet",
+        "aliases": ["Romeo and Juliet"],
+        "value": "147.5 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Leonardo DiCaprio (The Numbers)",
+        "url": "https://m.the-numbers.com/people/LDCAP.php",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "His biggest film, from 1997, has taken more than twice as much as his second biggest.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tech-best-selling-board-games",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 best-selling board games made by a company.",
+    "rankHint": "Ranked by copies sold, highest first. #10 scores 10.",
+    "explainer": "This asks for the 10 board games that have sold the most copies around the world. Very old games that no single company owns, such as chess and draughts, do not count.",
+    "categoryId": "business-economics",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Copies sold",
+      "order": "desc",
+      "rankingEffectiveDate": "2025",
+      "methodology": "Copies sold worldwide, from estimates collected by Fun.com and republished by 24/7 Wall St. in 2023. Scrabble and Cluedo are level at about 150 million, Battleship and Trivial Pursuit at 100 million, and Candy Land, Rummikub and The Game of Life at 50 million, so those figures are not shown. Catan uses its makers' newer figure of more than 45 million, reported in 2025. Old games with no single maker, such as chess, draughts and backgammon, are left out. Cranium is a near miss because its 44 million includes several different games."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Monopoly",
+        "aliases": []
+      },
+      {
+        "rank": 2,
+        "canonical": "Scrabble",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "Cluedo",
+        "aliases": ["Clue"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Battleship",
+        "aliases": ["Battleships"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Trivial Pursuit",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Candy Land",
+        "aliases": ["Candyland"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Rummikub",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "The Game of Life",
+        "aliases": ["Game of Life", "Life"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Catan",
+        "aliases": ["Settlers of Catan", "The Settlers of Catan"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Othello",
+        "aliases": ["Reversi"],
+        "value": "40 million"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Pictionary",
+        "aliases": [],
+        "value": "38 million"
+      },
+      {
+        "rank": 12,
+        "canonical": "Risk",
+        "aliases": [],
+        "value": "25 million"
+      },
+      {
+        "rank": 13,
+        "canonical": "Stratego",
+        "aliases": [],
+        "value": "20 million"
+      },
+      {
+        "rank": 14,
+        "canonical": "Cranium",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Best-selling board games of all time (Infographic Site, checked against published sales claims)",
+        "url": "https://infographicsite.com/infographic/best-selling-board-games-of-all-time/",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "Best-selling board games of all time (Fun.com)",
+        "url": "https://fun.com/best-selling-board-games-all-time.html",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "30 years of Catan (deutschland.de)",
+        "url": "https://www.deutschland.de/en/catan-germany-board-game",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "The winner has sold about 275 million copies.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["games", "toys"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-largest-kinds-of-rodent",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest kinds of rodent in the world.",
+    "rankHint": "Ranked by heaviest weight on record, highest first. #10 scores 10.",
+    "explainer": "Rodents are animals with front teeth that never stop growing, such as mice and squirrels. This asks for the 10 biggest kinds alive today, by the heaviest weight on record.",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Heaviest weight on record",
+      "unit": "kg",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Heaviest weight on record for the biggest living species of each kind, from Wikipedia in December 2026. Viscachas and cane rats both reach about 9 kg, so those figures are not shown. Species of the same kind, such as all beavers, count once."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Capybara",
+        "aliases": ["Greater capybara", "Lesser capybara"],
+        "value": "91 kg"
+      },
+      {
+        "rank": 2,
+        "canonical": "Beaver",
+        "aliases": ["North American beaver", "Eurasian beaver", "American beaver"],
+        "value": "50 kg"
+      },
+      {
+        "rank": 3,
+        "canonical": "Porcupine",
+        "aliases": ["Cape porcupine", "Crested porcupine", "North American porcupine"],
+        "value": "30 kg"
+      },
+      {
+        "rank": 4,
+        "canonical": "Coypu",
+        "aliases": ["Nutria"],
+        "value": "17 kg"
+      },
+      {
+        "rank": 5,
+        "canonical": "Mara",
+        "aliases": ["Patagonian mara", "Patagonian hare"],
+        "value": "16 kg"
+      },
+      {
+        "rank": 6,
+        "canonical": "Pacarana",
+        "aliases": [],
+        "value": "15 kg"
+      },
+      {
+        "rank": 7,
+        "canonical": "Paca",
+        "aliases": ["Lowland paca"],
+        "value": "14 kg"
+      },
+      {
+        "rank": 8,
+        "canonical": "Marmot",
+        "aliases": ["Hoary marmot", "Groundhog", "Woodchuck"],
+        "value": "13.5 kg"
+      },
+      {
+        "rank": 9,
+        "canonical": "Viscacha",
+        "aliases": ["Plains viscacha", "Vizcacha"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Cane rat",
+        "aliases": ["Greater cane rat", "Grasscutter"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Hutia",
+        "aliases": ["Desmarest's hutia", "Cuban hutia"],
+        "value": "8.5 kg"
+      },
+      {
+        "rank": 12,
+        "canonical": "Agouti",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Springhare",
+        "aliases": ["Spring hare"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of largest rodents (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_largest_rodents",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "Hoary marmot (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Hoary_marmot",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "Plains viscacha (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Plains_viscacha",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "Greater cane rat (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Greater_cane_rat",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "Desmarest's hutia (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Desmarest%27s_hutia",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "The biggest rodent can weigh as much as a grown man.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["animals", "rodents"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-favourite-curries-uk-2016",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 curries British people like most (2016 poll).",
+    "rankHint": "Ranked by share of people who picked the curry, highest first. #10 scores 10.",
+    "explainer": "People in Britain were asked to pick their one favourite curry from a list, from mild and creamy ones to very hot ones. This asks for the 10 on that list, ranked by votes.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of people who picked the curry",
+      "order": "desc",
+      "rankingEffectiveDate": "November 2016",
+      "methodology": "Share of people who picked the curry as their favourite, from a YouGov poll of 1,183 British adults, November 2016. Madras and rogan josh are level at 7%, and balti and bhuna at 4%, so those figures are not shown. The poll named ten curries. The near misses were not on its list, and only 6% of people chose another curry."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Korma",
+        "aliases": ["Chicken korma"],
+        "value": "18%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Tikka masala",
+        "aliases": ["Chicken tikka masala", "Tikka"],
+        "value": "12%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Jalfrezi",
+        "aliases": ["Chicken jalfrezi"],
+        "value": "8%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Madras",
+        "aliases": ["Chicken madras"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Rogan josh",
+        "aliases": ["Lamb rogan josh"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Biryani",
+        "aliases": ["Chicken biryani", "Biriani"],
+        "value": "6%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Balti",
+        "aliases": ["Chicken balti"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Bhuna",
+        "aliases": ["Lamb bhuna", "Chicken bhuna"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Dopiaza",
+        "aliases": ["Dupiaza"],
+        "value": "3%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Vindaloo",
+        "aliases": [],
+        "value": "2%"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Dhansak",
+        "aliases": ["Dansak"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Butter chicken",
+        "aliases": ["Murgh makhani"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Saag",
+        "aliases": ["Saag aloo", "Saagwala", "Saag gosht"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Pasanda",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Phaal",
+        "aliases": ["Phall"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Curry survey results, November 2016 (YouGov)",
+        "url": "https://ygo-assets-websites-editorial-emea.yougov.net/documents/InternalResults_161129_CurryCB_W.pdf",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "The winner is one of the mildest curries on the menu.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["curry", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-favourite-soft-drinks-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 soft drink brands British shoppers are most likely to pick (2026).",
+    "rankHint": "Ranked by share of people who would buy the brand, highest first. #10 scores 10.",
+    "explainer": "People in the UK were asked which drinks they would think about buying next time. This asks for the 10 soft drink brands named most, both fizzy and still. Diet and sugar-free versions count as separate answers.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of people who would buy the brand",
+      "order": "desc",
+      "rankingEffectiveDate": "August 2025 to July 2026",
+      "methodology": "Share of people who would buy the brand next time they want a drink, among UK adults asked by YouGov from August 2025 to July 2026. Fizzy and still soft drinks count, but bottled water does not. The near misses are in YouGov's wider list without a figure, so their order is not known."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Robinsons",
+        "aliases": ["Robinsons squash", "Robinson's"],
+        "value": "31.8%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Ribena",
+        "aliases": [],
+        "value": "26.6%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Pepsi Max",
+        "aliases": [],
+        "value": "26.2%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Coca-Cola",
+        "aliases": ["Coke", "Coca Cola", "Original Coke"],
+        "value": "23.2%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Coke Zero",
+        "aliases": ["Coca-Cola Zero", "Coca-Cola Zero Sugar", "Coca Cola Zero"],
+        "value": "22.3%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Diet Coke",
+        "aliases": ["Coca-Cola Light"],
+        "value": "20.5%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Fever-Tree",
+        "aliases": ["Fever Tree"],
+        "value": "20.0%"
+      },
+      {
+        "rank": 8,
+        "canonical": "Fanta",
+        "aliases": [],
+        "value": "19.6%"
+      },
+      {
+        "rank": 9,
+        "canonical": "J2O",
+        "aliases": ["J20", "J 2 O"],
+        "value": "18.8%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Vimto",
+        "aliases": [],
+        "value": "17.8%"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Schweppes",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Sprite",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "7UP",
+        "aliases": ["7 Up", "Seven Up"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Oasis",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Dr Pepper",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Irn-Bru",
+        "aliases": ["Irn Bru"]
+      },
+      {
+        "rank": 17,
+        "canonical": "Pepsi",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "UK beverage rankings 2026 (YouGov)",
+        "url": "https://yougov.com/en-gb/articles/55423-uk-beverage-rankings-2026-consideration",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "A squash came top, ahead of every fizzy drink.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["drinks", "brands", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-countries-most-ski-resorts",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries with the most ski resorts.",
+    "rankHint": "Ranked by ski resorts with more than four lifts, highest first. #10 scores 10.",
+    "explainer": "Skiing needs mountains, snow and lifts to carry people up. This asks for the 10 countries with the most ski resorts. Tiny ski hills with four lifts or fewer do not count.",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Ski resorts with more than four lifts",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Ski resorts with more than four lifts, from the 2026 International Report on Snow and Mountain Tourism by Laurent Vanat. The report shows the totals as a chart without exact figures, so none are shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "U.S.", "United States of America", "The States"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Austria",
+        "aliases": ["Österreich", "Oesterreich"]
+      },
+      {
+        "rank": 3,
+        "canonical": "France",
+        "aliases": ["French Republic"]
+      },
+      {
+        "rank": 4,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China", "Mainland China", "China (mainland)"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Japan",
+        "aliases": ["Nippon"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Italy",
+        "aliases": ["Italia"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Switzerland",
+        "aliases": ["Swiss Confederation", "Schweiz", "Suisse"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Canada",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Russia",
+        "aliases": ["Russian Federation", "Soviet Union", "USSR"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Czech Republic",
+        "aliases": ["Czechia", "Czech"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Germany",
+        "aliases": ["Deutschland", "Federal Republic of Germany", "West Germany"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Sweden",
+        "aliases": ["Sverige"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Poland",
+        "aliases": ["Polska"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Slovakia",
+        "aliases": ["Slovak Republic"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Norway",
+        "aliases": ["Norge"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Finland",
+        "aliases": ["Suomi"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "2026 International Report on Snow and Mountain Tourism (Laurent Vanat)",
+        "url": "https://www.skicanada.org/wp-content/uploads/2026/04/RM-world-report-2026-PRIVILEGED-COPY.pdf",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Germany has hundreds of places to ski, but most are too small to count here.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["skiing", "winter", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-african-cities-by-population-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest cities in Africa by population (2026).",
+    "rankHint": "Ranked by population of the city and its suburbs, highest first. #10 scores 10.",
+    "explainer": "This asks for the 10 biggest cities in Africa. It counts everyone living in the city, its suburbs and any towns joined on to it. The figures are estimates for 2026.",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Population of the city and its suburbs",
+      "unit": "people",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Population of the city and its suburbs in 2026, estimated by citypopulation.de, as listed on Wikipedia. Suburbs and joined-up towns count, so Johannesburg includes nearby Pretoria."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Cairo",
+        "aliases": [],
+        "value": "23.20 million"
+      },
+      {
+        "rank": 2,
+        "canonical": "Lagos",
+        "aliases": [],
+        "value": "21.90 million"
+      },
+      {
+        "rank": 3,
+        "canonical": "Kinshasa",
+        "aliases": [],
+        "value": "16.90 million"
+      },
+      {
+        "rank": 4,
+        "canonical": "Johannesburg",
+        "aliases": ["Joburg", "Jo'burg"],
+        "value": "15.10 million"
+      },
+      {
+        "rank": 5,
+        "canonical": "Luanda",
+        "aliases": [],
+        "value": "10.40 million"
+      },
+      {
+        "rank": 6,
+        "canonical": "Khartoum",
+        "aliases": ["Omdurman", "Khartoum-Omdurman"],
+        "value": "7.40 million"
+      },
+      {
+        "rank": 7,
+        "canonical": "Abidjan",
+        "aliases": [],
+        "value": "7.30 million"
+      },
+      {
+        "rank": 8,
+        "canonical": "Nairobi",
+        "aliases": [],
+        "value": "7.15 million"
+      },
+      {
+        "rank": 9,
+        "canonical": "Accra",
+        "aliases": [],
+        "value": "7.05 million"
+      },
+      {
+        "rank": 10,
+        "canonical": "Dar es Salaam",
+        "aliases": ["Dar-es-Salaam"],
+        "value": "6.90 million"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Alexandria",
+        "aliases": [],
+        "value": "6.35 million"
+      },
+      {
+        "rank": 12,
+        "canonical": "Bamako",
+        "aliases": [],
+        "value": "5.95 million"
+      },
+      {
+        "rank": 13,
+        "canonical": "Kano",
+        "aliases": [],
+        "value": "5.55 million"
+      },
+      {
+        "rank": 14,
+        "canonical": "Kampala",
+        "aliases": [],
+        "value": "5.35 million"
+      },
+      {
+        "rank": 15,
+        "canonical": "Cape Town",
+        "aliases": [],
+        "value": "5.20 million"
+      },
+      {
+        "rank": 16,
+        "canonical": "Addis Ababa",
+        "aliases": [],
+        "value": "4.95 million"
+      },
+      {
+        "rank": 17,
+        "canonical": "Casablanca",
+        "aliases": [],
+        "value": "4.50 million"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Urban areas in Africa by population (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Urban_areas_in_Africa_by_population",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "Two cities in Africa have more than 20 million people. That is more than twice as many as London.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cities", "africa", "population"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sci-most-studied-uk-university-subjects",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 subject areas with the most students at UK universities.",
+    "rankHint": "Ranked by students taking the subject, highest first. #10 scores 10.",
+    "explainer": "Students in the UK choose from hundreds of courses, which are sorted into 22 big groups. This asks for the 10 groups with the most students. You can name a single subject, such as one you study at school.",
+    "categoryId": "science",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Students taking the subject",
+      "unit": "students",
+      "order": "desc",
+      "rankingEffectiveDate": "2023/24",
+      "methodology": "Students taking the subject at UK universities, of all ages and levels, from Higher Education Statistics Agency figures published before January 2026, as listed by Unifresher. Subjects are in the agency's 22 broad groups. The near misses are the other large groups, whose exact order is not given."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Business and management",
+        "aliases": [
+          "Business",
+          "Business studies",
+          "Management",
+          "Marketing",
+          "Accounting",
+          "Finance"
+        ],
+        "value": "595,620"
+      },
+      {
+        "rank": 2,
+        "canonical": "Nursing and health",
+        "aliases": [
+          "Subjects allied to medicine",
+          "Nursing",
+          "Midwifery",
+          "Pharmacy",
+          "Physiotherapy",
+          "Health"
+        ],
+        "value": "365,850"
+      },
+      {
+        "rank": 3,
+        "canonical": "Social sciences",
+        "aliases": ["Social science", "Sociology", "Politics", "Economics", "Social work"],
+        "value": "279,860"
+      },
+      {
+        "rank": 4,
+        "canonical": "Computing",
+        "aliases": ["Computer science", "Computers", "IT"],
+        "value": "192,140"
+      },
+      {
+        "rank": 5,
+        "canonical": "Art, design and performing arts",
+        "aliases": [
+          "Design, and creative and performing arts",
+          "Art",
+          "Design",
+          "Drama",
+          "Music",
+          "Fine art",
+          "Creative arts"
+        ],
+        "value": "182,370"
+      },
+      {
+        "rank": 6,
+        "canonical": "Engineering and technology",
+        "aliases": ["Engineering"],
+        "value": "179,015"
+      },
+      {
+        "rank": 7,
+        "canonical": "Law",
+        "aliases": [],
+        "value": "144,900"
+      },
+      {
+        "rank": 8,
+        "canonical": "Psychology",
+        "aliases": [],
+        "value": "139,965"
+      },
+      {
+        "rank": 9,
+        "canonical": "Education and teaching",
+        "aliases": ["Education", "Teaching", "Teacher training"],
+        "value": "119,115"
+      },
+      {
+        "rank": 10,
+        "canonical": "Biology and sport science",
+        "aliases": ["Biological and sport sciences", "Biology", "Sport science", "Sports science"],
+        "value": "115,205"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Medicine and dentistry",
+        "aliases": ["Medicine", "Dentistry"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Languages and area studies",
+        "aliases": ["Languages", "Modern languages"]
+      },
+      {
+        "rank": 13,
+        "canonical": "History, philosophy and religion",
+        "aliases": ["History", "Philosophy", "Religious studies", "Theology"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Physical sciences",
+        "aliases": ["Physics", "Chemistry"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Maths",
+        "aliases": ["Mathematics"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Geography",
+        "aliases": ["Geography and environmental studies"]
+      },
+      {
+        "rank": 17,
+        "canonical": "Architecture and building",
+        "aliases": ["Architecture"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Media and journalism",
+        "aliases": ["Media", "Journalism", "Media studies"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most popular degrees in the UK (Unifresher, using HESA figures)",
+        "url": "https://unifresher.co.uk/uni-prep/choosing-a-degree/most-popular-degrees/",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "About one student in five studies the top subject.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["university", "education", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tech-countries-electric-car-share-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries where electric cars make up the biggest share of cars on the road.",
+    "rankHint": "Ranked by share of cars in use that plug in, highest first. #10 scores 10.",
+    "explainer": "This looks at every car on the road, not only new ones. It asks for the 10 countries where the biggest share can be plugged in to charge (2025). Hybrids with a plug count too.",
+    "categoryId": "technology",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Share of cars in use that plug in",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "2025",
+      "methodology": "Share of cars in use that plug in at the end of 2025, from the International Energy Agency's Global EV Outlook 2026. Fully electric cars and plug-in hybrids both count. China, Belgium and the Netherlands are level at 13% after rounding, and so are the near misses in pairs, so those figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Norway",
+        "aliases": ["Norge"],
+        "value": "36%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Iceland",
+        "aliases": [],
+        "value": "25%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Denmark",
+        "aliases": ["Danmark"],
+        "value": "23%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Sweden",
+        "aliases": ["Sverige"],
+        "value": "16%"
+      },
+      {
+        "rank": 5,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China", "Mainland China", "China (mainland)"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Belgium",
+        "aliases": ["Belgique", "België"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Netherlands",
+        "aliases": ["Holland", "The Netherlands", "Nederland"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Finland",
+        "aliases": ["Suomi"],
+        "value": "12%"
+      },
+      {
+        "rank": 9,
+        "canonical": "Vietnam",
+        "aliases": ["Viet Nam"],
+        "value": "10%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Singapore",
+        "aliases": [],
+        "value": "9%"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Israel",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Switzerland",
+        "aliases": ["Swiss Confederation", "Schweiz", "Suisse"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Austria",
+        "aliases": ["Österreich", "Oesterreich"]
+      },
+      {
+        "rank": 14,
+        "canonical": "United Kingdom",
+        "aliases": ["UK", "Great Britain", "Britain", "England", "GB"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Germany",
+        "aliases": ["Deutschland", "Federal Republic of Germany", "West Germany"]
+      },
+      {
+        "rank": 16,
+        "canonical": "France",
+        "aliases": ["French Republic"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "EV stock share by country (Statbase, using International Energy Agency figures)",
+        "url": "https://statbase.org/datasets/road-transportation/ev-stock-share/",
+        "sourceRetrievedOn": "2026-12-25"
+      },
+      {
+        "title": "Global EV Outlook 2026: trends in electric cars (International Energy Agency)",
+        "url": "https://iea.org/reports/global-ev-outlook-2026/trends-in-electric-cars",
+        "sourceRetrievedOn": "2026-12-25"
+      }
+    ],
+    "explanation": "In the top country, more than one car in three has a plug.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cars", "electricity", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "colleague-2026-12-25",
+      "generatedOn": "2026-12-25"
+    }
   }
 ]
