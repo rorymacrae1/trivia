@@ -225,7 +225,7 @@ export const roundAction = pgTable(
     ),
     check(
       'round_action_outcome_check',
-      sql`${t.outcome} in ('applied','grace','rejected_late','noop','stale')`,
+      sql`${t.outcome} in ('applied','grace','rejected_late','noop','stale','suggested')`,
     ),
     check('round_action_request_hash_check', sql`octet_length(${t.requestHash}) = 32`),
   ],

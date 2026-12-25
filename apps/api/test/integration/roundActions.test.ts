@@ -860,6 +860,44 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
     })
   })
 
+  it('an answer that nearly fits is suggested, not scored, at most twice a question (ADR-0033)', async () => {
+    const app = await make()
+    const { token } = await guest(app)
+    const { roundId: id, suggestion } = await startRound(app, token)
+    expect(suggestion).toBeNull()
+    // The question asks for US states; #5 is New Mexico.
+    const send = async (text: string, suggest = true, key = randomUUID()) => {
+      now += 1000
+      const body = { type: 'SUBMIT', position: 0, text, ...(suggest && { suggest }) }
+      return viewOf(await act(app, id, body, token, key))
+    }
+    const key = randomUUID()
+    const first = await send('mexico new', true, key)
+    expect(first.suggestion).toEqual({ kind: 'near', text: 'New Mexico' })
+    expect(first).toMatchObject({ current: 0, score: 0, pausedAt: null })
+    expect(first.slots[0]).toMatchObject({ status: 'unanswered', feedback: null })
+    // A retry gets the same suggestion and doesn't use up another.
+    expect((await send('mexico new', true, key)).suggestion).toEqual(first.suggestion)
+    // Only the answer to that action carries it.
+    expect(viewOf(await read(app, id, token)).suggestion).toBeNull()
+    expect((await send('mexico new')).suggestion).toEqual(first.suggestion)
+    expect(await count('round_action', `round_id = $1 and outcome = 'suggested'`, [id])).toBe(2)
+
+    const third = await send('mexico new')
+    expect(third.suggestion).toBeNull()
+    expect(third.slots[0]?.feedback).toEqual({ kind: 'none', points: 0 })
+  })
+
+  it('a client that cannot show a suggestion is scored as before', async () => {
+    const app = await make()
+    const { token } = await guest(app)
+    const v = await startRound(app, token)
+    const body = { type: 'SUBMIT', position: 0, text: 'mexico new' }
+    const after = viewOf(await act(app, v.roundId, body, token))
+    expect(after.suggestion).toBeNull()
+    expect(after.slots[0]?.feedback).toEqual({ kind: 'none', points: 0 })
+  })
+
   it('a title two answers share counts as the lower one, in play and in the results (ADR-0025)', async () => {
     const app = await make()
     const { token } = await guest(app)

@@ -20,6 +20,12 @@ export const EXTRA_TIME_MS = 30_000
 /** The answer the `clue` help hints at. */
 export const CLUE_RANK = 5
 
+/**
+ * Times a question may answer with a suggestion instead of a score (ADR-0033). Any more, and typing half-answers
+ * would be a free way to find out what is on the list.
+ */
+export const SUGGESTIONS_PER_QUESTION = 2
+
 const HELPS: Record<Difficulty | 'mixed', readonly HelpKind[]> = {
   easy: ['retry', 'time', 'clue'],
   medium: ['retry'],

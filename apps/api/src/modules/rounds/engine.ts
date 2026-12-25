@@ -3,10 +3,12 @@ import type { RoundActionRequest } from '@t10/contracts'
 import {
   REST_MAX_MS,
   deadlineAt,
+  droppedAtDeadline,
   endRest,
   isAllOrNothing,
   matchAnswer,
   roundReducer,
+  suggestionFor,
   type AnswerResult,
   type HelpKind,
   type RoundHelp,
@@ -14,6 +16,7 @@ import {
   type Question,
   type QuestionSlot,
   type RoundState,
+  type Suggestion,
 } from '@t10/domain'
 import type { round, roundAnswer } from './tables'
 
@@ -24,7 +27,7 @@ export type RoundRow = typeof round.$inferSelect
 export type AnswerRow = typeof roundAnswer.$inferSelect
 
 /** round_action.outcome. */
-export type Outcome = 'applied' | 'grace' | 'rejected_late' | 'noop' | 'stale'
+export type Outcome = 'applied' | 'grace' | 'rejected_late' | 'noop' | 'stale' | 'suggested'
 export type ActionProblem = 'stale_position' | 'round_expired' | 'round_finished'
 
 export interface Decision {
@@ -32,6 +35,8 @@ export interface Decision {
   outcome: Outcome
   /** Null → 200 with the new view; otherwise 409 with the view in `round`. */
   problem: ActionProblem | null
+  /** The answer was not scored: this is said instead (ADR-0033). */
+  suggestion?: Suggestion
 }
 
 const HELP_KINDS: readonly HelpKind[] = ['retry', 'time', 'clue']
@@ -186,6 +191,7 @@ const textOf = (req: RoundActionRequest): string =>
  * - position ≠ current: 409 `stale_position`, nothing changes;
  * - (deadline, deadline + grace]: SUBMIT/EXPIRE with text → EXPIRE(deadline, text), scored once;
  *   anything else → EXPIRE(deadline) and as past grace;
+ * - SUBMIT with `suggest` that nearly fits → nothing is scored; only a running rest ends (ADR-0033);
  * - otherwise the reducer applies the action at `t` (a guarded no-op returns the same state). The reducer ends a
  *   running rest first (ADR-0010 §3a), so CONTINUE on a round that isn't resting is a no-op.
  */
@@ -194,6 +200,8 @@ export function decide(
   req: RoundActionRequest,
   t: number,
   graceMs: number,
+  /** Suggestions already made on the current question. */
+  suggested = 0,
 ): Decision {
   if (state.phase !== 'playing') {
     const expired = state.endReason === 'expired'
@@ -218,11 +226,19 @@ export function decide(
       // Hard scores an answer the player locked in, never a half-typed one (ADR-0020).
       if (isAllOrNothing(state.config)) {
         if (req.type === 'EXPIRE') return late(expireAtDeadline(state))
+        if (req.suggest && droppedAtDeadline(state, text)) return late(expireAtDeadline(state))
         return { state: submitAtDeadline(state, text), outcome: 'grace', problem: null }
       }
       return { state: expireAtDeadline(state, text), outcome: 'grace', problem: null }
     }
     return late(expireAtDeadline(state))
+  }
+  if (req.type === 'SUBMIT' && req.suggest) {
+    const suggestion = suggestionFor(state, req.text, t, suggested)
+    if (suggestion) {
+      const rested = roundReducer(state, { type: 'CONTINUE', now: t })
+      return { state: rested, outcome: 'suggested', problem: null, suggestion }
+    }
   }
   const next = roundReducer(state, toAction(req, t))
   return { state: next, outcome: next === state ? 'noop' : 'applied', problem: null }

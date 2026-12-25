@@ -1,7 +1,16 @@
 import { matchAnswer } from '../matching/matchAnswer'
+import { suggestAnswer, type Suggestion } from '../matching/suggest'
 import { pointsForResult } from '../scoring'
 import type { Question } from '../question'
-import { EXTRA_TIME_MS, clueFor, helpsFor, isAllOrNothing, isMiss, wipesRound } from './rules'
+import {
+  EXTRA_TIME_MS,
+  SUGGESTIONS_PER_QUESTION,
+  clueFor,
+  helpsFor,
+  isAllOrNothing,
+  isMiss,
+  wipesRound,
+} from './rules'
 import {
   REST_MAX_MS,
   durationFor,
@@ -262,6 +271,35 @@ export function roundReducer(state: RoundState, action: RoundAction): RoundState
     default:
       return state
   }
+}
+
+/**
+ * What to say instead of scoring `text`, or null to score it (ADR-0033). Asked before SUBMIT. The clock keeps
+ * running, and past the deadline there is no time to confirm, so the text is scored. `used` is how many
+ * suggestions this question has had.
+ */
+export function suggestionFor(
+  state: RoundState,
+  text: string,
+  now: number,
+  used: number,
+): Suggestion | null {
+  const question = currentQuestion(state)
+  const deadline = deadlineAt(state, now)
+  if (!question || retryOffered(state) || used >= SUGGESTIONS_PER_QUESTION) return null
+  if (deadline !== null && now >= deadline) return null
+  return suggestAnswer(text, question)
+}
+
+/**
+ * An answer locked in on Hard just too late to confirm (ADR-0033): it nearly fits, so scoring it as typed would wipe
+ * the round for an answer the player would have been asked about. It is dropped, like a half-typed one (ADR-0020).
+ */
+export function droppedAtDeadline(state: RoundState, text: string): boolean {
+  const question = currentQuestion(state)
+  return (
+    question !== undefined && isAllOrNothing(state.config) && suggestAnswer(text, question) !== null
+  )
 }
 
 function apply(state: RoundState, action: Exclude<RoundAction, { type: 'CONTINUE' }>): RoundState {

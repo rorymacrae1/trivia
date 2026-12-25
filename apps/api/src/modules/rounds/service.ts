@@ -1,5 +1,18 @@
 import { randomInt } from 'node:crypto'
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, or } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  or,
+} from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
   ANSWER_MAX_LENGTH,
@@ -397,6 +410,7 @@ async function readView(
     })),
     score: r.endReason === 'busted' ? 0 : slots.reduce((sum, s) => sum + s.points, 0),
     help: help && { ...help, ...(clue !== undefined && { clue }) },
+    suggestion: null,
   }
 }
 
@@ -983,6 +997,22 @@ export function createRounds({
     for (const finalise of finalisers) await finalise(tx, done)
   }
 
+  /** Suggestions this question has had (ADR-0033), counted from the action log under the round's lock. */
+  async function suggestionsMade(tx: Tx, r: RoundRow, position: number): Promise<number> {
+    const [row] = await tx
+      .select({ n: count() })
+      .from(roundAction)
+      .where(
+        and(
+          eq(roundAction.roundId, r.id),
+          eq(roundAction.position, position),
+          eq(roundAction.outcome, 'suggested'),
+          gte(roundAction.receivedAt, r.startedAt),
+        ),
+      )
+    return row?.n ?? 0
+  }
+
   async function act(
     request: FastifyRequest,
     reply: FastifyReply,
@@ -1034,13 +1064,16 @@ export function createRounds({
 
       const t = clock.now()
       const before = await loadState(tx, r)
-      const decision = decide(before, body, t, submitGraceMs)
+      const suggested =
+        body.type === 'SUBMIT' && body.suggest ? await suggestionsMade(tx, r, before.current) : 0
+      const decision = decide(before, body, t, submitGraceMs, suggested)
       // ADR-0010 §4: past grace the outcome matches lazy expiry (Unlimited abandoned, Daily finished).
       const finishedAs =
         isOverdue(before, t, submitGraceMs) && r.mode !== 'daily' ? 'abandoned' : 'finished'
       await persist(tx, r, before, decision.state, t, { finishedAs, touch: true })
       const view = await readView(tx, r.id, session.playerId, t)
       if (!view) throw new Error('round vanished under its own lock')
+      if (decision.suggestion) view.suggestion = decision.suggestion
       const response: StoredResponse = decision.problem
         ? {
             status: 409,

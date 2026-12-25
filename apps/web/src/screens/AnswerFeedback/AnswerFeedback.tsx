@@ -35,6 +35,18 @@ function baseText(f: FeedbackVM): Text {
         detail: `More than one answer fits "${f.input}".`,
         tone: 'purple',
       }
+    case 'suggested':
+      return {
+        chip: 'Did you mean?',
+        detail: `${f.text}. Lock in again to use it, or type something else.`,
+        tone: 'gold',
+      }
+    case 'vague':
+      return {
+        chip: 'Be more specific',
+        detail: `"${f.input}" could be more than one answer. Add another word.`,
+        tone: 'purple',
+      }
     case 'empty':
       return { chip: 'Nothing entered', detail: 'Type an answer or skip.', tone: 'neutral' }
     case 'skipped':

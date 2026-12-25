@@ -1,4 +1,12 @@
-import { roundReducer, toSnapshot, type RoundAction, type RoundState } from '@t10/domain'
+import {
+  deadlineAt,
+  droppedAtDeadline,
+  roundReducer,
+  suggestionFor,
+  toSnapshot,
+  type RoundAction,
+  type RoundState,
+} from '@t10/domain'
 import {
   discardUnlimited,
   inspectRound,
@@ -8,13 +16,24 @@ import {
   startRound,
   type LocalDeps,
 } from '../game'
-import type { OpenedRound, RoundGateway, RoundSession, SessionStatus, StartOptions } from './types'
+import type {
+  OpenedRound,
+  RoundGateway,
+  RoundSession,
+  SessionStatus,
+  StartOptions,
+  SubmitOutcome,
+} from './types'
+import { UnscoredAnswers } from './unscored'
 
 /** The prototype's round: the domain reducer in the browser, saved to localStorage after every change. */
 export class LocalRoundSession implements RoundSession {
   private current: SessionStatus
   private readonly listeners = new Set<() => void>()
   readonly resultsPath: string
+  /** Kept while the round is open: a reload starts the count again (the server's count doesn't). */
+  private readonly suggestions = new Map<number, number>()
+  private readonly unscored = new UnscoredAnswers()
 
   constructor(
     private readonly deps: LocalDeps,
@@ -59,10 +78,28 @@ export class LocalRoundSession implements RoundSession {
     this.apply(action)
   }
 
-  async submit(text: string, now: number) {
-    const position = this.current.state.current
+  async submit(text: string, now: number): Promise<SubmitOutcome | null> {
+    const { state } = this.current
+    const position = state.current
+    const used = this.suggestions.get(position) ?? 0
+    const suggestion = this.unscored.has(position, text)
+      ? null
+      : suggestionFor(state, text, now, used)
+    if (suggestion) {
+      this.suggestions.set(position, used + 1)
+      this.unscored.add(position, text)
+      this.apply({ type: 'CONTINUE', now })
+      this.apply({ type: 'SET_DRAFT', text: suggestion.kind === 'near' ? suggestion.text : text })
+      return { kind: 'suggested', suggestion }
+    }
+    const deadline = deadlineAt(state, now)
+    if (deadline !== null && now >= deadline && droppedAtDeadline(state, text)) {
+      this.apply({ type: 'EXPIRE', now })
+      return null
+    }
     const next = this.apply({ type: 'SUBMIT', text, now })
-    return next?.slots[position]?.record ?? null
+    const record = next?.slots[position]?.record
+    return record ? { kind: 'scored', record } : null
   }
 
   connect() {

@@ -7,6 +7,7 @@ import {
   currentQuestion,
   expect,
   input,
+  nearAnswer,
   playRound,
   scoreOf,
   skipCountdown,
@@ -63,6 +64,34 @@ test.afterAll(async ({ request }) => {
 })
 
 test.describe('API mode', () => {
+  test('a suggestion comes from the server, keeps the box in place, and is scored once confirmed (ADR-0033)', async ({
+    page,
+    request,
+  }) => {
+    await openAt(page, request, '/')
+    await startDaily(page, 'Easy')
+    let near = nearAnswer(await currentQuestion(page))
+    for (let n = 1; !near && n < 6; n++) {
+      await answerStep(page, 'skip')
+      await expect(page.getByText(`Question ${n + 1} of 6`, { exact: true })).toBeVisible()
+      near = nearAnswer(await currentQuestion(page))
+    }
+    if (!near)
+      throw new Error('no question in this Daily has an answer to type the wrong way round')
+    // The same element throughout: a phone closes its keyboard when the box goes away.
+    const box = await input(page).elementHandle()
+    await input(page).fill(near.typed)
+    await input(page).press('Enter')
+    await expect(page.getByText('Did you mean?')).toBeVisible()
+    await expect(input(page)).toHaveValue(near.full)
+    expect(await box?.evaluate((el) => el === document.activeElement)).toBe(true)
+    // Past the guard against a double tap.
+    await advance(page, request, 1000)
+    await input(page).press('Enter')
+    await page.getByRole('button', { name: 'Continue' }).click()
+    expect(await scoreOf(page)).toBe(near.rank)
+  })
+
   test('a Daily round is played and scored on the server, then shows on Home, Daily and the summary', async ({
     page,
     request,

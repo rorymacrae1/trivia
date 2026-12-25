@@ -24,10 +24,24 @@
   box-shadow: 0 0 0 4px rgb(76 155 255 / 0.28);
 }
 
+.long {
+  font-size: var(--fs-lg);
+}
+
+.suggested,
+.suggested:focus {
+  border-color: var(--gold-500);
+  box-shadow: 0 0 0 4px rgb(255 194 51 / 0.28);
+}
+
 @media (min-width: 1024px) {
   .input {
     min-height: 5.25rem;
     padding: 0 var(--s-5);
     font-size: 2rem;
+  }
+
+  .long {
+    font-size: var(--fs-xl);
   }
 }
