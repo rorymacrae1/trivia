@@ -151895,7 +151895,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "sci-most-studied-uk-university-subjects",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 subject areas with the most students at UK universities.",
@@ -151908,7 +151908,7 @@
       "unit": "students",
       "order": "desc",
       "rankingEffectiveDate": "2023/24",
-      "methodology": "Students taking the subject at UK universities, of all ages and levels, from Higher Education Statistics Agency figures published before January 2026, as listed by Unifresher. Subjects are in the agency's 22 broad groups. The near misses are the other large groups, whose exact order is not given."
+      "methodology": "Students taking the subject at UK universities in the 2023/24 academic year, of all ages, levels and home countries, full-time and part-time. Higher Education Statistics Agency figures published by the Department for Education, in 22 broad groups. In the near misses, the two geography groups are added together, and combined and general studies is left out because it is not one subject."
     },
     "answers": [
       {
@@ -151922,7 +151922,7 @@
           "Accounting",
           "Finance"
         ],
-        "value": "595,620"
+        "value": "612,425"
       },
       {
         "rank": 2,
@@ -151935,19 +151935,19 @@
           "Physiotherapy",
           "Health"
         ],
-        "value": "365,850"
+        "value": "371,235"
       },
       {
         "rank": 3,
         "canonical": "Social sciences",
         "aliases": ["Social science", "Sociology", "Politics", "Economics", "Social work"],
-        "value": "279,860"
+        "value": "288,725"
       },
       {
         "rank": 4,
         "canonical": "Computing",
         "aliases": ["Computer science", "Computers", "IT"],
-        "value": "192,140"
+        "value": "197,450"
       },
       {
         "rank": 5,
@@ -151961,85 +151961,93 @@
           "Fine art",
           "Creative arts"
         ],
-        "value": "182,370"
+        "value": "195,125"
       },
       {
         "rank": 6,
         "canonical": "Engineering and technology",
         "aliases": ["Engineering"],
-        "value": "179,015"
+        "value": "189,120"
       },
       {
         "rank": 7,
         "canonical": "Law",
         "aliases": [],
-        "value": "144,900"
+        "value": "145,745"
       },
       {
         "rank": 8,
         "canonical": "Psychology",
         "aliases": [],
-        "value": "139,965"
+        "value": "140,475"
       },
       {
         "rank": 9,
         "canonical": "Education and teaching",
         "aliases": ["Education", "Teaching", "Teacher training"],
-        "value": "119,115"
+        "value": "127,060"
       },
       {
         "rank": 10,
         "canonical": "Biology and sport science",
         "aliases": ["Biological and sport sciences", "Biology", "Sport science", "Sports science"],
-        "value": "115,205"
+        "value": "118,020"
       }
     ],
     "extraAnswers": [
       {
         "rank": 11,
         "canonical": "Medicine and dentistry",
-        "aliases": ["Medicine", "Dentistry"]
+        "aliases": ["Medicine", "Dentistry"],
+        "value": "85,310"
       },
       {
         "rank": 12,
         "canonical": "Languages and area studies",
-        "aliases": ["Languages", "Modern languages"]
+        "aliases": ["Languages", "Modern languages"],
+        "value": "80,235"
       },
       {
         "rank": 13,
         "canonical": "History, philosophy and religion",
-        "aliases": ["History", "Philosophy", "Religious studies", "Theology"]
+        "aliases": ["History", "Philosophy", "Religious studies", "Theology"],
+        "value": "77,350"
       },
       {
         "rank": 14,
-        "canonical": "Physical sciences",
-        "aliases": ["Physics", "Chemistry"]
+        "canonical": "Architecture and building",
+        "aliases": ["Architecture"],
+        "value": "68,090"
       },
       {
         "rank": 15,
-        "canonical": "Maths",
-        "aliases": ["Mathematics", "Math"]
+        "canonical": "Physical sciences",
+        "aliases": ["Physics", "Chemistry"],
+        "value": "65,345"
       },
       {
         "rank": 16,
-        "canonical": "Geography",
-        "aliases": ["Geography and environmental studies"]
+        "canonical": "Media and journalism",
+        "aliases": ["Media", "Journalism", "Media studies"],
+        "value": "48,665"
       },
       {
         "rank": 17,
-        "canonical": "Architecture and building",
-        "aliases": ["Architecture"]
+        "canonical": "Geography",
+        "aliases": ["Geography and environmental studies"],
+        "value": "45,775"
       },
       {
         "rank": 18,
-        "canonical": "Media and journalism",
-        "aliases": ["Media", "Journalism", "Media studies"]
+        "canonical": "Maths",
+        "aliases": ["Mathematics", "Math"],
+        "value": "45,055"
       }
     ],
     "sources": [
       {
-        "title": "The most popular degrees in the UK (Unifresher, using HESA figures)",
-        "url": "https://unifresher.co.uk/uni-prep/choosing-a-degree/most-popular-degrees/",
+        "title": "Higher Education Students, 2023/24 (Department for Education, using HESA figures)",
+        "url": "https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/1aa0ecf3-e39f-4ae7-b12b-244e690dc6c5",
         "sourceRetrievedOn": "2026-12-25"
       }
     ],
