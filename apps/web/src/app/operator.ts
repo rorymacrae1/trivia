@@ -10,4 +10,4 @@ export interface Operator {
 export const OPERATOR: Operator | null = null as Operator | null
 
 /** Shown on both pages. Change it whenever their meaning changes. */
-export const LEGAL_UPDATED = '24 December 2026'
+export const LEGAL_UPDATED = '26 December 2026'

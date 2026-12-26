@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { SignInMethod, SignInReturnTo } from '@t10/contracts'
 import { BOT_CHECK_FAILED, isBotCheckFailure } from '../hooks/botCheck'
 import { useApp } from '../hooks/useApp'
+import { count } from '../lib/usage'
 import { Button } from './Button'
 import { ProviderMark } from './ProviderMark'
 import { METHOD_LABEL } from './signInMethods'
@@ -26,6 +27,7 @@ export function SignInButton({ method, returnTo, link = false }: Props) {
     return () => window.removeEventListener('pageshow', restore)
   }, [])
   const go = async () => {
+    if (!link) count({ event: 'sign_in', detail: method })
     setState('leaving')
     try {
       window.location.assign(await views.startSignIn(method, returnTo, link))

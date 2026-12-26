@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { OPERATOR } from '../../app/operator'
 import { DATA_SOURCE, type DataSource } from '../../data/source'
+import { UsageSwitch } from '../../components/UsageSwitch'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { Contact, LegalPage, List, Section } from './LegalPage'
 
@@ -18,7 +19,7 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
           <li>You can play without giving us your name or email address.</li>
           <li>
             {server
-              ? 'We keep your answers, scores and streak so the game works.'
+              ? 'We keep your answers, scores and streak so the game works, and to see how to improve it.'
               : 'Your answers, scores and streak stay in this browser. We never receive them.'}
           </li>
           <li>We don't show adverts, sell your data or follow you around other websites.</li>
@@ -48,7 +49,8 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
                 made-up name. We keep your rounds, the answers you type, scores, times and streak.
                 We need this to run the game you asked to play. After a Daily is over, the players
                 who finished it see totals for that day, such as how many people found each answer.
-                Totals never include your name or what you typed.
+                Totals never include your name or what you typed. We also use rounds to improve the
+                game, such as how many players come back or run out of time.
               </li>
               <li>
                 <strong>Signing in, if you choose to.</strong> With Google or Apple, we keep an ID
@@ -85,6 +87,13 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
             you came from, your rough location (such as your city), and your type of device and
             browser. This uses no cookies and isn't linked to your game.
           </li>
+          {server ? (
+            <li>
+              <strong>What gets used.</strong> We add up daily totals of visits and a few taps, such
+              as sharing a score, turning on reminders or telling us a question looks wrong. We keep
+              the totals only. They don't say who did it, and we can't link them to your game.
+            </li>
+          ) : null}
           <li>
             <strong>Errors.</strong> If something breaks, we may receive a report with the error,
             the page it happened on, your browser and device type, and the country you were in. We
@@ -175,6 +184,7 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
             Visits: the code used to tell visitors apart is thrown away after 24 hours. Only totals
             that don't identify you are kept.
           </li>
+          {server ? <li>Totals of what gets used: for as long as we run the game.</li> : null}
         </List>
       </Section>
 
@@ -183,6 +193,11 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
           <strong>You can object</strong> to how we use your data for security, visits or errors at
           any time.
         </p>
+        <p>
+          To stop {server ? 'visits and what you use' : 'your visits'} being counted in this
+          browser, untick this box. The game works the same.
+        </p>
+        <UsageSwitch />
         <p>
           You can also ask for a copy of your data, or ask us to correct it, delete it, limit how we
           use it or send it to someone else. Email <Contact />. It's free, and we'll answer within

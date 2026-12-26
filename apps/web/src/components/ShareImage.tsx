@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { drawShareCard, type ShareCardModel } from '../lib/shareCard'
+import { count } from '../lib/usage'
 import { Button } from './Button'
 
 type Status = '' | 'Shared.' | 'Image saved.' | "Couldn't make the image."
@@ -19,6 +20,7 @@ export function ShareImage({ model, fileName }: { model: ShareCardModel; fileNam
       if (navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: model.title })
+          count({ event: 'score_shared', detail: 'image' })
           setStatus('Shared.')
         } catch {
           // Closing the share sheet is not a failure.
@@ -31,6 +33,7 @@ export function ShareImage({ model, fileName }: { model: ShareCardModel; fileNam
       a.download = fileName
       a.click()
       URL.revokeObjectURL(url)
+      count({ event: 'score_shared', detail: 'image' })
       setStatus('Image saved.')
     } catch {
       setStatus("Couldn't make the image.")

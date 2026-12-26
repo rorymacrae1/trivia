@@ -47,7 +47,8 @@ const SEND_BATCH = 500
 export const REMINDER_TEXT = {
   title: 'Your Daily is ready',
   body: "Easy, Medium and Hard are waiting. Today's questions go at midnight.",
-  url: '/daily',
+  // `from` is counted as how the visit started, then dropped from the address (ADR-0034).
+  url: '/daily?from=reminder',
 }
 
 /**

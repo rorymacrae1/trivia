@@ -3,6 +3,8 @@
  * id or a sign-in result, which belong to a player. Only the route is sent, never the ids in it.
  */
 
+import { usageOn } from '../lib/usage'
+
 /** The address to report: the path with round ids replaced by `:id`, and no query or fragment. */
 export function analyticsUrl(url: string): string {
   const parsed = new URL(url, 'https://example.invalid')
@@ -19,6 +21,8 @@ export interface AnalyticsEvent {
   url: string
 }
 
-export function beforeSend<E extends AnalyticsEvent>(event: E): E {
+/** Null, which sends nothing, once a player has turned counting off (ADR-0034). */
+export function beforeSend<E extends AnalyticsEvent>(event: E): E | null {
+  if (!usageOn()) return null
   return { ...event, url: analyticsUrl(event.url) }
 }

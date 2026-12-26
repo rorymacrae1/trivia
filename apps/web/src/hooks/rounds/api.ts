@@ -1,3 +1,4 @@
+import { countPlayed } from '../../lib/usage'
 import type { RoundActionRequest, RoundView, StartRoundRequest } from '@t10/contracts'
 import {
   remainingMs,
@@ -472,6 +473,7 @@ export class ApiRounds implements RoundGateway {
             }
     try {
       const view = await this.api.startRound(body, crypto.randomUUID())
+      countPlayed()
       return view.status === 'playing'
         ? { kind: 'started', playPath: `/play/${view.roundId}` }
         : { kind: 'failed', reason: 'played' }

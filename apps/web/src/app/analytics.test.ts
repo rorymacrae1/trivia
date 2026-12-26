@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { setUsageOn } from '../lib/usage'
 import { analyticsUrl, beforeSend } from './analytics'
 
 describe('analyticsUrl (ADR-0021)', () => {
@@ -30,5 +31,14 @@ describe('analyticsUrl (ADR-0021)', () => {
     expect(
       beforeSend({ type: 'pageview', url: 'https://t.app/play/abc/results', extra: 1 }),
     ).toEqual({ type: 'pageview', url: 'https://t.app/play/:id/results', extra: 1 })
+  })
+})
+
+describe('beforeSend with counting off (ADR-0034)', () => {
+  it('sends nothing', () => {
+    setUsageOn(false)
+    expect(beforeSend({ type: 'pageview', url: '/daily' })).toBeNull()
+    setUsageOn(true)
+    expect(beforeSend({ type: 'pageview', url: '/daily' })).toMatchObject({ url: '/daily' })
   })
 })

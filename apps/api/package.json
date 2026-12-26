@@ -16,6 +16,7 @@
     "e2e:server": "tsx scripts/e2e-server.ts",
     "leagues:review": "tsx --env-file-if-exists=.env scripts/league-review.ts",
     "retention": "tsx --env-file-if-exists=.env scripts/retention.ts",
+    "report:players": "tsx --env-file-if-exists=.env scripts/player-report.ts",
     "openapi:generate": "tsx scripts/openapi.ts",
     "openapi:check": "tsx scripts/openapi.ts --check",
     "staging:server": "tsx scripts/staging-server.ts",
