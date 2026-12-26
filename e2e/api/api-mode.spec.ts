@@ -295,8 +295,8 @@ test.describe('API mode', () => {
     expect((await currentQuestion(page)).prompt).toBe(prompt)
     await expect(input(page)).toHaveValue('half typed')
     expect(await scoreOf(page)).toBe(3)
-    // 120 s clock, 20 s used after the answer.
-    await expect(page.getByRole('timer')).toContainText('1:40')
+    // 180 s clock, 20 s used after the answer.
+    await expect(page.getByRole('timer')).toContainText('2:40')
 
     await page.goto('/daily')
     await expect(page.getByRole('link', { name: /^Medium, in progress/ })).toBeVisible()
@@ -312,10 +312,10 @@ test.describe('API mode', () => {
     await input(page).fill(q.answers.find((a) => a.rank === 5)?.canonical ?? '')
     await page.getByRole('button', { name: 'Lock in' }).click()
     await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeVisible()
-    // 10 s on the reveal is a rest: the 120 s clock still shows its full two minutes afterwards.
+    // 10 s on the reveal is a rest: the 180 s clock still shows its full three minutes afterwards.
     await advance(page, request, 10_000)
     await page.getByRole('button', { name: 'Continue', exact: true }).click()
-    await expect(page.getByRole('timer')).toContainText('2:00')
+    await expect(page.getByRole('timer')).toContainText('3:00')
     expect(await scoreOf(page)).toBe(5)
   })
 
@@ -327,7 +327,7 @@ test.describe('API mode', () => {
     await startDaily(page, 'Hard')
     await answerStep(page, 2)
     await input(page).fill('a draft that never gets locked in')
-    await advance(page, request, 121_000)
+    await advance(page, request, 181_000)
     await expect(page.getByRole('heading', { name: "Time's up." })).toBeVisible()
     await page.getByRole('link', { name: 'See results' }).click()
     await expect(page.getByRole('heading', { level: 1, name: '2 / 60' })).toBeVisible()

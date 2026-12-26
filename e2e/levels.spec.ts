@@ -21,10 +21,10 @@ test.describe('Level rules', () => {
   test('Easy: extra time uses the one help, and a miss then moves on', async ({ page }) => {
     await openAt(page, DAY1, '/')
     await startDaily(page, 'Easy')
-    await expect(page.getByRole('timer')).toHaveText('02:00')
+    await expect(page.getByRole('timer')).toHaveText('03:00')
     await expectNoHorizontalOverflow(page)
     await page.getByRole('button', { name: 'Add 30 seconds' }).click()
-    await expect(page.getByRole('timer')).toHaveText('02:30')
+    await expect(page.getByRole('timer')).toHaveText('03:30')
     await expect(input(page)).toBeFocused()
     await expect(page.getByRole('button', { name: 'Show a clue' })).toHaveCount(0)
 

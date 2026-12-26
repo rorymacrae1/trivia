@@ -122,8 +122,8 @@ describe('second guess', () => {
 describe('extra time and the clue (Easy)', () => {
   it('extra time moves the deadline and the stored length', () => {
     const s = act(start('easy'), { type: 'HELP', kind: 'time', now: 5000 })
-    expect(remainingMs(s, 5000)).toBe(115_000 + EXTRA_TIME_MS)
-    expect(toRoundResult(act(s, { type: 'FINISH', now: 6000 }))?.durationMs).toBe(150_000)
+    expect(remainingMs(s, 5000)).toBe(175_000 + EXTRA_TIME_MS)
+    expect(toRoundResult(act(s, { type: 'FINISH', now: 6000 }))?.durationMs).toBe(210_000)
   })
 
   it('the clue is the first letter of the #5 answer', () => {

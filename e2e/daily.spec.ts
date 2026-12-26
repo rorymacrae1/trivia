@@ -104,7 +104,7 @@ test.describe('Daily', () => {
     await openAt(page, DAY1, '/')
     await startDaily(page, 'Easy')
     await answerStep(page, 3)
-    await page.clock.runFor(80_000)
+    await page.clock.runFor(140_000)
     await input(page).fill('half typed')
     await expect(page.getByRole('timer')).toHaveText('00:40')
 
@@ -137,7 +137,7 @@ test.describe('Daily', () => {
     await input(page).fill(q.answers.find((a) => a.rank === 3)?.canonical ?? '')
 
     await page.goto('/daily')
-    await page.clock.fastForward(130_000)
+    await page.clock.fastForward(190_000)
     await page.reload()
     await expect(page.getByRole('link', { name: /^Easy, (ready|in progress)/ })).toHaveCount(0)
     await expect(page.getByRole('link', { name: /^Medium, ready/ })).toBeVisible()

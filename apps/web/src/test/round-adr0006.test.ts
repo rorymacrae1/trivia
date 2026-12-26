@@ -392,21 +392,21 @@ describe('stats with difficulty clocks', () => {
 
   it('time used and left are averaged per difficulty from timed rounds only', () => {
     const history = [
-      play('easy', { how: 'complete', at: 30_000 }), // used 30 s of 120 s
-      play('easy', { how: 'expire', at: 120_000 }), // used all 120 s
-      play('hard', { how: 'end', at: 20_000 }), // used 20 s of 120 s
+      play('easy', { how: 'complete', at: 30_000 }), // used 30 s of 180 s
+      play('easy', { how: 'expire', at: 180_000 }), // used all 180 s
+      play('hard', { how: 'end', at: 20_000 }), // used 20 s of 180 s
       play('medium', { how: 'complete', at: 10_000 }, { timing: 'relaxed' }),
     ]
     const stats = computeStats(history, '2026-12-08')
     expect(stats.byDifficulty.easy).toMatchObject({
       rounds: 2,
-      averageTimeUsedMs: 75_000,
-      averageTimeLeftMs: 45_000,
+      averageTimeUsedMs: 105_000,
+      averageTimeLeftMs: 75_000,
     })
     expect(stats.byDifficulty.hard).toMatchObject({
       rounds: 1,
       averageTimeUsedMs: 20_000,
-      averageTimeLeftMs: 100_000,
+      averageTimeLeftMs: 160_000,
     })
     expect(stats.byDifficulty.medium).toMatchObject({
       rounds: 0,
