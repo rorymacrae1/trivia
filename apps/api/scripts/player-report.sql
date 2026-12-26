@@ -1,6 +1,7 @@
 -- Weekly player report: one row, one JSON column. Read-only, and totals only: no player ids, names or typed answers.
 -- One statement with no parameters, so it also runs as is in any SQL client. `npm run report:players` prints it.
 -- Weeks run Monday to Sunday, London time. To report as of another day: set report.today = 'YYYY-MM-DD'.
+-- `usage` and `questions` come from daily totals (ADR-0034), which are empty before 26 December 2026.
 -- Players deleted since (on request, or inactive guests after about 400 days) are not counted.
 with params as (
   select coalesce(
@@ -96,6 +97,32 @@ categories as (
   where r.status = 'finished' and r.end_reason <> 'busted'
     and date_trunc('week', r.day::timestamp)::date = (select max(week) from weeks where complete)
   group by c.label
+),
+usage_weeks as (
+  select w.week, w.complete,
+    (select json_object_agg(t.name, t.count) from (
+      select u.event || '.' || u.detail as name, sum(u.count) as count
+      from usage_count u
+      where u.day between w.week and w.last_day and u.event not in ('more_info', 'question_flagged')
+      group by 1
+    ) t) as counts,
+    (select count(*) from account a
+      where (a.created_at at time zone 'Europe/London')::date between w.week and w.last_day) as logins_added
+  from weeks w
+),
+-- What players told us about, over four weeks: reports first, then the explainers opened most.
+question_signals as (
+  select u.detail as question_id, v.prompt,
+    coalesce(sum(u.count) filter (where u.event = 'question_flagged'), 0) as flagged,
+    coalesce(sum(u.count) filter (where u.event = 'more_info'), 0) as more_info
+  from usage_count u
+  cross join params p
+  join question on question.id = u.detail
+  join question_version v on v.question_id = question.id and v.content_version = question.current_version
+  where u.event in ('question_flagged', 'more_info') and u.day between p.today - 27 and p.today
+  group by u.detail, v.prompt
+  order by flagged desc, more_info desc, u.detail
+  limit 10
 )
 select json_build_object(
   'today', (select today from params),
@@ -104,5 +131,8 @@ select json_build_object(
   'firstRounds', coalesce(
     (select json_agg(f order by f.difficulty, f.clock_seconds, f.extra_time) from first_rounds f), '[]'),
   'categories', coalesce(
-    (select json_agg(c order by c.scored::numeric / c.answers, c.category) from categories c), '[]')
+    (select json_agg(c order by c.scored::numeric / c.answers, c.category) from categories c), '[]'),
+  'usage', coalesce((select json_agg(u order by u.week desc) from usage_weeks u), '[]'),
+  'questions', coalesce(
+    (select json_agg(q order by q.flagged desc, q.more_info desc, q.question_id) from question_signals q), '[]')
 ) as report

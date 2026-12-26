@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { SignInMethod, SignInReturnTo } from '@t10/contracts'
 import { useAccount } from '../hooks/useAccount'
+import { count } from '../lib/usage'
 import { Button } from './Button'
 import { EmailSignIn } from './EmailSignIn'
 import { ProviderMark } from './ProviderMark'
@@ -26,6 +27,10 @@ export function SignInOptions({ returnTo, link = false, except = [] }: Props) {
   const offered = features?.signIn ?? []
   // Only beside something that works, and not among the ways to add to an account.
   const later = link || offered.length === 0 ? [] : COMING_LATER.filter((m) => !offered.includes(m))
+  const openEmail = () => {
+    if (!link) count({ event: 'sign_in', detail: 'email' })
+    setEmail(true)
+  }
   if (email) {
     return <EmailSignIn returnTo={returnTo} link={link} onBack={() => setEmail(false)} />
   }
@@ -35,7 +40,7 @@ export function SignInOptions({ returnTo, link = false, except = [] }: Props) {
         .filter((method) => !except.includes(method))
         .map((method) =>
           method === 'email' ? (
-            <Button key={method} variant="light" fullWidth onClick={() => setEmail(true)}>
+            <Button key={method} variant="light" fullWidth onClick={openEmail}>
               <ProviderMark method="email" />
               {link ? 'Add email' : 'Continue with email'}
             </Button>

@@ -2944,6 +2944,182 @@
           }
         ]
       },
+      "UsageEventInput": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "visit"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "new_share",
+                  "new_reminder",
+                  "new_app",
+                  "new_other",
+                  "returning_share",
+                  "returning_reminder",
+                  "returning_app",
+                  "returning_other"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "visit_played"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "new_share",
+                  "new_reminder",
+                  "new_app",
+                  "new_other",
+                  "returning_share",
+                  "returning_reminder",
+                  "returning_app",
+                  "returning_other"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "score_shared"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "image"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "reminder"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "offered",
+                  "set",
+                  "blocked",
+                  "stopped"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "install"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "offered",
+                  "installed"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "sign_in"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "offered",
+                  "google",
+                  "apple",
+                  "email"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "more_info"
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "question_flagged"
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ]
+          }
+        ]
+      },
       "StartRoundRequest": {
         "oneOf": [
           {
@@ -5957,6 +6133,190 @@
             "additionalProperties": false
           }
         ]
+      },
+      "UsageEvent": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "visit"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "new_share",
+                  "new_reminder",
+                  "new_app",
+                  "new_other",
+                  "returning_share",
+                  "returning_reminder",
+                  "returning_app",
+                  "returning_other"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "visit_played"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "new_share",
+                  "new_reminder",
+                  "new_app",
+                  "new_other",
+                  "returning_share",
+                  "returning_reminder",
+                  "returning_app",
+                  "returning_other"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "score_shared"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "image"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "reminder"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "offered",
+                  "set",
+                  "blocked",
+                  "stopped"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "install"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "offered",
+                  "installed"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "sign_in"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "offered",
+                  "google",
+                  "apple",
+                  "email"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "more_info"
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "question_flagged"
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     }
   },
@@ -8587,6 +8947,87 @@
                 "description": "Seconds until a retry may succeed",
                 "schema": {
                   "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usage": {
+      "post": {
+        "summary": "Add one to today's total for something used in the app (ADR-0034). Reads no session and keeps nothing about who sent it.",
+        "tags": [
+          "usage"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageEventInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Counted, or an unknown question"
+          },
+          "400": {
+            "description": "Request validation failed (`validation_failed`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Body is not application/json (`unsupported_media_type`, ADR-0009 §3)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (`rate_limited`); see Retry-After (ADR-0009 §4)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a retry may succeed",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }

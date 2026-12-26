@@ -793,3 +793,44 @@ export const LeagueView = z
   ])
   .meta({ id: 'LeagueView' })
 export type LeagueView = z.infer<typeof LeagueView>
+
+/** How a visit started, and whether this browser has played before (ADR-0034). */
+export const VisitKind = z.enum([
+  'new_share',
+  'new_reminder',
+  'new_app',
+  'new_other',
+  'returning_share',
+  'returning_reminder',
+  'returning_app',
+  'returning_other',
+])
+export type VisitKind = z.infer<typeof VisitKind>
+
+const questionDetail = z.string().min(1).max(100)
+
+/**
+ * POST /api/v1/usage (ADR-0034): one more of something used today. Every value is from a fixed list or a question id,
+ * so nothing typed and nothing about the player can be sent.
+ */
+export const UsageEvent = z
+  .discriminatedUnion('event', [
+    z.object({ event: z.literal('visit'), detail: VisitKind }),
+    /** The first round started in a visit, with the visit's own kind. */
+    z.object({ event: z.literal('visit_played'), detail: VisitKind }),
+    z.object({ event: z.literal('score_shared'), detail: z.enum(['text', 'image']) }),
+    z.object({
+      event: z.literal('reminder'),
+      detail: z.enum(['offered', 'set', 'blocked', 'stopped']),
+    }),
+    z.object({ event: z.literal('install'), detail: z.enum(['offered', 'installed']) }),
+    /** `offered`, or the way a player chose to sign in. */
+    z.object({
+      event: z.literal('sign_in'),
+      detail: z.enum(['offered', 'google', 'apple', 'email']),
+    }),
+    z.object({ event: z.literal('more_info'), detail: questionDetail }),
+    z.object({ event: z.literal('question_flagged'), detail: questionDetail }),
+  ])
+  .meta({ id: 'UsageEvent' })
+export type UsageEvent = z.infer<typeof UsageEvent>

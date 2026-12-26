@@ -3,6 +3,7 @@ import { CategoryBadge } from '../../components/CategoryIcon'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { LoadFailed } from '../../components/LoadFailed'
+import { QuestionFlag } from '../../components/QuestionFlag'
 import { RankBadge } from '../../components/RankBadge'
 import { ResultBreakdown } from '../../components/ResultBreakdown'
 import { ScoreCurve } from '../../components/ScoreCurve'
@@ -21,6 +22,7 @@ import { useToday } from '../../hooks/useToday'
 import { cx } from '../../components/cx'
 import { playCue } from '../../lib/cues'
 import { throwConfetti } from '../../lib/confetti'
+import { shareUrl } from '../../lib/usage'
 import { isJustFinished } from '../../lib/justFinished'
 import { prefersInstantReveal } from '../../lib/motion'
 import { difficultyLabel, parseRoundId } from '../../lib/roundId'
@@ -209,7 +211,7 @@ export function RoundResults() {
   const shareText = buildShareText({
     kind: `${meta.mode}-round`,
     result,
-    url: window.location.origin,
+    url: shareUrl(),
     topPercent: placed?.you?.topPercent ?? null,
   })
 
@@ -368,6 +370,7 @@ export function RoundResults() {
                           ))}
                         </p>
                       ) : null}
+                      <QuestionFlag questionId={q.id} />
                     </div>
                   </Card>
                 </li>
@@ -465,6 +468,7 @@ export function RoundResults() {
                         ))}
                       </p>
                     ) : null}
+                    <QuestionFlag questionId={q.id} />
                   </div>
                 </Card>
               </li>

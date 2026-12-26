@@ -1,6 +1,8 @@
 import { useEffect, useId, useState } from 'react'
 import { useApp } from '../hooks/useApp'
 import { useAccount } from '../hooks/useAccount'
+import { useCountShown } from '../hooks/useCountShown'
+import { count } from '../lib/usage'
 import { currentPush, pushSupport, subscribePush, unsubscribePush } from '../lib/push'
 import { Button } from './Button'
 import { Card } from './Card'
@@ -43,6 +45,8 @@ export function ReminderCard({ className }: { className?: string }) {
     }
   }, [key, support, app.progress])
 
+  useCountShown('reminder', key !== null && support === 'supported' && on === false)
+
   if (!key || support === 'unsupported') return null
 
   if (support === 'install-first') {
@@ -68,9 +72,14 @@ export function ReminderCard({ className }: { className?: string }) {
     setStatus('')
     try {
       const res = await subscribePush(key)
-      if (!res.ok) return setStatus('denied')
+      if (!res.ok) {
+        count({ event: 'reminder', detail: 'blocked' })
+        return setStatus('denied')
+      }
       await app.views.saveReminder(res.subscription, hour)
       await remember(hour)
+      // Not when a reminder that is already on moves to another hour.
+      if (!on) count({ event: 'reminder', detail: 'set' })
       setOn(true)
       setStatus('saved')
     } catch {
@@ -87,6 +96,7 @@ export function ReminderCard({ className }: { className?: string }) {
       const endpoint = await unsubscribePush()
       if (endpoint) await app.views.removeReminder(endpoint)
       await remember(null)
+      count({ event: 'reminder', detail: 'stopped' })
       setOn(false)
       setStatus('off')
     } catch {

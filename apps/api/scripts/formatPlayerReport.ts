@@ -30,7 +30,17 @@ export interface PlayerReport {
     never_played_again: number
   }[]
   categories: { category: string; answers: number; scored: number }[]
+  /** ADR-0034 totals, as `event.detail`; null in a week with none. */
+  usage: {
+    week: string
+    complete: boolean
+    counts: Record<string, number> | null
+    logins_added: number
+  }[]
+  questions: { question_id: string; prompt: string; flagged: number; more_info: number }[]
 }
+
+const SOURCES = ['share', 'reminder', 'app', 'other'] as const
 
 /** Always shows the counts: a percentage of four players says little. Nobody to count yet is a dash. */
 const share = (n: number, of: number) =>
@@ -38,6 +48,28 @@ const share = (n: number, of: number) =>
 
 const table = (head: string[], rows: (string | number)[][]) =>
   [head, head.map(() => '---'), ...rows].map((r) => `| ${r.join(' | ')} |`).join('\n')
+
+function usageRow({ week, complete, counts, logins_added }: PlayerReport['usage'][number]) {
+  const n = (name: string) => counts?.[name] ?? 0
+  const visits = (who: 'new' | 'returning') => {
+    const total = (event: string) => SOURCES.reduce((sum, s) => sum + n(`${event}.${who}_${s}`), 0)
+    return share(total('visit_played'), total('visit'))
+  }
+  const from = (s: (typeof SOURCES)[number]) => n(`visit.new_${s}`) + n(`visit.returning_${s}`)
+  return [
+    complete ? week : `${week} (so far)`,
+    visits('new'),
+    visits('returning'),
+    from('share'),
+    from('reminder'),
+    from('app'),
+    n('score_shared.text') + n('score_shared.image'),
+    share(n('reminder.set'), n('reminder.offered')),
+    // The header button installs too, so this can be more than were offered the card.
+    n('install.installed'),
+    `${n('sign_in.offered')} offered, ${n('sign_in.google') + n('sign_in.apple') + n('sign_in.email')} started, ${logins_added} done`,
+  ]
+}
 
 export function formatPlayerReport(r: PlayerReport): string {
   if (r.weeks.length === 0) return `# Player report, ${r.today}\n\nNobody has played yet.`
@@ -88,6 +120,30 @@ export function formatPlayerReport(r: PlayerReport): string {
       : table(
           ['Category', 'Scored'],
           r.categories.map((c) => [c.category, share(c.scored, c.answers)]),
+        ),
+    '## Visits and what gets used',
+    'One person can visit many times. Players who turned counting off are missing.',
+    table(
+      [
+        'Week',
+        'New visitors who played',
+        'Returning visitors who played',
+        'From a shared score',
+        'From a reminder',
+        'From the installed app',
+        'Scores shared',
+        'Reminders turned on',
+        'Installed',
+        'Sign-in',
+      ],
+      r.usage.map(usageRow),
+    ),
+    '## Questions players told us about, last 4 weeks',
+    r.questions.length === 0
+      ? 'None yet.'
+      : table(
+          ['Question', 'Reported', '"More info" opened'],
+          r.questions.map((q) => [q.prompt.replaceAll('|', '/'), q.flagged, q.more_info]),
         ),
   ].join('\n\n')
 }

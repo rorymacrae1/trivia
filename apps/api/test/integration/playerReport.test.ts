@@ -58,7 +58,7 @@ describe.skipIf(templateUrl === null)('player report (Postgres, as t10_app)', ()
   })
 
   afterEach(async () => {
-    await owner.query('truncate player cascade')
+    await owner.query('truncate player, usage_count cascade')
   })
 
   afterAll(async () => {
@@ -187,6 +187,29 @@ describe.skipIf(templateUrl === null)('player report (Postgres, as t10_app)', ()
     const r = await report()
     expect(r.automatedPlayersLeftOut).toBe(1)
     expect(r.weeks[1]).toMatchObject({ players: 1, new_players: 1, daily_days: 1 })
+  })
+
+  it('adds up visits and offers by week, and lists reported questions first', async () => {
+    await player([{ day: '2026-12-14' }])
+    const [asked, flagged] = dailyRefs('easy')
+    await owner.query(
+      `insert into usage_count (day, event, detail, count) values
+         ('2026-12-14', 'visit', 'new_share', 3), ('2026-12-20', 'visit', 'new_other', 1),
+         ('2026-12-15', 'visit_played', 'new_share', 1), ('2026-12-21', 'visit', 'returning_app', 5),
+         ('2026-12-16', 'more_info', $1, 9), ('2026-12-16', 'question_flagged', $2, 1)`,
+      [asked?.id, flagged?.id],
+    )
+    const r = await report()
+    expect(r.usage[1]).toMatchObject({
+      week: '2026-12-14',
+      counts: { 'visit.new_share': 3, 'visit.new_other': 1, 'visit_played.new_share': 1 },
+    })
+    expect(r.usage[0]?.counts).toEqual({ 'visit.returning_app': 5 })
+    expect(r.questions).toMatchObject([
+      { question_id: flagged?.id, flagged: 1, more_info: 0 },
+      { question_id: asked?.id, flagged: 0, more_info: 9 },
+    ])
+    expect(formatPlayerReport(r)).toContain('| 2026-12-14 | 1 of 4 (25%) | – | 3 | 0 |')
   })
 
   it('scores categories without wiped-out rounds', async () => {

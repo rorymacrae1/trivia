@@ -1,6 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
+import { usageOn } from '../../lib/usage'
 import { Privacy } from './Privacy'
 import { Terms } from './Terms'
 
@@ -33,6 +34,19 @@ describe('Privacy (ADR-0023 §5)', () => {
       'https://ico.org.uk/make-a-complaint/',
     )
     expect(screen.getByRole('link', { name: 'Stats' })).toHaveAttribute('href', '/stats')
+  })
+
+  it('lets the player turn counting off, and remembers it (ADR-0034)', () => {
+    show(<Privacy source="api" />)
+    const box = screen.getByRole('checkbox', { name: 'Count my visits and what I use' })
+    expect(box).toBeChecked()
+    fireEvent.click(box)
+    expect(box).not.toBeChecked()
+    cleanup()
+    show(<Privacy source="api" />)
+    expect(screen.getByRole('checkbox', { name: /Count my visits/ })).not.toBeChecked()
+    fireEvent.click(screen.getByRole('checkbox', { name: /Count my visits/ }))
+    expect(usageOn()).toBe(true)
   })
 
   it('claims no accounts or server in a build that keeps everything on the device', () => {

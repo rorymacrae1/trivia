@@ -1,4 +1,5 @@
 import './app/zodConfig'
+import './app/arrival'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'

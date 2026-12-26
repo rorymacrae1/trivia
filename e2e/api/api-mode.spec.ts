@@ -127,6 +127,49 @@ test.describe('API mode', () => {
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible()
   })
 
+  test('usage counts (ADR-0034): a shared link that leads to a game, a reported question, then opting out', async ({
+    page,
+    request,
+  }) => {
+    const counted: unknown[] = []
+    page.on('request', (r) => {
+      if (!r.url().endsWith('/api/v1/usage')) return
+      expect(r.headers().cookie).toBeUndefined()
+      counted.push(r.postDataJSON())
+    })
+    await openAt(page, request, '/?from=score')
+    await expect(page).toHaveURL(/:4317\/$/)
+    await expect.poll(() => counted).toEqual([{ event: 'visit', detail: 'new_share' }])
+    // By links, not startDaily: opening an address is a new visit.
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Daily' })
+      .click()
+    await page.getByRole('link', { name: /^Easy, ready/ }).click()
+    await page.getByRole('button', { name: 'Start round' }).click()
+    await skipCountdown(page)
+    await expect(input(page)).toBeVisible()
+    await expect.poll(() => counted.at(-1)).toEqual({ event: 'visit_played', detail: 'new_share' })
+    await playRound(page, LADDER)
+    await page.getByText("This round's answers").click()
+    const flag = page.getByRole('button', { name: 'Report a mistake' })
+    await flag.first().scrollIntoViewIfNeeded()
+    await flag.first().click()
+    await expect(page.getByText("Thanks. We'll check this question.")).toBeVisible()
+    await expect.poll(() => counted.at(-1)).toMatchObject({ event: 'question_flagged' })
+
+    await page.goto('/privacy')
+    await expect.poll(() => counted.at(-1)).toEqual({ event: 'visit', detail: 'returning_other' })
+    const box = page.getByRole('checkbox', { name: 'Count my visits and what I use' })
+    await box.uncheck()
+    const before = counted.length
+    const account = page.waitForResponse((r) => r.url().endsWith('/api/v1/me'))
+    await page.reload()
+    await account
+    await expect(box).not.toBeChecked()
+    expect(counted).toHaveLength(before)
+  })
+
   test('score curve (ADR-0017): a note below 50 finishers, the curve and a percentile from 50', async ({
     page,
     request,
