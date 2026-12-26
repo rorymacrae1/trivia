@@ -341,7 +341,7 @@ describe.skipIf(templateUrl === null)('history, stats and import (Postgres, as t
           dateKey: TODAY,
           difficulty: 'easy',
           timing: 'timed',
-          durationMs: 120_000,
+          durationMs: 180_000,
           startedAt: new Date(T0).toISOString(),
           finishedAt: new Date(T0 + 5000).toISOString(),
           endReason: 'ended',

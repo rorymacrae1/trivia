@@ -14,8 +14,8 @@ test('a countdown comes before the round, can be skipped, and takes nothing from
   await expect(page).toHaveURL(/intro/)
   await page.clock.runFor(3100)
   await expect(page.getByRole('timer')).toBeVisible()
-  // The 3 s of countdown came off nothing: Mixed is 1:30 and the full 1:30 is still there.
-  await expect(page.getByRole('timer')).toHaveText('01:30')
+  // The 3 s of countdown came off nothing: Mixed is 3:00 and the full 3:00 is still there.
+  await expect(page.getByRole('timer')).toHaveText('03:00')
 })
 
 test('Start now starts the round at once', async ({ page }) => {

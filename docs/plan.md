@@ -27,8 +27,8 @@
 
 ## Scope
 
-Browser trivia game. Round = 6 questions, one non-pausing timer whose length depends on difficulty (**Easy 120 s · Medium 90 s · Hard 60 s**; Daily total 270 s), one locked free-text answer per question. Skipped questions can be revisited while time remains ([ADR-0006](adr/0006-difficulty-timers-and-skip-return.md)). Answer at position N of the question's top 10 scores N points; anything else scores 0. Max 60 per round, 180 per Daily.
-Modes: **Daily** (Easy/Medium/Hard rounds, identical for all players on a Europe/London date, any order, no replay, streak, share; [ADR-0007](adr/0007-daily-reset-europe-london-and-any-order.md)) and **Unlimited** (pick categories and difficulty, Mixed 90 s, optional untimed Relaxed mode, replay).
+Browser trivia game. Round = 6 questions, one non-pausing timer whose length depends on difficulty (**180 s for Easy, Medium, Hard and Mixed**; Daily total 540 s), one locked free-text answer per question. Skipped questions can be revisited while time remains ([ADR-0006](adr/0006-difficulty-timers-and-skip-return.md)). Answer at position N of the question's top 10 scores N points; anything else scores 0. Max 60 per round, 180 per Daily.
+Modes: **Daily** (Easy/Medium/Hard rounds, identical for all players on a Europe/London date, any order, no replay, streak, share; [ADR-0007](adr/0007-daily-reset-europe-london-and-any-order.md)) and **Unlimited** (pick categories and difficulty, Mixed 180 s, optional untimed Relaxed mode, replay).
 Product source of truth: [PRD v1.1](../PRD.md).
 **In scope now:** React + TypeScript + Vite SPA, mock question data in the bundle, localStorage persistence.
 **Out of scope (prototype, M1–M4):** backend, accounts, leaderboards, anti-cheat. The design keeps a seam for a later Postgres/API (see [ADR-0004](adr/0004-state-and-persistence.md)). **M5** adds the backend MVP ([ADR-0008](adr/0008-backend-architecture.md) to [ADR-0011](adr/0011-data-model.md)). **M6** editorial pipeline ([ADR-0014](adr/0014-content-editorial-workflow.md)), **M7** PWA ([ADR-0013](adr/0013-pwa-and-native-path.md)), **M8** launch readiness at 10k DAU ([ADR-0012](adr/0012-scale-and-capacity.md)), **M9/M10** native store apps behind a decision gate. Order across tracks: [Delivery order after M4](#delivery-order-after-m4-risk-ordered).
@@ -152,7 +152,7 @@ The riskiest part is the stored-data migration (one-way door), so it goes first.
   **Accept:** ADR-0006 e2e cases 19–23 pass on mobile and desktop.
 - **M3c — Interactive dots + copy.** `ProgressDots` nav/list with skipped-only buttons (≥ 24 px target), copy on Home/HowToPlay/RoundIntro/Stats/Results.
   **Accept:** ADR-0006 cases 17, 18, 24, 25. axe has no serious violations. No horizontal overflow at 320 px.
-- **Confirmed (PRD v1.1):** Mixed = 90 s; `FINISH`/"End round" in timed and relaxed rounds; Relaxed is Unlimited only.
+- **Confirmed (PRD v1.1):** Mixed = 90 s (180 s since 2026-12-26, ADR-0020); `FINISH`/"End round" in timed and relaxed rounds; Relaxed is Unlimited only.
 
 ### M4 — Prototype gaps against PRD v1.1 · owner: builder (M4e: Product Designer for the card visuals)
 

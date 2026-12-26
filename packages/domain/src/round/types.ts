@@ -5,10 +5,10 @@ import type { RoundHelp } from './rules'
 export const QUESTIONS_PER_ROUND = 6
 
 export const ROUND_DURATION_MS = {
-  easy: 120_000,
-  medium: 120_000,
-  hard: 120_000,
-  mixed: 90_000,
+  easy: 180_000,
+  medium: 180_000,
+  hard: 180_000,
+  mixed: 180_000,
 } as const
 /**
  * Longest rest after an answer (ADR-0010 §3a, estimate): the clock stops during the reveal until the player
@@ -17,7 +17,7 @@ export const ROUND_DURATION_MS = {
 export const REST_MAX_MS = 15_000
 
 /** Easy + Medium + Hard. */
-export const DAILY_TOTAL_MS = 360_000
+export const DAILY_TOTAL_MS = 540_000
 export const durationFor = (difficulty: Difficulty | 'mixed'): number =>
   ROUND_DURATION_MS[difficulty]
 

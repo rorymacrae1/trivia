@@ -26,7 +26,7 @@ const TODAY = '2026-12-09'
 const T0 = Date.parse(`${TODAY}T10:00:00Z`)
 const WEEK = 7 * 86_400_000
 const GRACE = 2000
-const EASY_MS = 120_000
+const EASY_MS = 180_000
 const PEPPER = 'integration-test-pepper-0123456789abcdef'
 const JSON_SAME_ORIGIN = { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' }
 const PROPERTY_SEQUENCES = 500
@@ -1535,7 +1535,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         timing: 'timed',
         endReason: 'ended',
         score: 3,
-        durationMs: 120_000,
+        durationMs: EASY_MS,
         startedAt: d.startedAt,
         pausedMs: expect.any(Number) as number,
       })

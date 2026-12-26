@@ -163,8 +163,8 @@ describe('round reducer', () => {
 
   it('derives the deadline and scores answers', () => {
     let s = start()
-    expect(s.endsAt).toBe(121_000)
-    expect(remainingMs(s, 31_000)).toBe(90_000)
+    expect(s.endsAt).toBe(181_000)
+    expect(remainingMs(s, 31_000)).toBe(150_000)
     s = roundReducer(s, { type: 'SUBMIT', text: 'Texas', now: 2000 })
     s = roundReducer(s, { type: 'SKIP', now: 3000 })
     s = roundReducer(s, { type: 'SUBMIT', text: 'nonsense', now: 4000 })
@@ -184,13 +184,13 @@ describe('round reducer', () => {
   it('ignores blank submits and early expiry', () => {
     const s = start()
     expect(roundReducer(s, { type: 'SUBMIT', text: '  ', now: 2000 })).toBe(s)
-    expect(roundReducer(s, { type: 'EXPIRE', now: 120_999 })).toBe(s)
+    expect(roundReducer(s, { type: 'EXPIRE', now: 180_999 })).toBe(s)
   })
 
   it('auto-submits the draft on expiry and leaves the rest unanswered', () => {
     let s = start()
     s = roundReducer(s, { type: 'SET_DRAFT', text: 'alaska' })
-    s = roundReducer(s, { type: 'EXPIRE', now: 121_500 })
+    s = roundReducer(s, { type: 'EXPIRE', now: 181_500 })
     expect(s.phase).toBe('finished')
     expect(s.endReason).toBe('expired')
     expect(toFinalRecords(s).map((r) => [r.points, r.result.kind])).toEqual([
@@ -198,11 +198,11 @@ describe('round reducer', () => {
       [0, 'unanswered'],
       [0, 'unanswered'],
     ])
-    expect(s.finishedAt).toBe(121_000)
+    expect(s.finishedAt).toBe(181_000)
   })
 
   it('treats a late submit as expiry carrying that text', () => {
-    const s = roundReducer(start(), { type: 'SUBMIT', text: 'Texas', now: 130_000 })
+    const s = roundReducer(start(), { type: 'SUBMIT', text: 'Texas', now: 190_000 })
     expect(s.endReason).toBe('expired')
     expect(roundScore(s)).toBe(2)
   })
@@ -227,19 +227,19 @@ describe('round reducer', () => {
       const out = resumeRound(base(), config().questions, 31_000)
       expect(out.kind).toBe('resumed')
       if (out.kind === 'resumed') {
-        expect(remainingMs(out.state, 31_000)).toBe(90_000)
+        expect(remainingMs(out.state, 31_000)).toBe(150_000)
         expect(out.state.draft).toBe('jupiter')
         expect(out.state.slots.filter((s) => s.status === 'answered')).toHaveLength(1)
       }
     })
     it('finalises an expired daily and scores the saved draft', () => {
-      const out = resumeRound(base(), config().questions, 130_000)
+      const out = resumeRound(base(), config().questions, 190_000)
       expect(out.kind).toBe('finalised')
       if (out.kind === 'finalised') expect(roundScore(out.state)).toBe(3)
     })
     it('discards an expired unlimited round', () => {
       const snap = { ...base(), mode: 'unlimited' as const }
-      expect(resumeRound(snap, config().questions, 130_000).kind).toBe('discarded')
+      expect(resumeRound(snap, config().questions, 190_000).kind).toBe('discarded')
     })
     it('rejects mismatched questions', () => {
       expect(resumeRound(base(), [bodies], 2000).kind).toBe('invalid')

@@ -29,7 +29,7 @@ type Reader = Pick<Db, 'select'>
 
 /**
  * How long after London midnight a week is settled. A Daily started at 23:59 may still run for its clock, six
- * rests and the grace (under 4 minutes), then waits for the sweeper; after this nothing can add to the week.
+ * rests and the grace (under 6 minutes), then waits for the sweeper; after this nothing can add to the week.
  */
 export const SETTLE_AFTER_MS = 10 * 60_000
 

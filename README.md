@@ -2,7 +2,7 @@
 
 A browser trivia game built around ranking. Each question has a verified top ten. Players submit one answer per question, and the answer's rank in that top ten sets its points: 1st place scores 1, 10th scores 10, and anything outside the top ten scores 0. A less obvious answer is worth more, so players weigh a safe answer against a riskier one.
 
-A round is six questions against one timer (Easy 120 s, Medium 90 s, Hard 60 s). Easy gives one help per round, Medium one second guess, and on Hard one miss wipes the round to 0 while skipping is safe (ADR-0020). The Daily challenge is the same questions for everyone on a given Europe/London date, in three difficulties. Unlimited rounds pick categories and difficulty and can repeat.
+A round is six questions against one timer (3:00 at every level, Mixed included). Easy gives one help per round, Medium one second guess, and on Hard one miss wipes the round to 0 while skipping is safe (ADR-0020). The Daily challenge is the same questions for everyone on a given Europe/London date, in three difficulties. Unlimited rounds pick categories and difficulty and can repeat.
 
 The product definition is in [PRD.md](PRD.md). The delivery plan and its current status are in [docs/plan.md](docs/plan.md). Architecture decisions are in [docs/adr/](docs/adr/).
 

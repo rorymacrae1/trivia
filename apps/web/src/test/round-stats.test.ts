@@ -92,9 +92,9 @@ describe('round: 6 questions on a difficulty clock', () => {
     let s = start()
     s = roundReducer(s, { type: 'SUBMIT', text: 'Alaska', now: 10_000 })
     s = roundReducer(s, { type: 'SET_DRAFT', text: 'jupiter' })
-    // Never continued: the rest counts REST_MAX_MS, so the deadline is 135 s, not 120 s.
-    expect(roundReducer(s, { type: 'EXPIRE', now: 134_999 }).phase).toBe('playing')
-    s = roundReducer(s, { type: 'EXPIRE', now: 135_000 })
+    // Never continued: the rest counts REST_MAX_MS, so the deadline is 195 s, not 180 s.
+    expect(roundReducer(s, { type: 'EXPIRE', now: 194_999 }).phase).toBe('playing')
+    s = roundReducer(s, { type: 'EXPIRE', now: 195_000 })
     expect(s.endReason).toBe('expired')
     expect(toFinalRecords(s).map((r) => r.result.kind)).toEqual([
       'ranked',
@@ -105,14 +105,14 @@ describe('round: 6 questions on a difficulty clock', () => {
       'unanswered',
     ])
     expect(roundScore(s)).toBe(3)
-    expect(s.finishedAt).toBe(135_000)
+    expect(s.finishedAt).toBe(195_000)
     expect(s.pausedMs).toBe(15_000)
   })
 
   it('expires exactly at the deadline, not before', () => {
     const s = start()
-    expect(roundReducer(s, { type: 'EXPIRE', now: 119_999 })).toBe(s)
-    expect(roundReducer(s, { type: 'EXPIRE', now: 120_000 }).phase).toBe('finished')
+    expect(roundReducer(s, { type: 'EXPIRE', now: 179_999 })).toBe(s)
+    expect(roundReducer(s, { type: 'EXPIRE', now: 180_000 }).phase).toBe('finished')
   })
 
   it('a skipped question scores nothing and the round moves on', () => {
