@@ -96,20 +96,20 @@ test.describe('M4c results breakdown', () => {
     await expect(stat(page, 'Incorrect')).toHaveText('2')
     await expect(stat(page, 'Skipped')).toHaveText('2')
     await expect(stat(page, 'Time taken')).toContainText('0:20')
-    await expect(stat(page, 'Time taken')).toContainText('of 1:30')
+    await expect(stat(page, 'Time taken')).toContainText('of 3:00')
     await expect(breakdown(page)).not.toContainText('untimed')
   })
 
   test('questions left unanswered at the end count as skipped', async ({ page }) => {
     await openAt(page, DAY1, '/')
     await startUnlimitedWith(page, { difficulty: 'Mixed' })
-    await page.clock.runFor(90_000)
+    await page.clock.runFor(180_000)
     await expect(page.getByRole('heading', { name: "Time's up." })).toBeVisible()
     await page.getByRole('link', { name: 'See results' }).click()
     await expect(stat(page, 'Correct')).toHaveText('0')
     await expect(stat(page, 'Incorrect')).toHaveText('0')
     await expect(stat(page, 'Skipped')).toHaveText('6')
-    await expect(stat(page, 'Time taken')).toContainText('1:30')
+    await expect(stat(page, 'Time taken')).toContainText('3:00')
   })
 
   test('Relaxed shows elapsed time labelled untimed', async ({ page }) => {

@@ -77,7 +77,7 @@ test.describe('Unlimited round', () => {
     })
     await openAt(page, DAY1, '/')
     await startUnlimited(page)
-    await expect(page.getByRole('timer')).toHaveText('01:30')
+    await expect(page.getByRole('timer')).toHaveText('03:00')
     await expect(page.getByText('Question 1 of 6', { exact: true })).toBeVisible()
     await expect(input(page)).toBeFocused()
     await expect(
@@ -164,13 +164,13 @@ test.describe('Unlimited round', () => {
     await page.getByRole('link', { name: 'Play again' }).click()
     await page.getByRole('button', { name: 'Start round' }).click()
     await expect(page.getByText('Question 1 of 6', { exact: true })).toBeVisible()
-    await expect(page.getByRole('timer')).toHaveText('01:30')
+    await expect(page.getByRole('timer')).toHaveText('03:00')
   })
 
   test('the clock is derived from wall time and does not pause', async ({ page }) => {
     await openAt(page, DAY1, '/')
     await startUnlimited(page)
-    await page.clock.fastForward(75_000)
+    await page.clock.fastForward(165_000)
     await expect(page.getByRole('timer')).toHaveText('00:15')
     await answerStep(page, 1)
     await page.clock.fastForward(10_000)
@@ -185,7 +185,7 @@ test.describe('Unlimited round', () => {
     const draft = q.answers.find((a) => a.rank === 3)?.canonical ?? ''
     await input(page).fill(draft)
 
-    await page.clock.runFor(89_000)
+    await page.clock.runFor(179_000)
     await expect(page.getByRole('timer')).toHaveText('00:01')
     await expect(input(page)).toHaveValue(draft)
 
@@ -212,7 +212,7 @@ test.describe('Unlimited round', () => {
   test('expiry with an empty box leaves the remaining questions unanswered', async ({ page }) => {
     await openAt(page, DAY1, '/')
     await startUnlimited(page)
-    await page.clock.runFor(90_000)
+    await page.clock.runFor(180_000)
     await expect(page.getByRole('heading', { name: "Time's up." })).toBeVisible()
     await expect(page.getByText('6 questions left.')).toBeVisible()
     expect(await scoreOf(page)).toBe(0)

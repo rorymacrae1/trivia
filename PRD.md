@@ -203,7 +203,7 @@ The timer covers the whole round. Its duration is set by difficulty:
 | Easy | 180 seconds |
 | Medium | 180 seconds |
 | Hard | 180 seconds |
-| Mixed difficulty (Unlimited only) | 90 seconds |
+| Mixed difficulty (Unlimited only) | 180 seconds |
 | Relaxed (Unlimited only) | Untimed |
 
 The levels also play differently (ADR-0020), and Easy uses only questions labelled easy (ADR-0032):
@@ -619,7 +619,7 @@ The initial product should include:
 | FR-003 | Provide Daily Easy, Medium and Hard challenges | Must |
 | FR-004 | Provide Unlimited Trivia | Must |
 | FR-005 | Six questions per round | Must |
-| FR-006 | One timer per round, set by difficulty: Easy, Medium and Hard 180 s, Mixed (Unlimited) 90 s | Must |
+| FR-006 | One timer per round, set by difficulty: 180 s for Easy, Medium, Hard and Mixed (Unlimited) | Must |
 | FR-007 | One answer per question, plus one second guess per round on Easy and Medium (ADR-0020) | Must |
 | FR-008 | Support skipping questions and returning to skipped questions while time remains | Must |
 | FR-009 | Validate answers against accepted answer sets | Must |
@@ -889,7 +889,7 @@ The MVP should establish a complete, reliable and enjoyable game before introduc
 - Daily Easy, Medium and Hard.
 - Unlimited Trivia.
 - Six questions per round.
-- Per-difficulty round timer (Easy, Medium and Hard 180 s; Mixed 90 s).
+- Per-difficulty round timer (180 s for Easy, Medium, Hard and Mixed).
 - One answer per question.
 - Skip functionality, with return to skipped questions while time remains.
 - End round action.
@@ -1020,7 +1020,7 @@ The following items still require decisions before or during implementation.
 |---|---|
 | Daily reset | Midnight Europe/London for all players, following UK daylight saving (§5.1) |
 | Daily order | Easy, Medium and Hard can be played in any order (§3.1, §5.1) |
-| Round timer | Easy, Medium and Hard 180 s; Mixed Unlimited 90 s (§3.5) |
+| Round timer | 180 s for Easy, Medium, Hard and Mixed (§3.5) |
 | Returning to questions | Skipped questions can be revisited while time remains; answered questions are locked; End round action (§3.4) |
 | Accessible timing | Relaxed untimed mode in Unlimited only, excluded from leaderboards and achievements (§3.1) |
 | Answer matching | Word order and abbreviations through curated aliases only (§3.4) |

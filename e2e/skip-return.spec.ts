@@ -20,7 +20,7 @@ import type { Page } from '@playwright/test'
 test.use({ timezoneId: 'Europe/London', locale: 'en-GB' })
 
 const LADDER: Step[] = [1, 2, 3, 4, 5, 6]
-const DIFFS = [{ name: 'Mixed', secs: 90, clock: '01:30', copy: '1:30' }] as const
+const DIFFS = [{ name: 'Mixed', secs: 180, clock: '03:00', copy: '3:00' }] as const
 
 const question = (page: Page, n: number) => page.getByText(`Question ${n} of 6`, { exact: true })
 const dot = (page: Page, n: number) =>
@@ -174,13 +174,13 @@ test.describe('Skip and return', () => {
     const draft = (await currentQuestion(page)).answers.find((a) => a.rank === 7)?.canonical ?? ''
     await input(page).fill(draft)
     await page.clock.runFor(20_000)
-    await expect(page.getByRole('timer')).toHaveText('01:10')
+    await expect(page.getByRole('timer')).toHaveText('02:40')
 
     await page.reload()
     await expect(question(page, 1)).toBeVisible()
     expect(await promptOf(page)).toBe(q1)
     await expect(input(page)).toHaveValue(draft)
-    expect(['01:10', '01:09']).toContain(await page.getByRole('timer').textContent())
+    expect(['02:40', '02:39']).toContain(await page.getByRole('timer').textContent())
     expect(await scoreOf(page)).toBe(15)
 
     await answerStep(page, 7)
@@ -206,7 +206,7 @@ test.describe('End round', () => {
     await dialog.getByRole('button', { name: 'Keep playing' }).click()
     await expect(dialog).toBeHidden()
     await expect(question(page, 2)).toBeVisible()
-    await expect(page.getByRole('timer')).toHaveText('01:25')
+    await expect(page.getByRole('timer')).toHaveText('02:55')
     await expect(page).toHaveURL(/\/play\/unl-mixed$/)
 
     await page.getByRole('button', { name: 'End round' }).click()
@@ -240,7 +240,7 @@ test.describe('End round', () => {
     await startUnlimitedWith(page, { difficulty: 'Mixed' })
     await page.getByRole('button', { name: 'End round' }).click()
     await expect(page.getByRole('dialog', { name: 'End the round?' })).toBeVisible()
-    await page.clock.runFor(90_000)
+    await page.clock.runFor(180_000)
     await expect(page.getByRole('heading', { name: "Time's up." })).toBeVisible()
     const [result] = (await storedKey(page, 'history')) as { endReason: string }[]
     expect(result?.endReason).toBe('expired')
@@ -343,7 +343,7 @@ test.describe('Copy and share', () => {
       ['unl-easy', '3:00'],
       ['unl-medium', '3:00'],
       ['unl-hard', '3:00'],
-      ['unl-mixed', '1:30'],
+      ['unl-mixed', '3:00'],
       ['daily-easy', '3:00'],
     ] as const) {
       await page.goto(`/play/${roundId}/intro`)

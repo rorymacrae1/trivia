@@ -429,7 +429,7 @@ describe('Gameplay: timer length', () => {
     ['easy', 180_000, '01:30'],
     ['medium', 180_000, '01:30'],
     ['hard', 180_000, '01:30'],
-    ['mixed', 90_000, '00:45'],
+    ['mixed', 180_000, '01:30'],
   ] as const)('%s: half-way through shows half of a %s ms ring', async (difficulty, ms, text) => {
     await open(started(config({ roundId: `unl-${difficulty}`, difficulty }), ms / 2))
     expect(screen.getByRole('timer')).toHaveTextContent(text)

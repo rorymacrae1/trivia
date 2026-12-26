@@ -8,7 +8,7 @@ export const ROUND_DURATION_MS = {
   easy: 180_000,
   medium: 180_000,
   hard: 180_000,
-  mixed: 90_000,
+  mixed: 180_000,
 } as const
 /**
  * Longest rest after an answer (ADR-0010 §3a, estimate): the clock stops during the reveal until the player

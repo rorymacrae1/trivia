@@ -51,7 +51,7 @@ describe('durations', () => {
     ['easy', 180_000],
     ['medium', 180_000],
     ['hard', 180_000],
-    ['mixed', 90_000],
+    ['mixed', 180_000],
   ] as const)('%s lasts %s ms', (difficulty, ms) => {
     expect(durationFor(difficulty)).toBe(ms)
     expect(start(config({ difficulty })).endsAt).toBe(ms)
