@@ -48,7 +48,7 @@ export function lastWeekText({ tier, rank, points, outcome, review }: LastLeague
 }
 
 export function League() {
-  useDocumentTitle('League · Top 10 Trivia')
+  useDocumentTitle('League · Tengle')
   const { views, clock } = useApp()
   const today = useToday()
   const loaded = useAsync(() => views.league(), today)

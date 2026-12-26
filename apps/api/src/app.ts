@@ -135,7 +135,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   await app.register(swagger, {
     openapi: {
       openapi: '3.1.0',
-      info: { title: 'Top 10 Trivia API', version: API_VERSION },
+      info: { title: 'Tengle API', version: API_VERSION },
     },
     transform: jsonSchemaTransform,
     transformObject: (doc) =>
@@ -360,7 +360,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
           pepper: sessionTokenPepper(config),
           send: createBrevoSender({
             apiKey: BREVO_API_KEY,
-            from: { name: 'Top 10 Trivia', email: EMAIL_FROM },
+            from: { name: 'Tengle', email: EMAIL_FROM },
             ...outbound,
           }),
         })

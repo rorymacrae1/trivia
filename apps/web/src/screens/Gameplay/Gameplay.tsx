@@ -69,7 +69,7 @@ export function Gameplay() {
   const loaded = useAsync(() => app.rounds.open(roundId), roundId)
   const data = loaded.data
   const meta = parseRoundId(data?.kind === 'playing' ? data.session.routeId : roundId)
-  useDocumentTitle(`${meta.eyebrow || 'Round'} · Top 10 Trivia`)
+  useDocumentTitle(`${meta.eyebrow || 'Round'} · Tengle`)
 
   if (loaded.error) {
     return (

@@ -45,7 +45,7 @@ function Ladder() {
 
 /** `source` is for tests: the day reveal (ADR-0026) exists only on the server. */
 export function Home({ source = DATA_SOURCE }: { source?: DataSource }) {
-  useDocumentTitle('Top 10 Trivia: six questions, one clock')
+  useDocumentTitle('Tengle: Top 10 Trivia')
   const app = useApp()
   const dailyDate = useToday()
   const tick = useStorageTick()

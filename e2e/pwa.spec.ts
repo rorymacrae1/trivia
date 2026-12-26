@@ -134,7 +134,7 @@ test.describe('On a phone with a notch', () => {
       insets: { top: 59, bottom: 34, left: 0, right: 0 },
     })
     await page.goto('/')
-    const logo = page.getByRole('banner').getByRole('link', { name: 'Top 10 Trivia' })
+    const logo = page.getByRole('banner').getByRole('link', { name: 'Tengle' })
     expect((await logo.boundingBox())?.y).toBeGreaterThanOrEqual(59)
     const height = page.viewportSize()?.height ?? 0
     const home = await page
@@ -176,7 +176,7 @@ test.describe('"Get the app" on Home', () => {
   test('shows an iPhone player the steps on a first visit', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Get the app' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Add Top 10 to your Home Screen' })
+    const dialog = page.getByRole('dialog', { name: 'Add Tengle to your Home Screen' })
     await expect(dialog.getByRole('listitem')).toHaveCount(3)
     await expectNoHorizontalOverflow(page)
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])

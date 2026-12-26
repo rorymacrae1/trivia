@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Top 10 Trivia",
-  "short_name": "Top 10",
+  "name": "Tengle: Top 10 Trivia",
+  "short_name": "Tengle",
   "description": "Name an item from a ranked Top 10 before the clock runs out. Position is points.",
   "lang": "en-GB",
   "start_url": "/",

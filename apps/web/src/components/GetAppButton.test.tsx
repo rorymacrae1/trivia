@@ -44,7 +44,7 @@ describe('GetAppButton (ADR-0013 §1)', () => {
     onIphone()
     render(<GetAppButton />)
     await userEvent.click(screen.getByRole('button', { name: 'Get the app' }))
-    const dialog = screen.getByRole('dialog', { name: 'Add Top 10 to your Home Screen' })
+    const dialog = screen.getByRole('dialog', { name: 'Add Tengle to your Home Screen' })
     expect(within(dialog).getAllByRole('listitem')).toHaveLength(3)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

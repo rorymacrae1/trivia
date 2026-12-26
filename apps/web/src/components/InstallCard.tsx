@@ -44,7 +44,7 @@ export function InstallCard({ className }: { className?: string | undefined }) {
   return (
     <Card as="section" className={cx(styles.card, className)} aria-labelledby="install-title">
       <h2 id="install-title" className={styles.title}>
-        Put Top 10 on your {route === 'ios' ? 'Home Screen' : 'device'}
+        Put Tengle on your {route === 'ios' ? 'Home Screen' : 'device'}
       </h2>
       <p className={styles.body}>Open it like any other app, full screen.</p>
       {route === 'ios' ? <InstallSteps /> : null}

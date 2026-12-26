@@ -52,7 +52,7 @@ function Bars({ rows, max }: { rows: BarRow[]; max: number }) {
 }
 
 export function Stats() {
-  useDocumentTitle('Stats · Top 10 Trivia')
+  useDocumentTitle('Stats · Tengle')
   const app = useApp()
   const today = useToday()
   const tick = useStorageTick()

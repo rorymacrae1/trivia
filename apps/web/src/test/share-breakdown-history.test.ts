@@ -95,9 +95,7 @@ describe('buildShareText', () => {
 
   it('daily round', () => {
     expect(buildShareText({ kind: 'daily-round', result: daily, url })).toBe(
-      ['Top 10 Trivia · Daily · Medium · 8 Dec 2026', '15 / 60 · Finished', '▮▯▯▮▯▮', '', url].join(
-        '\n',
-      ),
+      ['Tengle · Daily · Medium · 8 Dec 2026', '15 / 60 · Finished', '▮▯▯▮▯▮', '', url].join('\n'),
     )
   })
 
@@ -138,9 +136,7 @@ describe('buildShareText', () => {
       finishedAt: Date.UTC(2026, 5, 30, 23, 30),
     })
     expect(buildShareText({ kind: 'unlimited-round', result: r, url })).toBe(
-      ['Top 10 Trivia · Unlimited · Mixed · 1 Jul 2026', "5 / 60 · Time's up", '▮▯', '', url].join(
-        '\n',
-      ),
+      ['Tengle · Unlimited · Mixed · 1 Jul 2026', "5 / 60 · Time's up", '▮▯', '', url].join('\n'),
     )
   })
 
@@ -167,7 +163,7 @@ describe('buildShareText', () => {
     })
     expect(text).toBe(
       [
-        'Top 10 Trivia · Daily · 8 Dec 2026',
+        'Tengle · Daily · 8 Dec 2026',
         'Total 15 / 180 · 2 of 3 played',
         '',
         'Easy    15 / 60   ▮▯▯▮▯▮',

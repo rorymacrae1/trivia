@@ -7,9 +7,7 @@ export function Logo() {
       <span className={styles.mark} aria-hidden="true">
         10
       </span>
-      <span className={styles.word}>
-        <span className={styles.keep}>Top 10</span> Trivia
-      </span>
+      <span className={styles.word}>Tengle</span>
     </Link>
   )
 }
