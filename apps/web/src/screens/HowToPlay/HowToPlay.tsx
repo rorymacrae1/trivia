@@ -31,7 +31,7 @@ const steps = [
 ] as const
 
 export function HowToPlay() {
-  useDocumentTitle('How to play · Top 10 Trivia')
+  useDocumentTitle('How to play · Tengle')
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>How to play</h1>

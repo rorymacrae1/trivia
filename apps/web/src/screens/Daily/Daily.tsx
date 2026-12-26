@@ -20,7 +20,7 @@ const RULE: Record<Difficulty, string> = {
 }
 
 export function Daily() {
-  useDocumentTitle('Daily · Top 10 Trivia')
+  useDocumentTitle('Daily · Tengle')
   const app = useApp()
   const today = useToday()
   const tick = useStorageTick()

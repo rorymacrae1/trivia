@@ -197,7 +197,7 @@ test.describe('M4e share card', () => {
     await playRound(page, LADDER)
     const text = await shareAndRead(page)
 
-    expect(text).toContain('Top 10 Trivia')
+    expect(text).toContain('Tengle')
     expect(text).toContain('Unlimited')
     expect(text).toContain('Medium')
     expect(text).toContain('Relaxed (untimed)')
@@ -217,7 +217,7 @@ test.describe('M4e share card', () => {
     await playRound(page, [1, 'skip', 3, 'skip', 'skip', 'skip'])
     const text = await shareAndRead(page)
 
-    expect(text).toContain('Top 10 Trivia')
+    expect(text).toContain('Tengle')
     expect(text).toContain('Daily')
     expect(text).toContain('Hard')
     expect(text).toContain('8 Dec 2026')
@@ -242,7 +242,7 @@ test.describe('M4e share card', () => {
     const text = await shareAndRead(page)
 
     expect(text).toBe(await page.getByLabel('Share text preview').innerText())
-    expect(text).toContain('Top 10 Trivia · Daily · 8 Dec 2026')
+    expect(text).toContain('Tengle · Daily · 8 Dec 2026')
     expect(text).toContain('Total 23 / 180 · 3 of 3 played')
     expect(text).toMatch(/Easy\s+21 \/ 60/)
     expect(text).toMatch(/Hard\s+2 \/ 60/)

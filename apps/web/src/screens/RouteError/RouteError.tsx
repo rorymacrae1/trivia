@@ -15,7 +15,7 @@ export function RouteError() {
   const error = useRouteError()
   const online = useOnline()
   const stale = isStaleChunkError(error)
-  useDocumentTitle('Something went wrong · Top 10 Trivia')
+  useDocumentTitle('Something went wrong · Tengle')
   useEffect(() => {
     // The router logs nothing once an errorElement handles it. Keep the cause for whoever reads the console.
     console.error(error)

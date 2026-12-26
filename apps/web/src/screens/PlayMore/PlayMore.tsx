@@ -44,7 +44,7 @@ function Level({ date, level }: { date: string; level: CatchUpLevel }) {
 
 /** Everything beyond today's Daily: the last few Dailies, for practice (ADR-0029), and Unlimited. */
 export function PlayMore() {
-  useDocumentTitle('Play more · Top 10 Trivia')
+  useDocumentTitle('Play more · Tengle')
   const app = useApp()
   const today = useToday()
   const tick = useStorageTick()

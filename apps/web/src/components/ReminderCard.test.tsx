@@ -128,7 +128,7 @@ describe('ReminderCard (ADR-0028)', () => {
     noPush()
     const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone)')
     open()
-    expect(screen.getByText(/add Top 10 Trivia to your Home Screen first/)).toBeInTheDocument()
+    expect(screen.getByText(/add Tengle to your Home Screen first/)).toBeInTheDocument()
     ua.mockRestore()
   })
 })

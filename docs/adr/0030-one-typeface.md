@@ -19,4 +19,4 @@ Rubik for everything, in `apps/web/src/styles/fonts/`. It is under the SIL Open 
 
 - A first visit downloads 35 KB more.
 - Layouts are tuned for one set of widths.
-- The icons and `og.png` are pictures and still show the old letters until they are redrawn.
+- The icons are pictures and still show the old letters until they are redrawn. `og.png` was redrawn in Rubik with the name Tengle.

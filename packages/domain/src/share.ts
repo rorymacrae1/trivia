@@ -3,7 +3,7 @@ import type { DailySummaryData, ScoredRound } from './daily/summary'
 import { formatDailyTotal } from './daily/summary'
 import type { RoundResult } from './round/types'
 
-export const SHARE_BRAND = 'Top 10 Trivia'
+export const SHARE_BRAND = 'Tengle'
 
 export type ShareInput =
   | {

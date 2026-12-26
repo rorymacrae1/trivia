@@ -37,9 +37,9 @@ const expired = () =>
   new ProblemError(400, 'code_expired', 'Code expired', 'Ask for a new code and try again.')
 
 function message(code: string) {
-  const text = `Your Top 10 Trivia sign-in code is ${code}\n\nIt works for 10 minutes, in the browser where you asked for it.\n\nIf you didn't ask for this, you can ignore it. Never share the code with anyone.\n`
-  const html = `<div style="font-family:sans-serif;font-size:16px;line-height:1.5"><p>Your Top 10 Trivia sign-in code is</p><p style="font-size:32px;font-weight:bold;letter-spacing:4px">${code}</p><p>It works for 10 minutes, in the browser where you asked for it.</p><p>If you didn't ask for this, you can ignore it. Never share the code with anyone.</p></div>`
-  return { subject: `${code} is your Top 10 Trivia code`, text, html }
+  const text = `Your Tengle sign-in code is ${code}\n\nIt works for 10 minutes, in the browser where you asked for it.\n\nIf you didn't ask for this, you can ignore it. Never share the code with anyone.\n`
+  const html = `<div style="font-family:sans-serif;font-size:16px;line-height:1.5"><p>Your Tengle sign-in code is</p><p style="font-size:32px;font-weight:bold;letter-spacing:4px">${code}</p><p>It works for 10 minutes, in the browser where you asked for it.</p><p>If you didn't ask for this, you can ignore it. Never share the code with anyone.</p></div>`
+  return { subject: `${code} is your Tengle code`, text, html }
 }
 
 export function createEmailCodes({ database, clock, pepper, send }: EmailCodesDeps): EmailCodes {

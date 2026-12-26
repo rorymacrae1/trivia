@@ -17,7 +17,7 @@ const samples: FeedbackVM[] = [
 
 /** Dev-only preview of every feedback state. */
 export function FeedbackPreview() {
-  useDocumentTitle('Feedback states · Top 10 Trivia')
+  useDocumentTitle('Feedback states · Tengle')
   return (
     <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
       <h1>Feedback states</h1>
