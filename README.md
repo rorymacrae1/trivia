@@ -1,4 +1,4 @@
-# Top 10 Trivia
+# Tengle
 
 A browser trivia game built around ranking. Each question has a verified top ten. Players submit one answer per question, and the answer's rank in that top ten sets its points: 1st place scores 1, 10th scores 10, and anything outside the top ten scores 0. A less obvious answer is worth more, so players weigh a safe answer against a riskier one.
 

@@ -10,7 +10,7 @@ import { Contact, LegalPage, List, Section } from './LegalPage'
  * it or how long it is kept (ADR-0009 §7) changes this page too. A build that keeps everything on the device says so.
  */
 export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
-  useDocumentTitle('Privacy · Top 10 Trivia')
+  useDocumentTitle('Privacy · Tengle')
   const server = source === 'api'
   return (
     <LegalPage title="Privacy notice">
@@ -29,13 +29,13 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
       <Section title="Who we are">
         {OPERATOR ? (
           <p>
-            Top 10 Trivia is run by <strong>{OPERATOR.name}</strong>, who is responsible for your
-            data under UK data protection law. Email us at <Contact />.
+            Tengle is run by <strong>{OPERATOR.name}</strong>, who is responsible for your data
+            under UK data protection law. Email us at <Contact />.
           </p>
         ) : (
           <p>
-            Top 10 Trivia is still being tested. The name and address of who runs it will be added
-            here before launch.
+            Tengle is still being tested. The name and address of who runs it will be added here
+            before launch.
           </p>
         )}
       </Section>

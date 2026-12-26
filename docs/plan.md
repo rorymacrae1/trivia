@@ -1,4 +1,4 @@
-# Top 10 Trivia — Delivery Plan (front-end prototype, then backend)
+# Tengle — Delivery Plan (front-end prototype, then backend)
 
 ## Status (2026-12-18)
 

@@ -35,7 +35,7 @@ import styles from './DailySummary.module.css'
 export function DailySummary() {
   const { date = '' } = useParams()
   const app = useApp()
-  useDocumentTitle('Daily summary · Top 10 Trivia')
+  useDocumentTitle('Daily summary · Tengle')
   const loaded = useAsync(async () => (isDateKey(date) ? app.views.daily(date) : null), date)
   const data = loaded.data
   const today = useToday()
@@ -159,10 +159,10 @@ export function DailySummary() {
           </pre>
         </Card>
         <div className={styles.actions}>
-          <ShareAction text={shareText} title="Top 10 Trivia Daily" />
+          <ShareAction text={shareText} title="Tengle Daily" />
           <ShareImage
             model={shareCardModel(daily, date, streak, placed?.you?.topPercent ?? null)}
-            fileName={`top10-daily-${date}.png`}
+            fileName={`tengle-daily-${date}.png`}
           />
           <LinkButton to="/stats" size="lg" variant="secondary">
             View stats

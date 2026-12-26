@@ -1,4 +1,4 @@
-# Content brief: Top 10 Trivia
+# Content brief: Tengle
 
 Status: draft v1 · 2026-12-07. Source of truth for copy. Builders pull strings from here into `src/`.
 
@@ -9,7 +9,8 @@ Adults and older teens who like quizzes and want a fast, competitive hit. They p
 ## Product line
 
 - Tagline: **Six questions. Sixty seconds. One shot at each Top 10.**
-- Meta title (57): `Top 10 Trivia: six questions, sixty seconds`
+- Name: **Tengle** in the app. **Tengle: Top 10 Trivia** where people find it: search results, link previews, the install prompt and store listings.
+- Meta title (21): `Tengle: Top 10 Trivia`
 - Meta description (148): `Name an item from a ranked Top 10 before the clock runs out. Position is points. Play the daily round or build your own.`
 
 ## Voice
@@ -35,17 +36,17 @@ Rules:
 
 ## Global labels
 
-| Key              | Copy          |
-| ---------------- | ------------- |
-| Brand            | Top 10 Trivia |
-| Nav: Home        | Home          |
-| Nav: Daily       | Daily         |
-| Nav: Unlimited   | Unlimited     |
-| Nav: Stats       | Stats         |
-| Nav: How to play | How to play   |
-| Back             | Back          |
-| Close            | Close         |
-| Retry            | Try again     |
+| Key              | Copy        |
+| ---------------- | ----------- |
+| Brand            | Tengle      |
+| Nav: Home        | Home        |
+| Nav: Daily       | Daily       |
+| Nav: Unlimited   | Unlimited   |
+| Nav: Stats       | Stats       |
+| Nav: How to play | How to play |
+| Back             | Back        |
+| Close            | Close       |
+| Retry            | Try again   |
 
 ## Button labels
 
@@ -83,7 +84,7 @@ Rules:
 - Streak line (none): `Finish a Daily to start a streak.`
 - Secondary CTA: Play Unlimited
 - Footer links: How to play · Stats
-- Page title (45): `Top 10 Trivia: six questions, sixty seconds`
+- Page title (21): `Tengle: Top 10 Trivia`
 
 ### 2. Daily (`/daily`)
 
@@ -93,7 +94,7 @@ Rules:
 - Locked helper: `Finish {Previous} first.`
 - Time to reset: `Next Daily in {hh:mm:ss}`
 - All done banner: `All three rounds complete. Come back tomorrow.`
-- Page title (23): `Daily · Top 10 Trivia`
+- Page title (14): `Daily · Tengle`
 
 ### 3. Unlimited setup (`/unlimited`)
 
@@ -107,7 +108,7 @@ Rules:
 - CTA: Start round
 - Error (no category): `Choose at least one category to start.`
 - Error (too few questions): `Not enough questions for that mix. Add a category or change difficulty.`
-- Page title (28): `Unlimited · Top 10 Trivia`
+- Page title (18): `Unlimited · Tengle`
 
 ### 4. Round intro (`/play/:roundId/intro`)
 
@@ -175,7 +176,7 @@ Timer milestones (announced politely, not on every second):
 - Reveal block, per question: `The Top 10` + numbered list with values. Shown only after the answer, never during play.
 - Explanation label: `Worth knowing`
 - Buttons: Daily: `Next round: {Difficulty}` or `See Daily summary`. Unlimited: `Play again` · `Change categories`
-- Page title (31): `Round results · Top 10 Trivia`
+- Page title (22): `Round results · Tengle`
 
 ### 7. Daily summary (`/daily/:date/summary`)
 
@@ -189,7 +190,7 @@ Timer milestones (announced politely, not on every second):
 **Share text format.** Contains scores and hit pattern only. Never questions, answers, or categories.
 
 ```
-Top 10 Trivia · Daily · 7 Dec 2026
+Tengle · Daily · 7 Dec 2026
 Total 84 / 180 · 5-day streak
 
 Easy    41 / 60   ▮▮▯▮▮▯
@@ -201,8 +202,8 @@ Hard    15 / 60   ▯▯▮▯▯▯
 
 - `▮` = scored at least 1 point on that question. `▯` = 0 points. Six glyphs per round, in question order.
 - Omit the streak clause when the streak is 0.
-- Page title (36): `Daily summary · Top 10 Trivia`
-- Web Share API title: `Top 10 Trivia Daily`. Clipboard fallback toast: `Copied to clipboard.`
+- Page title (22): `Daily summary · Tengle`
+- Web Share API title: `Tengle Daily`. Clipboard fallback toast: `Copied to clipboard.`
 
 ### 8. Stats (`/stats`)
 
@@ -213,7 +214,7 @@ Hard    15 / 60   ▯▯▮▯▯▯
 - Empty: `No rounds yet.` / `Play a round and your numbers appear here.` / CTA: Play today's Daily
 - Storage note: `Stats live on this device only.`
 - Reset dialog: title `Reset all stats?` / body `This clears your history and streak on this device. It can't be undone.`
-- Page title (24): `Stats · Top 10 Trivia`
+- Page title (14): `Stats · Tengle`
 
 ### 9. How to play (`/how-to-play`)
 
@@ -227,7 +228,7 @@ Hard    15 / 60   ▯▯▮▯▯▯
 - Section `Typing answers`: `Spelling slips, capitals and accents are fine. Short names must be exact.`
 - Section `Daily and Unlimited`: `Daily gives everyone the same three rounds, once. Unlimited lets you pick and replay.`
 - CTA: Play today's Daily
-- Page title (34): `How to play · Top 10 Trivia`
+- Page title (20): `How to play · Tengle`
 
 ## Empty and error states
 
@@ -262,7 +263,7 @@ Hard    15 / 60   ▯▯▮▯▯▯
 | Category toggle             | Native checkbox with visible label; group labelled `Categories`                                             |
 | Difficulty group            | `role="radiogroup"` labelled `Difficulty`                                                                   |
 | Streak flame icon (if used) | `aria-hidden="true"`; text carries meaning                                                                  |
-| Brand logo                  | `alt="Top 10 Trivia"` when it links home, otherwise empty `alt=""`                                          |
+| Brand logo                  | `alt="Tengle"` when it links home, otherwise empty `alt=""`                                                 |
 | Share button status         | Live region: `Copied to clipboard.`                                                                         |
 | Dialogs                     | `aria-labelledby` the heading; focus returns to the trigger on close                                        |
 | Decorative illustrations    | `alt=""`                                                                                                    |

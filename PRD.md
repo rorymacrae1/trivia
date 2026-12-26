@@ -1,9 +1,9 @@
-# Top 10 Trivia
+# Tengle
 ## Product Requirements Document (PRD)
 
 **Version:** 1.2  
 **Status:** Product baseline with confirmed gameplay decisions  
-**Product:** Top 10 Trivia  
+**Product:** Tengle  
 **Document purpose:** Define the product vision, gameplay, functional requirements, user experience, technical expectations and MVP scope.
 
 ## Changelog
@@ -20,9 +20,9 @@
 
 ## 1.1 Product vision
 
-Top 10 Trivia is a competitive trivia game built around ranked factual knowledge.
+Tengle is a competitive trivia game built around ranked factual knowledge.
 
-Unlike traditional trivia games, where players simply need to provide the correct answer, Top 10 Trivia challenges players to identify an answer's position within a verified top-ten ranking.
+Unlike traditional trivia games, where players simply need to provide the correct answer, Tengle challenges players to identify an answer's position within a verified top-ten ranking.
 
 Players submit one answer per question. The less obvious the correct answer, the greater the potential score.
 
@@ -1050,7 +1050,7 @@ The MVP is ready for wider release when:
 
 # 20. Product Direction
 
-Top 10 Trivia should launch as a simple, fast and reliable trivia experience.
+Tengle should launch as a simple, fast and reliable trivia experience.
 
 Its defining mechanic is the relationship between answer certainty and potential points. Daily challenges create a reason to return, Unlimited provides ongoing replayability, and friend competition gives players a reason to share the experience.
 

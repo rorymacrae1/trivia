@@ -54,8 +54,8 @@ export function ReminderCard({ className }: { className?: string }) {
       <Card className={className}>
         <h2 className={styles.head}>Get a daily reminder</h2>
         <p className={styles.body}>
-          On iPhone and iPad, add Top 10 Trivia to your Home Screen first: tap Share, then Add to
-          Home Screen. Open it from there to turn reminders on.
+          On iPhone and iPad, add Tengle to your Home Screen first: tap Share, then Add to Home
+          Screen. Open it from there to turn reminders on.
         </p>
       </Card>
     )

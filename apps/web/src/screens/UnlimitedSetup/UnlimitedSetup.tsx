@@ -20,7 +20,7 @@ const difficulties = [
 type DifficultyId = (typeof difficulties)[number]['id']
 
 export function UnlimitedSetup() {
-  useDocumentTitle('Unlimited · Top 10 Trivia')
+  useDocumentTitle('Unlimited · Tengle')
   const navigate = useNavigate()
   const app = useApp()
   const categoryLoad = useAsync(() => app.views.categories(), 'categories')

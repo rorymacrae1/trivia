@@ -46,9 +46,7 @@ export function RoundIntro() {
   const [failed, setFailed] = useState<StartFailure | null>(null)
   const inspected = useAsync(() => app.rounds.inspect(roundId), roundId)
   const inspection = inspected.data
-  useDocumentTitle(
-    meta.valid ? `${meta.eyebrow} · Top 10 Trivia` : 'Round not found · Top 10 Trivia',
-  )
+  useDocumentTitle(meta.valid ? `${meta.eyebrow} · Tengle` : 'Round not found · Tengle')
 
   if (!meta.valid || inspection?.kind === 'invalid') {
     return (

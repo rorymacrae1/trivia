@@ -17,7 +17,7 @@ export function FocusShell() {
           {isIntro ? 'Back' : 'Close'}
         </Link>
         <span className={cx(styles.brand, isIntro && styles.introBrand)} aria-hidden="true">
-          Top 10 Trivia
+          Tengle
         </span>
         <SoundSwitch labelled={!!isIntro} />
       </header>

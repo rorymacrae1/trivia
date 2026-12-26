@@ -66,7 +66,7 @@ test.describe('Daily', () => {
     const download = page.waitForEvent('download')
     await page.getByRole('button', { name: 'Share as image' }).click()
     const file = await download
-    expect(file.suggestedFilename()).toBe('top10-daily-2026-12-08.png')
+    expect(file.suggestedFilename()).toBe('tengle-daily-2026-12-08.png')
     const png = readFileSync(await file.path())
     expect(png.subarray(1, 4).toString()).toBe('PNG')
     expect(png.readUInt32BE(16)).toBe(1080)
@@ -203,7 +203,7 @@ test.describe('Daily share', () => {
     await openAt(page, DAY1, '/')
     await finishAll(page)
     const text = (await page.getByLabel('Share text preview').textContent()) ?? ''
-    expect(text).toContain('Top 10 Trivia · Daily · 8 Dec 2026')
+    expect(text).toContain('Tengle · Daily · 8 Dec 2026')
     expect(text).toContain('Total 24 / 180 · 3 of 3 played · 1-day streak')
     expect(text).toMatch(/Easy\s+21 \/ 60\s+▮▮▮▮▮▮/)
     expect(text).toMatch(/Hard\s+0 \/ 60\s+▯▯▯▯▯▯/)

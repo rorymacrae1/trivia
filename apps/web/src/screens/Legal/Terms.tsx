@@ -5,14 +5,14 @@ import { Contact, LegalPage, List, Section } from './LegalPage'
 
 /** Terms of use (ADR-0023 §5). A draft for a legal adviser to check before launch. */
 export function Terms() {
-  useDocumentTitle('Terms · Top 10 Trivia')
+  useDocumentTitle('Terms · Tengle')
   return (
     <LegalPage title="Terms of use">
       <Section title="The game">
         <p>
-          Top 10 Trivia is free to play{OPERATOR ? ` and is run by ${OPERATOR.name}` : ''}. By
-          playing, you agree to these terms. Our <Link to="/privacy">privacy notice</Link> explains
-          how we use your data.
+          Tengle is free to play{OPERATOR ? ` and is run by ${OPERATOR.name}` : ''}. By playing, you
+          agree to these terms. Our <Link to="/privacy">privacy notice</Link> explains how we use
+          your data.
         </p>
       </Section>
 

@@ -79,7 +79,7 @@ export function identityRoutes(identity: Identity): FastifyPluginAsyncZod {
         reply.header('cache-control', 'no-store')
         const session = await identity.currentSession(request, reply)
         if (!session) throw new ProblemError(401, 'no_session', 'No session')
-        reply.header('content-disposition', 'attachment; filename="top10-trivia-export.json"')
+        reply.header('content-disposition', 'attachment; filename="tengle-export.json"')
         return identity.exportData(session.playerId)
       },
     )

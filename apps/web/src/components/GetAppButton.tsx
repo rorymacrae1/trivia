@@ -28,7 +28,7 @@ export function GetAppButton({ className }: { className?: string | undefined }) 
         <Dialog open={showSteps} onClose={() => setShowSteps(false)} titleId="get-app-title">
           <div className={styles.body}>
             <h2 id="get-app-title" className={styles.title}>
-              Add Top 10 to your Home Screen
+              Add Tengle to your Home Screen
             </h2>
             <InstallSteps />
             <Button variant="secondary" onClick={() => setShowSteps(false)}>

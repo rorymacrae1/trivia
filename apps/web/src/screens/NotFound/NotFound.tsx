@@ -3,7 +3,7 @@ import { EmptyState } from '../../components/EmptyState'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 
 export function NotFound() {
-  useDocumentTitle('Page not found · Top 10 Trivia')
+  useDocumentTitle('Page not found · Tengle')
   return (
     <EmptyState
       title="Page not found"

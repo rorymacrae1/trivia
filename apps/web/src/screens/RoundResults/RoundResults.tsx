@@ -147,7 +147,7 @@ export function RoundResults() {
   const { roundId = '', startedAt } = useParams()
   const app = useApp()
   const today = useToday()
-  useDocumentTitle('Round results · Top 10 Trivia')
+  useDocumentTitle('Round results · Tengle')
   const heading = useRef<HTMLHeadingElement>(null)
   const location = useLocation()
   const justFinished = isJustFinished(location.state)
@@ -271,7 +271,7 @@ export function RoundResults() {
           )}
           <ShareAction
             text={shareText}
-            title={meta.mode === 'daily' ? 'Top 10 Trivia Daily' : 'Top 10 Trivia'}
+            title={meta.mode === 'daily' ? 'Tengle Daily' : 'Tengle'}
             revealOnFailure
             variant="secondary"
           />
