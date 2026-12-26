@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
+import { count } from '../lib/usage'
 
 const announce = (set: (s: string) => void, message: string) => {
   flushSync(() => set(''))
@@ -14,6 +15,7 @@ export function useShare(text: string, title: string) {
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title, text })
+        count({ event: 'score_shared', detail: 'text' })
         setFailed(false)
         announce(setStatus, 'Shared.')
         return
@@ -23,6 +25,7 @@ export function useShare(text: string, title: string) {
     }
     try {
       await navigator.clipboard.writeText(text)
+      count({ event: 'score_shared', detail: 'text' })
       setFailed(false)
       announce(setStatus, 'Copied to clipboard.')
     } catch {

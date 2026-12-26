@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { Features } from '@t10/contracts'
 import type { AccountView } from '../data/views/types'
+import { countVisit } from '../lib/usage'
 import { useApp } from './useApp'
 import { useOnline } from './useOnline'
 
@@ -37,6 +38,7 @@ export function useAccountState(): AccountState {
     })
     views.account().then(
       (a) => {
+        countVisit(a.kind !== 'none')
         if (!cancelled) setAccount(a)
       },
       () => {},

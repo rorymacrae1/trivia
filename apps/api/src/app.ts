@@ -62,6 +62,7 @@ import {
   webPushSender,
   type PushSend,
 } from './modules/reminders'
+import { createUsage, usageRoutes } from './modules/usage'
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -422,6 +423,12 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   await app.register(leagueRoutes(leagues))
   await app.register(
     reminderRoutes(createReminders({ database, clock, identity, enabled: vapid !== null })),
+  )
+  await app.register(
+    usageRoutes(
+      createUsage({ database, clock }),
+      createLimit(app, 'usage', config.RATE_LIMIT_USAGE_PER_MINUTE, 60_000, (r) => r.ip),
+    ),
   )
   if (clock instanceof ControllableClock) await app.register(testClockRoutes(clock))
 

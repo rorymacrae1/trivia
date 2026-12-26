@@ -14,6 +14,7 @@ import { Chip } from '../../components/Chip'
 import { cx } from '../../components/cx'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
+import { countOnce } from '../../lib/usage'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { TimerRing } from '../../components/TimerRing'
 import {
@@ -447,7 +448,13 @@ function Round({ session }: { session: RoundSession }) {
           {shown ? <p className={styles.hint}>{shown.rankHint}</p> : null}
           {shown?.explainer ? (
             // Keyed by question so it closes again when the question changes.
-            <details key={shown.id} className={styles.moreInfo}>
+            <details
+              key={shown.id}
+              className={styles.moreInfo}
+              onToggle={(e) => {
+                if (e.currentTarget.open) countOnce({ event: 'more_info', detail: shown.id })
+              }}
+            >
               <summary>More info</summary>
               <p>{shown.explainer}</p>
             </details>

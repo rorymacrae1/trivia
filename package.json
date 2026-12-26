@@ -36,6 +36,7 @@
     "preview": "npm run preview -w @t10/web",
     "e2e": "playwright test",
     "screens": "node scripts/screenshots.mjs",
+    "report:players": "npm run report:players -w @t10/api --",
     "report:questions": "npm run report:questions -w @t10/content --",
     "content:verify": "npm run verify -w @t10/content --",
     "content:check-log": "npm run check:editorial-log -w @t10/content --",

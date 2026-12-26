@@ -27,6 +27,7 @@ import { useFlameLighting } from '../../hooks/useFlameLighting'
 import { useToday } from '../../hooks/useToday'
 import { formatDate, formatDuration } from '../../lib/format'
 import { leagueLine } from '../../lib/leagueTarget'
+import { shareUrl } from '../../lib/usage'
 import { shareCardModel } from '../../lib/shareCard'
 import { difficultyLabel } from '../../lib/roundId'
 import styles from './DailySummary.module.css'
@@ -81,7 +82,7 @@ export function DailySummary() {
     dateKey: date,
     daily,
     streak,
-    url: window.location.origin,
+    url: shareUrl(),
     topPercent: placed?.you?.topPercent ?? null,
   })
 

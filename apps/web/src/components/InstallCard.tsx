@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import { useApp } from '../hooks/useApp'
 import { useAsync } from '../hooks/useAsync'
+import { useCountShown } from '../hooks/useCountShown'
 import { useToday } from '../hooks/useToday'
 import { installRoute, promptInstall, subscribeInstall } from '../lib/install'
 import { Button } from './Button'
@@ -28,7 +29,9 @@ export function InstallCard({ className }: { className?: string | undefined }) {
     },
     `install:${route ?? ''}:${today}`,
   ).data
-  if (!route || !due || closed) return null
+  const shown = route !== null && due === true && !closed
+  useCountShown('install', shown)
+  if (!shown) return null
 
   const dismiss = async () => {
     setClosed(true)
