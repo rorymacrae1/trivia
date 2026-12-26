@@ -24,7 +24,7 @@ const TODAY = '2026-12-09'
 const T0 = Date.parse(`${TODAY}T10:00:00Z`)
 const WEEK = 7 * 86_400_000
 const GRACE = 2000
-const EASY_MS = 120_000
+const EASY_MS = 180_000
 const PEPPER = 'integration-test-pepper-0123456789abcdef'
 const JSON_SAME_ORIGIN = { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' }
 // BST starts 2027-03-28 at 01:00 UTC: London midnight is 00:00 UTC before it and 23:00 UTC after.

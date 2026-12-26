@@ -342,9 +342,9 @@ describe('Gameplay: level rules (ADR-0020)', () => {
   it('Easy: extra time adds 30 seconds and uses up the help', async () => {
     const user = userEvent.setup()
     await open(level('easy'))
-    expect(screen.getByRole('timer')).toHaveTextContent('01:59')
+    expect(screen.getByRole('timer')).toHaveTextContent('02:59')
     await user.click(button(/30 seconds/)!)
-    expect(screen.getByRole('timer')).toHaveTextContent('02:29')
+    expect(screen.getByRole('timer')).toHaveTextContent('03:29')
     expect(button(/clue/i)).toBeNull()
     const dialog = await lockIn(user, 'nonsense')
     expect(within(dialog).queryByRole('button', { name: 'Guess again' })).toBeNull()
@@ -404,7 +404,7 @@ describe('Gameplay: End round dialog', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'End round' }))
     expect(await screen.findByText('results page')).toBeInTheDocument()
     const [result] = await progress.getHistory()
-    expect(result).toMatchObject({ endReason: 'ended', score: 1, durationMs: 120_000 })
+    expect(result).toMatchObject({ endReason: 'ended', score: 1, durationMs: 180_000 })
     expect(result?.records.map((r) => r.result.kind).slice(1, 3)).toEqual(['skipped', 'unanswered'])
     expect(await progress.loadActive()).toBeNull()
   })
@@ -426,9 +426,9 @@ describe('Gameplay: End round dialog', () => {
 describe('Gameplay: timer length', () => {
   const C = 2 * Math.PI * 46
   it.each([
-    ['easy', 120_000, '01:00'],
-    ['medium', 120_000, '01:00'],
-    ['hard', 120_000, '01:00'],
+    ['easy', 180_000, '01:30'],
+    ['medium', 180_000, '01:30'],
+    ['hard', 180_000, '01:30'],
     ['mixed', 90_000, '00:45'],
   ] as const)('%s: half-way through shows half of a %s ms ring', async (difficulty, ms, text) => {
     await open(started(config({ roundId: `unl-${difficulty}`, difficulty }), ms / 2))

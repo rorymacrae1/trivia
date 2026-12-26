@@ -48,9 +48,9 @@ const statuses = (s: RoundState) => s.slots.map((x) => x.status[0]).join('')
 
 describe('durations', () => {
   it.each([
-    ['easy', 120_000],
-    ['medium', 120_000],
-    ['hard', 120_000],
+    ['easy', 180_000],
+    ['medium', 180_000],
+    ['hard', 180_000],
     ['mixed', 90_000],
   ] as const)('%s lasts %s ms', (difficulty, ms) => {
     expect(durationFor(difficulty)).toBe(ms)
