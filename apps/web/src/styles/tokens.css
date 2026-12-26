@@ -79,6 +79,8 @@
   --fs-xl: 1.625rem;
   --fs-2xl: clamp(2rem, 6vw, 3rem);
   --fs-display: clamp(2.75rem, 11vw, 4rem);
+  /* The name on the opening animation; limited by the height too, for a phone on its side. */
+  --fs-opening: clamp(3.25rem, min(21vw, 27dvh), 9rem);
 
   /*
    * Categories, by id. Light enough for navy text (4.5:1 or more). Gold stays for points and red for danger, so

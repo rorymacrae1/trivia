@@ -6,6 +6,8 @@ import { RouterProvider } from 'react-router'
 import { Analytics } from '@vercel/analytics/react'
 import { beforeSend } from './app/analytics'
 import { reportError, watchWindow } from './app/errorTracking'
+import { chooseOpening } from './app/opening'
+import { OpeningScreen } from './app/OpeningScreen'
 import { router } from './app/router'
 import { registerServiceWorker } from './lib/appUpdate'
 import { watchInstall } from './lib/install'
@@ -39,9 +41,13 @@ const onError = (error: unknown) => {
   reportError(error)
 }
 
+// Once per page load, outside React, which may call a component more than once.
+const opening = chooseOpening()
+
 createRoot(root, { onCaughtError: onError, onUncaughtError: onError }).render(
   <StrictMode>
     <RouterProvider router={router} />
+    <OpeningScreen scene={opening} />
     {ANALYTICS ? <Analytics beforeSend={beforeSend} /> : null}
   </StrictMode>,
 )
