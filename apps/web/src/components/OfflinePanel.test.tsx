@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, LinkButton } from './Button'
-import { pulled, tangled } from './knot'
+import { looped, pulled } from './knot'
 import { BACK_MS, LEAVE_MS, OfflinePanel } from './OfflinePanel'
 
 let network = true
@@ -103,12 +103,10 @@ describe('needsConnection', () => {
   })
 })
 
-it('the knot strains and springs back while offline, and comes straight once the connection returns', () => {
+it('the loop tightens and eases back while offline, and pulls out once the connection returns', () => {
   expect(pulled(Infinity)).toBe(0)
-  expect(pulled(600)).toBeGreaterThan(0.6)
-  expect(Math.abs(pulled(3000))).toBeLessThan(0.01)
-  for (let strand = 0; strand < 10; strand++) {
-    expect(tangled({ tug: Infinity, back: null }, strand)).toBe(1)
-    expect(Math.abs(tangled({ tug: Infinity, back: BACK_MS }, strand))).toBeLessThan(0.001)
-  }
+  expect(pulled(800)).toBeGreaterThan(0.3)
+  expect(Math.abs(pulled(3500))).toBeLessThan(0.01)
+  expect(looped({ tug: Infinity, back: null })).toBe(1)
+  expect(looped({ tug: Infinity, back: BACK_MS })).toBe(0)
 })

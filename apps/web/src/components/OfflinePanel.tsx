@@ -35,6 +35,7 @@ function Knot({ back, tugs }: { back: boolean; tugs: number }) {
     const css = getComputedStyle(canvas)
     const colours = STRANDS.map((r) => css.getPropertyValue(r).trim())
     const spark = css.getPropertyValue('--text').trim()
+    const surface = css.getPropertyValue('--surface').trim()
     const paint = (ms: number, tug: number, since: number | null) => {
       const scale = Math.min(window.devicePixelRatio || 1, 2)
       const { clientWidth: width, clientHeight: height } = canvas
@@ -44,7 +45,7 @@ function Knot({ back, tugs }: { back: boolean; tugs: number }) {
         canvas.height = h
       }
       ctx.setTransform(scale, 0, 0, scale, 0, 0)
-      drawKnot(ctx, { width, height, ms, tug, back: since, colours, spark })
+      drawKnot(ctx, { width, height, ms, tug, back: since, colours, spark, surface })
     }
 
     if (prefersReducedMotion()) {
