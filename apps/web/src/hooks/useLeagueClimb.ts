@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { LeaguePlace, ProgressRepository } from '../data/repositories/types'
 
-/** The better place is a climb only within the same league week, for the same player. */
+/** The better place is a climb only within the same season, for the same player. */
 export function climbedFrom(last: LeaguePlace | null, now: LeaguePlace): number | null {
   if (!last || last.week !== now.week || last.tier !== now.tier || last.username !== now.username)
     return null

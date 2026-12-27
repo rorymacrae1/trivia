@@ -733,8 +733,9 @@ export type LeagueTier = z.infer<typeof LeagueTier>
 export const LeagueOutcome = z.enum(['promoted', 'stayed', 'relegated'])
 export type LeagueOutcome = z.infer<typeof LeagueOutcome>
 
+/** The season, a calendar month (ADR-0037). Called a week from when it was one; installed apps read that name. */
 const LeagueWeek = z.object({
-  /** Monday and Sunday, London dates. */
+  /** First and last day, London dates. */
   firstDate: z.iso.date(),
   lastDate: z.iso.date(),
   endsAt: z.iso.datetime(),
@@ -746,9 +747,9 @@ export const LeagueStanding = z.object({
   username: z.string(),
   avatarId: z.string(),
   points: z.number().int().min(0),
-  daysPlayed: z.number().int().min(0).max(7),
+  daysPlayed: z.number().int().min(0).max(31),
   you: z.boolean(),
-  /** What happens to this place if the week ended now. */
+  /** What happens to this place if the season ended now. */
   outcome: LeagueOutcome,
 })
 export type LeagueStanding = z.infer<typeof LeagueStanding>
@@ -757,7 +758,7 @@ export type LeagueStanding = z.infer<typeof LeagueStanding>
 export const LeagueBoardStanding = LeagueStanding.omit({ outcome: true })
 export type LeagueBoardStanding = z.infer<typeof LeagueBoardStanding>
 
-/** The league ranked by one difficulty's Daily points (ADR-0019 §7). Same players, same week. */
+/** The league ranked by one difficulty's Daily points (ADR-0019 §7). Same players, same season. */
 export const LeagueBoards = z.object({
   easy: z.array(LeagueBoardStanding),
   medium: z.array(LeagueBoardStanding),
@@ -765,7 +766,29 @@ export const LeagueBoards = z.object({
 })
 export type LeagueBoards = z.infer<typeof LeagueBoards>
 
-/** How the player's previous week ended, once it is settled. `tier` is the league they played in. */
+/**
+ * One place on a view beyond this season (ADR-0037). `value` is what the view ranks by: points, or points per day played
+ * (one decimal). `daysPlayed` counts Dailies since joining; on `today` it is 0 or 1.
+ */
+export const LeagueRecordStanding = z.object({
+  rank: z.number().int().min(1),
+  username: z.string(),
+  avatarId: z.string(),
+  value: z.number().min(0),
+  daysPlayed: z.number().int().min(0),
+  you: z.boolean(),
+})
+export type LeagueRecordStanding = z.infer<typeof LeagueRecordStanding>
+
+/** The same players as this season's league, ranked over other periods (ADR-0037). None of these moves anyone. */
+export const LeagueRecords = z.object({
+  today: z.array(LeagueRecordStanding),
+  allTime: z.array(LeagueRecordStanding),
+  average: z.array(LeagueRecordStanding),
+})
+export type LeagueRecords = z.infer<typeof LeagueRecords>
+
+/** How the player's previous season ended, once it is settled. `tier` is the league they played in. */
 export const LastLeagueWeek = z.object({
   tier: LeagueTier,
   rank: z.number().int().min(1),
@@ -784,7 +807,7 @@ export const LeagueView = z
     z.object({ status: z.literal('sign-in') }),
     /** Registered but not in leagues. `username` is what others would see. */
     z.object({ status: z.literal('not-joined'), username: z.string() }),
-    /** Joined, with no league this week yet. `placing`: a Daily is in and the place follows shortly. */
+    /** Joined, with no league this season yet. `placing`: a Daily is in and the place follows shortly. */
     z.object({
       status: z.literal('waiting'),
       reason: z.enum(['play', 'placing']),
@@ -800,6 +823,8 @@ export const LeagueView = z
       standings: z.array(LeagueStanding),
       /** Each difficulty on its own. Absent from a server older than ADR-0019 §7. */
       boards: LeagueBoards.optional(),
+      /** Today, all time and average per day. Absent from a server older than ADR-0037. */
+      records: LeagueRecords.optional(),
       lastWeek: LastLeagueWeek.nullable(),
     }),
   ])

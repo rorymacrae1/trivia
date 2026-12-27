@@ -2751,7 +2751,7 @@
                     "daysPlayed": {
                       "type": "integer",
                       "minimum": 0,
-                      "maximum": 7
+                      "maximum": 31
                     },
                     "you": {
                       "type": "boolean"
@@ -2803,7 +2803,7 @@
                         "daysPlayed": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 7
+                          "maximum": 31
                         },
                         "you": {
                           "type": "boolean"
@@ -2843,7 +2843,7 @@
                         "daysPlayed": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 7
+                          "maximum": 31
                         },
                         "you": {
                           "type": "boolean"
@@ -2883,7 +2883,7 @@
                         "daysPlayed": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 7
+                          "maximum": 31
                         },
                         "you": {
                           "type": "boolean"
@@ -2904,6 +2904,133 @@
                   "easy",
                   "medium",
                   "hard"
+                ]
+              },
+              "records": {
+                "type": "object",
+                "properties": {
+                  "today": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rank": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "avatarId": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "daysPlayed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "you": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "rank",
+                        "username",
+                        "avatarId",
+                        "value",
+                        "daysPlayed",
+                        "you"
+                      ]
+                    }
+                  },
+                  "allTime": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rank": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "avatarId": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "daysPlayed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "you": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "rank",
+                        "username",
+                        "avatarId",
+                        "value",
+                        "daysPlayed",
+                        "you"
+                      ]
+                    }
+                  },
+                  "average": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rank": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "avatarId": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "daysPlayed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "you": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "rank",
+                        "username",
+                        "avatarId",
+                        "value",
+                        "daysPlayed",
+                        "you"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "today",
+                  "allTime",
+                  "average"
                 ]
               },
               "lastWeek": {
@@ -5965,7 +6092,7 @@
                     "daysPlayed": {
                       "type": "integer",
                       "minimum": 0,
-                      "maximum": 7
+                      "maximum": 31
                     },
                     "you": {
                       "type": "boolean"
@@ -6018,7 +6145,7 @@
                         "daysPlayed": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 7
+                          "maximum": 31
                         },
                         "you": {
                           "type": "boolean"
@@ -6059,7 +6186,7 @@
                         "daysPlayed": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 7
+                          "maximum": 31
                         },
                         "you": {
                           "type": "boolean"
@@ -6100,7 +6227,7 @@
                         "daysPlayed": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 7
+                          "maximum": 31
                         },
                         "you": {
                           "type": "boolean"
@@ -6122,6 +6249,137 @@
                   "easy",
                   "medium",
                   "hard"
+                ],
+                "additionalProperties": false
+              },
+              "records": {
+                "type": "object",
+                "properties": {
+                  "today": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rank": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "avatarId": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "daysPlayed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "you": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "rank",
+                        "username",
+                        "avatarId",
+                        "value",
+                        "daysPlayed",
+                        "you"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "allTime": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rank": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "avatarId": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "daysPlayed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "you": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "rank",
+                        "username",
+                        "avatarId",
+                        "value",
+                        "daysPlayed",
+                        "you"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "average": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rank": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "avatarId": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "daysPlayed": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "you": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "rank",
+                        "username",
+                        "avatarId",
+                        "value",
+                        "daysPlayed",
+                        "you"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "today",
+                  "allTime",
+                  "average"
                 ],
                 "additionalProperties": false
               },
@@ -8693,7 +8951,7 @@
     },
     "/api/v1/league": {
       "get": {
-        "summary": "The player's league this week: standings by Daily points, who would go up or down, and how last week ended (ADR-0019). Never creates a player.",
+        "summary": "The player's league this season: standings by Daily points, who would go up or down, and how last season ended (ADR-0019). Never creates a player.",
         "tags": [
           "leagues"
         ],
@@ -8780,7 +9038,7 @@
     },
     "/api/v1/league/join": {
       "post": {
-        "summary": "Join weekly leagues, showing your username to the others in your league. Idempotent. 403 registration_required for guests; 404 leagues_off.",
+        "summary": "Join leagues, showing your username to the others in your league. Idempotent. 403 registration_required for guests; 404 leagues_off.",
         "tags": [
           "leagues"
         ],

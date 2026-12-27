@@ -1,6 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm'
 import {
-  leagueWeekLastDate,
+  leagueSeasonLastDate,
   leagueZones,
   nextLeagueTier,
   reviewReasons,
@@ -40,7 +40,7 @@ export async function reasonsToHold(
     from league_member m
     join league_player p on p.player_id = m.player_id
     join daily_progress d on d.player_id = m.player_id
-     and d.daily_date between greatest(${week}::date, p.joined_date) and ${leagueWeekLastDate(week)}::date
+     and d.daily_date between greatest(${week}::date, p.joined_date) and ${leagueSeasonLastDate(week)}::date
     where m.group_id = ${groupId}`)
   const form = await db.execute<{ player_id: string; rounds: number; points: number }>(sql`
     select d.player_id, sum(d.played_count)::int as rounds, sum(d.total_score)::int as points

@@ -86,7 +86,7 @@ function Guest({ leagues, onDone }: { leagues: boolean; onDone: () => void }) {
       </h2>
       <p className={styles.body}>
         Sign in to keep your rounds and streak, and play on any device.
-        {leagues ? ' Signed-in players also compete in weekly leagues.' : ''}
+        {leagues ? ' Signed-in players also compete in monthly leagues.' : ''}
       </p>
       <p className={styles.body}>
         Played before on another device? Sign in the same way as you did there to carry on.

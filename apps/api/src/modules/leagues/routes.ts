@@ -12,7 +12,7 @@ export function leagueRoutes(leagues: Leagues): FastifyPluginAsyncZod {
         schema: {
           tags: ['leagues'],
           summary:
-            "The player's league this week: standings by Daily points, who would go up or down, and how last week " +
+            "The player's league this season: standings by Daily points, who would go up or down, and how last season " +
             'ended (ADR-0019). Never creates a player.',
           response: { 200: LeagueView, ...problemResponses([429]) },
         },
@@ -29,7 +29,7 @@ export function leagueRoutes(leagues: Leagues): FastifyPluginAsyncZod {
         schema: {
           tags: ['leagues'],
           summary:
-            'Join weekly leagues, showing your username to the others in your league. Idempotent. ' +
+            'Join leagues, showing your username to the others in your league. Idempotent. ' +
             '403 registration_required for guests; 404 leagues_off.',
           response: { 200: LeagueView, ...problemResponses([404, ...UNSAFE_PROBLEMS]) },
         },

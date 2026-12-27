@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import type { LastLeagueWeek, LeagueView } from '@t10/contracts'
+import type { LastLeagueWeek, LeagueRecords, LeagueView } from '@t10/contracts'
 import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { ChoiceChip } from '../../components/ChoiceChip'
@@ -20,7 +20,7 @@ import styles from './League.module.css'
 
 /** The server gives a place a few seconds after the Daily finishes. */
 const PLACING_RETRY_MS = 4_000
-/** The wait doubles up to this, so a long wait (the weekly settle) is not polled every few seconds. */
+/** The wait doubles up to this, so a long wait (for the season to settle) is not polled every few seconds. */
 const PLACING_RETRY_MAX_MS = 60_000
 /** After this many retries the page stops promising "a moment" and says when the place arrives. */
 const PLACING_SLOW_AFTER = 4
@@ -30,7 +30,7 @@ const HOUR = 3_600_000
 /** "3 days left", then hours on the last day. */
 export function timeLeft(endsAt: string, now: number): string {
   const ms = Date.parse(endsAt) - now
-  if (ms <= 0) return 'This week has ended'
+  if (ms <= 0) return 'This season has ended'
   const days = Math.floor(ms / (24 * HOUR))
   if (days >= 1) return `${days} ${days === 1 ? 'day' : 'days'} left`
   const hours = Math.floor(ms / HOUR)
@@ -38,7 +38,7 @@ export function timeLeft(endsAt: string, now: number): string {
 }
 
 export function lastWeekText({ tier, rank, points, outcome, review }: LastLeagueWeek): string {
-  const place = `Last week you came ${ordinal(rank)} in ${TIER[tier]} with ${points} points`
+  const place = `Last season you came ${ordinal(rank)} in ${TIER[tier]} with ${points} points`
   if (review === 'held')
     return `${place}. We're checking that score, so you haven't changed league yet.`
   if (review === 'upheld') return `${place}. We checked that score and it didn't count.`
@@ -134,7 +134,7 @@ function Content({
     case 'sign-in':
       return (
         <Card className={styles.panel}>
-          <h2 className={styles.h2}>Play in a weekly league</h2>
+          <h2 className={styles.h2}>Play in a league</h2>
           <Rules />
           <p className={styles.muted}>Sign in to join. Your rounds and streak are saved too.</p>
           <div className={styles.actions}>
@@ -153,20 +153,19 @@ function Content({
             <p className={styles.muted}>{timeLeft(league.week.endsAt, now)}</p>
           </header>
           {league.lastWeek ? <p className={styles.last}>{lastWeekText(league.lastWeek)}</p> : null}
-          {league.status === 'active' ? <Target rows={league.standings} /> : null}
           {league.status === 'active' ? (
             <Standings league={league} />
           ) : league.reason === 'placing' ? (
             <p role="status">
               {slow
-                ? "Your place arrives once last week's results are in, usually within the hour. You can leave this page."
+                ? "Your place arrives once last season's results are in, usually within the hour. You can leave this page."
                 : 'Finding your league. This can take a moment.'}
             </p>
           ) : (
             <EmptyState
               level="h2"
-              title="Play a Daily to enter this week's league."
-              body="Your place comes with your first finished round of the week."
+              title="Play a Daily to enter this season's league."
+              body="Your place comes with your first finished round of the month."
               action={<LinkButton to="/daily">Play today's Daily</LinkButton>}
             />
           )}
@@ -184,17 +183,108 @@ const BOARDS: { id: BoardId; label: string }[] = [
   { id: 'hard', label: 'Hard' },
 ]
 
-/**
- * Overall decides who moves up or down. Each difficulty is the same players on that difficulty's points alone, for
- * looking at (ADR-0019 §7).
- */
-/** What it takes this week (Overall only: it alone decides who moves). */
+type RecordId = keyof LeagueRecords
+type PeriodId = 'season' | RecordId
+/** The season is a calendar month and the only view that moves anyone (ADR-0037). */
+const PERIODS: { id: PeriodId; label: string }[] = [
+  { id: 'today', label: 'Today' },
+  { id: 'season', label: 'This season' },
+  { id: 'allTime', label: 'All time' },
+  { id: 'average', label: 'Average per day' },
+]
+
+const RECORD_TEXT: Record<
+  RecordId,
+  {
+    caption: string
+    unit: string
+    note: string
+    shown?: (value: number) => string
+    detail?: (daysPlayed: number) => string
+  }
+> = {
+  today: {
+    caption: "Players in your league, highest points in today's Daily first",
+    unit: 'Points today',
+    note: "Points from today's Daily. Level on points? Whoever finished first.",
+    detail: (n) => (n === 0 ? 'Not played yet' : 'Played today'),
+  },
+  allTime: {
+    caption: 'Players in your league, highest points of all time first',
+    unit: 'Points of all time',
+    note: 'Every Daily point since each player joined leagues.',
+  },
+  average: {
+    caption: 'Players in your league, highest average points per day first',
+    unit: 'Average points per day',
+    note: "Daily points per day played since joining leagues. Days off don't count against you.",
+    shown: (v) => v.toFixed(1),
+  },
+}
+
+/** What it takes this season (Overall only: it alone decides who moves). */
 function Target({ rows }: { rows: Parameters<typeof leagueTargetText>[0] }) {
   const text = leagueTargetText(rows)
   return text ? <p className={styles.target}>{text}</p> : null
 }
 
-function Standings({ league }: { league: Extract<LeagueView, { status: 'active' }> }) {
+type ActiveLeague = Extract<LeagueView, { status: 'active' }>
+
+/** The players of this season's league, over the period picked (ADR-0037). */
+function Standings({ league }: { league: ActiveLeague }) {
+  const [period, setPeriod] = useState<PeriodId>('season')
+  const { records } = league
+  return (
+    <>
+      {records ? (
+        <div className={styles.periods} role="radiogroup" aria-label="Rank players by">
+          {PERIODS.map((p) => (
+            <label key={p.id} className={styles.period}>
+              <input
+                type="radio"
+                name="league-period"
+                checked={period === p.id}
+                onChange={() => setPeriod(p.id)}
+              />
+              <span>{p.label}</span>
+            </label>
+          ))}
+        </div>
+      ) : null}
+      {records && period !== 'season' ? (
+        <RecordBoard rows={records[period]} view={period} />
+      ) : (
+        <Season league={league} />
+      )}
+    </>
+  )
+}
+
+/** For looking at only: nobody moves because of it. */
+function RecordBoard({ rows, view }: { rows: LeagueRecords[RecordId]; view: RecordId }) {
+  const { caption, unit, note, shown, detail } = RECORD_TEXT[view]
+  return (
+    <>
+      <LeagueTable
+        caption={caption}
+        unit={unit}
+        standings={rows.map(({ value, ...row }) => ({
+          ...row,
+          points: value,
+          ...(shown && { shown: shown(value) }),
+          ...(detail && { detail: detail(row.daysPlayed) }),
+        }))}
+      />
+      <p className={styles.muted}>{note} Who moves up or down is decided on This season.</p>
+    </>
+  )
+}
+
+/**
+ * The season. Overall decides who moves up or down. Each difficulty is the same players on that difficulty's points
+ * alone, for looking at (ADR-0019 §7).
+ */
+function Season({ league }: { league: ActiveLeague }) {
   const { progress } = useApp()
   const [board, setBoard] = useState<BoardId>('overall')
   const me = league.standings.find((r) => r.you)
@@ -213,6 +303,7 @@ function Standings({ league }: { league: Extract<LeagueView, { status: 'active' 
 
   return (
     <>
+      <Target rows={league.standings} />
       {boards ? (
         <div className={styles.boards} role="radiogroup" aria-label="Show points from">
           {BOARDS.map((b) => (
@@ -229,7 +320,7 @@ function Standings({ league }: { league: Extract<LeagueView, { status: 'active' 
       ) : null}
       {level !== null && mine?.daysPlayed === 0 ? (
         <p role="status">
-          You haven't played {level} this week. Play today's Daily to get on this board.{' '}
+          You haven't played {level} this season. Play today's Daily to get on this board.{' '}
           <Link to="/daily">Go to the Daily</Link>
         </p>
       ) : null}
@@ -250,8 +341,8 @@ function Standings({ league }: { league: Extract<LeagueView, { status: 'active' 
       />
       {level === null ? (
         <p className={styles.muted}>
-          ▲ moves up and ▼ moves down when the week ends. Level on points? The best single day wins,
-          then whoever finished first.
+          ▲ moves up and ▼ moves down when the month ends. Level on points? The best single day
+          wins, then whoever finished first.
         </p>
       ) : (
         <p className={styles.muted}>
@@ -265,7 +356,7 @@ function Standings({ league }: { league: Extract<LeagueView, { status: 'active' 
 function Rules() {
   return (
     <ul className={styles.rules}>
-      <li>Up to 30 players, Monday to Sunday.</li>
+      <li>Up to 30 players. A new season starts on the 1st of every month.</li>
       <li>Every point you score in the Daily counts. Catch-up and Unlimited don't.</li>
       <li>Finish near the top to move up a league. Finish near the bottom and you move down.</li>
     </ul>
@@ -287,7 +378,7 @@ function Join({ username, onJoined }: { username: string; onJoined: () => void }
   }
   return (
     <Card className={styles.panel}>
-      <h2 className={styles.h2}>Join a weekly league</h2>
+      <h2 className={styles.h2}>Join a league</h2>
       <Rules />
       <NamePicker label="Your name in the league" name={username} />
       <div className={styles.actions}>

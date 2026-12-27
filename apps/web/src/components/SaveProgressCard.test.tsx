@@ -21,7 +21,7 @@ describe('SaveProgressCard', () => {
   it('names a streak worth saving', () => {
     open({ kind: 'guest', name: 'BraveOtter42', streak: 3, logins: [] })
     expect(screen.getByRole('heading', { name: 'Save your 3-day streak' })).toBeInTheDocument()
-    expect(screen.getByText(/weekly leagues/)).toBeInTheDocument()
+    expect(screen.getByText(/monthly leagues/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
   })
 
@@ -31,7 +31,7 @@ describe('SaveProgressCard', () => {
       { leagues: false, signIn: ['google'] },
     )
     expect(screen.getByRole('heading', { name: 'Save your progress' })).toBeInTheDocument()
-    expect(screen.queryByText(/weekly leagues/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/monthly leagues/)).not.toBeInTheDocument()
   })
 
   const OFF: Features = { leagues: false, signIn: [] }
