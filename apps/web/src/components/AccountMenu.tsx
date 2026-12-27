@@ -1,13 +1,11 @@
 import { useState } from 'react'
-import { useLocation } from 'react-router'
-import type { SignInMethod, SignInReturnTo } from '@t10/contracts'
+import { Link, NavLink, useLocation } from 'react-router'
+import type { SignInReturnTo } from '@t10/contracts'
 import { useAccount } from '../hooks/useAccount'
-import { useApp } from '../hooks/useApp'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
-import { NamePicker } from './NamePicker'
+import { Icon } from './Icon'
 import { SignInOptions } from './SignInOptions'
-import { METHOD_LABEL } from './signInMethods'
 import styles from './AccountMenu.module.css'
 
 /** The listed page nearest to where the player is, to come back to after signing in. */
@@ -15,64 +13,52 @@ export function returnToFor(pathname: string): SignInReturnTo {
   if (pathname.startsWith('/stats')) return 'stats'
   if (pathname.startsWith('/league')) return 'league'
   if (pathname.startsWith('/daily')) return 'daily'
+  if (pathname.startsWith('/settings')) return 'settings'
   return 'home'
 }
 
-/** Stable, so React calls it once per heading: on open, and when the dialog switches view. */
+/** Stable, so React calls it once, when the dialog opens. */
 const focusOnMount = (el: HTMLElement | null) => el?.focus()
 
-/** Where a signed-out browser lands; the notice there says what happened. */
-export const SIGNED_OUT_URL = '/?account=signed-out'
-
 /**
- * The header's account entry (ADR-0019, amendment 2026-12-22): "Sign in" for guests, the player's name once
- * signed in. Nothing when the server has no sign-in.
+ * The header's way into Settings: the player's name once signed in, else "Sign in" (when the server has it, ADR-0019)
+ * and a settings icon, so guests can get there too.
  */
 export function AccountMenu() {
   const { account, features } = useAccount()
   const [open, setOpen] = useState(false)
-  if (!features?.signIn.length || !account) return null
-  const registered = account.kind === 'registered' && account.name !== null
+  if (account?.kind === 'registered' && account.name !== null) {
+    return (
+      <Link to="/settings" className={styles.chip} aria-label={`Settings for ${account.name}`}>
+        <span className={styles.avatar} aria-hidden="true">
+          {account.name.charAt(0).toUpperCase()}
+        </span>
+        <span className={styles.name} aria-hidden="true">
+          {account.name}
+        </span>
+      </Link>
+    )
+  }
   return (
     <>
-      {registered ? (
-        <button
-          type="button"
-          className={styles.chip}
-          aria-haspopup="dialog"
-          aria-label={`Account: ${account.name}`}
-          onClick={() => setOpen(true)}
-        >
-          <span className={styles.avatar} aria-hidden="true">
-            {account.name?.charAt(0).toUpperCase()}
-          </span>
-          <span className={styles.name} aria-hidden="true">
-            {account.name}
-          </span>
-        </button>
-      ) : (
-        <button
-          type="button"
-          className={styles.signIn}
-          aria-haspopup="dialog"
-          onClick={() => setOpen(true)}
-        >
-          Sign in
-        </button>
-      )}
-      <Dialog open={open} onClose={() => setOpen(false)} titleId="account-title">
-        {open ? (
-          registered ? (
-            <Signed
-              name={account.name ?? ''}
-              logins={account.logins}
-              onDone={() => setOpen(false)}
-            />
-          ) : (
-            <Guest leagues={features.leagues} onDone={() => setOpen(false)} />
-          )
-        ) : null}
-      </Dialog>
+      {features?.signIn.length && account ? (
+        <>
+          <button
+            type="button"
+            className={styles.signIn}
+            aria-haspopup="dialog"
+            onClick={() => setOpen(true)}
+          >
+            Sign in
+          </button>
+          <Dialog open={open} onClose={() => setOpen(false)} titleId="account-title">
+            {open ? <Guest leagues={features.leagues} onDone={() => setOpen(false)} /> : null}
+          </Dialog>
+        </>
+      ) : null}
+      <NavLink to="/settings" className={styles.settings} aria-label="Settings">
+        <Icon name="settings" size={24} />
+      </NavLink>
     </>
   )
 }
@@ -96,100 +82,6 @@ function Guest({ leagues, onDone }: { leagues: boolean; onDone: () => void }) {
         <Button variant="ghost" onClick={onDone}>
           Not now
         </Button>
-      </div>
-    </div>
-  )
-}
-
-/** What the player can sign in with, and the ways they could add (ADR-0022 §4). */
-function Logins({ logins }: { logins: readonly SignInMethod[] }) {
-  const { features } = useAccount()
-  const { pathname } = useLocation()
-  const more = features?.signIn.some((m) => !logins.includes(m)) ?? false
-  const names = logins.map((m) => METHOD_LABEL[m])
-  return (
-    <section className={styles.form} aria-labelledby="account-logins">
-      <h3 id="account-logins" className={styles.subtitle}>
-        Ways to sign in
-      </h3>
-      {names.length > 0 ? (
-        <p className={styles.body}>
-          You sign in with {new Intl.ListFormat('en-GB').format(names)}. Do the same on another
-          device to carry on there.
-        </p>
-      ) : null}
-      {more ? (
-        <>
-          <p className={styles.body}>Add another way, so you can always get back in.</p>
-          <SignInOptions returnTo={returnToFor(pathname)} link except={logins} />
-        </>
-      ) : null}
-    </section>
-  )
-}
-
-function Signed({
-  name,
-  logins,
-  onDone,
-}: {
-  name: string
-  logins: readonly SignInMethod[]
-  onDone: () => void
-}) {
-  const { views, progress } = useApp()
-  const [state, setState] = useState<'idle' | 'confirm' | 'signing-out'>('idle')
-  const [signOutFailed, setSignOutFailed] = useState(false)
-
-  const signOut = async () => {
-    setState('signing-out')
-    try {
-      await views.signOut()
-      await progress.clearLeaguePlace()
-      // A fresh load, so nothing of the signed-in player is left on screen.
-      window.location.assign(SIGNED_OUT_URL)
-    } catch {
-      setSignOutFailed(true)
-      setState('confirm')
-    }
-  }
-
-  if (state === 'confirm' || state === 'signing-out') {
-    return (
-      // A key, so the heading is a new element and takes focus from the button that just went away.
-      <div key="confirm" className={styles.sheet}>
-        <h2 id="account-title" className={styles.title} tabIndex={-1} ref={focusOnMount}>
-          Sign out?
-        </h2>
-        <p className={styles.body}>
-          Your rounds and streak stay with your account. On this device you'll play as a new guest
-          until you sign in again.
-        </p>
-        {signOutFailed ? <p role="alert">Couldn't sign out just now. Try again.</p> : null}
-        <div className={styles.actions}>
-          <Button variant="secondary" onClick={() => setState('idle')}>
-            Cancel
-          </Button>
-          <Button variant="danger" onClick={signOut} disabled={state === 'signing-out'}>
-            Sign out
-          </Button>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className={styles.sheet}>
-      <h2 id="account-title" className={styles.title} tabIndex={-1} ref={focusOnMount}>
-        Your account
-      </h2>
-      <NamePicker label="Your name" name={name} />
-      <Logins logins={logins} />
-      <div className={styles.actions}>
-        <Button variant="ghost" onClick={() => setState('confirm')}>
-          Sign out
-        </Button>
-        <Button onClick={onDone}>Done</Button>
       </div>
     </div>
   )

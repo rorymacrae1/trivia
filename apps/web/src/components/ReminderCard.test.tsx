@@ -1,7 +1,9 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Features } from '@t10/contracts'
 import { LocalProgressRepository } from '../data/repositories/local'
+import { ApiError } from '../data/api/client'
+import type { AccountView } from '../data/views/types'
 import type { AppServices } from '../hooks/useApp'
 import { AppContext } from '../hooks/useApp'
 import { AccountContext } from '../hooks/useAccount'
@@ -14,16 +16,22 @@ const progress = new LocalProgressRepository()
 const saveReminder = vi.fn(async () => {})
 const removeReminder = vi.fn(async () => {})
 
-function open(features: Features | null = ON) {
+/** 08:30 in London. */
+const NOW = Date.parse('2026-12-09T08:30:00Z')
+
+function open(
+  features: Features | null = ON,
+  { account = null, explain = false }: { account?: AccountView | null; explain?: boolean } = {},
+) {
   const services = {
     progress,
     views: { saveReminder, removeReminder },
-    clock: { now: () => 0 },
+    clock: { now: () => NOW },
   } as unknown as AppServices
   render(
     <AppContext.Provider value={services}>
-      <AccountContext.Provider value={{ account: null, features, setName: () => {} }}>
-        <ReminderCard />
+      <AccountContext.Provider value={{ account, features, setName: () => {} }}>
+        <ReminderCard explain={explain} />
       </AccountContext.Provider>
     </AppContext.Provider>,
   )
@@ -129,6 +137,72 @@ describe('ReminderCard (ADR-0028)', () => {
     const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone)')
     open()
     expect(screen.getByText(/add Tengle to your Home Screen first/)).toBeInTheDocument()
+    ua.mockRestore()
+  })
+
+  /** A reminder already on in this browser. */
+  async function alreadyOn() {
+    const push = fakePush()
+    await push.subscribe()
+    await progress.saveSettings({ ...(await progress.loadSettings()), reminderHour: 19 })
+    return push
+  }
+  const refused = (status: number, type: string) =>
+    new ApiError(status, { type, title: type, status } as ConstructorParameters<typeof ApiError>[1])
+
+  it('says reminders start tomorrow when the chosen hour has begun', async () => {
+    fakePush()
+    open()
+    fireEvent.click(await screen.findByRole('button', { name: 'Remind me' }))
+    expect(await screen.findByText(/Reminders start tomorrow/)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Time (UK)'), { target: { value: '9' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Change time' }))
+    expect(await screen.findByText(/We'll remind you/)).toBeInTheDocument()
+  })
+
+  it('saves a reminder that is on again, so it follows whoever is signed in now', async () => {
+    await alreadyOn()
+    open()
+    expect(await screen.findByRole('heading', { name: 'Daily reminder at 19:00' })).toBeVisible()
+    await waitFor(() => expect(saveReminder).toHaveBeenCalledWith(expect.anything(), 19))
+  })
+
+  it('turns itself off when whoever set it is gone, but not when the server is out of reach', async () => {
+    const push = await alreadyOn()
+    saveReminder.mockRejectedValueOnce(refused(503, 'service_unavailable'))
+    open()
+    await waitFor(() => expect(saveReminder).toHaveBeenCalledOnce())
+    expect(await screen.findByRole('heading', { name: 'Daily reminder at 19:00' })).toBeVisible()
+    cleanup()
+    saveReminder.mockRejectedValueOnce(refused(401, 'no_session'))
+    open()
+    expect(await screen.findByRole('heading', { name: 'Get a daily reminder' })).toBeVisible()
+    expect(await push.getSubscription()).toBeNull()
+    expect((await progress.loadSettings()).reminderHour).toBeNull()
+  })
+
+  it('in Settings, says why there is nothing to turn on', async () => {
+    fakePush()
+    const none: AccountView = { kind: 'none', name: null, streak: 0, logins: [] }
+    open(ON, { account: none, explain: true })
+    expect(screen.getByText(/Play a round first/)).toBeInTheDocument()
+    expect(screen.queryByRole('button')).toBeNull()
+    cleanup()
+    noPush()
+    open(ON, { explain: true })
+    expect(screen.getByText(/This browser can't show reminders/)).toBeInTheDocument()
+    cleanup()
+    open()
+    expect(screen.queryByText(/This browser/)).toBeNull()
+  })
+
+  it('knows an iPad, which calls itself a Mac, and tells guests how to keep their streak', () => {
+    noPush()
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Macintosh)')
+    Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 5 })
+    open({ ...ON, signIn: ['google'] })
+    expect(screen.getByText(/To keep your streak, sign in here, then there/)).toBeInTheDocument()
+    Reflect.deleteProperty(navigator, 'maxTouchPoints')
     ua.mockRestore()
   })
 })

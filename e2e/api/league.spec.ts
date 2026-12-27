@@ -131,15 +131,16 @@ test('a guest signs in, keeps their round, joins a league and moves up next mont
   await page.goto('/league')
   await expect(page.getByRole('heading', { name: 'Bronze League' })).toBeVisible()
   const you = page.locator('tr[aria-current="true"]')
-  // A new name from the header shows on the open board without a reload.
-  const menu = page.getByRole('button', { name: /^Account: / })
+  // A new name from Settings shows in the header and on the board without a reload.
+  const menu = page.getByRole('link', { name: /^Settings for / })
   const before = await menu.getAttribute('aria-label')
   await menu.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
   await axe(page)
   await page.getByRole('button', { name: 'Shuffle name' }).click()
   await expect(menu).not.toHaveAttribute('aria-label', String(before))
-  await page.getByRole('button', { name: 'Done' }).click()
-  const name = String(await menu.getAttribute('aria-label')).replace('Account: ', '')
+  const name = String(await menu.getAttribute('aria-label')).replace('Settings for ', '')
+  await page.getByRole('link', { name: 'League', exact: true }).click()
   await expect(you).toContainText(`${name} (you)`)
   await expect(you).toContainText('53')
   await expect(you).toContainText('going up')
@@ -173,7 +174,7 @@ test('a guest signs in, keeps their round, joins a league and moves up next mont
 
   await page.goto('/stats')
   await expect(page.getByText('Stats are kept with your account.')).toBeVisible()
-  await expect(page.getByRole('button', { name: `Account: ${name}` })).toBeVisible()
+  await expect(page.getByRole('link', { name: `Settings for ${name}` })).toBeVisible()
 
   await setClock(page, request, NEXT_SEASON)
   await runJobs(request)
@@ -183,10 +184,10 @@ test('a guest signs in, keeps their round, joins a league and moves up next mont
     page.getByText(/^Last season you came .+ in Bronze with 53 points and moved up\.$/),
   ).toBeVisible()
 
-  await page.getByRole('button', { name: `Account: ${name}` }).click()
+  await page.getByRole('link', { name: `Settings for ${name}` }).click()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page.getByRole('heading', { name: 'Sign out?' })).toBeVisible()
-  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL('/?account=signed-out')
   await expect(page.getByText(/^You're signed out\./)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
@@ -210,10 +211,10 @@ test('after a Daily, a guest is asked to save their progress and comes back to t
   await card.getByRole('button', { name: 'Continue with Google' }).click()
   await expect(page).toHaveURL('/daily?signin=linked')
   await expect(page.getByText(/Your rounds and streak are saved/)).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Account: / })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Settings for / })).toBeVisible()
   await page.goto(`/daily/${TUESDAY}/summary`)
   await expect(page.getByRole('heading', { level: 1, name: /^Daily · / })).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Account: / })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Settings for / })).toBeVisible()
   await expect(page.getByRole('region', { name: /^Save your/ })).toHaveCount(0)
 })
 

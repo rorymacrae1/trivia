@@ -25,7 +25,7 @@ export function isStandalone(): boolean {
 }
 
 /** iPadOS calls itself a Mac; no Mac has a touch screen. */
-function isIos(): boolean {
+export function isIos(): boolean {
   return (
     /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)

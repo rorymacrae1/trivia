@@ -40,10 +40,6 @@
   .end {
     gap: var(--s-1);
   }
-
-  .helpMobile {
-    padding: 0 var(--s-1);
-  }
 }
 
 /* League's place while the server says whether leagues are on. */
@@ -55,23 +51,7 @@
   margin-bottom: var(--s-4);
 }
 
-.helpMobile {
-  display: inline-flex;
-  white-space: nowrap;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--s-2);
-  color: var(--text-muted);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--charcoal-500);
-  text-underline-offset: 4px;
-}
-
-.helpMobile[aria-current='page'] {
-  color: var(--text);
-}
-
+/* On a phone it is on Home, before a round and in Settings. */
 .helpDesktop {
   display: none;
 }
@@ -161,10 +141,6 @@
 @media (min-width: 1024px) {
   .header {
     padding-block: var(--s-5);
-  }
-
-  .helpMobile {
-    display: none;
   }
 
   .helpDesktop {

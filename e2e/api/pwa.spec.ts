@@ -60,7 +60,7 @@ test('the worker stores nothing from the API, stays out of sign-in, and the app 
   await context.setOffline(false)
   // Nobody pressed "Try again".
   await expect(page.getByRole('heading', { level: 1, name: 'Stats' })).toBeVisible()
-  await expect(page.getByRole('banner').getByRole('button', { name: /account/i })).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('link', { name: /^Settings for / })).toBeVisible()
 
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([])
   errors.splice(0)

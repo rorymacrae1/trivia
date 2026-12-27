@@ -29,9 +29,5 @@ export function List({ children }: { children: ReactNode }) {
 
 /** The contact address as a link. */
 export function Contact() {
-  return OPERATOR ? (
-    <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
-  ) : (
-    <>our contact address (to be added here before launch)</>
-  )
+  return <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
 }

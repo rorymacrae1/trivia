@@ -7417,7 +7417,8 @@
                       "home",
                       "daily",
                       "league",
-                      "stats"
+                      "stats",
+                      "settings"
                     ]
                   },
                   "link": {
@@ -7614,7 +7615,8 @@
                       "home",
                       "daily",
                       "league",
-                      "stats"
+                      "stats",
+                      "settings"
                     ]
                   },
                   "link": {
@@ -7934,7 +7936,8 @@
                       "home",
                       "daily",
                       "league",
-                      "stats"
+                      "stats",
+                      "settings"
                     ]
                   },
                   "link": {

@@ -50,6 +50,8 @@ export const REMINDER_TEXT = {
   // `from` is counted as how the visit started, then dropped from the address (ADR-0034).
   url: '/daily?from=reminder',
 }
+/** For someone who has finished a level or two today: not all three are waiting. */
+const REMINDER_BODY_STARTED = "You still have a level to play. Today's questions go at midnight."
 
 /**
  * The hourly job: remind everyone whose chosen London hour it is and who hasn't finished today's Daily yet. At most
@@ -85,7 +87,8 @@ export async function sendDueReminders(
     .limit(SEND_BATCH)
 
   const counts = { sent: 0, gone: 0, failed: 0, skipped: 0 }
-  const payload = JSON.stringify(REMINDER_TEXT)
+  const fresh = JSON.stringify(REMINDER_TEXT)
+  const started = JSON.stringify({ ...REMINDER_TEXT, body: REMINDER_BODY_STARTED })
   for (const s of due) {
     // Mark first: a crash after sending then sends nothing twice (at most once a day beats at least once).
     await db
@@ -98,7 +101,7 @@ export async function sendDueReminders(
     }
     const outcome = await send(
       { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-      payload,
+      s.played ? started : fresh,
     )
     counts[outcome]++
     if (outcome === 'gone')
@@ -155,6 +158,7 @@ export function createReminders({ database, clock, identity, enabled }: Reminder
       createdAt: new Date(clock.now()),
     }
     // A browser has one subscription. Moving it to another player (a sign-in on this device) is fine: it is theirs.
+    // `lastSentDate` stays, so a new hour or saving it again never makes a second reminder in one day.
     await db()
       .insert(pushSubscription)
       .values(row)
@@ -165,7 +169,6 @@ export function createReminders({ database, clock, identity, enabled }: Reminder
           p256dh: row.p256dh,
           auth: row.auth,
           hour: row.hour,
-          lastSentDate: sql`null`,
         },
       })
     // At most a few browsers per player: the oldest go first.

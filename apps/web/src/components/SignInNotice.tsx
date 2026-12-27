@@ -16,20 +16,22 @@ const TEXT: Record<SignInResult, string> = {
   failed: "Sign-in didn't work. Try again.",
 }
 
-const SIGNED_OUT = "You're signed out. Sign in again to see your rounds and streak."
+/** `?account=`: what the player just did to it. */
+const ACCOUNT_TEXT = new Map([
+  ['signed-out', "You're signed out. Sign in again to see your rounds and streak."],
+  ['deleted', 'Everything is deleted. Play a round to start again.'],
+])
 
 /**
  * How the last sign-in went (`?signin=`, set by the API's callback) or that the player signed out
- * (`?account=signed-out`). Shown by the shell on whichever page the browser landed on.
+ * or deleted everything (`?account=`). Shown by the shell on whichever page the browser landed on.
  */
 export function SignInNotice({ className }: { className?: string }) {
   const [params] = useSearchParams()
   const result = SignInResult.safeParse(params.get('signin'))
   const text = result.success
     ? TEXT[result.data]
-    : params.get('account') === 'signed-out'
-      ? SIGNED_OUT
-      : null
+    : (ACCOUNT_TEXT.get(params.get('account') ?? '') ?? null)
   if (text === null) return null
   return (
     <p className={[styles.notice, className].filter(Boolean).join(' ')} role="status">

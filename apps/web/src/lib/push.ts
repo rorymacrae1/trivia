@@ -1,3 +1,5 @@
+import { isIos } from './install'
+
 /** Browser web push for the Daily reminder (ADR-0028). The service worker is built by vite.config.ts and imports `public/push-sw.js`. */
 
 export type PushSupport = 'supported' | 'install-first' | 'unsupported'
@@ -7,8 +9,7 @@ export function pushSupport(): PushSupport {
   if (typeof window === 'undefined') return 'unsupported'
   if ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)
     return 'supported'
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
-  return ios ? 'install-first' : 'unsupported'
+  return isIos() ? 'install-first' : 'unsupported'
 }
 
 function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
