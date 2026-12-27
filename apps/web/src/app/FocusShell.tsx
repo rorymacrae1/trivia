@@ -3,11 +3,13 @@ import { cx } from '../components/cx'
 import { Icon } from '../components/Icon'
 import { OfflineNotice } from '../components/OfflineNotice'
 import { SoundSwitch } from '../components/SoundSwitch'
+import { useCountVisit } from '../hooks/useCountVisit'
 import styles from './FocusShell.module.css'
 
 /** Chrome-free layout for the intro and live round: no nav while the clock runs. */
 export function FocusShell() {
   const isIntro = useMatch('/play/:roundId/intro')
+  useCountVisit()
 
   return (
     <div className={styles.shell}>
