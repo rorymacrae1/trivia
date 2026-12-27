@@ -61,6 +61,19 @@ describe('usage (ADR-0034)', () => {
     expect(sent()).toEqual([{ event: 'visit', detail: 'new_other' }])
   })
 
+  it('counts the game when the round started before the visit was counted', async () => {
+    const usage = await load('/play/daily-easy/intro')
+    expect(usage.visitUncounted()).toBe(true)
+    usage.countPlayed()
+    expect(sent()).toEqual([])
+    usage.countVisit(false)
+    expect(usage.visitUncounted()).toBe(false)
+    expect(sent()).toEqual([
+      { event: 'visit', detail: 'new_other' },
+      { event: 'visit_played', detail: 'new_other' },
+    ])
+  })
+
   it('does not count the return from sign-in as a visit', async () => {
     const usage = await load('/daily?signin=ok')
     usage.countVisit(true)

@@ -25,6 +25,7 @@ export function setUsageOn(on: boolean): void {
 
 let source: Source | null = null
 let visit: VisitKind | null = null
+let played = false
 const sent = new Set<string>()
 
 function send(event: UsageEvent): void {
@@ -82,14 +83,19 @@ export function readArrival(): void {
   window.history.replaceState(window.history.state, '', url)
 }
 
+/** False once the visit is counted, or when there is none to count. */
+export const visitUncounted = () => source !== null && visit === null
+
 /** Once it is known whether this browser has played before. */
 export function countVisit(playedBefore: boolean): void {
   if (!source || visit) return
   visit = `${playedBefore ? 'returning' : 'new'}_${source}`
   countOnce({ event: 'visit', detail: visit })
+  if (played) countPlayed()
 }
 
-/** A round started: the visit led to a game. */
+/** A round started: the visit led to a game. Held until the visit itself is counted. */
 export function countPlayed(): void {
+  played = true
   if (visit) countOnce({ event: 'visit_played', detail: visit })
 }

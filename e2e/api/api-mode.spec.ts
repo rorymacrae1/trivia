@@ -192,6 +192,25 @@ test.describe('API mode', () => {
     expect(counted).toHaveLength(before)
   })
 
+  test('usage counts (ADR-0034): a link straight to a round counts as one new visit that led to a game', async ({
+    page,
+    request,
+  }) => {
+    const counted: unknown[] = []
+    page.on('request', (r) => {
+      if (r.url().endsWith('/api/v1/usage')) counted.push(r.postDataJSON())
+    })
+    await openAt(page, request, '/play/daily-easy/intro')
+    await page.getByRole('button', { name: 'Start round' }).click()
+    await skipCountdown(page)
+    await playRound(page, LADDER)
+    await expect(page.getByText("This round's answers")).toBeVisible()
+    expect(counted.filter((c) => (c as { event: string }).event.startsWith('visit'))).toEqual([
+      { event: 'visit', detail: 'new_other' },
+      { event: 'visit_played', detail: 'new_other' },
+    ])
+  })
+
   test('score curve (ADR-0017): a note below 50 finishers, the curve and a percentile from 50', async ({
     page,
     request,
