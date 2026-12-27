@@ -21,7 +21,7 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
-test('each opening plays a different animation over Home, then leaves; a reload plays none', async ({
+test('plays over Home when the app opens, then leaves; a reload does not play it again', async ({
   page,
 }) => {
   // Under the production policy, which would silently drop a style it doesn't allow; the fixture fails on errors.
@@ -33,19 +33,14 @@ test('each opening plays a different animation over Home, then leaves; a reload 
       headers: { ...response.headers(), 'content-security-policy': CSP ?? '' },
     })
   })
-  for (const scene of ['tangle', 'climb', 'cards', 'stacks', 'clock']) {
-    await page.goto('/')
-    await expect(opening(page)).toHaveAttribute('data-opening', scene)
-    // The screen is there underneath from the start, for screen readers.
-    await expect(home(page)).toBeAttached()
-    await expectNoHorizontalOverflow(page)
-    await expect(opening(page)).toHaveCount(0)
-    await expect(home(page)).toBeInViewport()
-    // The next time round is a new opening of the app.
-    await page.evaluate(() => sessionStorage.clear())
-  }
   await page.goto('/')
   await expect(opening(page)).toHaveCount(1)
+  // The screen is there underneath from the start, for screen readers.
+  await expect(home(page)).toBeAttached()
+  await expectNoHorizontalOverflow(page)
+  await expect(opening(page)).toHaveCount(0)
+  await expect(home(page)).toBeInViewport()
+
   await page.reload()
   await expect(home(page)).toBeVisible()
   await expect(opening(page)).toHaveCount(0)

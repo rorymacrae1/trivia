@@ -1,14 +1,6 @@
-import { z } from 'zod'
-import { OPENINGS, type OpeningName } from '../components/Opening'
 import { prefersInstantReveal } from '../lib/motion'
-import { readKey, writeKey } from '../storage'
 
 const OPENED = 't10:opened'
-/**
- * The animation played last. Any text, so a name since removed only starts the turn over. Kept here because
- * storage/schemas is loaded later than the first screen, and this is needed before it.
- */
-const lastSchema = z.string().nullable()
 
 /** True the first time in this tab or app launch. A reload, or coming back from signing in, is not an opening. */
 function isFirstLoad(): boolean {
@@ -22,13 +14,9 @@ function isFirstLoad(): boolean {
   }
 }
 
-/** The animation to open with, each in turn, or null for none. */
-export function chooseOpening(path: string = window.location.pathname): OpeningName | null {
-  if (!isFirstLoad() || prefersInstantReveal()) return null
+/** Whether this page load opens with the animation. Call it once: the first call uses the opening up. */
+export function takeOpening(path: string = window.location.pathname): boolean {
+  if (!isFirstLoad() || prefersInstantReveal()) return false
   // Straight into a round: its clock may be running.
-  if (/^\/play\/[^/]+\/?$/.test(path)) return null
-  const last = readKey('opening', lastSchema, null)
-  const next = OPENINGS[(OPENINGS.findIndex((o) => o === last) + 1) % OPENINGS.length] ?? null
-  writeKey('opening', next)
-  return next
+  return !/^\/play\/[^/]+\/?$/.test(path)
 }

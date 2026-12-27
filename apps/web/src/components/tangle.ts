@@ -1,4 +1,4 @@
-/** The "tangle" opening: ten loose strands that pull straight into ten ranks and part to show the name. */
+/** Draws the opening animation: ten loose strands that pull straight into ten ranks and part to show the name. */
 
 const PULL_AT = 620
 const PART_AT = 1080
