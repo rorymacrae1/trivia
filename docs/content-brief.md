@@ -117,7 +117,8 @@ Rules:
 - Rules recap (3 lines):
   - `6 questions.`
   - `One 60-second clock for the whole round.`
-  - `Position in the Top 10 is your points.`
+  - `#10 scores 10 points. #1 scores only 1.`
+- Scoring example (before the round, once per device, to players with fewer than 3 finished rounds; also `Watch an example` on How to play): `Name one of the first 10 people to walk on the Moon.` answered with #1, #10, #11 and a miss, then `Aim for #10`. Buttons: `Skip example` · `Next` · `Watch again` · `Got it`. It must not use a question from the bank
 - Note: `The clock starts after the countdown. It doesn't pause.`
 - Countdown (after Start): `First question in…` 3, 2, 1. Button: `Start now` (not "Skip", which means skipping a question). Left out for a resumed round and under reduced motion
 - CTA: Start round
@@ -222,7 +223,7 @@ Hard    15 / 60   ▯▯▮▯▯▯
 - Steps:
   1. **Read the prompt.** Each question asks for one item from a ranked Top 10. The line under it says how the list is ranked.
   2. **Type one answer.** You get one guess per question, unless your level gives you a second.
-  3. **Position is points.** An answer at #7 scores 7. #1 scores 1. Anything outside the Top 10 scores 0.
+  3. **Position is points.** The further down the Top 10, the more points: #1 scores 1, #10 scores 10. Anything outside scores 0.
   4. **Beat one clock.** 60 seconds covers all six questions. It doesn't pause.
 - Callout: `Max score: 60 per round.`
 - Section `Typing answers`: `Spelling slips, capitals and accents are fine. Short names must be exact.`

@@ -1,5 +1,7 @@
-import { LinkButton } from '../../components/Button'
+import { useState } from 'react'
+import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { ScoringExample } from '../../components/ScoringExample'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { DAILY_TOTAL_MS, durationFor } from '@t10/domain'
 import { formatDuration } from '../../lib/format'
@@ -7,12 +9,14 @@ import styles from './HowToPlay.module.css'
 
 const t = (d: 'easy' | 'medium' | 'hard') => formatDuration(durationFor(d))
 
+const POSITION = 'Position is points.'
+
 const steps = [
   ['Read the prompt.', 'Each question asks for an item from a ranked Top 10.'],
   ['Type one answer.', 'You get one guess per question, unless your level gives you a second.'],
   [
-    'Position is points.',
-    'An answer at #7 scores 7. #1 scores 1. Anything outside the Top 10 scores 0.',
+    POSITION,
+    'The further down the Top 10, the more points: #1 scores 1, #10 scores 10. Anything outside scores 0.',
   ],
   [
     'Beat one clock.',
@@ -32,6 +36,7 @@ const steps = [
 
 export function HowToPlay() {
   useDocumentTitle('How to play · Tengle')
+  const [example, setExample] = useState(false)
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>How to play</h1>
@@ -45,10 +50,21 @@ export function HowToPlay() {
             <div>
               <h2 className={styles.stepHead}>{head}</h2>
               <p className={styles.stepBody}>{body}</p>
+              {head === POSITION ? (
+                <Button
+                  variant="secondary"
+                  className={styles.example}
+                  onClick={() => setExample(true)}
+                >
+                  Watch an example
+                </Button>
+              ) : null}
             </div>
           </li>
         ))}
       </ol>
+
+      {example ? <ScoringExample onClose={() => setExample(false)} /> : null}
 
       <aside className={styles.side}>
         <Card tone="gold" className={styles.callout}>

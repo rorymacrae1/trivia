@@ -3,11 +3,13 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
 import { Countdown } from '../../components/Countdown'
 import { EmptyState } from '../../components/EmptyState'
+import { ScoringExample } from '../../components/ScoringExample'
 import { durationFor } from '@t10/domain'
 import { BOT_CHECK_FAILED } from '../../hooks/botCheck'
 import type { StartOutcome } from '../../hooks/rounds/types'
 import { useApp } from '../../hooks/useApp'
 import { useChallenge } from '../../hooks/useChallenge'
+import { useScoringExample } from '../../hooks/useScoringExample'
 import { useAsync } from '../../hooks/useAsync'
 import { useToday } from '../../hooks/useToday'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -38,7 +40,7 @@ const LEVEL_RULES: Partial<Record<string, { figure: string; text: string }>> = {
     text: "A miss sets your score back to 0. Not sure? Skip. You don't have to answer them all.",
   },
 }
-const pointsRule = { figure: '#7', text: 'Position in the Top 10 is your points.' }
+const pointsRule = { figure: '#10', text: '#10 scores 10 points. #1 scores only 1.' }
 
 export function RoundIntro() {
   const { roundId = '' } = useParams()
@@ -53,6 +55,7 @@ export function RoundIntro() {
   const challenge = useChallenge(meta.mode === 'daily' ? today : meta.catchUpDate)
   const toBeat =
     meta.difficulty && meta.difficulty !== 'mixed' ? challenge?.scores[meta.difficulty] : undefined
+  const example = useScoringExample()
   const inspected = useAsync(() => app.rounds.inspect(roundId), roundId)
   const inspection = inspected.data
   useDocumentTitle(meta.valid ? `${meta.eyebrow} · Tengle` : 'Round not found · Tengle')
@@ -172,6 +175,9 @@ export function RoundIntro() {
 
   return (
     <div className={styles.page}>
+      {example.due && !resumed && !counting && !starting ? (
+        <ScoringExample onClose={example.seen} />
+      ) : null}
       <div className={styles.lead}>
         <p className={styles.eyebrow}>{meta.eyebrow}</p>
         <h1 className={styles.title}>Ready?</h1>

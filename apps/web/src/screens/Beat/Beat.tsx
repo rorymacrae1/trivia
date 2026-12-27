@@ -126,7 +126,7 @@ function OpenChallenge({ challenge, today }: { challenge: Challenge; today: stri
         ) : null}
         {next && !started ? (
           <p className={styles.note}>
-            New to Tengle? Name something in a Top 10. An answer at #7 scores 7.{' '}
+            New to Tengle? Name something in a Top 10. #1 scores 1, #10 scores 10.{' '}
             <Link to="/how-to-play">How to play</Link>
           </p>
         ) : null}
