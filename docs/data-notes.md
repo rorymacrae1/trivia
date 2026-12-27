@@ -126,3 +126,8 @@ The owner found single-year music questions too hard. All 50 `music-billboard-ye
 - **2020s:** only the albums question, from the same Official Charts series. No reliable ranking of the decade's songs so far was found.
 - **Artists count on album questions:** all 14 in play accept the artist as well as the title, and their explainers say so. An artist with several albums in the list counts as the best-placed one, which scores the fewest points, unless an album is named after them (The Beatles, Simon and Garfunkel's Greatest Hits). Cast recordings and many-artist soundtracks have no artist. `packages/content/test/albumArtists.ts` holds the names.
 - **Year kept:** questions where the year only dates the figures, such as "Spotify (2026)", are unchanged.
+
+## Owner's three questions (2026-12-27)
+
+- **Added:** `nature-animals-most-human-deaths` (`draft`), from Our World in Data's 2026 estimates. Humans, second in the source, are left out. Bites and attacks count together with diseases an animal spreads. The figures are rounded, and lower places are uncertain.
+- **Already in the bank:** most common letters (`lit-most-common-letters-in-english-text`) and most common car colours (`technology-most-common-car-colours-britain-2025`).

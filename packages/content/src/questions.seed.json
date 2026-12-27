@@ -153917,5 +153917,171 @@
       "batchId": "music-decades-2026-12-25",
       "generatedOn": "2026-12-25"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-animals-most-human-deaths",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 animals that cause the most human deaths each year.",
+    "rankHint": "Ranked by deaths a year, most first. #10 scores 10.",
+    "explainer": "This counts people killed around the world in a typical year. It includes deaths from illnesses that an animal spreads, not only bites and attacks. Humans are not counted as an animal here.",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Human deaths a year",
+      "unit": "deaths",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Estimated human deaths a year worldwide, from Our World in Data, published in March 2026 and mostly using 2021 to 2023 figures. Deaths from diseases an animal spreads count under that animal. Humans, second in the source with 600,000, are left out. Figures are rounded estimates, and some are very uncertain."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Mosquito",
+        "aliases": ["Mosquitoes", "Mosquitos"],
+        "value": "760,000"
+      },
+      {
+        "rank": 2,
+        "canonical": "Snake",
+        "aliases": ["Snakes", "Venomous snake"],
+        "value": "100,000"
+      },
+      {
+        "rank": 3,
+        "canonical": "Dog",
+        "aliases": ["Dogs"],
+        "value": "40,000"
+      },
+      {
+        "rank": 4,
+        "canonical": "Freshwater snail",
+        "aliases": ["Snail", "Snails", "Freshwater snails", "Water snail"],
+        "value": "14,000"
+      },
+      {
+        "rank": 5,
+        "canonical": "Kissing bug",
+        "aliases": ["Kissing bugs", "Assassin bug", "Assassin bugs", "Triatomine bug"],
+        "value": "8,000"
+      },
+      {
+        "rank": 6,
+        "canonical": "Sandfly",
+        "aliases": ["Sandflies", "Sand fly", "Sand flies"],
+        "value": "5,000"
+      },
+      {
+        "rank": 7,
+        "canonical": "Roundworm",
+        "aliases": ["Roundworms", "Ascaris"],
+        "value": "4,000"
+      },
+      {
+        "rank": 8,
+        "canonical": "Scorpion",
+        "aliases": ["Scorpions"],
+        "value": "3,000"
+      },
+      {
+        "rank": 9,
+        "canonical": "Tapeworm",
+        "aliases": ["Tapeworms"],
+        "value": "2,000"
+      },
+      {
+        "rank": 10,
+        "canonical": "Tsetse fly",
+        "aliases": ["Tsetse", "Tsetse flies"],
+        "value": "1,500"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Elephant",
+        "aliases": ["Elephants"],
+        "value": "1,000"
+      },
+      {
+        "rank": 12,
+        "canonical": "Bees, wasps and hornets",
+        "aliases": ["Bee", "Bees", "Wasp", "Wasps", "Hornet", "Hornets"],
+        "value": "500"
+      },
+      {
+        "rank": 13,
+        "canonical": "Big cats",
+        "aliases": ["Big cat", "Lion", "Lions", "Tiger", "Tigers", "Leopard"],
+        "value": "300"
+      },
+      {
+        "rank": 14,
+        "canonical": "Crocodile",
+        "aliases": ["Crocodiles"],
+        "value": "150"
+      },
+      {
+        "rank": 15,
+        "canonical": "Jellyfish",
+        "aliases": ["Box jellyfish"],
+        "value": "100"
+      },
+      {
+        "rank": 16,
+        "canonical": "Hippopotamus",
+        "aliases": ["Hippo", "Hippos"],
+        "value": "just over 50"
+      },
+      {
+        "rank": 17,
+        "canonical": "Spider",
+        "aliases": ["Spiders"],
+        "value": "50"
+      },
+      {
+        "rank": 18,
+        "canonical": "Bear",
+        "aliases": ["Bears"],
+        "value": "20"
+      },
+      {
+        "rank": 19,
+        "canonical": "Shark",
+        "aliases": ["Sharks"],
+        "value": "6"
+      },
+      {
+        "rank": 20,
+        "canonical": "Wolf",
+        "aliases": ["Wolves"],
+        "value": "5"
+      }
+    ],
+    "sources": [
+      {
+        "title": "What are the world's deadliest animals? Method and figures (Our World in Data)",
+        "url": "https://docs.owid.io/projects/etl/analyses/deadliest_animals/",
+        "sourceRetrievedOn": "2026-12-27"
+      },
+      {
+        "title": "The world's deadliest animals (Our World in Data)",
+        "url": "https://ourworldindata.org/deadliest-animals",
+        "sourceRetrievedOn": "2026-12-27"
+      }
+    ],
+    "explanation": "Mosquitoes spread malaria and other diseases that kill about 760,000 people a year. Sharks kill about six.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["animals", "health"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-27",
+      "generatedOn": "2026-12-27"
+    }
   }
 ]
