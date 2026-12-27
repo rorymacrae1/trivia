@@ -1,0 +1,106 @@
+.page {
+  display: grid;
+  gap: var(--s-6);
+  padding-top: var(--s-3);
+}
+
+.eyebrow {
+  color: var(--purple-300);
+  font: 800 var(--fs-sm) / 1.2 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-top: var(--s-3);
+  font-size: var(--fs-display);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.target {
+  color: var(--gold-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.sub {
+  margin-top: var(--s-4);
+  color: var(--text-muted);
+  font-size: var(--fs-lg);
+}
+
+.actions {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+
+.note {
+  margin-top: var(--s-4);
+  color: var(--text-muted);
+}
+
+.note a {
+  text-underline-offset: 4px;
+}
+
+.board {
+  align-self: start;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--s-3) var(--s-2);
+  text-align: right;
+}
+
+.table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.table td:last-child,
+.table th:last-child {
+  padding-right: 0;
+}
+
+.table thead th {
+  padding-top: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.table tbody tr {
+  border-top: 1px solid var(--border);
+}
+
+.table tbody th,
+.table td {
+  font: 800 var(--fs-lg) / 1.2 var(--font-display);
+}
+
+.table .none {
+  color: var(--text-muted);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) 26rem;
+    align-items: center;
+    gap: var(--s-9);
+    padding-top: var(--s-7);
+  }
+
+  .actions {
+    justify-items: start;
+  }
+}

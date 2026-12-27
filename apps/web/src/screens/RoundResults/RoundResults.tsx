@@ -7,6 +7,8 @@ import { QuestionFlag } from '../../components/QuestionFlag'
 import { RankBadge } from '../../components/RankBadge'
 import { ResultBreakdown } from '../../components/ResultBreakdown'
 import { ScoreCurve } from '../../components/ScoreCurve'
+import { ChallengeAction } from '../../components/ChallengeAction'
+import { ChallengeLine } from '../../components/ChallengeLine'
 import { ShareAction } from '../../components/ShareAction'
 import { ScoreStacks } from '../../components/ScoreStacks'
 import { DailyScores } from '../../components/DailyScores'
@@ -220,6 +222,11 @@ export function RoundResults() {
   // Mid-way through today's Daily: a short stop between levels. The answers wait behind a disclosure.
   const midRun = meta.mode === 'daily' && result.dateKey === today && nextDaily !== null
   const fact = midRun ? factOf(result.records, byId) : null
+  // A Daily has the same questions for everyone, so a friend can be compared with or challenged. Unlimited doesn't.
+  const dated =
+    result.dateKey && result.difficulty !== 'mixed'
+      ? { dateKey: result.dateKey, scores: { [result.difficulty]: result.score } }
+      : null
   const shareText = buildShareText({
     kind: `${meta.mode}-round`,
     result,
@@ -232,6 +239,7 @@ export function RoundResults() {
       <header className={styles.summary}>
         <p className={styles.eyebrow}>{meta.eyebrow}</p>
         <Score key={result.roundId} result={result} play={play} heading={heading} />
+        {dated ? <ChallengeLine {...dated} className={styles.challenge} /> : null}
         {day ? (
           <div className={styles.run}>
             <ProgressDots
@@ -281,6 +289,7 @@ export function RoundResults() {
               </LinkButton>
             </>
           )}
+          {dated ? <ChallengeAction {...dated} /> : null}
           <ShareAction
             text={shareText}
             title={meta.mode === 'daily' ? 'Tengle Daily' : 'Tengle'}

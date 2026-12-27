@@ -81,6 +81,10 @@ test.describe('small timer while scrolled', () => {
     const y = await lockIn.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
     await scrollTo(page, y - 8)
     await expect(ring(page)).toHaveAttribute('data-compact', 'true')
+    // The time slides up into the pill. Measured before it gets there, the tap lands below the pill, on Lock in.
+    await expect
+      .poll(() => ring(page).evaluate((el) => el.getAnimations({ subtree: true }).length))
+      .toBe(0)
     const time = await timer(page).boundingBox()
     const button = await lockIn.boundingBox()
     if (!time || !button) throw new Error('not on screen')

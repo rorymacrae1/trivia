@@ -2983,10 +2983,12 @@
                 "type": "string",
                 "enum": [
                   "new_share",
+                  "new_challenge",
                   "new_reminder",
                   "new_app",
                   "new_other",
                   "returning_share",
+                  "returning_challenge",
                   "returning_reminder",
                   "returning_app",
                   "returning_other"
@@ -3009,10 +3011,12 @@
                 "type": "string",
                 "enum": [
                   "new_share",
+                  "new_challenge",
                   "new_reminder",
                   "new_app",
                   "new_other",
                   "returning_share",
+                  "returning_challenge",
                   "returning_reminder",
                   "returning_app",
                   "returning_other"
@@ -3035,7 +3039,8 @@
                 "type": "string",
                 "enum": [
                   "text",
-                  "image"
+                  "image",
+                  "challenge"
                 ]
               }
             },
@@ -6199,10 +6204,12 @@
                 "type": "string",
                 "enum": [
                   "new_share",
+                  "new_challenge",
                   "new_reminder",
                   "new_app",
                   "new_other",
                   "returning_share",
+                  "returning_challenge",
                   "returning_reminder",
                   "returning_app",
                   "returning_other"
@@ -6226,10 +6233,12 @@
                 "type": "string",
                 "enum": [
                   "new_share",
+                  "new_challenge",
                   "new_reminder",
                   "new_app",
                   "new_other",
                   "returning_share",
+                  "returning_challenge",
                   "returning_reminder",
                   "returning_app",
                   "returning_other"
@@ -6253,7 +6262,8 @@
                 "type": "string",
                 "enum": [
                   "text",
-                  "image"
+                  "image",
+                  "challenge"
                 ]
               }
             },

@@ -23,6 +23,7 @@ describe('analyticsUrl (ADR-0021)', () => {
     ],
     ['https://t.app/play/01a29d17-ce7e-725b-8e1c-1c410569c007', 'https://t.app/play/:id'],
     ['/play/unl-mixed?x=1', '/play/:id'],
+    ['https://t.app/beat/2026-12-22/e34m21', 'https://t.app/beat/:challenge'],
   ])('%s → %s', (url, reported) => {
     expect(analyticsUrl(url)).toBe(reported)
   })

@@ -38,6 +38,7 @@ const Terms = async () => ({ Component: (await import('../screens/Legal/Terms'))
 const PlayMore = async () => ({
   Component: (await import('../screens/PlayMore/PlayMore')).PlayMore,
 })
+const Beat = async () => ({ Component: (await import('../screens/Beat/Beat')).Beat })
 const UnlimitedSetup = async () => ({
   Component: (await import('../screens/UnlimitedSetup/UnlimitedSetup')).UnlimitedSetup,
 })
@@ -77,6 +78,7 @@ export const appRoutes: RouteObject[] = [
               { path: 'play/:roundId/results', lazy: RoundResults },
               { path: 'play/:roundId/results/:startedAt', lazy: RoundResults },
               { path: 'daily/:date/summary', lazy: DailySummary },
+              { path: 'beat/:date/:scores', lazy: Beat },
               { path: 'stats', lazy: Stats },
               { path: 'league', lazy: League },
               { path: 'how-to-play', lazy: HowToPlay },

@@ -7,7 +7,9 @@ import { durationFor } from '@t10/domain'
 import { BOT_CHECK_FAILED } from '../../hooks/botCheck'
 import type { StartOutcome } from '../../hooks/rounds/types'
 import { useApp } from '../../hooks/useApp'
+import { useChallenge } from '../../hooks/useChallenge'
 import { useAsync } from '../../hooks/useAsync'
+import { useToday } from '../../hooks/useToday'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { formatClock, formatDuration } from '../../lib/format'
 import { prefersReducedMotion } from '../../lib/motion'
@@ -47,6 +49,10 @@ export function RoundIntro() {
   const [starting, setStarting] = useState(false)
   const [counting, setCounting] = useState(false)
   const [failed, setFailed] = useState<StartFailure | null>(null)
+  const today = useToday()
+  const challenge = useChallenge(meta.mode === 'daily' ? today : meta.catchUpDate)
+  const toBeat =
+    meta.difficulty && meta.difficulty !== 'mixed' ? challenge?.scores[meta.difficulty] : undefined
   const inspected = useAsync(() => app.rounds.inspect(roundId), roundId)
   const inspection = inspected.data
   useDocumentTitle(meta.valid ? `${meta.eyebrow} · Tengle` : 'Round not found · Tengle')
@@ -169,6 +175,9 @@ export function RoundIntro() {
       <div className={styles.lead}>
         <p className={styles.eyebrow}>{meta.eyebrow}</p>
         <h1 className={styles.title}>Ready?</h1>
+        {toBeat !== undefined ? (
+          <p className={styles.resume}>Your friend's score to beat: {toBeat}</p>
+        ) : null}
         {resumed && inspection.remainingMs !== null ? (
           <p className={styles.resume}>
             You left mid-round. {formatClock(inspection.remainingMs)} remain.

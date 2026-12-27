@@ -9,7 +9,7 @@ import { isStandalone } from './install'
  * without the session cookie, so it can't be tied to a player. A count that fails is lost; nothing waits for it.
  */
 
-type Source = 'share' | 'reminder' | 'app' | 'other'
+type Source = 'share' | 'challenge' | 'reminder' | 'app' | 'other'
 
 const KEY = 'usage-off'
 
@@ -68,8 +68,15 @@ export function readArrival(): void {
   const from = url.searchParams.get('from')
   // Coming back from Google or Apple carries on the visit that left.
   if (url.searchParams.has('signin')) return
-  source =
-    from === 'score' ? 'share' : from === 'reminder' ? from : isStandalone() ? 'app' : 'other'
+  source = url.pathname.startsWith('/beat/')
+    ? 'challenge'
+    : from === 'score'
+      ? 'share'
+      : from === 'reminder'
+        ? from
+        : isStandalone()
+          ? 'app'
+          : 'other'
   if (from === null) return
   url.searchParams.delete('from')
   window.history.replaceState(window.history.state, '', url)

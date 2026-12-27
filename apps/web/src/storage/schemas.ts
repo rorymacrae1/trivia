@@ -112,6 +112,18 @@ export const importedSchema = z
 /** ADR-0013 §1: when the player last put off installing the app. */
 export const installDismissedSchema = z.number().nullable()
 
+/** ADR-0036: the last "beat my score" link opened with something left to play. */
+export const challengeSchema = z
+  .object({
+    dateKey: z.string(),
+    scores: z.object({
+      easy: z.number().optional(),
+      medium: z.number().optional(),
+      hard: z.number().optional(),
+    }),
+  })
+  .nullable()
+
 /** The last day the streak flame was lit in front of the player. */
 export const flameLitSchema = z.string().nullable()
 
