@@ -1,0 +1,233 @@
+/*
+ * As wide as the result sheet, and cut off at its edges. One clock runs it all, 2.7 s, and the sound in lib/cues.ts
+ * follows it: the points land at 0.9, the floor opens at 1.25, they drop at 1.7 and the 0 is back down at 2.5.
+ */
+.bust {
+  --all: 2700ms;
+  --floor-top: 8.25rem;
+  --door: 4rem;
+
+  position: relative;
+  height: 11rem;
+  margin: calc(-1 * var(--s-3)) calc(-1 * var(--s-5)) var(--s-2);
+  overflow: hidden;
+}
+
+.bust > * {
+  position: absolute;
+}
+
+/* Only the 0, for less motion: no floor to leave room for. */
+.still {
+  height: 6rem;
+}
+
+.strands {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The ten strands side by side, #10 on top, as `drawFloor` leaves them. */
+.floor {
+  top: var(--floor-top);
+  height: 15px;
+  background: linear-gradient(
+    var(--rung-10) 10%,
+    var(--rung-9) 10% 20%,
+    var(--rung-8) 20% 30%,
+    var(--rung-7) 30% 40%,
+    var(--rung-6) 40% 50%,
+    var(--rung-5) 50% 60%,
+    var(--rung-4) 60% 70%,
+    var(--rung-3) 70% 80%,
+    var(--rung-2) 80% 90%,
+    var(--rung-1) 90%
+  );
+  /* The drawn strands are straight by now, and this takes their place. */
+  animation: lay 1ms 1000ms both;
+}
+
+.left {
+  left: 0;
+  /* A pixel under the door, so no seam shows. */
+  width: calc(50% - var(--door) + 1px);
+}
+
+.right {
+  right: 0;
+  width: calc(50% - var(--door) + 1px);
+}
+
+.leftDoor {
+  left: calc(50% - var(--door));
+  width: calc(var(--door) + 1px);
+  transform-origin: 0 50%;
+  animation:
+    lay 1ms 1000ms both,
+    left-door var(--all) linear both;
+}
+
+.rightDoor {
+  left: 50%;
+  width: var(--door);
+  transform-origin: 100% 50%;
+  animation:
+    lay 1ms 1000ms both,
+    right-door var(--all) linear both;
+}
+
+.number {
+  /* The digits stop short of the line's lower edge: this stands them on the floor. */
+  top: calc(var(--floor-top) - 3.45rem);
+  right: 0;
+  left: 0;
+  color: var(--text);
+  font: 900 4rem / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transform-origin: 50% 100%;
+  animation: spring-up var(--all) linear both;
+}
+
+.points {
+  color: var(--points);
+  animation-name: drop-through;
+}
+
+.still .number {
+  top: 1rem;
+  animation: none;
+}
+
+@keyframes lay {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes left-door {
+  0% {
+    transform: none;
+  }
+  46.3% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.5);
+  }
+  51.48% {
+    transform: rotate(98deg);
+  }
+  54.44% {
+    transform: rotate(84deg);
+  }
+  83.7% {
+    transform: rotate(88deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.5);
+  }
+  88.89% {
+    transform: none;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes right-door {
+  0% {
+    transform: none;
+  }
+  46.3% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.5);
+  }
+  51.48% {
+    transform: rotate(-98deg);
+  }
+  54.44% {
+    transform: rotate(-84deg);
+  }
+  83.7% {
+    transform: rotate(-88deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.5);
+  }
+  88.89% {
+    transform: none;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Lands, looks down, drops. */
+@keyframes drop-through {
+  0% {
+    transform: translateY(-9rem);
+  }
+  24.07% {
+    transform: translateY(-9rem);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.5);
+  }
+  33.33% {
+    transform: none;
+  }
+  35.56% {
+    transform: scale(1.15, 0.82);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  39.26% {
+    transform: translateY(-0.5rem);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.5);
+  }
+  42.22% {
+    transform: none;
+  }
+  46.3% {
+    transform: none;
+  }
+  51.85% {
+    transform: translateY(-0.25rem) scale(0.94, 1.08);
+  }
+  54.44% {
+    transform: translateX(-0.2rem) rotate(-4deg);
+  }
+  57.41% {
+    transform: translateX(0.2rem) rotate(4deg);
+  }
+  60.37% {
+    transform: translateX(-0.2rem) rotate(-4deg);
+  }
+  63.33% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.5);
+  }
+  72.96% {
+    transform: translateY(8rem) rotate(8deg) scale(0.9, 1.2);
+  }
+  100% {
+    transform: translateY(8rem);
+  }
+}
+
+@keyframes spring-up {
+  0% {
+    transform: translateY(8rem);
+  }
+  73.7% {
+    transform: translateY(8rem);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  84.44% {
+    transform: translateY(-2.9rem) scale(0.92, 1.1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.5);
+  }
+  92.59% {
+    transform: none;
+  }
+  95.19% {
+    transform: scale(1.18, 0.78);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  100% {
+    transform: none;
+  }
+}

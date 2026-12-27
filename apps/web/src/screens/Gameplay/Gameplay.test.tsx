@@ -172,7 +172,9 @@ describe('Gameplay: suggestions (ADR-0033)', () => {
     time += 400
   }
 
-  /** A Hard round, where a wrong lock-in would wipe it, on question `n`: 4 is films, 5 is mountains. */
+  const sure = async (user: ReturnType<typeof userEvent.setup>) =>
+    user.click(await screen.findByRole('button', { name: "I'm sure" }))
+  /** A Hard round, where a wrong lock-in would cost its points, on question `n`: 4 is films, 5 is mountains. */
   const onQuestion = async (n: 4 | 5) => {
     let s = started(config({ difficulty: 'hard', roundId: 'unl-hard' }))
     for (const text of ONE.slice(0, n - 1)) s = submit(s, text)
@@ -183,6 +185,7 @@ describe('Gameplay: suggestions (ADR-0033)', () => {
   it('the first Enter fills in the full answer, the second locks it in', async () => {
     const user = await onQuestion(4)
     await user.type(box(), 'infinity avengers{Enter}')
+    await sure(user)
     expect(await screen.findByText('Did you mean?')).toBeInTheDocument()
     expect(box()).toHaveValue('Avengers: Infinity War')
     expect(box()).toHaveFocus()
@@ -196,6 +199,7 @@ describe('Gameplay: suggestions (ADR-0033)', () => {
   it('a suggestion is selected, so typing replaces it', async () => {
     const user = await onQuestion(4)
     await user.type(box(), 'infinity avengers{Enter}')
+    await sure(user)
     await screen.findByText('Did you mean?')
     expect([box().selectionStart, box().selectionEnd]).toEqual([0, box().value.length])
     await user.keyboard('Titanic')
@@ -206,6 +210,7 @@ describe('Gameplay: suggestions (ADR-0033)', () => {
   it('a vague answer asks for another word instead of wiping a Hard round', async () => {
     const user = await onQuestion(5)
     await user.type(box(), 'gasherbrum{Enter}')
+    await sure(user)
     expect(await screen.findByText('Be more specific')).toBeInTheDocument()
     expect(box()).toHaveValue('gasherbrum')
     await user.keyboard(' II')
@@ -215,6 +220,7 @@ describe('Gameplay: suggestions (ADR-0033)', () => {
   it('a double tap neither accepts a suggestion nor scores a vague answer', async () => {
     const user = await onQuestion(5)
     await user.type(box(), 'gasherbrum{Enter}')
+    await sure(user)
     await screen.findByText('Be more specific')
     await user.keyboard('{Enter}')
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -252,6 +258,7 @@ describe('Gameplay: suggestions (ADR-0033)', () => {
   it('a wrong answer is still a miss at once', async () => {
     const user = await onQuestion(5)
     await user.type(box(), 'Ben Nevis{Enter}')
+    await sure(user)
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
     expect(screen.queryByText('Did you mean?')).toBeNull()
   })
@@ -339,7 +346,7 @@ describe('Gameplay: level rules (ADR-0020)', () => {
     expect(screen.getByText('Question 1 of 6')).toBeInTheDocument()
   })
 
-  it('Easy: extra time adds 30 seconds and uses up the help', async () => {
+  it('Easy: extra time adds 30 seconds and uses up the help, not the second guess', async () => {
     const user = userEvent.setup()
     await open(level('easy'))
     expect(screen.getByRole('timer')).toHaveTextContent('02:59')
@@ -347,7 +354,14 @@ describe('Gameplay: level rules (ADR-0020)', () => {
     expect(screen.getByRole('timer')).toHaveTextContent('03:29')
     expect(button(/clue/i)).toBeNull()
     const dialog = await lockIn(user, 'nonsense')
-    expect(within(dialog).queryByRole('button', { name: 'Guess again' })).toBeNull()
+    expect(dialog).toHaveTextContent('You get one more try at this question.')
+    await user.click(within(dialog).getByRole('button', { name: 'Guess again' }))
+    const second = await lockIn(user, 'still nonsense')
+    expect(within(second).queryByRole('button', { name: 'Guess again' })).toBeNull()
+    await user.click(within(second).getByRole('button', { name: 'Continue' }))
+    // The next question has its own.
+    const next = await lockIn(user, 'nonsense')
+    expect(within(next).getByRole('button', { name: 'Guess again' })).toBeInTheDocument()
   })
 
   it('Easy: the clue is the first letter of the #5 answer, and keeps what was typed', async () => {
@@ -360,19 +374,88 @@ describe('Gameplay: level rules (ADR-0020)', () => {
     expect(box()).toHaveValue('Tex')
   })
 
-  it('Hard: a miss says what was lost and ends the round on 0', async () => {
+  it('Hard: a miss says what it cost, and the round goes on', async () => {
+    const user = userEvent.setup()
+    await open(submit(submit(level('hard'), 'Alaska'), 'Sun'))
+    await lockIn(user, 'nonsense')
+    await user.click(screen.getByRole('button', { name: "I'm sure" }))
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent(
+      "There go 2 points, so you're back on 0. You're still in it: the next answer scores as normal.",
+    )
+    expect(within(dialog).getByText('Bust!')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Continue' }))
+    expect(screen.getByText('Question 4 of 6')).toBeInTheDocument()
+    // On 0 there is nothing to lose, so it scores without asking.
+    const next = await lockIn(user, 'nonsense')
+    expect(next).not.toHaveAccessibleName('Are you sure?')
+    expect(next).toHaveTextContent('You had no points to lose.')
+  })
+
+  it('Hard: says that questions can be left out', async () => {
+    await open(level('hard'))
+    expect(document.body).toHaveTextContent(
+      "A miss sets your score back to 0. Not sure? Skip. You don't have to answer them all.",
+    )
+  })
+
+  it('Hard: asks before scoring, and Skip keeps the points', async () => {
     const user = userEvent.setup()
     await open(submit(submit(level('hard'), 'Alaska'), 'Sun'))
     const dialog = await lockIn(user, 'nonsense')
-    expect(dialog).toHaveTextContent('That wipes your 2 points. Round over.')
-    await user.click(within(dialog).getByRole('button', { name: 'See results' }))
-    expect(await screen.findByText('results page')).toBeInTheDocument()
-    expect((await progress.getHistory())[0]).toMatchObject({ endReason: 'busted', score: 0 })
+    expect(dialog).toHaveAccessibleName('Are you sure?')
+    expect(dialog).toHaveTextContent('If nonsense is wrong, your score goes back to 0.')
+    expect(dialog).toHaveTextContent('Skip it and keep your 2 points.')
+    expect(dialog).toHaveTextContent("You don't have to answer every question.")
+    await user.click(within(dialog).getByRole('button', { name: 'Skip it' }))
+    expect(screen.getByText('Question 4 of 6')).toBeInTheDocument()
+    const active = await progress.loadActive()
+    expect(active?.slots[2]).toMatchObject({ status: 'skipped', record: null })
   })
 
-  it('Hard: says that skipping is safe', async () => {
-    await open(level('hard'))
-    expect(document.body).toHaveTextContent('A miss wipes your round to 0. Skipping is safe.')
+  it('Hard: closing the question goes back to the answer, unscored', async () => {
+    const user = userEvent.setup()
+    await open(submit(level('hard'), 'Alaska'))
+    const dialog = (await lockIn(user, 'nonsense')) as HTMLDialogElement
+    act(() => dialog.close())
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(box()).toHaveValue('nonsense')
+    expect(screen.getByText('Question 2 of 6')).toBeInTheDocument()
+  })
+
+  it('Hard: the last question offers to end the round instead of a skip', async () => {
+    const user = userEvent.setup()
+    let s = level('hard')
+    for (const text of ONE.slice(0, 5)) s = submit(s, text)
+    await open(s)
+    const dialog = await lockIn(user, 'nonsense')
+    expect(dialog).toHaveTextContent('End the round and keep your 5 points.')
+    await user.click(within(dialog).getByRole('button', { name: 'End round' }))
+    expect(await screen.findByText('results page')).toBeInTheDocument()
+    expect((await progress.getHistory())[0]).toMatchObject({ endReason: 'ended', score: 5 })
+  })
+
+  it('Hard: a second Enter straight after the first is not a yes', async () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000)
+    try {
+      const user = userEvent.setup()
+      await open(submit(level('hard'), 'Alaska'))
+      await user.type(box(), 'Sun{Enter}')
+      expect(screen.getByRole('button', { name: "I'm sure" })).toHaveFocus()
+      await user.keyboard('{Enter}')
+      expect(screen.getByRole('dialog')).toHaveAccessibleName('Are you sure?')
+      now.mockReturnValue(1400)
+      await user.keyboard('{Enter}')
+      expect(await screen.findByRole('button', { name: 'Continue' })).toBeInTheDocument()
+    } finally {
+      now.mockRestore()
+    }
+  })
+
+  it.each(['easy', 'medium', 'mixed'] as const)('%s scores without asking', async (d) => {
+    const user = userEvent.setup()
+    await open(level(d))
+    expect(await lockIn(user, 'Alaska')).not.toHaveAccessibleName('Are you sure?')
   })
 })
 
@@ -384,6 +467,13 @@ describe('Gameplay: End round dialog', () => {
     const dialog = screen.getByRole('dialog', { name: 'End the round?' })
     expect(dialog).toHaveTextContent('5 questions are unanswered or skipped and will score 0.')
     expect(dialog).toHaveTextContent('The clock keeps running.')
+  })
+
+  it('Hard: says that the points so far are kept', async () => {
+    const user = userEvent.setup()
+    await open(submit(started(config({ roundId: 'unl-hard', difficulty: 'hard' })), 'Alaska'))
+    await user.click(endButtons()[0] as HTMLElement)
+    expect(screen.getByRole('dialog')).toHaveTextContent('You keep your 1 point. 5 questions')
   })
 
   it('Keep playing closes the dialog and leaves the round untouched', async () => {

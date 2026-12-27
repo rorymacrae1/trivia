@@ -13,6 +13,8 @@ export function feedbackText(f: FeedbackVM): Text {
   return f.q === undefined || f.kind === 'skipped' ? t : { ...t, chip: `Q${f.q} · ${t.chip}` }
 }
 
+const lostText = (lost: number | undefined) => (lost ? `−${lost}` : '0')
+
 function baseText(f: FeedbackVM): Text {
   switch (f.kind) {
     case 'hit':
@@ -23,12 +25,12 @@ function baseText(f: FeedbackVM): Text {
       }
     case 'outside':
       return {
-        chip: 'Just outside · 0',
+        chip: `Just outside · ${lostText(f.lost)}`,
         detail: `${f.canonical} is #${f.rank}. Only 1 to 10 score.`,
         tone: 'blue',
       }
     case 'miss':
-      return { chip: 'Not in the Top 10 · 0', tone: 'red' }
+      return { chip: `Not in the Top 10 · ${lostText(f.lost)}`, tone: 'red' }
     case 'ambiguous':
       return {
         chip: 'Be more specific · 0',

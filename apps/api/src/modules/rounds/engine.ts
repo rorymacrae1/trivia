@@ -5,7 +5,7 @@ import {
   deadlineAt,
   droppedAtDeadline,
   endRest,
-  isAllOrNothing,
+  missResets,
   matchAnswer,
   roundReducer,
   suggestionFor,
@@ -86,6 +86,7 @@ export function toState(
       status,
       skips: a.skips,
       lastSkipAtMs: a.lastSkipAtMs,
+      ...(a.retried && { retried: true }),
       record:
         status === 'answered'
           ? {
@@ -93,6 +94,7 @@ export function toState(
               input: a.input ?? '',
               result: resultOf(a, q),
               points: a.points,
+              ...(a.lost > 0 && { lost: a.lost }),
               atMs: a.atMs ?? 0,
               skips: a.skips,
             }
@@ -145,6 +147,8 @@ export function slotColumns(slot: QuestionSlot, answeredAt: Date) {
     matchedRank: result?.kind === 'ranked' || result?.kind === 'extra' ? result.rank : null,
     via: result?.kind === 'ranked' || result?.kind === 'extra' ? result.via : null,
     points: slot.record?.points ?? 0,
+    lost: slot.record?.lost ?? 0,
+    retried: slot.retried ?? false,
     atMs: slot.record?.atMs ?? null,
     answeredAt: slot.record ? answeredAt : null,
   }
@@ -164,7 +168,7 @@ export function expireAtDeadline(state: RoundState, draft?: string): RoundState 
   })
 }
 
-/** A Hard answer locked in during the grace period: scored at the deadline, where a miss wipes the round. */
+/** A Hard answer locked in during the grace period: scored at the deadline, where a miss still resets the score. */
 function submitAtDeadline(state: RoundState, text: string): RoundState {
   const rested = state.pausedAt === null ? state : endRest(state, state.pausedAt + REST_MAX_MS)
   if (rested.endsAt === null) return state
@@ -224,7 +228,7 @@ export function decide(
     const text = textOf(req)
     if ((req.type === 'SUBMIT' || req.type === 'EXPIRE') && text) {
       // Hard scores an answer the player locked in, never a half-typed one (ADR-0020).
-      if (isAllOrNothing(state.config)) {
+      if (missResets(state.config)) {
         if (req.type === 'EXPIRE') return late(expireAtDeadline(state))
         if (req.suggest && droppedAtDeadline(state, text)) return late(expireAtDeadline(state))
         return { state: submitAtDeadline(state, text), outcome: 'grace', problem: null }

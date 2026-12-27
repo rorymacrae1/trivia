@@ -1,5 +1,5 @@
 import type { Difficulty, Question } from '../question'
-import type { AnswerResult, RoundConfig } from './types'
+import type { AnswerResult, QuestionSlot, RoundConfig } from './types'
 
 // What makes Easy, Medium and Hard different games (ADR-0020). Mixed rounds play without any of it.
 
@@ -27,7 +27,7 @@ export const CLUE_RANK = 5
 export const SUGGESTIONS_PER_QUESTION = 2
 
 const HELPS: Record<Difficulty | 'mixed', readonly HelpKind[]> = {
-  easy: ['retry', 'time', 'clue'],
+  easy: ['time', 'clue'],
   medium: ['retry'],
   hard: [],
   mixed: [],
@@ -39,16 +39,31 @@ export function helpsFor(config: Pick<RoundConfig, 'difficulty' | 'timing'>): re
   return config.timing === 'relaxed' ? helps.filter((h) => h !== 'time') : helps
 }
 
-/** Hard: one miss wipes the round. Skipping is safe. */
-export const isAllOrNothing = (config: Pick<RoundConfig, 'difficulty'>): boolean =>
+/** Second guesses after a miss (ADR-0035): one on every question, or one for the whole round, which is its help. */
+export function retriesFor(config: Pick<RoundConfig, 'difficulty'>): 'question' | 'round' | null {
+  if (config.difficulty === 'easy') return 'question'
+  return HELPS[config.difficulty].includes('retry') ? 'round' : null
+}
+
+/** Whether a miss on `slot` can be guessed again. */
+export function mayRetry(
+  state: { config: Pick<RoundConfig, 'difficulty'>; help: RoundHelp | null },
+  slot: Pick<QuestionSlot, 'retried'>,
+): boolean {
+  const retries = retriesFor(state.config)
+  return retries === 'question' ? !slot.retried : retries === 'round' && state.help === null
+}
+
+/** Hard: a miss sets the score back to 0 and the round goes on (ADR-0035). Skipping is safe. */
+export const missResets = (config: Pick<RoundConfig, 'difficulty'>): boolean =>
   config.difficulty === 'hard'
 
 /** Submitted and scored nothing. */
 export const isMiss = (result: AnswerResult): boolean =>
   result.kind === 'extra' || result.kind === 'none' || result.kind === 'ambiguous'
 
-/** An answer that fits several entries isn't wrong, only vague, so it scores 0 without wiping a Hard round. */
-export const wipesRound = (result: AnswerResult): boolean =>
+/** An answer that fits several entries isn't wrong, only vague, so it scores 0 without costing points on Hard. */
+export const isWrong = (result: AnswerResult): boolean =>
   result.kind === 'extra' || result.kind === 'none'
 
 /** The clue for an answer: its first letter or digit, ignoring a leading "The". */

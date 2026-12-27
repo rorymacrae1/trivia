@@ -43,7 +43,9 @@ const ids = (category: string, difficulty: Difficulty) =>
 const categoryOf = (id: string) => byId.get(id)?.categoryId
 
 type Step = { at: number } & (
-  { type: 'SUBMIT'; text: string } | { type: 'SKIP' | 'CONTINUE' | 'FINISH' }
+  | { type: 'SUBMIT'; text: string }
+  | { type: 'GOTO'; index: number }
+  | { type: 'SKIP' | 'CONTINUE' | 'FINISH' }
 )
 
 /** The pure reducer's result for a round played with `steps` (ms after `startedAt`): the oracle. */
@@ -68,10 +70,7 @@ function oracle(o: {
   s = roundReducer(s, { type: 'START', now: o.startedAt })
   for (const step of o.steps) {
     const now = o.startedAt + step.at
-    s = roundReducer(
-      s,
-      step.type === 'SUBMIT' ? { type: 'SUBMIT', text: step.text, now } : { type: step.type, now },
-    )
+    s = roundReducer(s, { ...step, now })
   }
   const result = toRoundResult(s)
   if (!result) throw new Error('oracle round did not finish')
@@ -417,6 +416,48 @@ describe.skipIf(templateUrl === null)('history, stats and import (Postgres, as t
           { type: 'FINISH', at: 20_000 },
         ],
       })
+
+    it('works out again what a miss on Hard cost, and takes nothing from older rounds (ADR-0035)', async () => {
+      const app = await make()
+      const { playerId, token } = await guest(app)
+      const hard = oracle({
+        mode: 'daily',
+        dateKey: TODAY,
+        difficulty: 'hard',
+        timing: 'timed',
+        questionIds: ids(MAIN, 'hard'),
+        startedAt: T0 - 3600_000,
+        // Question 1 is answered last, so the miss on question 3 takes only question 2's points.
+        steps: [
+          { type: 'SKIP', at: 1000 },
+          { type: 'SUBMIT', text: rank(9), at: 4000 },
+          { type: 'SUBMIT', text: 'no such answer', at: 6000 },
+          { type: 'GOTO', index: 0, at: 8000 },
+          { type: 'SUBMIT', text: rank(4), at: 9000 },
+          { type: 'FINISH', at: 20_000 },
+        ],
+      })
+      const claimed = {
+        ...hard,
+        records: hard.records.map((rec) => (rec.lost ? { ...rec, lost: 1 } : rec)),
+      }
+      const older = {
+        ...hard,
+        startedAt: hard.startedAt - 3600_000,
+        finishedAt: hard.finishedAt - 3600_000,
+        records: hard.records.map((rec) => ({ ...rec, lost: undefined })),
+      }
+      expect((await importResults(app, token, [claimed, older])).imported).toBe(2)
+      const { rows } = await owner.query(
+        `select r.score, sum(a.lost)::int as lost from round r join round_answer a on a.round_id = r.id
+         where r.player_id = $1 group by r.id order by r.started_at`,
+        [playerId],
+      )
+      expect(rows).toEqual([
+        { score: 13, lost: 0 },
+        { score: 4, lost: 9 },
+      ])
+    })
 
     it('re-scores every answer on the server; imported rounds never touch progress, streaks, attempts or jobs', async () => {
       const app = await make()

@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { Link, type LinkProps } from 'react-router'
 import { cx } from './cx'
 import styles from './Button.module.css'
@@ -21,7 +21,7 @@ export function Button({
   className,
   type = 'button',
   ...rest
-}: Shared & ButtonHTMLAttributes<HTMLButtonElement>) {
+}: Shared & ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButtonElement> }) {
   return (
     <button type={type} className={classes({ variant, size, fullWidth }, className)} {...rest} />
   )

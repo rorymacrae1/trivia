@@ -173,7 +173,7 @@ The maximum score for a round is 60.
 ## 3.4 Answer submission
 
 Requirements:
-- Only one answer can be submitted per question. Easy and Medium allow one second guess per round, after a miss (§3.5).
+- Only one answer can be submitted per question. After a miss, Easy allows one second guess on every question and Medium one per round (§3.5).
 - The player cannot edit an answer after submission.
 - The player can skip a question.
 - Submitted answers receive immediate acknowledgement.
@@ -208,9 +208,9 @@ The timer covers the whole round. Its duration is set by difficulty:
 
 The levels also play differently (ADR-0020), and Easy uses only questions labelled easy (ADR-0032):
 
-- **Easy:** one help per round: 30 more seconds, a clue (the first letter of the #5 answer), or a second guess after a miss.
+- **Easy:** one second guess on every question, after a miss (ADR-0035). Also one help per round: 30 more seconds or a clue (the first letter of the #5 answer).
 - **Medium:** one second guess per round, after a miss.
-- **Hard:** all or nothing. One miss ends the round on 0. Skipping is safe.
+- **Hard:** a miss sets the score back to 0, and the round goes on: later questions still score (ADR-0035). Skipping is safe. With points to lose, each answer is confirmed first ("Are you sure?"), with Skip beside it.
 
 A full Daily Challenge (all three difficulties) has 540 seconds of play time.
 
@@ -620,7 +620,7 @@ The initial product should include:
 | FR-004 | Provide Unlimited Trivia | Must |
 | FR-005 | Six questions per round | Must |
 | FR-006 | One timer per round, set by difficulty: 180 s for Easy, Medium, Hard and Mixed (Unlimited) | Must |
-| FR-007 | One answer per question, plus one second guess per round on Easy and Medium (ADR-0020) | Must |
+| FR-007 | One answer per question, plus a second guess after a miss: one on every question on Easy, one per round on Medium (ADR-0020, ADR-0035) | Must |
 | FR-008 | Support skipping questions and returning to skipped questions while time remains | Must |
 | FR-009 | Validate answers against accepted answer sets | Must |
 | FR-010 | Calculate scores using ranking position | Must |

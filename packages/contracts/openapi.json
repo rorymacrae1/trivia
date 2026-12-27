@@ -287,6 +287,9 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
+                "retried": {
+                  "type": "boolean"
+                },
                 "feedback": {
                   "anyOf": [
                     {
@@ -338,6 +341,11 @@
                             "points": {
                               "type": "number",
                               "const": 0
+                            },
+                            "lost": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
                             }
                           },
                           "required": [
@@ -359,6 +367,11 @@
                             "points": {
                               "type": "number",
                               "const": 0
+                            },
+                            "lost": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
                             }
                           },
                           "required": [
@@ -942,6 +955,11 @@
                                 "points": {
                                   "type": "number",
                                   "const": 0
+                                },
+                                "lost": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 60
                                 }
                               },
                               "required": [
@@ -963,6 +981,11 @@
                                 "points": {
                                   "type": "number",
                                   "const": 0
+                                },
+                                "lost": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 60
                                 }
                               },
                               "required": [
@@ -2270,6 +2293,9 @@
                       "points": {
                         "type": "number"
                       },
+                      "lost": {
+                        "type": "number"
+                      },
                       "atMs": {
                         "type": "number"
                       },
@@ -3407,6 +3433,9 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
+                "retried": {
+                  "type": "boolean"
+                },
                 "feedback": {
                   "anyOf": [
                     {
@@ -3459,6 +3488,11 @@
                             "points": {
                               "type": "number",
                               "const": 0
+                            },
+                            "lost": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
                             }
                           },
                           "required": [
@@ -3481,6 +3515,11 @@
                             "points": {
                               "type": "number",
                               "const": 0
+                            },
+                            "lost": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
                             }
                           },
                           "required": [
@@ -4075,6 +4114,11 @@
                                 "points": {
                                   "type": "number",
                                   "const": 0
+                                },
+                                "lost": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 60
                                 }
                               },
                               "required": [
@@ -4097,6 +4141,11 @@
                                 "points": {
                                   "type": "number",
                                   "const": 0
+                                },
+                                "lost": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 60
                                 }
                               },
                               "required": [
@@ -5439,6 +5488,9 @@
                         "additionalProperties": {}
                       },
                       "points": {
+                        "type": "number"
+                      },
+                      "lost": {
                         "type": "number"
                       },
                       "atMs": {

@@ -242,4 +242,56 @@ describe('AnswerReveal with motion', () => {
     act(() => screen.getByRole('button', { name: 'Skip reveal' }).click())
     expect(screen.getByText('10 points')).toBeVisible()
   })
+
+  describe('Hard: a miss that took points (ADR-0035)', () => {
+    beforeEach(() => {
+      vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
+    })
+
+    const miss = (lostPoints: number, lastOne = false) =>
+      render(
+        <AnswerReveal
+          record={record(null)}
+          onComplete={vi.fn()}
+          lostPoints={lostPoints}
+          lastOne={lastOne}
+        />,
+      )
+
+    it.each([
+      [17, false, "There go 17 points, so you're back on 0. You're still in it"],
+      [1, false, "There goes 1 point, so you're back on 0. You're still in it"],
+      [17, true, "There go 17 points, so you're back on 0. Brave guess, though."],
+    ])('%s points, last question %s', (points, lastOne, text) => {
+      vi.mocked(playCue).mockClear()
+      miss(points, lastOne)
+      expect(screen.getByRole('dialog')).toHaveTextContent(text)
+      expect(screen.getByText('Bust!')).toBeInTheDocument()
+      expect(playCue).toHaveBeenCalledWith({ type: 'bust', still: true })
+    })
+
+    it('less motion: only the 0', () => {
+      miss(17)
+      expect(screen.queryByText('17')).toBeNull()
+      expect(screen.getByText('0', { selector: 'dialog span' })).toBeInTheDocument()
+    })
+
+    it('the points drop through the floor, once the result is up', () => {
+      vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }))
+      Element.prototype.scrollIntoView = vi.fn()
+      vi.mocked(playCue).mockClear()
+      miss(17)
+      expect(screen.queryByText('17')).toBeNull()
+      act(() => screen.getByRole('button', { name: 'Skip reveal' }).click())
+      expect(screen.getByText('17')).toBeInTheDocument()
+      expect(playCue).toHaveBeenCalledWith({ type: 'bust', still: false })
+    })
+
+    it('on 0 already: a plain miss', () => {
+      vi.mocked(playCue).mockClear()
+      miss(0)
+      expect(screen.queryByText('Bust!')).toBeNull()
+      expect(playCue).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'bust' }))
+    })
+  })
 })

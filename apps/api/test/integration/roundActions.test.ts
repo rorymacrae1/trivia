@@ -1214,10 +1214,10 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         )
       ).rows[0]
 
-    it.each(['easy', 'medium'])('%s: one second guess, stored with the round', async (level) => {
+    it('Medium: one second guess, stored with the round', async () => {
       const app = await make()
       const { token } = await guest(app)
-      const { roundId: id } = await startRound(app, token, { mode: 'daily', difficulty: level })
+      const { roundId: id } = await startRound(app, token, { mode: 'daily', difficulty: 'medium' })
       const missed = viewOf(
         await act(app, id, { type: 'SUBMIT', position: 0, text: 'no such answer' }, token),
       )
@@ -1242,7 +1242,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
     it('a second guess is a one-off in the database too', async () => {
       const app = await make()
       const { token } = await guest(app)
-      const { roundId: id } = await startRound(app, token)
+      const { roundId: id } = await startRound(app, token, { mode: 'daily', difficulty: 'medium' })
       await act(app, id, { type: 'SUBMIT', position: 0, text: 'no such answer' }, token)
       await act(app, id, { type: 'RETRY', position: 0 }, token)
       await act(app, id, { type: 'SUBMIT', position: 0, text: 'still no such answer' }, token)
@@ -1256,6 +1256,30 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       await expect(
         owner.query(`update round set help_kind = null, help_position = null where id = $1`, [id]),
       ).rejects.toThrow(/already used its help/)
+    })
+
+    it('Easy: every question has one second guess, beside the help', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const { roundId: id } = await startRound(app, token)
+      await act(app, id, { type: 'HELP', position: 0, kind: 'time' }, token)
+      for (const position of [0, 1]) {
+        const wrong = { type: 'SUBMIT', position, text: 'no such answer' }
+        expect(viewOf(await act(app, id, wrong, token)).current).toBe(position)
+        const again = viewOf(await act(app, id, { type: 'RETRY', position }, token))
+        expect(again).toMatchObject({ current: position, help: { kind: 'time' } })
+        expect(again.slots[position]).toMatchObject({ status: 'unanswered', retried: true })
+        expect(viewOf(await act(app, id, wrong, token)).current).toBe(position + 1)
+      }
+      const reopen = (set: string) =>
+        owner.query(
+          `update round_answer set status = 'unanswered', input = null, result_kind = null, at_ms = null,
+           answered_at = null${set} where round_id = $1 and position = 1`,
+          [id],
+        )
+      await owner.query('update round set current_position = 1 where id = $1', [id])
+      await expect(reopen('')).rejects.toThrow(/answered and cannot change/)
+      await expect(reopen(', retried = false')).rejects.toThrow(/used its second guess/)
     })
 
     it('Easy: extra time moves the deadline by 30 s, once', async () => {
@@ -1302,7 +1326,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       }
     })
 
-    it('Hard: a miss ends the Daily on 0, and it cannot be replayed', async () => {
+    it('Hard: a miss sets the score to 0, and the Daily goes on (ADR-0035)', async () => {
       const app = await make()
       const { token } = await guest(app)
       const { roundId: id } = await startRound(app, token, { mode: 'daily', difficulty: 'hard' })
@@ -1310,8 +1334,30 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const lost = viewOf(
         await act(app, id, { type: 'SUBMIT', position: 1, text: 'no such answer' }, token),
       )
-      expect(lost).toMatchObject({ status: 'finished', endReason: 'busted', score: 0 })
-      expect(await row(id)).toMatchObject({ status: 'finished', end_reason: 'busted', score: 0 })
+      expect(lost).toMatchObject({ status: 'playing', endReason: null, current: 2, score: 0 })
+      expect(lost.slots[1]?.feedback).toEqual({ kind: 'none', points: 0, lost: 9 })
+      // Stored with the answer, so a reload tells the same story.
+      const loaded = RoundView.parse(
+        (
+          await app.inject({ method: 'GET', url: `/api/v1/rounds/${id}`, ...cookies(token) })
+        ).json(),
+      )
+      expect(loaded).toMatchObject({ score: 0, slots: lost.slots })
+      await act(app, id, { type: 'SUBMIT', position: 2, text: rank(7) }, token)
+      const done = viewOf(await act(app, id, { type: 'FINISH' }, token))
+      expect(done).toMatchObject({ status: 'finished', endReason: 'ended', score: 7 })
+      expect(await row(id)).toMatchObject({ status: 'finished', end_reason: 'ended', score: 7 })
+      const results = RoundResults.parse(
+        (
+          await app.inject({
+            method: 'GET',
+            url: `/api/v1/rounds/${id}/results`,
+            ...cookies(token),
+          })
+        ).json(),
+      )
+      expect(results.score).toBe(7)
+      expect(results.questions[1]?.player.feedback).toMatchObject({ lost: 9 })
       const again = await post(app, '/api/v1/rounds', { mode: 'daily', difficulty: 'hard' }, token)
       expect(again.statusCode).toBe(409)
     })

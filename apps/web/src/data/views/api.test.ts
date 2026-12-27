@@ -171,6 +171,27 @@ describe('roundResultOf', () => {
   })
 })
 
+describe('roundResultOf on Hard (ADR-0035)', () => {
+  it('keeps what a miss cost, and leaves it out where nothing was lost', () => {
+    const base = results({ difficulty: 'hard' })
+    const questions = base.questions.map((q, i) =>
+      i === 2
+        ? { ...q, player: { ...q.player, feedback: { kind: 'none', points: 0, lost: 5 } } }
+        : q,
+    )
+    const r = roundResultOf({ ...base, questions } as never)
+    expect(r.records.map((x) => x.lost)).toEqual([
+      undefined,
+      undefined,
+      5,
+      undefined,
+      undefined,
+      undefined,
+    ])
+    expect('lost' in (r.records[1] ?? {})).toBe(false)
+  })
+})
+
 describe('ApiViews', () => {
   it('daily today: scores and hit patterns of finished rounds, rounds in progress, the server streak', async () => {
     const { views: v } = views({

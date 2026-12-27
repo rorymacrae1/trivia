@@ -103,6 +103,9 @@ export const IdempotencyHeaders = z.looseObject({ 'idempotency-key': z.uuid() })
 
 export const RoundParams = z.object({ id: z.uuid() })
 
+/** What a miss on Hard took from the score so far (ADR-0035). Left out when it took nothing. */
+const LostPoints = z.number().int().min(1).max(60).optional()
+
 /** The player's own answer feedback (ADR-0005 chip). Never the other answers. */
 export const Feedback = z.discriminatedUnion('kind', [
   z.object({
@@ -113,8 +116,13 @@ export const Feedback = z.discriminatedUnion('kind', [
     /** The typed title fits several answers, and `matched` is the lowest-scoring one (ADR-0025). */
     shared: z.literal(true).optional(),
   }),
-  z.object({ kind: z.literal('extra'), rank: z.number().int().min(11), points: z.literal(0) }),
-  z.object({ kind: z.enum(['none', 'ambiguous']), points: z.literal(0) }),
+  z.object({
+    kind: z.literal('extra'),
+    rank: z.number().int().min(11),
+    points: z.literal(0),
+    lost: LostPoints,
+  }),
+  z.object({ kind: z.enum(['none', 'ambiguous']), points: z.literal(0), lost: LostPoints }),
 ])
 export type Feedback = z.infer<typeof Feedback>
 
@@ -177,10 +185,12 @@ export const RoundView = z
         position: z.number().int().min(0).max(5),
         status: z.enum(['unanswered', 'skipped', 'answered']),
         skips: z.number().int().min(0),
+        /** Easy: this question's second guess is used (ADR-0035). */
+        retried: z.boolean().optional(),
         feedback: Feedback.nullable(),
       }),
     ),
-    /** 0 for a round a miss wiped (`endReason` `busted`), whatever its slots scored. */
+    /** Points won less points `lost`; 0 for a round a miss wiped (`endReason` `busted`, before ADR-0035). */
     score: z.number().int().min(0).max(60),
     /**
      * Null until a help is used; absent in responses stored before ADR-0020. While playing, an answered slot at
@@ -566,6 +576,8 @@ export const ImportRoundResult = z.object({
           kind: z.enum(['ranked', 'extra', 'ambiguous', 'none', 'skipped', 'unanswered']),
         }),
         points: z.number(),
+        /** Set on a miss that took points on Hard (ADR-0035). The server works out the amount again. */
+        lost: z.number().optional(),
         atMs: z.number(),
         skips: z.number(),
       }),
