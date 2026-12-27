@@ -1,13 +1,14 @@
 /**
  * Who runs the game and how to reach them, as shown in the privacy notice and the terms. UK GDPR Article 13 needs
- * both. Until they are filled in, those pages say the details are still to come.
+ * both. Until the name is filled in, those pages say it is still to come.
  */
 export interface Operator {
-  name: string
+  /** Null until it is decided; needed before launch. */
+  name: string | null
   email: string
 }
 
-export const OPERATOR: Operator | null = null as Operator | null
+export const OPERATOR: Operator = { name: null, email: 'top10trivia@gmail.com' }
 
 /** Shown on both pages. Change it whenever their meaning changes. */
-export const LEGAL_UPDATED = '26 December 2026'
+export const LEGAL_UPDATED = '27 December 2026'

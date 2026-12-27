@@ -1,0 +1,16 @@
+.title {
+  font-size: var(--fs-xl);
+}
+
+.body {
+  margin-top: var(--s-3);
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}

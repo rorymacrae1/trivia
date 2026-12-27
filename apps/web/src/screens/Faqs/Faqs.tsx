@@ -1,0 +1,92 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import { OPERATOR } from '../../app/operator'
+import { DATA_SOURCE, type DataSource } from '../../data/source'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import styles from './Faqs.module.css'
+
+interface Faq {
+  question: string
+  answer: ReactNode
+  /** About accounts, reminders or reporting, which a build without a server doesn't have. */
+  server?: boolean
+}
+
+const email = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
+
+const FAQS: Faq[] = [
+  {
+    question: 'How does scoring work?',
+    answer: (
+      <>
+        Your points are your answer's place in the Top 10. #1 scores 1 point and #10 scores 10, so
+        the less obvious answers are worth more. Anything outside the Top 10 scores 0.{' '}
+        <Link to="/how-to-play">See how to play</Link>.
+      </>
+    ),
+  },
+  {
+    question: 'What happens if I get one wrong?',
+    answer:
+      'On Easy, you can guess again once on every question. On Medium, you get one second guess per round. On Hard, a miss sets your score back to 0, but the round goes on and you can win more points. Skipping never costs points.',
+  },
+  {
+    question: 'How do I keep my streak?',
+    answer:
+      'Finish at least one level of the Daily each day. Easy, Medium and Hard all count. Unlimited rounds and catching up on a missed Daily don’t.',
+  },
+  {
+    question: 'When do new Daily questions come out?',
+    answer:
+      'At midnight UK time. Everyone gets the same questions, and you can play each level once.',
+  },
+  {
+    question: 'How do I get reminders on my iPhone or iPad?',
+    server: true,
+    answer: (
+      <>
+        Add Tengle to your Home Screen first: tap Share, then Add to Home Screen. Open it from there
+        and turn the reminder on in <Link to="/settings">Settings</Link>.
+      </>
+    ),
+  },
+  {
+    question: 'How do I play on another device?',
+    server: true,
+    answer: (
+      <>
+        Sign in, in <Link to="/settings">Settings</Link>, then sign in the same way on the other
+        device. If you play as a guest, your rounds and streak stay in one browser.
+      </>
+    ),
+  },
+  {
+    question: 'An answer looks wrong. What can I do?',
+    server: true,
+    answer: (
+      <>
+        After the round, open the question in your results and tap Report a mistake. To tell us
+        more, email {email}.
+      </>
+    ),
+  },
+]
+
+/** Short answers to what players ask most. Keep them in step with the rules on How to play. */
+export function Faqs({ source = DATA_SOURCE }: { source?: DataSource }) {
+  useDocumentTitle('Common questions · Tengle')
+  return (
+    <div className={styles.page}>
+      <h1 className={styles.title}>Common questions</h1>
+      <div className={styles.list}>
+        {FAQS.filter((f) => !f.server || source === 'api').map((f) => (
+          <details key={f.question} className={styles.item}>
+            <summary className={styles.question}>{f.question}</summary>
+            <p className={styles.answer}>{f.answer}</p>
+          </details>
+        ))}
+      </div>
+      <p className={styles.more}>Something else? Email {email}.</p>
+    </div>
+  )
+}

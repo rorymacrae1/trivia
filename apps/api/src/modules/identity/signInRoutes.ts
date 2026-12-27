@@ -42,6 +42,7 @@ const RETURN_PATH: Record<SignInReturnTo, string> = {
   daily: '/daily',
   league: '/league',
   stats: '/stats',
+  settings: '/settings',
 }
 
 /** Where the callback sends the browser back to; home when the attempt cookie is missing. */

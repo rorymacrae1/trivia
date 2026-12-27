@@ -27,15 +27,15 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
       </Section>
 
       <Section title="Who we are">
-        {OPERATOR ? (
+        {OPERATOR.name ? (
           <p>
             Tengle is run by <strong>{OPERATOR.name}</strong>, who is responsible for your data
             under UK data protection law. Email us at <Contact />.
           </p>
         ) : (
           <p>
-            Tengle is still being tested. The name and address of who runs it will be added here
-            before launch.
+            Tengle is still being tested. The name of who runs it will be added here before launch.
+            Email us at <Contact />.
           </p>
         )}
       </Section>
@@ -195,7 +195,8 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
         </p>
         <p>
           To stop {server ? 'visits and what you use' : 'your visits'} being counted in this
-          browser, untick this box. The game works the same.
+          browser, untick this box, here or in <Link to="/settings">Settings</Link>. The game works
+          the same.
         </p>
         <UsageSwitch />
         <p>
@@ -205,8 +206,8 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
         </p>
         <p>
           To delete {server ? 'your account and everything in it' : 'your progress'} yourself,
-          choose “Reset stats” at the bottom of <Link to="/stats">Stats</Link>. It shows once you've
-          finished a round{server ? ', and copies in our backups go within 30 days' : ''}.
+          choose Delete under Account in <Link to="/settings">Settings</Link>.
+          {server ? ' Copies in our backups go within 30 days.' : ''}
         </p>
       </Section>
 

@@ -1,0 +1,44 @@
+.page {
+  display: grid;
+  gap: var(--s-5);
+  max-width: 44rem;
+  padding-top: var(--s-3);
+}
+
+.title {
+  font-size: var(--fs-2xl);
+}
+
+.list {
+  border-bottom: 1px solid var(--border);
+}
+
+.item {
+  border-top: 1px solid var(--border);
+}
+
+.question {
+  padding: var(--s-4) 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.question::marker {
+  color: var(--gold-500);
+}
+
+.answer {
+  padding-bottom: var(--s-5);
+  color: var(--text-muted);
+}
+
+.more {
+  color: var(--text-muted);
+}
+
+.page a {
+  color: var(--blue-300);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}

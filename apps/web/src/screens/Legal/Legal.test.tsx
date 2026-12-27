@@ -33,7 +33,12 @@ describe('Privacy (ADR-0023 §5)', () => {
       'href',
       'https://ico.org.uk/make-a-complaint/',
     )
-    expect(screen.getByRole('link', { name: 'Stats' })).toHaveAttribute('href', '/stats')
+    for (const link of screen.getAllByRole('link', { name: 'Settings' }))
+      expect(link).toHaveAttribute('href', '/settings')
+    expect(screen.getAllByRole('link', { name: 'top10trivia@gmail.com' })[0]).toHaveAttribute(
+      'href',
+      'mailto:top10trivia@gmail.com',
+    )
   })
 
   it('lets the player turn counting off, and remembers it (ADR-0034)', () => {

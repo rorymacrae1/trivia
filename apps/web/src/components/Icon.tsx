@@ -13,6 +13,8 @@ const paths: Record<string, string> = {
   muted: 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5',
   skip: 'M5 12h14M13 6l6 6-6 6',
   download: 'M12 4v11M7 10.5l5 5 5-5M5 20h14',
+  settings:
+    'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
   help: 'M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .900-1 1.700M12 17v.5',
 }
 

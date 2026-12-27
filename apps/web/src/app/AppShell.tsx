@@ -55,9 +55,6 @@ export function AppShell() {
         <header className={styles.header}>
           <Logo />
           <div className={styles.end}>
-            <NavLink to="/how-to-play" className={styles.helpMobile}>
-              How to play
-            </NavLink>
             <AccountMenu />
           </div>
           <nav className={styles.nav} aria-label="Main">

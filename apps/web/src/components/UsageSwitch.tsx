@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { setUsageOn, usageOn } from '../lib/usage'
-import styles from './UsageSwitch.module.css'
+import { CheckRow } from './CheckRow'
 
 /** The opt-out from counting visits and taps (ADR-0034), kept in this browser. */
 export function UsageSwitch() {
@@ -11,14 +11,8 @@ export function UsageSwitch() {
     setOn(usageOn())
   }
   return (
-    <label className={styles.row}>
-      <input
-        type="checkbox"
-        className={styles.box}
-        checked={on}
-        onChange={(e) => change(e.target.checked)}
-      />
+    <CheckRow checked={on} onChange={change}>
       Count my visits and what I use
-    </label>
+    </CheckRow>
   )
 }

@@ -10,7 +10,22 @@
   color: var(--text);
   font-weight: 700;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
+}
+
+.settings {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+
+.settings:is(:hover, [aria-current='page']) {
+  color: var(--text);
 }
 
 .signIn {
@@ -52,18 +67,13 @@
   white-space: nowrap;
 }
 
-.sheet,
-.form {
+.sheet {
   display: grid;
   gap: var(--s-4);
 }
 
 .title {
   font-size: var(--fs-xl);
-}
-
-.subtitle {
-  font-size: var(--fs-base);
 }
 
 /* Focused on open so the dialog is read from its title; not a control. */

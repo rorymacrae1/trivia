@@ -81,18 +81,17 @@ test('a guest keeps their round with a code by email, adds Apple, and signs in w
   await field.press('Enter')
   await expect(page).toHaveURL('/stats?signin=linked')
   await expect(page.getByText(/Your rounds and streak are saved/)).toBeVisible()
-  const account = page.getByRole('button', { name: /^Account: / })
+  const account = page.getByRole('link', { name: /^Settings for / })
   const name = (await account.getAttribute('aria-label')) ?? ''
 
   await playProvider(page, 'https://appleid.apple.com/**', subject)
   await account.click()
-  await expect(dialog.getByText(/^You sign in with email\./)).toBeVisible()
+  await expect(page.getByText(/^You sign in with email\./)).toBeVisible()
   await axe(page)
-  await dialog.getByRole('button', { name: 'Add Apple' }).click()
-  await expect(page).toHaveURL('/stats?signin=added')
+  await page.getByRole('button', { name: 'Add Apple' }).click()
+  await expect(page).toHaveURL('/settings?signin=added')
   await expect(page.getByText(/^Added\. You can use it to sign in/)).toBeVisible()
-  await account.click()
-  await expect(dialog.getByText(/^You sign in with email and Apple\./)).toBeVisible()
+  await expect(page.getByText(/^You sign in with email and Apple\./)).toBeVisible()
 
   const other = await browser.newContext()
   try {
@@ -104,7 +103,7 @@ test('a guest keeps their round with a code by email, adds Apple, and signs in w
     await phone.getByRole('banner').getByRole('button', { name: 'Sign in' }).click()
     await phone.getByRole('button', { name: 'Continue with Apple' }).click()
     await expect(phone).toHaveURL('/?signin=existing')
-    await expect(phone.getByRole('button', { name })).toBeVisible()
+    await expect(phone.getByRole('link', { name })).toBeVisible()
   } finally {
     await other.close()
   }

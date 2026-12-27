@@ -3,7 +3,7 @@ import { Button, LinkButton } from '../../components/Button'
 import { CategoryBadge } from '../../components/CategoryIcon'
 import { cx } from '../../components/cx'
 import { Card } from '../../components/Card'
-import { Dialog } from '../../components/Dialog'
+import { DeleteProgressDialog } from '../../components/DeleteProgressDialog'
 import { EmptyState } from '../../components/EmptyState'
 import { LoadFailed } from '../../components/LoadFailed'
 import { PercentileTrend } from '../../components/PercentileTrend'
@@ -136,12 +136,6 @@ export function Stats() {
     .sort((a, b) => b.value - a.value)
     .slice(0, 3)
 
-  const reset = async () => {
-    await app.views.resetProgress()
-    setConfirming(false)
-    loaded.reload()
-  }
-
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Stats</h1>
@@ -225,26 +219,19 @@ export function Stats() {
         </Button>
       </footer>
 
-      <Dialog open={confirming} onClose={() => setConfirming(false)} titleId="reset-title">
-        <h2 id="reset-title" className={styles.h2}>
-          Reset all stats?
-        </h2>
-        <p className={styles.dialogBody}>
-          {view.scope === 'device'
-            ? "This clears your history and streak on this device. It can't be undone."
-            : account.kind === 'registered'
-              ? "This deletes your history, streak, league place and account. It can't be undone."
-              : "This deletes your history, streak and guest account. It can't be undone."}
-        </p>
-        <div className={styles.dialogActions}>
-          <Button variant="secondary" onClick={() => setConfirming(false)}>
-            Cancel
-          </Button>
-          <Button variant="danger" onClick={reset}>
-            Reset everything
-          </Button>
-        </div>
-      </Dialog>
+      <DeleteProgressDialog
+        open={confirming}
+        title="Reset all stats?"
+        action="Reset everything"
+        kept={
+          view.scope === 'device' ? 'device' : account.kind === 'registered' ? 'account' : 'guest'
+        }
+        onClose={() => setConfirming(false)}
+        onDeleted={() => {
+          setConfirming(false)
+          loaded.reload()
+        }}
+      />
     </div>
   )
 }

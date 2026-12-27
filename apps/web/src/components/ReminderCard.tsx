@@ -22,7 +22,14 @@ const STATUS: Record<Exclude<Status, ''>, string> = {
 }
 
 /** ADR-0028: a daily reminder by notification, at a UK hour the player picks. Hidden when the server has it off. */
-export function ReminderCard({ className }: { className?: string }) {
+export function ReminderCard({
+  className,
+  heading: Heading = 'h2',
+}: {
+  className?: string
+  /** `h3` inside a section that has its own heading. */
+  heading?: 'h2' | 'h3'
+}) {
   const app = useApp()
   const key = useAccount().features?.reminderKey ?? null
   const support = pushSupport()
@@ -52,7 +59,7 @@ export function ReminderCard({ className }: { className?: string }) {
   if (support === 'install-first') {
     return (
       <Card className={className}>
-        <h2 className={styles.head}>Get a daily reminder</h2>
+        <Heading className={styles.head}>Get a daily reminder</Heading>
         <p className={styles.body}>
           On iPhone and iPad, add Tengle to your Home Screen first: tap Share, then Add to Home
           Screen. Open it from there to turn reminders on.
@@ -108,9 +115,9 @@ export function ReminderCard({ className }: { className?: string }) {
 
   return (
     <Card className={className}>
-      <h2 className={styles.head}>
+      <Heading className={styles.head}>
         {on ? `Daily reminder at ${clock(hour)}` : 'Get a daily reminder'}
-      </h2>
+      </Heading>
       <p className={styles.body}>
         {on
           ? 'UK time, only on days you haven’t finished the Daily.'
