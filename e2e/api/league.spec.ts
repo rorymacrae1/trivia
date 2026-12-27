@@ -4,7 +4,7 @@ import pg from 'pg'
 import type { APIRequestContext, Page } from '@playwright/test'
 import { answerStep, expect, playRound, startDaily, test } from '../fixtures'
 
-/** Sign-in and a league week in the browser (ADR-0019). The test plays Google; the token exchange is faked in
+/** Sign-in and a league season in the browser (ADR-0019). The test plays Google; the token exchange is faked in
  * `apps/api/scripts/e2e-server.ts`. */
 test.use({ timezoneId: 'Europe/London', locale: 'en-GB' })
 
@@ -12,7 +12,7 @@ const API = 'http://127.0.0.1:4318'
 const DB = process.env.E2E_DATABASE_URL ?? 'postgres://t10:t10@127.0.0.1:5319/t10_e2e'
 const TUESDAY = '2026-12-22'
 const NOW = Date.parse(`${TUESDAY}T10:00:00Z`)
-const NEXT_MONDAY = Date.parse('2026-12-28T09:00:00Z')
+const NEXT_SEASON = Date.parse('2027-01-01T09:00:00Z')
 
 async function setClock(page: Page, request: APIRequestContext, time: number) {
   const data = { action: 'set', now: new Date(time).toISOString() }
@@ -87,7 +87,7 @@ test.afterAll(async ({ request }) => {
   await request.post(`${API}/__test/clock`, { data: { action: 'reset' } })
 })
 
-test('a guest signs in, keeps their round, joins a league and moves up on Monday', async ({
+test('a guest signs in, keeps their round, joins a league and moves up next month', async ({
   page,
   request,
 }) => {
@@ -153,21 +153,35 @@ test('a guest signs in, keeps their round, joins a league and moves up on Monday
   await expect(page.locator('tr[aria-current="true"]')).not.toContainText('going up')
   await axe(page)
   await page.getByRole('radio', { name: 'Medium' }).check({ force: true })
-  await expect(page.getByText("You haven't played Medium this week.")).toBeVisible()
+  await expect(page.getByText("You haven't played Medium this season.")).toBeVisible()
   await expect(you).toContainText('0 days played')
   await page.getByRole('radio', { name: 'Overall' }).check({ force: true })
+  await expect(you).toContainText('going up')
+
+  // The same players over other periods; none of these says who moves (ADR-0037).
+  for (const [view, value] of [
+    ['Today', '53'],
+    ['All time', '53'],
+    ['Average per day', '53.0'],
+  ] as const) {
+    await page.getByRole('radio', { name: view }).check({ force: true })
+    await expect(you.getByRole('cell').last()).toHaveText(value)
+    await expect(you).not.toContainText('going up')
+    await axe(page)
+  }
+  await page.getByRole('radio', { name: 'This season' }).check({ force: true })
   await expect(you).toContainText('going up')
 
   await page.goto('/stats')
   await expect(page.getByText('Stats are kept with your account.')).toBeVisible()
   await expect(page.getByRole('link', { name: `Settings for ${name}` })).toBeVisible()
 
-  await setClock(page, request, NEXT_MONDAY)
+  await setClock(page, request, NEXT_SEASON)
   await runJobs(request)
   await page.goto('/league')
   await expect(page.getByRole('heading', { name: 'Silver League' })).toBeVisible()
   await expect(
-    page.getByText(/^Last week you came .+ in Bronze with 53 points and moved up\.$/),
+    page.getByText(/^Last season you came .+ in Bronze with 53 points and moved up\.$/),
   ).toBeVisible()
 
   await page.getByRole('link', { name: `Settings for ${name}` }).click()

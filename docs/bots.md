@@ -31,12 +31,12 @@ The alert **"The bot check is not working"** means players are being let in unch
 
 ## 3. Review held league scores
 
-**"League scores are waiting for review"** arrives after a week is settled. In Render, open the service's **Shell**:
+**"League scores are waiting for review"** arrives after a season (a calendar month) is settled. In Render, open the service's **Shell**:
 
 ```sh
 node dist/bin/league-review.mjs                              # who is held, and why
-node dist/bin/league-review.mjs clear <player code> <week>   # the score counts
-node dist/bin/league-review.mjs uphold <player code> <week>  # it doesn't
+node dist/bin/league-review.mjs clear <player code> <season>   # the score counts
+node dist/bin/league-review.mjs uphold <player code> <season>  # it doesn't
 ```
 
 Locally it is `npm run leagues:review`, with the same words after `--`.

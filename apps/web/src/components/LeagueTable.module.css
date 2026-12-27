@@ -77,4 +77,5 @@
   font: 800 var(--fs-lg) / 1 var(--font-display);
   font-variant-numeric: tabular-nums;
   text-align: right;
+  white-space: nowrap;
 }

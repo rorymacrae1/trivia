@@ -35,14 +35,19 @@ export const leaguePlayer = pgTable(
   (t) => [check('league_player_tier_check', sql`${t.tier} in ${TIERS}`)],
 )
 
-/** One row per week that has a league, named by its Monday. `settled_at` is set once every league in it is final. */
+/** One row per season that has a league, named by its first day: the 1st, or a Monday before ADR-0037. `settled_at` is set once every league in it is final. */
 export const leagueWeek = pgTable(
   'league_week',
   {
     weekStart: day('week_start').primaryKey(),
     settledAt: timestamptz('settled_at'),
   },
-  (t) => [check('league_week_monday_check', sql`extract(isodow from ${t.weekStart}) = 1`)],
+  (t) => [
+    check(
+      'league_week_start_check',
+      sql`extract(day from ${t.weekStart}) = 1 or extract(isodow from ${t.weekStart}) = 1`,
+    ),
+  ],
 )
 
 export const leagueGroup = pgTable(
@@ -62,7 +67,7 @@ export const leagueGroup = pgTable(
   ],
 )
 
-/** A place in a league for one week: the primary key allows one per player and week. Results are set on settling. */
+/** A place in a league for one season: the primary key allows one per player and season. Results are set on settling. */
 export const leagueMember = pgTable(
   'league_member',
   {
@@ -93,8 +98,8 @@ export const leagueMember = pgTable(
       'league_member_result_check',
       sql`(${t.outcome} is null) = (${t.finalRank} is null) and (${t.outcome} is null) = (${t.finalPoints} is null)`,
     ),
-    // Seven Dailies of 180.
-    check('league_member_points_check', sql`${t.finalPoints} between 0 and 1260`),
+    // 31 Dailies of 180.
+    check('league_member_points_check', sql`${t.finalPoints} between 0 and 5580`),
     check('league_member_rank_check', sql`${t.finalRank} >= 1`),
     check(
       'league_member_review_check',
