@@ -5,6 +5,7 @@ import type { CatchUpLevel } from '../../data/views/types'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useOnline } from '../../hooks/useOnline'
 import { useStorageTick, useToday } from '../../hooks/useToday'
 import { formatDate } from '../../lib/format'
 import { catchUpRouteId, difficultyLabel } from '../../lib/roundId'
@@ -33,6 +34,7 @@ function Level({ date, level }: { date: string; level: CatchUpLevel }) {
     <LinkButton
       to={`/play/${catchUpRouteId(date, level.difficulty)}/intro`}
       variant="secondary"
+      needsConnection
       className={styles.level}
       aria-label={`${verb} ${label}, ${formatDate(date)}`}
     >
@@ -46,6 +48,7 @@ function Level({ date, level }: { date: string; level: CatchUpLevel }) {
 export function PlayMore() {
   useDocumentTitle('Play more · Tengle')
   const app = useApp()
+  const online = useOnline()
   const today = useToday()
   const tick = useStorageTick()
   const loaded = useAsync(async () => {
@@ -69,7 +72,9 @@ export function PlayMore() {
           </p>
           {loaded.error ? (
             <p role="alert" className={styles.body}>
-              Couldn't load past Dailies. Check your connection and try again.
+              {online
+                ? "Couldn't load past Dailies. Check your connection and try again."
+                : "Past Dailies show here when you're back online."}
             </p>
           ) : null}
           {loaded.data?.length === 0 ? (
@@ -99,7 +104,7 @@ export function PlayMore() {
           <p className={styles.body}>
             Pick your categories and level, and play as many rounds as you like.
           </p>
-          <LinkButton to="/unlimited" size="lg">
+          <LinkButton to="/unlimited" size="lg" needsConnection>
             Play Unlimited
           </LinkButton>
         </Card>

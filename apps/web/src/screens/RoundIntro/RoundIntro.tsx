@@ -3,12 +3,14 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
 import { Countdown } from '../../components/Countdown'
 import { EmptyState } from '../../components/EmptyState'
+import { LoadFailed } from '../../components/LoadFailed'
 import { ScoringExample } from '../../components/ScoringExample'
 import { durationFor } from '@t10/domain'
 import { BOT_CHECK_FAILED } from '../../hooks/botCheck'
 import type { StartOutcome } from '../../hooks/rounds/types'
 import { useApp } from '../../hooks/useApp'
 import { useChallenge } from '../../hooks/useChallenge'
+import { useOnline } from '../../hooks/useOnline'
 import { useScoringExample } from '../../hooks/useScoringExample'
 import { useAsync } from '../../hooks/useAsync'
 import { useToday } from '../../hooks/useToday'
@@ -46,6 +48,7 @@ export function RoundIntro() {
   const { roundId = '' } = useParams()
   const [params] = useSearchParams()
   const navigate = useNavigate()
+  const online = useOnline()
   const app = useApp()
   const meta = parseRoundId(roundId)
   const [starting, setStarting] = useState(false)
@@ -60,6 +63,9 @@ export function RoundIntro() {
   const inspection = inspected.data
   useDocumentTitle(meta.valid ? `${meta.eyebrow} · Tengle` : 'Round not found · Tengle')
 
+  // The connection went during the 3-2-1. The round isn't created yet, so nothing is lost: back to Start.
+  if (counting && !starting && !online) setCounting(false)
+
   if (!meta.valid || inspection?.kind === 'invalid') {
     return (
       <EmptyState
@@ -70,6 +76,7 @@ export function RoundIntro() {
     )
   }
   if (inspected.error) {
+    if (!online) return <LoadFailed onRetry={inspected.reload} />
     return (
       <EmptyState
         title="Can't reach the game"
@@ -123,7 +130,11 @@ export function RoundIntro() {
       <EmptyState
         title="Round in progress"
         body="Finish the round you started first. The clock is still running."
-        action={<LinkButton to={`/play/${inspection.resumeId}/intro`}>Go to it</LinkButton>}
+        action={
+          <LinkButton to={`/play/${inspection.resumeId}/intro`} needsConnection>
+            Go to it
+          </LinkButton>
+        }
       />
     )
   }
@@ -175,7 +186,7 @@ export function RoundIntro() {
 
   return (
     <div className={styles.page}>
-      {example.due && !resumed && !counting && !starting ? (
+      {example.due && online && !resumed && !counting && !starting ? (
         <ScoringExample onClose={example.seen} />
       ) : null}
       <div className={styles.lead}>
@@ -199,7 +210,7 @@ export function RoundIntro() {
             This is practice. It won't change your streak or league points.
           </p>
         ) : null}
-        {failed ? (
+        {failed && online ? (
           <p className={styles.note} role="alert">
             {FAILURE[failed]}
           </p>
@@ -212,7 +223,7 @@ export function RoundIntro() {
           />
         ) : (
           <div className={styles.actions}>
-            <Button size="lg" variant="gold" onClick={begin} disabled={starting}>
+            <Button size="lg" variant="gold" needsConnection onClick={begin} disabled={starting}>
               {resumed ? 'Resume round' : 'Start round'}
             </Button>
             <Link to="/how-to-play" className={styles.help}>

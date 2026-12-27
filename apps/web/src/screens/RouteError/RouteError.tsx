@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useRouteError } from 'react-router'
 import { isStaleChunkError, reportError } from '../../app/errorTracking'
 import { Button, LinkButton } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
+import { LoadFailed } from '../../components/LoadFailed'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useOnline } from '../../hooks/useOnline'
 
@@ -21,22 +22,22 @@ export function RouteError() {
     console.error(error)
     reportError(error)
   }, [error])
+  // The page's code was missing only for want of a connection: open it as soon as there is one.
+  const missed = useRef(false)
+  useEffect(() => {
+    if (!stale) return
+    if (!online) missed.current = true
+    else if (missed.current) window.location.reload()
+  }, [stale, online])
+  if (stale && !online) return <LoadFailed onRetry={() => window.location.reload()} />
 
   return (
     <EmptyState
-      title={
-        stale && !online
-          ? "You're offline"
-          : stale
-            ? 'A new version is ready'
-            : 'Something went wrong'
-      }
+      title={stale ? 'A new version is ready' : 'Something went wrong'}
       body={
-        stale && !online
-          ? "This page isn't on your device yet. Reconnect, then reload."
-          : stale
-            ? 'The game was updated while this page was open. Reload to carry on. Answers you have already given are saved.'
-            : 'This page hit a problem. Reload to try again. Answers you have already given are saved.'
+        stale
+          ? 'The game was updated while this page was open. Reload to carry on. Answers you have already given are saved.'
+          : 'This page hit a problem. Reload to try again. Answers you have already given are saved.'
       }
       action={
         <>

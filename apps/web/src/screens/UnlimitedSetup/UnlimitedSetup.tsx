@@ -5,6 +5,7 @@ import { Card } from '../../components/Card'
 import { ChoiceChip } from '../../components/ChoiceChip'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
+import { useOnline } from '../../hooks/useOnline'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { QUESTIONS_PER_ROUND, durationFor } from '@t10/domain'
 import { formatDuration } from '../../lib/format'
@@ -23,6 +24,7 @@ export function UnlimitedSetup() {
   useDocumentTitle('Unlimited · Tengle')
   const navigate = useNavigate()
   const app = useApp()
+  const online = useOnline()
   const categoryLoad = useAsync(() => app.views.categories(), 'categories')
   const loadedCategories = categoryLoad.data
   // Until the list is in nothing is selected, so Start would only report "choose a category".
@@ -179,7 +181,7 @@ export function UnlimitedSetup() {
           {summary}
           {relaxed ? ' · No clock' : ` · ${clock}`}
         </p>
-        {categoriesFailed ? (
+        {!online ? null : categoriesFailed ? (
           <p className={styles.error} id="setup-error" role="alert">
             Couldn't load the categories. Check your connection.{' '}
             <Button variant="ghost" onClick={categoryLoad.reload}>
@@ -199,9 +201,12 @@ export function UnlimitedSetup() {
           size="lg"
           fullWidth
           onClick={start}
+          needsConnection
           disabled={!ready || starting}
           aria-describedby={
-            categoriesFailed || startFailed || (attempted && error) ? 'setup-error' : undefined
+            online && (categoriesFailed || startFailed || (attempted && error))
+              ? 'setup-error'
+              : undefined
           }
         >
           Start round

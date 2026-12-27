@@ -267,7 +267,12 @@ export function RoundResults() {
             </LinkButton>
           ) : meta.mode === 'daily' ? (
             nextDaily ? (
-              <LinkButton to={`/play/daily-${nextDaily}/intro`} size="lg" variant="primary">
+              <LinkButton
+                to={`/play/daily-${nextDaily}/intro`}
+                size="lg"
+                variant="primary"
+                needsConnection
+              >
                 Next round: {difficultyLabel(nextDaily)}
               </LinkButton>
             ) : (
@@ -281,7 +286,11 @@ export function RoundResults() {
             </LinkButton>
           ) : (
             <>
-              <LinkButton to={`/play/${result.roundId}/intro${relaxedParam}`} size="lg">
+              <LinkButton
+                to={`/play/${result.roundId}/intro${relaxedParam}`}
+                size="lg"
+                needsConnection
+              >
                 Play again
               </LinkButton>
               <LinkButton to="/unlimited" size="lg" variant="secondary">

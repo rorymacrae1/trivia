@@ -7,6 +7,7 @@ import { NextDaily } from '../../components/NextDaily'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useOnline } from '../../hooks/useOnline'
 import { useStorageTick, useToday } from '../../hooks/useToday'
 import { difficultyLabel } from '../../lib/roundId'
 import { DAILY_TOTAL_MS, DIFFICULTIES, durationFor, type Difficulty } from '@t10/domain'
@@ -22,6 +23,7 @@ const RULE: Record<Difficulty, string> = {
 export function Daily() {
   useDocumentTitle('Daily · Tengle')
   const app = useApp()
+  const online = useOnline()
   const today = useToday()
   const tick = useStorageTick()
   const loaded = useAsync(async () => {
@@ -79,7 +81,9 @@ export function Daily() {
                     {result.score} / {result.maxScore}
                   </Chip>
                 ) : ready ? (
-                  <Chip tone="blue">{inProgress ? 'In progress' : 'Ready'}</Chip>
+                  <Chip tone={online ? 'blue' : undefined}>
+                    {!online ? 'Offline' : inProgress ? 'In progress' : 'Ready'}
+                  </Chip>
                 ) : null}
               </span>
             </>
@@ -87,12 +91,13 @@ export function Daily() {
           return (
             <li key={d}>
               {ready ? (
-                <Card tone="accent" className={styles.round}>
+                <Card tone={online ? 'accent' : 'default'} className={styles.round}>
                   <LinkButton
                     to={`/play/daily-${d}/intro`}
                     variant="ghost"
+                    needsConnection
                     className={styles.roundLink}
-                    aria-label={`${label}, ${inProgress ? 'in progress. Resume round' : 'ready. Start round'}, ${formatDuration(durationFor(d))}`}
+                    aria-label={`${label}, ${!online ? 'offline' : inProgress ? 'in progress. Resume round' : 'ready. Start round'}, ${formatDuration(durationFor(d))}`}
                   >
                     {body}
                   </LinkButton>

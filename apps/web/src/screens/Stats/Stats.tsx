@@ -108,7 +108,11 @@ export function Stats() {
           level="h2"
           title="No rounds yet."
           body="Play a round and your numbers appear here."
-          action={<LinkButton to="/daily">Play today's Daily</LinkButton>}
+          action={
+            <LinkButton to="/daily" needsConnection>
+              Play today's Daily
+            </LinkButton>
+          }
         />
         {accountCard}
       </div>

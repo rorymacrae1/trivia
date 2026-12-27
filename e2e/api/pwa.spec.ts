@@ -54,7 +54,9 @@ test('the worker stores nothing from the API, stays out of sign-in, and the app 
 
   await context.setOffline(true)
   await page.goto('/stats')
-  await expect(page.getByRole('heading', { level: 1, name: "You're offline" })).toBeVisible({
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'This page needs a connection' }),
+  ).toBeVisible({
     timeout: 15_000,
   })
   await context.setOffline(false)

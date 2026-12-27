@@ -15,7 +15,7 @@ async function openWithWorker(page: Page) {
     .toBe(true)
 }
 
-const offlineNotice = (page: Page) => page.getByText("You're offline. You need a connection")
+const offlineNotice = (page: Page) => page.getByRole('status').filter({ hasText: "You're offline" })
 
 /** Requests that fail without a connection are logged by the browser; nothing else may be. */
 function expectOnlyNetworkErrors(errors: string[]) {
@@ -38,7 +38,7 @@ test.describe('Without a connection', () => {
       ['/', 'Six questions. One clock.'],
       ['/how-to-play', 'How to play'],
       // This build keeps its questions in the bundle, and they are not stored, so Stats can't load.
-      ['/stats', "You're offline"],
+      ['/stats', 'This page needs a connection'],
     ] as const) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()

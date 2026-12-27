@@ -86,7 +86,7 @@ export function HowToPlay() {
             practice. Unlimited lets you pick and replay.
           </p>
         </section>
-        <LinkButton to="/daily" size="lg">
+        <LinkButton to="/daily" size="lg" needsConnection>
           Play today's Daily
         </LinkButton>
       </aside>

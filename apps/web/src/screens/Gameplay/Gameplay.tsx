@@ -15,6 +15,8 @@ import { Chip } from '../../components/Chip'
 import { cx } from '../../components/cx'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
+import { LoadFailed } from '../../components/LoadFailed'
+import { OfflinePanel } from '../../components/OfflinePanel'
 import { countOnce } from '../../lib/usage'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { TimerRing } from '../../components/TimerRing'
@@ -43,6 +45,7 @@ import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocked } from '../../hooks/useDocked'
 import { useCountdown } from '../../hooks/useCountdown'
+import { useOnline } from '../../hooks/useOnline'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { feedbackFor, type FeedbackVM } from '../../lib/feedback'
 import { JUST_FINISHED } from '../../lib/justFinished'
@@ -70,11 +73,20 @@ function milestone(remainingMs: number, totalMs: number): string {
 export function Gameplay() {
   const { roundId = '' } = useParams()
   const app = useApp()
+  const online = useOnline()
   const loaded = useAsync(() => app.rounds.open(roundId), roundId)
   const data = loaded.data
   const meta = parseRoundId(data?.kind === 'playing' ? data.session.routeId : roundId)
   useDocumentTitle(`${meta.eyebrow || 'Round'} · Tengle`)
 
+  if (loaded.error && !online) {
+    return (
+      <>
+        <OfflinePanel />
+        <LoadFailed onRetry={loaded.reload} />
+      </>
+    )
+  }
   if (loaded.error) {
     return (
       <EmptyState

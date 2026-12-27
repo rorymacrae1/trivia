@@ -10,6 +10,7 @@ import { takeOpening } from './app/opening'
 import { OpeningScreen } from './app/OpeningScreen'
 import { router } from './app/router'
 import { registerServiceWorker } from './lib/appUpdate'
+import { connection } from './lib/connection'
 import { watchInstall } from './lib/install'
 import './styles/fonts.css'
 import './styles/tokens.css'
@@ -24,7 +25,7 @@ registerServiceWorker()
 // route's error page (RouteError) shows. The event is not cancelled, so the route sees the real load error.
 window.addEventListener('vite:preloadError', () => {
   // Offline, a reload can't fetch the missing file either, and would throw away the page.
-  if (!navigator.onLine || sessionStorage.getItem('t10:chunk-reload')) return
+  if (!connection.online() || sessionStorage.getItem('t10:chunk-reload')) return
   sessionStorage.setItem('t10:chunk-reload', '1')
   window.location.reload()
 })

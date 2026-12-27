@@ -14,7 +14,7 @@ export const MAX_REPORTS = 10
 const NOISE =
   /failed to fetch|load failed|networkerror|network request failed|aborterror|resizeobserver loop/i
 const STALE_CHUNK =
-  /dynamically imported module|importing a module script failed|error loading dynamically|failed to load module script|chunkloaderror/i
+  /dynamically imported module|unable to preload css|importing a module script failed|error loading dynamically|failed to load module script|chunkloaderror/i
 const EXTENSION = /(chrome|moz|safari-web)-extension:\/\//
 
 /**

@@ -100,6 +100,7 @@ describe('isStaleChunkError', () => {
     ['Failed to fetch dynamically imported module: /assets/a.js', true],
     ['error loading dynamically imported module', true],
     ['Importing a module script failed.', true],
+    ['Unable to preload CSS for /assets/Stats-abc.css', true],
     ['Cannot read properties of undefined', false],
   ])('%s → %s', (message, expected) => {
     expect(isStaleChunkError(new TypeError(message))).toBe(expected)
