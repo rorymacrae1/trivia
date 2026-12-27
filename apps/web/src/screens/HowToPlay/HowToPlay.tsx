@@ -22,7 +22,7 @@ const steps = [
   ],
   [
     'Pick your level.',
-    'Easy gives one help per round. Medium gives one second guess. On Hard, one miss wipes the round to 0, so skip when you are not sure.',
+    'Easy lets you guess again once on every question, and gives one help per round. Medium gives one second guess per round. On Hard, a miss sets your score back to 0, so skip when you are not sure.',
   ],
   [
     'Skip and come back.',

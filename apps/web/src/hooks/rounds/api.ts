@@ -1,5 +1,6 @@
 import { countPlayed } from '../../lib/usage'
 import type { RoundActionRequest, RoundView, StartRoundRequest } from '@t10/contracts'
+import { lostOf } from '../../data/api/lost'
 import {
   remainingMs,
   roundReducer,
@@ -118,6 +119,7 @@ export function stateOf(view: RoundView, memo: Memo): RoundState {
         status: slot.status,
         skips: slot.skips,
         lastSkipAtMs: slot.status === 'skipped' ? at : null,
+        ...(slot.retried && { retried: true }),
         record: null,
       }
     }
@@ -128,10 +130,17 @@ export function stateOf(view: RoundView, memo: Memo): RoundState {
       input,
       result: resultOf(slot, input),
       points: slot.feedback?.points ?? 0,
+      ...lostOf(slot.feedback),
       atMs: at,
       skips: slot.skips,
     }
-    return { status: 'answered', skips: slot.skips, lastSkipAtMs: null, record }
+    return {
+      status: 'answered',
+      skips: slot.skips,
+      lastSkipAtMs: null,
+      ...(slot.retried && { retried: true }),
+      record,
+    }
   })
   const finished = view.status !== 'playing'
   return {

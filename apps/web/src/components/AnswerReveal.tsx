@@ -38,11 +38,13 @@ interface Props {
   onComplete: () => void
   /** Set when a miss can be guessed again (ADR-0020). Continue moves on. */
   onRetry?: () => void
-  /** Points a Hard miss just wiped (ADR-0020). */
+  /** Said above "Guess again". */
+  retryNote?: string
+  /** Points a miss on Hard just took (ADR-0035). */
   lostPoints?: number
 }
 
-export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props) {
+export function AnswerReveal({ record, onComplete, onRetry, retryNote, lostPoints }: Props) {
   const result = record.result
   const targetRank = result.kind === 'ranked' || result.kind === 'extra' ? result.rank : null
   // Fits more than one answer: worth nothing, but not wrong, so it mustn't be called missing from the list.
@@ -191,13 +193,13 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
           {lostPoints !== undefined ? (
             <p className={styles.lockNote}>
               {lostPoints > 0
-                ? `That wipes your ${lostPoints} ${lostPoints === 1 ? 'point' : 'points'}. Round over.`
-                : 'A miss on Hard ends the round.'}
+                ? `You lose your ${lostPoints} ${lostPoints === 1 ? 'point' : 'points'} and start again from 0.`
+                : 'You had no points to lose.'}
             </p>
           ) : null}
           {onRetry ? (
             <>
-              <p className={styles.lockNote}>Use your second guess on this one?</p>
+              <p className={styles.lockNote}>{retryNote ?? 'Use your second guess on this one?'}</p>
               <Button variant="gold" size="lg" fullWidth onClick={retry}>
                 Guess again
               </Button>
@@ -210,7 +212,7 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
             className={onRetry ? styles.moveOn : undefined}
             onClick={complete}
           >
-            {onRetry ? 'Move on' : lostPoints !== undefined ? 'See results' : 'Continue'}
+            {onRetry ? 'Move on' : 'Continue'}
           </Button>
         </Dialog>
       ) : null}

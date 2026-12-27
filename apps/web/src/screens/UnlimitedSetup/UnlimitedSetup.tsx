@@ -148,8 +148,9 @@ export function UnlimitedSetup() {
             ))}
           </div>
           <p className={styles.helper} id="difficulty-helper">
-            Every level is {clock}. Easy has easier questions and one help. Medium has one second
-            guess. On Hard, one miss scores 0. Mixed has no extra rules.
+            Every level is {clock}. Easy has easier questions, a second guess on each one and one
+            help. Medium has one second guess. On Hard, a miss sets your score back to 0. Mixed has
+            no extra rules.
           </p>
         </div>
 

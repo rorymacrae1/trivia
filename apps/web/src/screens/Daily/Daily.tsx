@@ -14,9 +14,9 @@ import { formatDuration } from '../../lib/format'
 import styles from './Daily.module.css'
 
 const RULE: Record<Difficulty, string> = {
-  easy: 'One help',
+  easy: 'Guess again on every question',
   medium: 'One second guess',
-  hard: 'One miss scores 0',
+  hard: 'A miss resets your score',
 }
 
 export function Daily() {

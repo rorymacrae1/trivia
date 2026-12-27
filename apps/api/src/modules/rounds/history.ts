@@ -213,6 +213,20 @@ export function planImport(
     answers.push({ roundId: id, position, ...slotColumns(slot, new Date(startedAt + atMs)) })
   }
 
+  // Points a miss on Hard cost, in the order the answers were given. Rounds from before ADR-0035 lost none.
+  let lost = 0
+  let running = 0
+  if (r.difficulty === 'hard') {
+    for (const a of answers.toSorted((x, y) => (x.atMs ?? 0) - (y.atMs ?? 0))) {
+      if (r.records[a.position]?.lost && (a.resultKind === 'none' || a.resultKind === 'extra')) {
+        a.lost = running
+        lost += a.lost
+        running -= a.lost
+      }
+      running += a.points ?? 0
+    }
+  }
+
   const busted = r.endReason === 'busted' && r.difficulty === 'hard'
   const ref = `${r.roundId}@${startedAt}`
   return {
@@ -233,10 +247,10 @@ export function planImport(
       finishedAt: new Date(finishedAt),
       lastActionAt: new Date(finishedAt),
       status: 'finished',
-      // A wiped round scores 0 (ADR-0020). Only Hard has them; anything else keeps its points.
+      // A wiped round scores 0 (before ADR-0035). Only Hard has them; anything else keeps its points.
       endReason: busted ? 'busted' : r.endReason === 'busted' ? 'completed' : r.endReason,
       currentPosition: 0,
-      score: busted ? 0 : score,
+      score: busted ? 0 : score - lost,
       source: 'import',
       sourceRoundRef: ref,
       leaderboardEligible: false,

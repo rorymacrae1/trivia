@@ -6,6 +6,7 @@ import type {
   SignInMethod,
   SignInReturnTo,
 } from '@t10/contracts'
+import { lostOf } from '../api/lost'
 import {
   type DistributionKey,
   dailyKeyFromInstant,
@@ -102,6 +103,7 @@ export function roundResultOf(r: RoundResults): RoundResult {
     input: q.player.input ?? '',
     result: answerResultOf(q),
     points: q.player.points,
+    ...lostOf(q.player.feedback),
     atMs: 0,
     skips: 0,
   }))

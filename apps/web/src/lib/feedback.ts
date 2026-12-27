@@ -2,8 +2,8 @@ import { isToldApartByYear, type AnswerRecord, type AnswerResult } from '@t10/do
 
 export type FeedbackVM = { q?: number } & (
   | { kind: 'hit'; rank: number; canonical: string; note?: string }
-  | { kind: 'outside'; rank: number; canonical: string }
-  | { kind: 'miss' }
+  | { kind: 'outside'; rank: number; canonical: string; lost?: number }
+  | { kind: 'miss'; lost?: number }
   | { kind: 'ambiguous'; input: string }
   | { kind: 'empty' }
   /** Not scored yet (ADR-0033): `suggested` is in the box to confirm, `vague` needs another word. */
@@ -36,9 +36,9 @@ export function feedbackFor(rec: AnswerRecord, q?: number): FeedbackVM | null {
         q,
       }
     case 'extra':
-      return { kind: 'outside', rank: r.rank, canonical: r.entry.canonical, q }
+      return { kind: 'outside', rank: r.rank, canonical: r.entry.canonical, lost: rec.lost, q }
     case 'none':
-      return { kind: 'miss', q }
+      return { kind: 'miss', lost: rec.lost, q }
     case 'ambiguous':
       return { kind: 'ambiguous', input: rec.input, q }
     case 'skipped':

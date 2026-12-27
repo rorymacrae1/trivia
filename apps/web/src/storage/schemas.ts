@@ -27,6 +27,7 @@ const record = z.object({
   input: z.string(),
   result: z.custom<AnswerResult>(isAnswerResult),
   points: z.number(),
+  lost: z.number().optional(),
   atMs: z.number(),
   skips: z.number(),
 })
@@ -34,6 +35,7 @@ const slot = z.object({
   status: z.enum(['unanswered', 'skipped', 'answered']),
   skips: z.number(),
   lastSkipAtMs: z.number().nullable(),
+  retried: z.boolean().optional(),
   record: record.nullable(),
 })
 const base = {
