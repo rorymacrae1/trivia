@@ -10,7 +10,7 @@
   width: 5.5rem;
   height: 5.5rem;
   fill: none;
-  stroke-width: 2.1;
+  stroke-width: 3.4;
   stroke-linecap: round;
   animation:
     appear var(--dur) var(--ease),
