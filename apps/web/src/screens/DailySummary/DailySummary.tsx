@@ -166,11 +166,11 @@ export function DailySummary() {
         </Card>
         <div className={styles.actions}>
           <ShareAction text={shareText} title="Tengle Daily" />
-          <ChallengeAction dateKey={date} scores={scores} />
           <ShareImage
             model={shareCardModel(daily, date, streak, placed?.you?.topPercent ?? null)}
             fileName={`tengle-daily-${date}.png`}
           />
+          <ChallengeAction dateKey={date} scores={scores} />
           <LinkButton to="/stats" size="lg" variant="secondary">
             View stats
           </LinkButton>

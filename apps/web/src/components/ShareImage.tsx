@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { drawShareCard, type ShareCardModel } from '../lib/shareCard'
 import { count } from '../lib/usage'
 import { Button } from './Button'
+import styles from './ShareAction.module.css'
 
 type Status = '' | 'Shared.' | 'Image saved.' | "Couldn't make the image."
 
@@ -21,11 +22,11 @@ export function ShareImage({ model, fileName }: { model: ShareCardModel; fileNam
         try {
           await navigator.share({ files: [file], title: model.title })
           count({ event: 'score_shared', detail: 'image' })
-          setStatus('Shared.')
-        } catch {
-          // Closing the share sheet is not a failure.
+          return setStatus('Shared.')
+        } catch (error) {
+          // Closing the share sheet is not a failure. Anything else falls through to saving the image.
+          if (error instanceof DOMException && error.name === 'AbortError') return
         }
-        return
       }
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -43,11 +44,11 @@ export function ShareImage({ model, fileName }: { model: ShareCardModel; fileNam
   }
 
   return (
-    <div>
+    <div className={styles.share}>
       <Button size="lg" variant="secondary" onClick={() => void go()} disabled={busy}>
         Share as image
       </Button>
-      <p role="status" className="sr-only">
+      <p className={styles.status} role="status">
         {status}
       </p>
     </div>
