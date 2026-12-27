@@ -12,6 +12,7 @@ import { AnswerInput } from '../../components/AnswerInput'
 import { Button, LinkButton } from '../../components/Button'
 import { CategoryIcon, categoryColour } from '../../components/CategoryIcon'
 import { Chip } from '../../components/Chip'
+import { Loading } from '../../components/Loading'
 import { cx } from '../../components/cx'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
@@ -105,7 +106,7 @@ export function Gameplay() {
       />
     )
   }
-  if (!data) return null
+  if (!data) return <Loading />
   if (data.kind === 'finished') return <Navigate to={data.resultsPath} replace />
   if (data.kind === 'none') return <Navigate to={data.introPath} replace />
   return <Round key={roundId} session={data.session} />

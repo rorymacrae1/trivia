@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { LinkButton } from '../../components/Button'
+import { Loading } from '../../components/Loading'
 import { SaveProgressCard } from '../../components/SaveProgressCard'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
@@ -65,7 +66,7 @@ export function DailySummary() {
   const catching = useFlameLighting(app.progress, streakToday ? date : null)
 
   if (loaded.error) return <LoadFailed onRetry={loaded.reload} />
-  if (data === undefined) return null
+  if (data === undefined) return <Loading />
   const daily = data?.summary ?? null
   if (!data || !daily || daily.played === 0) {
     return (

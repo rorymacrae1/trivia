@@ -1,3 +1,4 @@
+import { Loading } from '../components/Loading'
 import styles from './RouteFallback.module.css'
 
 /**
@@ -7,9 +8,7 @@ import styles from './RouteFallback.module.css'
 export function RouteFallback() {
   return (
     <div className={styles.fallback}>
-      <p role="status" className={styles.text}>
-        Loading…
-      </p>
+      <Loading />
     </div>
   )
 }
