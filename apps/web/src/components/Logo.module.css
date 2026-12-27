@@ -7,17 +7,33 @@
 }
 
 .mark {
-  display: grid;
   flex-shrink: 0;
-  place-items: center;
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 0.65rem;
-  background: linear-gradient(160deg, var(--gold-300), var(--gold-500));
-  color: var(--navy-950);
-  font: 900 1.05rem / 1 var(--font-display);
-  letter-spacing: -0.06em;
-  box-shadow: 0 6px 18px -6px rgb(255 194 51 / 0.55);
+  background: linear-gradient(135deg, var(--navy-700), var(--navy-950) 75%);
+  /* The mark is as dark as the page behind it, so its edge needs drawing. */
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.first {
+  fill: var(--rung-10);
+}
+
+.second {
+  fill: var(--rung-8);
+}
+
+.third {
+  fill: var(--rung-5);
+}
+
+.fourth {
+  fill: var(--rung-1);
+}
+
+.letter {
+  fill: var(--text);
 }
 
 .word {
