@@ -3,6 +3,7 @@ import { CategoryBadge } from '../../components/CategoryIcon'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
 import { LoadFailed } from '../../components/LoadFailed'
+import { Loading } from '../../components/Loading'
 import { QuestionFlag } from '../../components/QuestionFlag'
 import { RankBadge } from '../../components/RankBadge'
 import { ResultBreakdown } from '../../components/ResultBreakdown'
@@ -215,7 +216,7 @@ export function RoundResults() {
     )
   }
   if (loaded.error) return <LoadFailed onRetry={loaded.reload} />
-  if (!loaded.data) return null
+  if (!loaded.data) return <Loading />
   const { result, questions, nextDaily } = loaded.data
   const byId = new Map<string, RevealQuestion>(questions.map((q) => [q.id, q]))
   const relaxedParam = result.timing === 'relaxed' ? '?relaxed=1' : ''

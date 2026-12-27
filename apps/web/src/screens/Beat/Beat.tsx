@@ -15,6 +15,7 @@ import { Card } from '../../components/Card'
 import { ChallengeAction } from '../../components/ChallengeAction'
 import { EmptyState } from '../../components/EmptyState'
 import { LoadFailed } from '../../components/LoadFailed'
+import { Loading } from '../../components/Loading'
 import { useApp, type AppServices } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -75,7 +76,7 @@ function OpenChallenge({ challenge, today }: { challenge: Challenge; today: stri
   }, [keep, app, challenge])
 
   if (loaded.error) return <LoadFailed onRetry={loaded.reload} />
-  if (!mine || !standing) return null
+  if (!mine || !standing) return <Loading />
 
   const total = challengeTotal(challenge)
   const next = toPlay[0]

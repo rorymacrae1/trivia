@@ -7,6 +7,7 @@ import { ChoiceChip } from '../../components/ChoiceChip'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { LeagueTable, type TableRow } from '../../components/LeagueTable'
+import { Loading } from '../../components/Loading'
 import { NamePicker } from '../../components/NamePicker'
 import { SignInOptions } from '../../components/SignInOptions'
 import { useAccount } from '../../hooks/useAccount'
@@ -80,7 +81,7 @@ export function League() {
     return () => window.clearTimeout(timer)
   }, [placing, data, reload, retries])
 
-  let body: ReactNode = null
+  let body: ReactNode = <Loading />
   if (error) {
     body = (
       <EmptyState

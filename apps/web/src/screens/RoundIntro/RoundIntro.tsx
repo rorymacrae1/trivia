@@ -4,6 +4,7 @@ import { Button, LinkButton } from '../../components/Button'
 import { Countdown } from '../../components/Countdown'
 import { EmptyState } from '../../components/EmptyState'
 import { LoadFailed } from '../../components/LoadFailed'
+import { Loading } from '../../components/Loading'
 import { ScoringExample } from '../../components/ScoringExample'
 import { durationFor } from '@t10/domain'
 import { BOT_CHECK_FAILED } from '../../hooks/botCheck'
@@ -85,7 +86,7 @@ export function RoundIntro() {
       />
     )
   }
-  if (!inspection) return null
+  if (!inspection) return <Loading />
 
   const catchUp = meta.mode === 'catchup'
   if (catchUp && (inspection.kind === 'played' || inspection.kind === 'unavailable')) {

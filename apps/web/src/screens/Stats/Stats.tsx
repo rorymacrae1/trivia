@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button, LinkButton } from '../../components/Button'
 import { CategoryBadge } from '../../components/CategoryIcon'
+import { Loading } from '../../components/Loading'
 import { cx } from '../../components/cx'
 import { Card } from '../../components/Card'
 import { DELETED_URL, DeleteProgressDialog } from '../../components/DeleteProgressDialog'
@@ -71,7 +72,7 @@ export function Stats() {
   const [loadingMore, setLoadingMore] = useState(false)
 
   if (loaded.error) return <LoadFailed onRetry={loaded.reload} />
-  if (!loaded.data) return null
+  if (!loaded.data) return <Loading />
   const { view, cats, percentiles, account } = loaded.data
   const { stats, dailiesCompleted: completedDays } = view
   const entries = more?.from === view ? [...view.history, ...more.rows] : view.history
