@@ -10,6 +10,7 @@ import { DATA_SOURCE } from '../data/source'
 import { ApiViews } from '../data/views/api'
 import { LocalViews } from '../data/views/local'
 import type { PlayerViews } from '../data/views/types'
+import { connection } from '../lib/connection'
 import { ApiHistoryImport, noHistoryImport, type HistoryImport } from './historyImport'
 import { ApiRounds } from './rounds/api'
 import { LocalRounds } from './rounds/local'
@@ -29,7 +30,7 @@ export interface AppServices {
 }
 
 function apiServices(): AppServices {
-  const api = createApi(new ApiClient({ botCheck: runBotCheck }))
+  const api = createApi(new ApiClient({ botCheck: runBotCheck, onNoAnswer: connection.suspect }))
   const progress = new LocalProgressRepository()
   return {
     progress,

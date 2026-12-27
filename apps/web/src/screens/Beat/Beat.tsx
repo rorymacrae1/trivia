@@ -107,12 +107,13 @@ function OpenChallenge({ challenge, today }: { challenge: Challenge; today: stri
               to={`/play/${isToday ? `daily-${next}` : catchUpRouteId(dateKey, next)}/intro`}
               size="lg"
               variant="gold"
+              needsConnection
             >
               {mine.playing.includes(next) ? 'Resume' : 'Play'} {difficultyLabel(next)}
             </LinkButton>
           ) : (
             <>
-              <LinkButton to="/daily" size="lg">
+              <LinkButton to="/daily" size="lg" needsConnection={!isToday}>
                 {isToday ? 'Back to Daily' : "Play today's Daily"}
               </LinkButton>
               <ChallengeAction dateKey={dateKey} scores={mine.scores} />
@@ -169,7 +170,11 @@ export function Beat() {
   const { date = '', scores = '' } = useParams()
   const today = useToday()
   const challenge = useMemo(() => parseChallenge(date, scores), [date, scores])
-  const daily = <LinkButton to="/daily">Play today's Daily</LinkButton>
+  const daily = (
+    <LinkButton to="/daily" needsConnection>
+      Play today's Daily
+    </LinkButton>
+  )
 
   if (!challenge || date > today) {
     return (

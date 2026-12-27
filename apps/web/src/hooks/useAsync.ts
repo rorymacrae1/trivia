@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { connection } from '../lib/connection'
 
 export interface AsyncState<T> {
   data: T | undefined
@@ -35,9 +36,9 @@ export function useAsync<T>(load: () => Promise<T>, loadKey: string): AsyncState
   const failed = state.error !== undefined
   useEffect(() => {
     if (!failed) return
-    const retry = () => setNonce((n) => n + 1)
-    window.addEventListener('online', retry)
-    return () => window.removeEventListener('online', retry)
+    return connection.subscribe(() => {
+      if (connection.online()) setNonce((n) => n + 1)
+    })
   }, [failed])
 
   const current = state.key === `${loadKey}#${nonce}`

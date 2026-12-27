@@ -1,7 +1,7 @@
 import { Link, Outlet, useMatch } from 'react-router'
 import { cx } from '../components/cx'
 import { Icon } from '../components/Icon'
-import { OfflineNotice } from '../components/OfflineNotice'
+import { OfflinePanel } from '../components/OfflinePanel'
 import { SoundSwitch } from '../components/SoundSwitch'
 import { useCountVisit } from '../hooks/useCountVisit'
 import styles from './FocusShell.module.css'
@@ -25,7 +25,7 @@ export function FocusShell() {
       </header>
       <main id="main" className={styles.main}>
         {/* During a round Gameplay says so itself, only when an answer is held up. */}
-        {isIntro ? <OfflineNotice className={styles.notice} /> : null}
+        {isIntro ? <OfflinePanel /> : null}
         <Outlet />
       </main>
     </div>

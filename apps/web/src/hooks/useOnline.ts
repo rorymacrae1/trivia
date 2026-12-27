@@ -1,15 +1,7 @@
 import { useSyncExternalStore } from 'react'
+import { connection } from '../lib/connection'
 
-function subscribe(listener: () => void) {
-  window.addEventListener('online', listener)
-  window.addEventListener('offline', listener)
-  return () => {
-    window.removeEventListener('online', listener)
-    window.removeEventListener('offline', listener)
-  }
-}
-
-/** False only when the browser is sure there is no connection. */
+/** False while the game can't be reached: no network, or a network with no internet behind it. */
 export function useOnline(): boolean {
-  return useSyncExternalStore(subscribe, () => navigator.onLine)
+  return useSyncExternalStore(connection.subscribe, connection.online)
 }

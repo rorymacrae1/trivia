@@ -128,7 +128,11 @@ function Content({
           level="h2"
           title="Leagues aren't open yet."
           body="Play the Daily to build your streak in the meantime."
-          action={<LinkButton to="/daily">Play today's Daily</LinkButton>}
+          action={
+            <LinkButton to="/daily" needsConnection>
+              Play today's Daily
+            </LinkButton>
+          }
         />
       )
     case 'sign-in':
@@ -166,7 +170,11 @@ function Content({
               level="h2"
               title="Play a Daily to enter this season's league."
               body="Your place comes with your first finished round of the month."
-              action={<LinkButton to="/daily">Play today's Daily</LinkButton>}
+              action={
+                <LinkButton to="/daily" needsConnection>
+                  Play today's Daily
+                </LinkButton>
+              }
             />
           )}
           <Leave onLeft={onChange} />

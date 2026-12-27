@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { AccountMenu } from '../components/AccountMenu'
 import { Icon, type IconName } from '../components/Icon'
 import { Logo } from '../components/Logo'
-import { OfflineNotice } from '../components/OfflineNotice'
+import { OfflinePanel } from '../components/OfflinePanel'
 import { SignInNotice } from '../components/SignInNotice'
 import { cx } from '../components/cx'
 import { UpdateNotice } from '../components/UpdateNotice'
@@ -89,7 +89,7 @@ export function AppShell() {
           </nav>
         </header>
         <main id="main" ref={main} tabIndex={-1} className={styles.main}>
-          <OfflineNotice className={styles.notice} />
+          <OfflinePanel />
           <UpdateNotice className={styles.notice} />
           <SignInNotice className={styles.notice} />
           <Outlet />

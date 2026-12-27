@@ -78,6 +78,8 @@ export interface ApiClientOptions {
    * `bot_check_required`; the request is then sent again with the token. Rejects when the check can't be passed.
    */
   botCheck?: (siteKey: string) => Promise<string>
+  /** Told of every attempt that got no answer, before any retry, so the app can check its connection. */
+  onNoAnswer?: () => void
 }
 
 /** Statuses worth retrying: the server or a proxy was briefly unavailable. */
@@ -119,6 +121,7 @@ export class ApiClient {
   private readonly sleep: (ms: number) => Promise<void>
   private readonly random: () => number
   private readonly botCheck: ApiClientOptions['botCheck']
+  private readonly onNoAnswer: ApiClientOptions['onNoAnswer']
 
   constructor(options: ApiClientOptions = {}) {
     this.baseUrl = options.baseUrl ?? '/api/v1'
@@ -130,6 +133,7 @@ export class ApiClient {
     this.sleep = options.sleep ?? delay
     this.random = options.random ?? Math.random
     this.botCheck = options.botCheck
+    this.onNoAnswer = options.onNoAnswer
   }
 
   get<S extends z.ZodType>(path: string, schema: S): Promise<z.infer<S>>
@@ -237,6 +241,7 @@ export class ApiClient {
           timeoutMs,
         ))
       } catch (err) {
+        this.onNoAnswer?.()
         if (last) throw new NetworkError(err)
         await this.sleep(this.backoff(attempt))
         continue

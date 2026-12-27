@@ -101,7 +101,12 @@ export function Home({ source = DATA_SOURCE }: { source?: DataSource }) {
           </h1>
           <p className={styles.sub}>One shot at each Top 10.</p>
         </div>
-        <LinkButton to={play.to} size="lg" className={styles.primary}>
+        <LinkButton
+          to={play.to}
+          size="lg"
+          className={styles.primary}
+          needsConnection={state !== 'done'}
+        >
           {play.label}
         </LinkButton>
         <p className={styles.streak}>
@@ -116,7 +121,13 @@ export function Home({ source = DATA_SOURCE }: { source?: DataSource }) {
             'Finish a Daily to start a streak.'
           )}
         </p>
-        <LinkButton to="/play-more" variant="secondary" size="lg" className={styles.secondary}>
+        <LinkButton
+          to="/play-more"
+          variant="secondary"
+          size="lg"
+          className={styles.secondary}
+          needsConnection
+        >
           Play more
         </LinkButton>
         <GetAppButton className={styles.getApp} />

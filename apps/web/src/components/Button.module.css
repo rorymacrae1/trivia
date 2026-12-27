@@ -106,3 +106,21 @@
 .danger:hover {
   background: #ff7080;
 }
+
+/* No connection, so there is no round to go to. Flat, and it doesn't press. */
+.off,
+.off:hover,
+.off:active {
+  --edge: transparent;
+  background: var(--charcoal-700);
+  border-color: var(--border);
+  color: var(--text-faint);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ghost.off,
+.ghost.off:hover {
+  background: transparent;
+  border-color: transparent;
+}
