@@ -135,6 +135,10 @@
   overflow-wrap: anywhere;
 }
 
+.challenge {
+  margin-top: var(--s-3);
+}
+
 .actions {
   display: grid;
   gap: var(--s-3);

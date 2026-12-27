@@ -40,7 +40,7 @@ export interface PlayerReport {
   questions: { question_id: string; prompt: string; flagged: number; more_info: number }[]
 }
 
-const SOURCES = ['share', 'reminder', 'app', 'other'] as const
+const SOURCES = ['share', 'challenge', 'reminder', 'app', 'other'] as const
 
 /** Always shows the counts: a percentage of four players says little. Nobody to count yet is a dash. */
 const share = (n: number, of: number) =>
@@ -61,9 +61,11 @@ function usageRow({ week, complete, counts, logins_added }: PlayerReport['usage'
     visits('new'),
     visits('returning'),
     from('share'),
+    from('challenge'),
     from('reminder'),
     from('app'),
     n('score_shared.text') + n('score_shared.image'),
+    n('score_shared.challenge'),
     share(n('reminder.set'), n('reminder.offered')),
     // The header button installs too, so this can be more than were offered the card.
     n('install.installed'),
@@ -129,9 +131,11 @@ export function formatPlayerReport(r: PlayerReport): string {
         'New visitors who played',
         'Returning visitors who played',
         'From a shared score',
+        'From a challenge link',
         'From a reminder',
         'From the installed app',
         'Scores shared',
+        'Challenges sent',
         'Reminders turned on',
         'Installed',
         'Sign-in',

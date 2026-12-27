@@ -797,10 +797,12 @@ export type LeagueView = z.infer<typeof LeagueView>
 /** How a visit started, and whether this browser has played before (ADR-0034). */
 export const VisitKind = z.enum([
   'new_share',
+  'new_challenge',
   'new_reminder',
   'new_app',
   'new_other',
   'returning_share',
+  'returning_challenge',
   'returning_reminder',
   'returning_app',
   'returning_other',
@@ -818,7 +820,7 @@ export const UsageEvent = z
     z.object({ event: z.literal('visit'), detail: VisitKind }),
     /** The first round started in a visit, with the visit's own kind. */
     z.object({ event: z.literal('visit_played'), detail: VisitKind }),
-    z.object({ event: z.literal('score_shared'), detail: z.enum(['text', 'image']) }),
+    z.object({ event: z.literal('score_shared'), detail: z.enum(['text', 'image', 'challenge']) }),
     z.object({
       event: z.literal('reminder'),
       detail: z.enum(['offered', 'set', 'blocked', 'stopped']),

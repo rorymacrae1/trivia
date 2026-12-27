@@ -127,6 +127,28 @@ test.describe('API mode', () => {
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible()
   })
 
+  test('a challenge link (ADR-0036) is counted, played on the server and compared', async ({
+    page,
+    request,
+  }) => {
+    const counted: unknown[] = []
+    page.on('request', (r) => {
+      if (r.url().endsWith('/api/v1/usage')) counted.push(r.postDataJSON())
+    })
+    await openAt(page, request, '/beat/2026-12-20/e6m30')
+    await expect.poll(() => counted).toEqual([{ event: 'visit', detail: 'new_challenge' }])
+    await expect(page.getByRole('heading', { level: 1, name: 'Can you beat 36?' })).toBeVisible()
+    await page.getByRole('link', { name: 'Play Easy' }).click()
+    await expect(page.getByText("Your friend's score to beat: 6")).toBeVisible()
+    await page.getByRole('button', { name: 'Start round' }).click()
+    await skipCountdown(page)
+    await playRound(page, LADDER)
+    await expect(page.getByText('You beat your friend on Easy, 21 to 6.')).toBeVisible()
+    await page.getByRole('link', { name: 'See the challenge' }).click()
+    await expect(page.getByRole('row', { name: 'Easy 6 21' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Play Medium' })).toBeVisible()
+  })
+
   test('usage counts (ADR-0034): a shared link that leads to a game, a reported question, then opting out', async ({
     page,
     request,

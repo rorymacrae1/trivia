@@ -1,4 +1,4 @@
-import { daysBetween, isDateKey, type RoundResult } from '@t10/domain'
+import { daysBetween, isDateKey, type Challenge, type RoundResult } from '@t10/domain'
 import { readKey, removeKey, writeKey } from '../../storage'
 import type { DailyProgress, ImportMark, LeaguePlace, ProgressRepository, Settings } from './types'
 
@@ -139,6 +139,15 @@ export class LocalProgressRepository implements ProgressRepository {
     writeKey('flame-lit', dateKey)
   }
 
+  async getChallenge(): Promise<Challenge | null> {
+    const { challengeSchema } = await loadSchemas()
+    return readKey('challenge', challengeSchema, null)
+  }
+
+  async saveChallenge(challenge: Challenge) {
+    writeKey('challenge', challenge)
+  }
+
   async getLeaguePlace() {
     const { leaguePlaceSchema } = await loadSchemas()
     return readKey('league-place', leaguePlaceSchema, null)
@@ -156,5 +165,6 @@ export class LocalProgressRepository implements ProgressRepository {
     removeKey('history')
     removeKey('daily')
     removeKey('seen')
+    removeKey('challenge')
   }
 }

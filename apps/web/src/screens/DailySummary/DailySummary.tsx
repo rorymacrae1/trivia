@@ -9,6 +9,8 @@ import { NextDaily } from '../../components/NextDaily'
 import { DayRevealList } from '../../components/DayRevealList'
 import { ReminderCard } from '../../components/ReminderCard'
 import { ScoreCurve } from '../../components/ScoreCurve'
+import { ChallengeAction } from '../../components/ChallengeAction'
+import { ChallengeLine } from '../../components/ChallengeLine'
 import { ShareAction } from '../../components/ShareAction'
 import { StreakFlame } from '../../components/StreakFlame'
 import { ShareImage } from '../../components/ShareImage'
@@ -77,6 +79,9 @@ export function DailySummary() {
 
   const { total, played } = daily
   const { current: streak, longest: best } = data.streak
+  const scores = Object.fromEntries(
+    daily.rounds.flatMap((r) => (r.result ? [[r.difficulty, r.result.score]] : [])),
+  )
   const shareText = buildShareText({
     kind: 'daily-summary',
     dateKey: date,
@@ -99,6 +104,7 @@ export function DailySummary() {
             · {played} of {DIFFICULTIES.length} played
           </span>
         </p>
+        <ChallengeLine dateKey={date} scores={scores} className={styles.challenge} />
         {streak > 0 ? (
           <p className={styles.flame}>
             <StreakFlame lit={!streakToday || catching !== undefined} catching={catching} />
@@ -160,6 +166,7 @@ export function DailySummary() {
         </Card>
         <div className={styles.actions}>
           <ShareAction text={shareText} title="Tengle Daily" />
+          <ChallengeAction dateKey={date} scores={scores} />
           <ShareImage
             model={shareCardModel(daily, date, streak, placed?.you?.topPercent ?? null)}
             fileName={`tengle-daily-${date}.png`}
