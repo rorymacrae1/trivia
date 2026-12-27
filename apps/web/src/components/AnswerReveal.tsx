@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { AnswerRecord } from '@t10/domain'
+import { Bust } from './Bust'
 import { Button } from './Button'
 import { cx } from './cx'
 import { Dialog } from './Dialog'
@@ -42,9 +43,18 @@ interface Props {
   retryNote?: string
   /** Points a miss on Hard just took (ADR-0035). */
   lostPoints?: number
+  /** No question left after this one. */
+  lastOne?: boolean
 }
 
-export function AnswerReveal({ record, onComplete, onRetry, retryNote, lostPoints }: Props) {
+export function AnswerReveal({
+  record,
+  onComplete,
+  onRetry,
+  retryNote,
+  lostPoints,
+  lastOne = false,
+}: Props) {
   const result = record.result
   const targetRank = result.kind === 'ranked' || result.kind === 'extra' ? result.rank : null
   // Fits more than one answer: worth nothing, but not wrong, so it mustn't be called missing from the list.
@@ -114,6 +124,7 @@ export function AnswerReveal({ record, onComplete, onRetry, retryNote, lostPoint
   const landed = phase === 'landing' || phase === 'locked'
   const inTop = activeRank <= TOP
   const best = targetRank === TOP
+  const bust = lostPoints !== undefined && lostPoints > 0
 
   const scored = record.points > 0
   useEffect(() => {
@@ -164,15 +175,17 @@ export function AnswerReveal({ record, onComplete, onRetry, retryNote, lostPoint
           <p className={styles.kicker}>
             {best
               ? 'Perfect ten!'
-              : unclear
-                ? 'Be more specific'
-                : outside
-                  ? 'Off the edge'
-                  : targetRank === RESERVE_FROM
-                    ? 'So close!'
-                    : reserve
-                      ? 'Just missed'
-                      : 'On the list'}
+              : bust
+                ? 'Bust!'
+                : unclear
+                  ? 'Be more specific'
+                  : outside
+                    ? 'Off the edge'
+                    : targetRank === RESERVE_FROM
+                      ? 'So close!'
+                      : reserve
+                        ? 'Just missed'
+                        : 'On the list'}
           </p>
           <h2 id="lock-title" className={styles.lockTitle}>
             {outside ? (
@@ -186,14 +199,18 @@ export function AnswerReveal({ record, onComplete, onRetry, retryNote, lostPoint
               </>
             )}
           </h2>
-          <p className={styles.lockPoints}>
-            {record.points} {record.points === 1 ? 'point' : 'points'}
-          </p>
+          {bust ? (
+            <Bust points={lostPoints} still={instant} />
+          ) : (
+            <p className={styles.lockPoints}>
+              {record.points} {record.points === 1 ? 'point' : 'points'}
+            </p>
+          )}
           {sharedNote ? <p className={styles.lockNote}>{sharedNote}</p> : null}
           {lostPoints !== undefined ? (
             <p className={styles.lockNote}>
-              {lostPoints > 0
-                ? `You lose your ${lostPoints} ${lostPoints === 1 ? 'point' : 'points'} and start again from 0.`
+              {bust
+                ? `There ${lostPoints === 1 ? 'goes 1 point' : `go ${lostPoints} points`}, so you're back on 0. ${lastOne ? 'Brave guess, though.' : "You're still in it: the next answer scores as normal."}`
                 : 'You had no points to lose.'}
             </p>
           ) : null}

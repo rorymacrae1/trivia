@@ -538,6 +538,7 @@ function Round({ session }: { session: RoundSession }) {
             lostPoints={
               resets && isWrong(reveal.record.result) ? (reveal.record.lost ?? 0) : undefined
             }
+            lastOne={!playing}
           />
         ) : checking && !reveal ? (
           <p className={styles.checking} role="status">

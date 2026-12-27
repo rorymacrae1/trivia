@@ -86,7 +86,7 @@ test.describe('Level rules', () => {
     await input(page).fill(WRONG)
     await page.getByRole('button', { name: 'Lock in' }).click()
     await dialog.getByRole('button', { name: "I'm sure" }).click()
-    await expect(page.getByText('You lose your 9 points and start again from 0.')).toBeVisible()
+    await expect(page.getByText("There go 9 points, so you're back on 0.")).toBeVisible()
     await page.getByRole('button', { name: 'Continue', exact: true }).click()
     expect(await scoreOf(page)).toBe(0)
     // Nothing to lose now, so it doesn't ask.

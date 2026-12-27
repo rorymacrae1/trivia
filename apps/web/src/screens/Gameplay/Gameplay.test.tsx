@@ -380,7 +380,10 @@ describe('Gameplay: level rules (ADR-0020)', () => {
     await lockIn(user, 'nonsense')
     await user.click(screen.getByRole('button', { name: "I'm sure" }))
     const dialog = await screen.findByRole('dialog')
-    expect(dialog).toHaveTextContent('You lose your 2 points and start again from 0.')
+    expect(dialog).toHaveTextContent(
+      "There go 2 points, so you're back on 0. You're still in it: the next answer scores as normal.",
+    )
+    expect(within(dialog).getByText('Bust!')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Continue' }))
     expect(screen.getByText('Question 4 of 6')).toBeInTheDocument()
     // On 0 there is nothing to lose, so it scores without asking.

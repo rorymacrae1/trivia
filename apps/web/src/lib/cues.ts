@@ -5,6 +5,7 @@ export type Cue =
   | { type: 'rung'; rank: number }
   | { type: 'hit'; best: boolean }
   | { type: 'miss' }
+  | { type: 'bust'; still: boolean }
   | { type: 'point'; total: number }
   | { type: 'finish' }
   | { type: 'tick' }
@@ -14,6 +15,9 @@ const BASE_HZ = 262
 const SCALE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16]
 const VOLUME = 0.16
 const HIT_BUZZ = [30]
+/** When the balloon pops, in `components/Bust.module.css`. */
+const BUST_POP_S = 1.1
+const BUST_BUZZ = [40, 40, 90]
 const BEST_BUZZ = [30, 50, 30, 50, 90]
 
 const note = (semitones: number) => BASE_HZ * 2 ** (semitones / 12)
@@ -118,6 +122,19 @@ export function playCue(cue: Cue) {
     case 'miss':
       sound({ hz: note(4), to: note(-12), length: 0.5, volume: 0.7 })
       return
+    case 'bust': {
+      // Three puffs into a balloon, each higher, then the pop and a 0 bouncing twice.
+      const pop = cue.still ? 0 : BUST_POP_S
+      if (!cue.still)
+        [0, 0.31, 0.62].forEach((at, i) =>
+          sound({ hz: note(i * 4), to: note(i * 4 + 5), at, length: 0.24, volume: 0.45 }),
+        )
+      sound({ hz: 900, to: 60, at: pop, length: 0.12, shape: 'square', volume: 0.8 })
+      sound({ hz: note(7), at: pop + 0.3, length: 0.14, volume: 0.6 })
+      sound({ hz: note(12), at: pop + 0.55, length: 0.2, volume: 0.6 })
+      buzz(cue.still ? BUST_BUZZ : [0, pop * 1000, ...BUST_BUZZ])
+      return
+    }
     case 'point':
       sound({ hz: note(cue.total / 3), length: 0.05, volume: 0.35 })
       return
