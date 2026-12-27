@@ -75,3 +75,38 @@
     transform: scale(0.9, 0.2);
   }
 }
+
+/* The ten in Tengle: gold, like a ten-point answer, and it lands with a beat of its own once the name is out. */
+.ten {
+  position: relative;
+  display: inline-block;
+  color: var(--points);
+  /* Grows up and away from the letters after it. */
+  transform-origin: 100% 85%;
+  animation: land 420ms 1400ms var(--ease) backwards;
+}
+
+/* The glow is painted once and only fades, which stays smooth on phones. */
+.ten::before {
+  content: 'Ten';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: transparent;
+  text-shadow:
+    0 0 0.12em rgb(255 194 51 / 0.55),
+    0 0 0.5em rgb(255 194 51 / 0.5);
+  animation: glow 420ms 1400ms var(--ease) backwards;
+}
+
+@keyframes land {
+  40% {
+    transform: scale(1.16);
+  }
+}
+
+@keyframes glow {
+  from {
+    opacity: 0;
+  }
+}
