@@ -1,0 +1,77 @@
+/* The opening animation. Never rendered for players who asked for less motion (app/opening.ts). */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: default;
+  /* The page's own background (global.css), so the app's first screen seems to have been there all along. */
+  background:
+    radial-gradient(60rem 36rem at 85% -12%, rgb(124 84 255 / 0.3), transparent 60%),
+    radial-gradient(48rem 30rem at -10% 4%, rgb(46 139 255 / 0.16), transparent 60%), var(--bg);
+}
+
+/* The strands and the name are placed from the middle of the screen. */
+.stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 900 var(--fs-opening) / 1 var(--font-display);
+  letter-spacing: -0.045em;
+}
+
+.stage > * {
+  grid-area: 1 / 1;
+}
+
+/* As long as LEAVE_MS in Opening.tsx. */
+.leaving {
+  animation: leave 320ms var(--ease) both;
+}
+
+.leaving .stage {
+  animation: closer 320ms var(--ease) both;
+}
+
+/* The first screen is slow to load: the name breathes, so the app doesn't look stuck. */
+.waiting {
+  animation: breathe 900ms ease-in-out infinite alternate;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes closer {
+  to {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}
+
+.strands {
+  width: 100%;
+  height: 100%;
+}
+
+.name {
+  position: relative;
+  animation: part 460ms 1080ms var(--ease) both;
+}
+
+@keyframes part {
+  from {
+    opacity: 0;
+    transform: scale(0.9, 0.2);
+  }
+}
