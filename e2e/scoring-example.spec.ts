@@ -2,9 +2,9 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { expect, expectNoHorizontalOverflow, input, test } from './fixtures'
 
-// The scoring example before a new player's first round, which test browsers otherwise don't get
+// The scoring example over a new player's Daily page, which test browsers otherwise don't get
 // (src/hooks/useScoringExample.ts).
-const INTRO = '/play/unl-easy/intro'
+const DAILY = '/daily'
 const example = (page: Page) => page.getByRole('dialog', { name: 'How scoring works' })
 
 test.beforeEach(async ({ page }) => {
@@ -13,8 +13,8 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
-test('comes up once, before the round, and nothing starts until it is closed', async ({ page }) => {
-  await page.goto(INTRO)
+test('comes up once, over the Daily page', async ({ page }) => {
+  await page.goto(DAILY)
   await expect(example(page)).toBeVisible()
   const next = page.getByRole('button', { name: 'Next' })
   for (const points of ['1 point', '10 points', '0 points', '0 points']) {
@@ -28,12 +28,19 @@ test('comes up once, before the round, and nothing starts until it is closed', a
 
   await page.getByRole('button', { name: 'Got it' }).click()
   await expect(example(page)).toHaveCount(0)
-  await expect(page.getByRole('timer')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('link', { name: /^Easy, ready/ })).toBeVisible()
+  await expect(example(page)).toHaveCount(0)
+})
+
+test('stays off the screen before a round, and out of the way of one in progress', async ({
+  page,
+}) => {
+  await page.goto('/play/daily-easy/intro')
   await page.getByRole('button', { name: 'Start round' }).click()
   await expect(input(page)).toBeVisible()
-
-  await page.goto('/play/unl-medium/intro')
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await page.goto(DAILY)
+  await expect(page.getByRole('link', { name: /^Easy, in progress/ })).toBeVisible()
   await expect(example(page)).toHaveCount(0)
 })
 
@@ -47,9 +54,9 @@ test.describe('with motion', () => {
     // The smallest phone we lay out for.
     if (isMobile) await page.setViewportSize({ width: 360, height: 640 })
     await page.clock.install()
-    await page.goto(INTRO)
+    await page.goto(DAILY)
     await expect(page.locator('[data-opening]')).toHaveCount(1)
-    await expect(page.getByRole('heading', { name: 'Ready?' })).toBeAttached()
+    await expect(page.getByRole('heading', { level: 1, name: 'Daily' })).toBeAttached()
     await expect(example(page)).toHaveCount(0)
     await page.clock.runFor(2500)
     await expect(example(page)).toBeVisible()
@@ -67,13 +74,13 @@ test.describe('with motion', () => {
 
   test('Escape skips it for good', async ({ page }) => {
     await page.clock.install()
-    await page.goto(INTRO)
+    await page.goto(DAILY)
     await page.clock.runFor(2500)
     await expect(example(page)).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(example(page)).toHaveCount(0)
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'Ready?' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Daily' })).toBeVisible()
     await expect(example(page)).toHaveCount(0)
   })
 })
