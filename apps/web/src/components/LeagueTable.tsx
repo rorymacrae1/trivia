@@ -14,7 +14,13 @@ const MEANING: Record<LeagueOutcome, string> = {
 const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
 
 /** A place in the league. Without `outcome` (a difficulty's board) nothing says who moves. */
-export type TableRow = LeagueBoardStanding & { outcome?: LeagueOutcome | undefined }
+export type TableRow = LeagueBoardStanding & {
+  outcome?: LeagueOutcome | undefined
+  /** Under the name, instead of the days played. */
+  detail?: string
+  /** The number as shown, when it isn't plain points, like "41.5". */
+  shown?: string
+}
 
 const CLIMB_MS = 900
 const CLIMB_DELAY_MS = 350
@@ -46,10 +52,13 @@ function climb(rows: HTMLElement[], mine: number, from: number): Animation[] {
 export function LeagueTable({
   standings,
   caption = 'Players in your league, highest points first',
+  unit = 'Points',
   climbedFrom = null,
 }: {
   standings: readonly TableRow[]
   caption?: string
+  /** What the last column holds, for a screen reader. */
+  unit?: string
   /** The place the player held when they last looked, if it was lower: their row slides up from it, once. */
   climbedFrom?: number | null
 }) {
@@ -75,7 +84,7 @@ export function LeagueTable({
         <tr>
           <th scope="col">Place</th>
           <th scope="col">Player</th>
-          <th scope="col">Points</th>
+          <th scope="col">{unit}</th>
         </tr>
       </thead>
       <tbody ref={body}>
@@ -101,9 +110,9 @@ export function LeagueTable({
                 {s.username}
                 {s.you ? ' (you)' : ''}
               </span>
-              <span className={styles.days}>{days(s.daysPlayed)} played</span>
+              <span className={styles.days}>{s.detail ?? `${days(s.daysPlayed)} played`}</span>
             </th>
-            <td className={styles.points}>{s.points}</td>
+            <td className={styles.points}>{s.shown ?? s.points}</td>
           </tr>
         ))}
       </tbody>

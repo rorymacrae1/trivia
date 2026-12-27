@@ -1,8 +1,8 @@
-import { addDays, daysBetween, nextDailyResetAt } from './dateKey'
+import { addDays, nextDailyResetAt } from './dateKey'
 
 /**
- * Weekly leagues (ADR-0019). A week runs Monday to Sunday in London dates and is named by its Monday. Points are the
- * Daily scores of that week, so everyone in a league answered the same questions with the same number of attempts.
+ * Leagues (ADR-0019). A season is a calendar month in London dates and is named by its first day (ADR-0037). Points are
+ * the Daily scores of that month, so everyone in a league answered the same questions with the same number of attempts.
  */
 
 /** Lowest first. */
@@ -16,24 +16,26 @@ export const LEAGUE_MIN_SIZE = 3
 /** Of a full league, how many go up and down. Smaller leagues scale down. */
 const PROMOTED_OF_FULL = 7
 const RELEGATED_OF_FULL = 5
-/** Any Monday. */
-const A_MONDAY = '1970-01-05'
 
 export type LeagueOutcome = 'promoted' | 'stayed' | 'relegated'
 
-/** The Monday of the London week a date key falls in. */
-export function leagueWeekOf(dateKey: string): string {
-  const offset = daysBetween(A_MONDAY, dateKey) % 7
-  return addDays(dateKey, -((offset + 7) % 7))
+/** The season a London date key falls in, named by the first of its month. */
+export const leagueSeasonOf = (dateKey: string): string => `${dateKey.slice(0, 8)}01`
+
+/**
+ * The last date of a season. Leagues ran Monday to Sunday until December 2026 (ADR-0037); one of those weeks still
+ * ends on its Sunday. None of them started on the first of a month.
+ */
+export function leagueSeasonLastDate(season: string): string {
+  if (!season.endsWith('-01')) return addDays(season, 6)
+  // 31 days after the first is always in the next month.
+  return addDays(leagueSeasonOf(addDays(season, 31)), -1)
 }
 
-/** The last date (Sunday) of the week. */
-export const leagueWeekLastDate = (week: string): string => addDays(week, 6)
-
-/** Epoch ms of the London midnight that ends the week. */
-export function leagueWeekEndsAt(week: string): number {
+/** Epoch ms of the London midnight that ends the season. */
+export function leagueSeasonEndsAt(season: string): number {
   // Noon UTC is on the same London date all year.
-  return nextDailyResetAt(Date.parse(`${leagueWeekLastDate(week)}T12:00:00Z`))
+  return nextDailyResetAt(Date.parse(`${leagueSeasonLastDate(season)}T12:00:00Z`))
 }
 
 /** How many places at the top go up and at the bottom go down. */
@@ -53,7 +55,7 @@ export function leagueZones(
 export interface LeagueEntry {
   id: string
   points: number
-  /** Best single Daily total (0–180) of the week. */
+  /** Best single Daily total (0–180) of the season. */
   bestDay: number
   /** When the last counted Daily round finished, epoch ms; null when none has. */
   lastFinishedAt: number | null
@@ -78,6 +80,58 @@ const byStanding = (a: LeagueEntry, b: LeagueEntry): number => {
  */
 export function rankBoard<T extends LeagueEntry>(entries: readonly T[]): (T & { rank: number })[] {
   return [...entries].sort(byStanding).map((entry, i) => ({ ...entry, rank: i + 1 }))
+}
+
+/** What a player has done in leagues beyond this season (ADR-0037). Points are Daily points since joining. */
+export interface LeagueRecord {
+  id: string
+  todayPoints: number
+  /** When today's last Daily round finished, epoch ms; null when none has. */
+  todayFinishedAt: number | null
+  totalPoints: number
+  /** Dailies played since joining. */
+  daysPlayed: number
+}
+
+export const LEAGUE_RECORD_VIEWS = ['today', 'allTime', 'average'] as const
+export type LeagueRecordView = (typeof LEAGUE_RECORD_VIEWS)[number]
+
+/** Points per day played, not per day passed: a day off doesn't lower it. */
+const averageOf = (r: LeagueRecord) => (r.daysPlayed === 0 ? 0 : r.totalPoints / r.daysPlayed)
+
+/** The number a view ranks by. The average keeps one decimal. */
+export function leagueRecordValue(r: LeagueRecord, view: LeagueRecordView): number {
+  switch (view) {
+    case 'today':
+      return r.todayPoints
+    case 'allTime':
+      return r.totalPoints
+    case 'average':
+      return Math.round(averageOf(r) * 10) / 10
+  }
+}
+
+const NEVER = Number.MAX_SAFE_INTEGER
+/** Each view's order, best first. Later entries only settle what the earlier ones leave level. */
+const RECORD_ORDER: Record<LeagueRecordView, (a: LeagueRecord, b: LeagueRecord) => number> = {
+  // Someone who played and scored 0 is ahead of someone who hasn't played.
+  today: (a, b) =>
+    b.todayPoints - a.todayPoints || (a.todayFinishedAt ?? NEVER) - (b.todayFinishedAt ?? NEVER),
+  allTime: (a, b) => b.totalPoints - a.totalPoints || a.daysPlayed - b.daysPlayed,
+  // By the number shown, so two players who look level are settled by days played.
+  average: (a, b) =>
+    leagueRecordValue(b, 'average') - leagueRecordValue(a, 'average') ||
+    b.daysPlayed - a.daysPlayed,
+}
+
+/** One of the views that are for looking at only: they move nobody. No place is shared; the id settles the rest. */
+export function rankRecords<T extends LeagueRecord>(
+  records: readonly T[],
+  view: LeagueRecordView,
+): (T & { rank: number; value: number })[] {
+  return [...records]
+    .sort((a, b) => RECORD_ORDER[view](a, b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .map((r, i) => ({ ...r, rank: i + 1, value: leagueRecordValue(r, view) }))
 }
 
 /**
@@ -106,7 +160,7 @@ export function rankLeague<T extends LeagueEntry>(
   })
 }
 
-/** The tier after a week. Stops at both ends. */
+/** The tier after a season. Stops at both ends. */
 export function nextLeagueTier(tier: LeagueTier, outcome: LeagueOutcome): LeagueTier {
   const step = outcome === 'promoted' ? 1 : outcome === 'relegated' ? -1 : 0
   return LEAGUE_TIERS[LEAGUE_TIERS.indexOf(tier) + step] ?? tier
@@ -122,7 +176,7 @@ export interface TargetRow {
 }
 
 /**
- * What the player needs this week, from the live standings: the next name to pass, the points to reach the
+ * What the player needs this season, from the live standings: the next name to pass, the points to reach the
  * promotion places, or the cushion they hold there. Points only: a tie is then broken by best day, so "+1" is
  * always enough. Null when the player isn't in the table.
  */

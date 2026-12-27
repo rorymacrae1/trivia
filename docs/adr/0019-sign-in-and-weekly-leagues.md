@@ -10,6 +10,8 @@ Status: Proposed · Date: 2026-12-21 · Implements: [PRD](../../PRD.md) §4.2, �
 
 > **Amendment 2026-12-22 (§8).** A league can also be read by difficulty: Overall, Easy, Medium and Hard, the same players ranked by that difficulty's Daily points. Only Overall moves anyone.
 
+> **Amendment 2026-12-27 ([ADR-0037](0037-league-views.md)).** The same league can also be read as Today, All time and Average per day. A season is now a calendar month, not a Monday to Sunday week, and still alone decides who moves.
+
 ## Context
 
 Every player is a guest tied to one browser. A league board in the style of Duolingo needs a lasting identity, names other players may see, and a score worth comparing. ADR-0009 already chose the providers (email magic link, Apple, Google) and the shape of the link; it left open which comes first and how a replayed Daily is kept off a board.

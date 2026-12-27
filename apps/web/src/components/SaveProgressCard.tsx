@@ -25,7 +25,7 @@ export function SaveProgressCard({ returnTo, className }: Props) {
       </h2>
       <p className={styles.body}>
         Sign in to keep your rounds and streak, and play on any device.
-        {features.leagues ? ' Signed-in players also compete in weekly leagues.' : ''}
+        {features.leagues ? ' Signed-in players also compete in monthly leagues.' : ''}
       </p>
       <div className={styles.actions}>
         <SignInOptions returnTo={returnTo} />

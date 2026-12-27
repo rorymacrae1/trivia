@@ -16,7 +16,7 @@ export function ordinal(n: number): string {
 
 const pts = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`
 
-/** One line on what the player needs this week, or null when there is nothing useful to say. */
+/** One line on what the player needs this season, or null when there is nothing useful to say. */
 export function leagueTargetText(rows: readonly TargetRow[]): string | null {
   const t = leagueTarget(rows)
   if (!t) return null

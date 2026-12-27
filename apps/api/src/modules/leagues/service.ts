@@ -5,13 +5,15 @@ import {
   LEAGUE_SIZE,
   addDays,
   dailyKeyFromInstant,
-  leagueWeekEndsAt,
-  leagueWeekLastDate,
-  leagueWeekOf,
+  leagueSeasonEndsAt,
+  leagueSeasonLastDate,
+  leagueSeasonOf,
   nextLeagueTier,
   rankBoard,
   rankLeague,
+  rankRecords,
   type LeagueOutcome,
+  type LeagueRecordView,
   type LeagueTier,
 } from '@t10/domain'
 import type { Clock } from '../../platform/clock'
@@ -24,6 +26,11 @@ import { round } from '../rounds'
 import { reasonsToHold } from './review'
 import { leagueGroup, leagueMember, leaguePlayer, leagueWeek } from './tables'
 
+/**
+ * A season is a calendar month (ADR-0037). The tables, the API's `week` and the variables here say week, from when
+ * leagues ran Monday to Sunday: `week` is the first day of the season.
+ */
+
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
 type Reader = Pick<Db, 'select'>
 
@@ -33,7 +40,7 @@ type Reader = Pick<Db, 'select'>
  */
 export const SETTLE_AFTER_MS = 10 * 60_000
 
-const settlesAt = (week: string) => leagueWeekEndsAt(week) + SETTLE_AFTER_MS
+const settlesAt = (week: string) => leagueSeasonEndsAt(week) + SETTLE_AFTER_MS
 // Column CHECKs hold these to the domain's values.
 const tierOf = (value: string) => value as LeagueTier
 const outcomeOf = (value: string) => value as LeagueOutcome
@@ -87,7 +94,7 @@ async function entriesOf(db: Reader, groupId: string, week: string) {
       dailyProgress,
       and(
         eq(dailyProgress.playerId, leagueMember.playerId),
-        sql`${dailyProgress.dailyDate} between greatest(${week}::date, ${leaguePlayer.joinedDate}) and ${leagueWeekLastDate(week)}::date`,
+        sql`${dailyProgress.dailyDate} between greatest(${week}::date, ${leaguePlayer.joinedDate}) and ${leagueSeasonLastDate(week)}::date`,
       ),
     )
     .where(eq(leagueMember.groupId, groupId))
@@ -118,6 +125,61 @@ function boardOf(rows: readonly Row[], level: Level, you: string) {
 }
 
 /**
+ * The same members over every Daily since they joined, and today's alone (ADR-0037). A season a person decided didn't
+ * count (ADR-0024 §3) adds no points here either.
+ */
+async function recordsOf(db: Reader, groupId: string, today: string) {
+  const isToday = sql`${dailyProgress.dailyDate} = ${today}::date`
+  return db
+    .select({
+      id: leagueMember.playerId,
+      username: playerProfile.username,
+      avatarId: playerProfile.avatarId,
+      todayPoints: sql<number>`coalesce(sum(${dailyProgress.totalScore}) filter (where ${isToday}), 0)::int`,
+      todayFinishedAt: sql<
+        number | null
+      >`(extract(epoch from max(${dailyProgress.updatedAt}) filter (where ${isToday})) * 1000)::float8`,
+      totalPoints: sql<number>`coalesce(sum(${dailyProgress.totalScore}), 0)::int`,
+      daysPlayed: sql<number>`count(${dailyProgress.dailyDate})::int`,
+    })
+    .from(leagueMember)
+    .innerJoin(leaguePlayer, eq(leaguePlayer.playerId, leagueMember.playerId))
+    .innerJoin(playerProfile, eq(playerProfile.playerId, leagueMember.playerId))
+    .leftJoin(
+      dailyProgress,
+      and(
+        eq(dailyProgress.playerId, leagueMember.playerId),
+        sql`${dailyProgress.dailyDate} between ${leaguePlayer.joinedDate} and ${today}::date`,
+        sql`not exists (
+          select 1 from league_member void
+          where void.player_id = ${dailyProgress.playerId}
+            and ${dailyProgress.dailyDate} between void.week_start and
+              case when extract(day from void.week_start) = 1
+                then (void.week_start + interval '1 month - 1 day')::date
+                else void.week_start + 6 end
+            and void.review_status = 'upheld')`,
+      ),
+    )
+    .where(eq(leagueMember.groupId, groupId))
+    .groupBy(leagueMember.playerId, playerProfile.username, playerProfile.avatarId)
+}
+
+function recordBoard(
+  rows: Awaited<ReturnType<typeof recordsOf>>,
+  view: LeagueRecordView,
+  you: string,
+) {
+  return rankRecords(rows, view).map((r) => ({
+    rank: r.rank,
+    username: r.username,
+    avatarId: r.avatarId,
+    value: r.value,
+    daysPlayed: view === 'today' ? (r.todayFinishedAt === null ? 0 : 1) : r.daysPlayed,
+    you: r.id === you,
+  }))
+}
+
+/**
  * A finished Daily of the week, since joining. Table names are written out: inside a one-table select, Drizzle
  * drops them from column references, and `player_id = player_id` would match everyone.
  */
@@ -125,7 +187,7 @@ const playedInWeek = (week: string) => sql`exists (
   select 1 from daily_progress d
   where d.player_id = league_player.player_id
     and d.daily_date between greatest(${week}::date, league_player.joined_date)
-      and ${leagueWeekLastDate(week)}::date)`
+      and ${leagueSeasonLastDate(week)}::date)`
 
 export type Placement = 'placed' | 'not-joined' | 'not-played' | 'closed' | 'after-settling'
 
@@ -201,7 +263,7 @@ export async function placeAfterRound(db: Db, roundId: string, now: number) {
     .from(round)
     .where(eq(round.id, roundId))
   if (!r || r.dailyDate === null) return { placement: 'round not found' }
-  return { placement: await place(db, r.playerId, leagueWeekOf(r.dailyDate), now) }
+  return { placement: await place(db, r.playerId, leagueSeasonOf(r.dailyDate), now) }
 }
 
 /** Settles one league, or returns null when none is left. Weeks that need a person's look are held (ADR-0024 §3). */
@@ -259,7 +321,8 @@ export async function settleLeagues(db: Db, now: number) {
     .where(isNull(leagueWeek.settledAt))
     .orderBy(asc(leagueWeek.weekStart))
   for (const { week } of open) {
-    if (now < settlesAt(week)) break
+    // Not `break`: December 2026 starts before the last Monday week it overlaps, and ends after it (ADR-0037).
+    if (now < settlesAt(week)) continue
     for (;;) {
       const settled = await db.transaction((tx) => settleGroup(tx, week, at))
       if (settled === null) break
@@ -281,7 +344,7 @@ export async function settleLeagues(db: Db, now: number) {
     if (done.length === 0) break
   }
 
-  const thisWeek = leagueWeekOf(dailyKeyFromInstant(now))
+  const thisWeek = leagueSeasonOf(dailyKeyFromInstant(now))
   const waiting = await db
     .select({ playerId: leaguePlayer.playerId })
     .from(leaguePlayer)
@@ -344,7 +407,10 @@ export function createLeagues({ database, clock, identity, enabled }: LeaguesDep
       .from(leagueMember)
       .innerJoin(leagueGroup, eq(leagueGroup.id, leagueMember.groupId))
       .where(
-        and(eq(leagueMember.playerId, playerId), eq(leagueMember.weekStart, addDays(thisWeek, -7))),
+        and(
+          eq(leagueMember.playerId, playerId),
+          eq(leagueMember.weekStart, leagueSeasonOf(addDays(thisWeek, -1))),
+        ),
       )
     if (!row || row.rank === null || row.points === null || row.outcome === null) return null
     return {
@@ -360,7 +426,8 @@ export function createLeagues({ database, clock, identity, enabled }: LeaguesDep
     if (!enabled) return { status: 'off' }
     const me = await registered(request, reply)
     if (!me) return { status: 'sign-in' }
-    const weekStart = leagueWeekOf(dailyKeyFromInstant(clock.now()))
+    const today = dailyKeyFromInstant(clock.now())
+    const weekStart = leagueSeasonOf(today)
     const [mine] = await db()
       .select({
         tier: leaguePlayer.tier,
@@ -382,8 +449,8 @@ export function createLeagues({ database, clock, identity, enabled }: LeaguesDep
 
     const week = {
       firstDate: weekStart,
-      lastDate: leagueWeekLastDate(weekStart),
-      endsAt: new Date(leagueWeekEndsAt(weekStart)).toISOString(),
+      lastDate: leagueSeasonLastDate(weekStart),
+      endsAt: new Date(leagueSeasonEndsAt(weekStart)).toISOString(),
     }
     const lastWeek = await lastWeekOf(me.playerId, weekStart)
     if (mine.groupId === null || mine.groupTier === null) {
@@ -397,6 +464,7 @@ export function createLeagues({ database, clock, identity, enabled }: LeaguesDep
     }
     const tier = tierOf(mine.groupTier)
     const rows = await entriesOf(db(), mine.groupId, weekStart)
+    const records = await recordsOf(db(), mine.groupId, today)
     const ranked = rankLeague(rows, tier)
     return {
       status: 'active',
@@ -406,6 +474,11 @@ export function createLeagues({ database, clock, identity, enabled }: LeaguesDep
         easy: boardOf(rows, 'easy', me.playerId),
         medium: boardOf(rows, 'medium', me.playerId),
         hard: boardOf(rows, 'hard', me.playerId),
+      },
+      records: {
+        today: recordBoard(records, 'today', me.playerId),
+        allTime: recordBoard(records, 'allTime', me.playerId),
+        average: recordBoard(records, 'average', me.playerId),
       },
       standings: ranked.map(({ id, rank, username, avatarId, points, daysPlayed, outcome }) => ({
         rank,
@@ -443,7 +516,7 @@ export function createLeagues({ database, clock, identity, enabled }: LeaguesDep
       })
       .onConflictDoNothing()
     // Today's Daily counts even when it was played just before joining.
-    await place(db(), me.playerId, leagueWeekOf(today), now)
+    await place(db(), me.playerId, leagueSeasonOf(today), now)
     return view(request, reply)
   }
 

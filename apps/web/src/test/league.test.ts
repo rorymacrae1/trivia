@@ -3,13 +3,17 @@ import {
   LEAGUE_SIZE,
   leagueTarget,
   type LeagueOutcome,
-  leagueWeekEndsAt,
-  leagueWeekOf,
+  leagueSeasonEndsAt,
+  leagueSeasonLastDate,
+  leagueSeasonOf,
   leagueZones,
   nextLeagueTier,
   rankBoard,
   rankLeague,
+  rankRecords,
   type LeagueEntry,
+  type LeagueRecord,
+  type LeagueRecordView,
 } from '@t10/domain'
 
 const entry = (id: string, points: number, over: Partial<LeagueEntry> = {}): LeagueEntry => ({
@@ -26,23 +30,26 @@ const moved = (n: number, tier: Parameters<typeof rankLeague>[1]) => {
   return [count('promoted'), count('relegated')]
 }
 
-describe('league week (ADR-0019 §1)', () => {
+describe('league season (ADR-0037)', () => {
   it.each([
-    ['2026-12-21', '2026-12-21'],
-    ['2026-12-27', '2026-12-21'],
-    ['2026-12-28', '2026-12-28'],
-    ['2027-01-01', '2026-12-28'],
-    ['1969-12-31', '1969-12-29'],
-  ])('%s is in the week of %s', (date, week) => {
-    expect(leagueWeekOf(date)).toBe(week)
+    ['2026-12-01', '2026-12-01', '2026-12-31'],
+    ['2026-12-31', '2026-12-01', '2026-12-31'],
+    ['2027-01-01', '2027-01-01', '2027-01-31'],
+    ['2027-02-14', '2027-02-01', '2027-02-28'],
+    ['2028-02-29', '2028-02-01', '2028-02-29'],
+    ['2027-04-30', '2027-04-01', '2027-04-30'],
+  ])('%s is in the season from %s to %s', (date, first, last) => {
+    expect(leagueSeasonOf(date)).toBe(first)
+    expect(leagueSeasonLastDate(first)).toBe(last)
   })
 
   it.each([
-    ['winter', '2026-12-21', '2026-12-28T00:00:00.000Z'],
-    ['the week the clocks go forward', '2027-03-22', '2027-03-28T23:00:00.000Z'],
-    ['the week the clocks go back', '2027-10-25', '2027-11-01T00:00:00.000Z'],
-  ])('ends at London midnight: %s', (_name, week, end) => {
-    expect(new Date(leagueWeekEndsAt(week)).toISOString()).toBe(end)
+    ['winter', '2026-12-01', '2027-01-01T00:00:00.000Z'],
+    ['the month the clocks go forward', '2027-03-01', '2027-03-31T23:00:00.000Z'],
+    ['the month the clocks go back', '2027-10-01', '2027-11-01T00:00:00.000Z'],
+    ['a Monday week from before seasons', '2026-12-21', '2026-12-28T00:00:00.000Z'],
+  ])('ends at London midnight: %s', (_name, season, end) => {
+    expect(new Date(leagueSeasonEndsAt(season)).toISOString()).toBe(end)
   })
 })
 
@@ -186,5 +193,65 @@ describe('leagueTarget', () => {
 
   it('is null when the player is not in the table', () => {
     expect(leagueTarget(table(0))).toBeNull()
+  })
+})
+
+describe('views beyond the season (ADR-0037)', () => {
+  const record = (id: string, over: Partial<LeagueRecord> = {}): LeagueRecord => ({
+    id,
+    todayPoints: 0,
+    todayFinishedAt: null,
+    totalPoints: 0,
+    daysPlayed: 0,
+    ...over,
+  })
+  const order = (view: LeagueRecordView, ...records: LeagueRecord[]) =>
+    rankRecords(records, view).map((r) => [r.id, r.rank, r.value])
+
+  it('today: points, then who finished first; a played 0 is ahead of not playing', () => {
+    expect(
+      order(
+        'today',
+        record('a-absent'),
+        record('zero', { todayFinishedAt: 5 }),
+        record('late', { todayPoints: 40, todayFinishedAt: 9 }),
+        record('early', { todayPoints: 40, todayFinishedAt: 3 }),
+      ),
+    ).toEqual([
+      ['early', 1, 40],
+      ['late', 2, 40],
+      ['zero', 3, 0],
+      ['a-absent', 4, 0],
+    ])
+  })
+
+  it('average: per day played, one decimal, and more days settle a tie; no days is 0', () => {
+    expect(
+      order(
+        'average',
+        record('none'),
+        record('once', { totalPoints: 50, daysPlayed: 1 }),
+        record('often', { totalPoints: 150, daysPlayed: 3 }),
+        record('third', { totalPoints: 100, daysPlayed: 3 }),
+      ),
+    ).toEqual([
+      ['often', 1, 50],
+      ['once', 2, 50],
+      ['third', 3, 33.3],
+      ['none', 4, 0],
+    ])
+  })
+
+  it('all time: total points, so playing more counts', () => {
+    expect(
+      order(
+        'allTime',
+        record('once', { totalPoints: 90, daysPlayed: 1 }),
+        record('often', { totalPoints: 100, daysPlayed: 5 }),
+      ),
+    ).toEqual([
+      ['often', 1, 100],
+      ['once', 2, 90],
+    ])
   })
 })

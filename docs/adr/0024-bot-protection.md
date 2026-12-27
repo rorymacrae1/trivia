@@ -2,6 +2,8 @@
 
 Status: Proposed · Date: 2026-12-22 · Implements: [ADR-0009](0009-guest-identity-and-sessions.md) §4 (bot check left open) · Related: [ADR-0016](0016-staging-on-render-and-vercel.md) (hosting), [ADR-0019](0019-sign-in-and-weekly-leagues.md) (leagues), [ADR-0023](0023-error-tracking-alerts-and-privacy-notice.md) (alerts, privacy notice)
 
+> **Amendment 2026-12-27 ([ADR-0037](0037-league-views.md)).** Leagues run by calendar month. Read "week" in §3 as "season".
+
 ## Context
 
 Rate limits were the only defence, and they had a hole. The API has a public address of its own on Render. A script that called it directly skipped Vercel's firewall, and could send any `X-Forwarded-For`, so the per-IP limits counted an address the caller made up. Creating guests was free, and a league score was final whatever produced it.
