@@ -18,10 +18,10 @@ describe('Loading', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('shows the strands, and says so, once a load takes a moment', () => {
+  it('shows the ten strands, and says so, once a load takes a moment', () => {
     render(<Loading />)
     act(() => vi.advanceTimersByTime(LOADING_AFTER_MS))
     expect(screen.getByRole('status')).toHaveTextContent('Loading…')
-    expect(screen.getByRole('status').querySelectorAll('circle')).toHaveLength(6)
+    expect(screen.getByRole('status').querySelectorAll('circle')).toHaveLength(10)
   })
 })

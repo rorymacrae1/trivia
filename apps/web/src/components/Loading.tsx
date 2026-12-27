@@ -4,13 +4,13 @@ import styles from './Loading.module.css'
 /** A load quicker than this shows nothing, so the loop never flashes by. */
 export const LOADING_AFTER_MS = 300
 
-/** Six of the ten strands, side by side with the gold one outside: ten are too fine to read at this size. */
-const STRANDS = [10, 8, 7, 5, 3, 1].map((rung, i) => ({
-  colour: `var(--rung-${rung})`,
-  radius: 47 - i * 5.8,
+/** The ten strands side by side, the gold one outside. */
+const STRANDS = Array.from({ length: 10 }, (_, i) => ({
+  colour: `var(--rung-${10 - i})`,
+  radius: 47 - i * 3.4,
 }))
 
-/** What a screen shows while its data loads: six strands in three quarters of a circle, spinning. */
+/** What a screen shows while its data loads: the ten strands in five sixths of a circle, spinning. */
 export function Loading() {
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -30,8 +30,8 @@ export function Loading() {
                 cx="50"
                 cy="50"
                 r={radius}
-                pathLength={100}
-                strokeDasharray="75 25"
+                pathLength={60}
+                strokeDasharray="50 10"
                 style={{ stroke: colour }}
               />
             ))}
