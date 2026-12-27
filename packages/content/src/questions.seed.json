@@ -154083,5 +154083,152 @@
       "batchId": "owner-2026-12-27",
       "generatedOn": "2026-12-27"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-uk-coffee-shop-chains-most-branches",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 coffee shop chains with the most branches in the UK (2026).",
+    "rankHint": "Ranked by number of branches, most first. #10 scores 10.",
+    "explainer": "This counts the shops each coffee chain has in the UK. Places that are mainly bakeries, such as Greggs and Gail's, are not counted. Neither are cafés in petrol stations.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "UK branches",
+      "unit": "branches",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "UK branches in British Baker's Top 75 report for 2026, keeping only chains that are mainly coffee shops or cafés. Bakeries, dessert shops, Subway, travel caterers and petrol station cafés are left out. Chains with the same owner, such as Caffè Nero and Coffee#1, are counted separately. Esquires is its own UK count for June 2026, because the report adds Ireland. The Blank Street near miss is an estimate from Iceflower."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Costa Coffee",
+        "aliases": ["Costa", "Costas"],
+        "value": "2,627"
+      },
+      {
+        "rank": 2,
+        "canonical": "Starbucks",
+        "aliases": ["Starbucks Coffee"],
+        "value": "1,290"
+      },
+      {
+        "rank": 3,
+        "canonical": "Caffè Nero",
+        "aliases": ["Caffe Nero", "Cafe Nero", "Café Nero", "Nero"],
+        "value": "631"
+      },
+      {
+        "rank": 4,
+        "canonical": "Pret A Manger",
+        "aliases": ["Pret"],
+        "value": "500"
+      },
+      {
+        "rank": 5,
+        "canonical": "Coffee#1",
+        "aliases": ["Coffee #1", "Coffee Number One", "Coffee No 1", "Coffee 1", "Coffee One"],
+        "value": "127"
+      },
+      {
+        "rank": 6,
+        "canonical": "Black Sheep Coffee",
+        "aliases": ["Black Sheep"],
+        "value": "115"
+      },
+      {
+        "rank": 7,
+        "canonical": "Joe & The Juice",
+        "aliases": ["Joe and the Juice"],
+        "value": "90"
+      },
+      {
+        "rank": 8,
+        "canonical": "Esquires Coffee",
+        "aliases": ["Esquires", "Esquire"],
+        "value": "84"
+      },
+      {
+        "rank": 9,
+        "canonical": "Café W",
+        "aliases": ["Cafe W", "Waterstones", "Waterstones cafe"],
+        "value": "74"
+      },
+      {
+        "rank": 10,
+        "canonical": "Tim Hortons",
+        "aliases": ["Tim Horton", "Tim Horton's", "Tims"],
+        "value": "69"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Blank Street",
+        "aliases": ["Blank Street Coffee"],
+        "value": "about 40"
+      },
+      {
+        "rank": 12,
+        "canonical": "Puccino's",
+        "aliases": ["Puccinos"],
+        "value": "39"
+      },
+      {
+        "rank": 13,
+        "canonical": "Ground Espresso Bars",
+        "aliases": ["Ground"],
+        "value": "31"
+      },
+      {
+        "rank": 14,
+        "canonical": "Boston Tea Party",
+        "aliases": [],
+        "value": "22"
+      },
+      {
+        "rank": 15,
+        "canonical": "Dunkin'",
+        "aliases": [
+          "Dunkin",
+          "Dunkin Donuts",
+          "Dunkin' Donuts",
+          "Dunkin Doughnuts",
+          "Dunkin' Doughnuts"
+        ],
+        "value": "21"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 75 businesses 2026 (British Baker)",
+        "url": "https://britishbaker.shorthandstories.com/top-75-businesses-2026/index.html",
+        "sourceRetrievedOn": "2026-12-27"
+      },
+      {
+        "title": "Cooks Coffee Company trading update, June 2026 (Aquis)",
+        "url": "https://www.aquis.eu/stock-exchange/announcements/5881736",
+        "sourceRetrievedOn": "2026-12-27"
+      },
+      {
+        "title": "Blank Street Coffee UK (Iceflower)",
+        "url": "https://www.iceflower.ai/trends/united-kingdom/chains/blank-street-coffee",
+        "sourceRetrievedOn": "2026-12-27"
+      }
+    ],
+    "explanation": "Costa has about twice as many UK branches as Starbucks. Café W is the café inside Waterstones bookshops.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["coffee", "shops", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-27",
+      "generatedOn": "2026-12-27"
+    }
   }
 ]
