@@ -87,6 +87,24 @@ test.afterAll(async ({ request }) => {
   await request.post(`${API}/__test/clock`, { data: { action: 'reset' } })
 })
 
+test("the scoring example ends with a day's points going on the league total", async ({ page }) => {
+  // Test browsers otherwise don't get it (src/hooks/useScoringExample.ts).
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'webdriver', { get: () => false }),
+  )
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/daily')
+  const example = page.getByRole('dialog', { name: 'How scoring works' })
+  for (const text of ['1 point', '10 points', 'So close!', 'not on the list', 'Aim for #10']) {
+    await expect(example.getByRole('status')).toContainText(text)
+    await example.getByRole('button', { name: 'Next' }).click()
+  }
+  await expect(example.getByRole('status')).toContainText('+79 points')
+  await axe(page)
+  await example.getByRole('button', { name: 'Got it' }).click()
+  await expect(example).toHaveCount(0)
+})
+
 test('a guest signs in, keeps their round, joins a league and moves up next month', async ({
   page,
   request,

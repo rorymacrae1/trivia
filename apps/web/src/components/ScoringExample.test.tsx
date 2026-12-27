@@ -2,7 +2,9 @@ import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { seedQuestions } from '../data/seedQuestions'
 import { playCue } from '../lib/cues'
-import { EXAMPLES, exampleMs, HOLD_MS, ScoringExample } from './ScoringExample'
+import { AccountContext } from '../hooks/useAccount'
+import { LEAGUE_PARTS } from './LeagueExample'
+import { EXAMPLES, exampleMs, HOLD_MS, PART_MS, ScoringExample, SUMMARY_MS } from './ScoringExample'
 
 vi.mock('../lib/cues', () => ({ playCue: vi.fn() }))
 vi.mock('../lib/confetti', () => ({ throwConfetti: () => () => undefined }))
@@ -103,6 +105,44 @@ describe('ScoringExample', () => {
       click('Next')
     }
     expect(screen.getByRole('status')).toHaveTextContent('Aim for #10')
+  })
+
+  describe('where the server has leagues', () => {
+    const show = () =>
+      render(
+        <AccountContext
+          value={{ account: null, features: { leagues: true, signIn: [] }, setName: vi.fn() }}
+        >
+          <ScoringExample onClose={vi.fn()} />
+        </AccountContext>,
+      )
+    const you = () => screen.getByText('You').parentElement
+
+    it("ends with a day's three scores added up and put on the league total", () => {
+      show()
+      EXAMPLES.forEach(() => click('Next'))
+      expect(screen.getByRole('status')).toHaveTextContent('Aim for #10')
+      expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull()
+      wait(SUMMARY_MS)
+      expect(you()).toHaveTextContent('5You286')
+      wait(PART_MS * (LEAGUE_PARTS - 1))
+      expect(screen.getByText("Today's Daily").parentElement).toHaveTextContent('79')
+      expect(you()).toHaveTextContent('5You286')
+      wait(PART_MS)
+      expect(you()).toHaveTextContent('3You+79365')
+      expect(screen.getByRole('status')).toHaveTextContent('+79 points')
+      expect(screen.getByRole('button', { name: 'Got it' })).toBeInTheDocument()
+    })
+
+    it('shows the finished sum at once to players who asked for less motion', () => {
+      less(true)
+      show()
+      EXAMPLES.forEach(() => click('Next'))
+      wait(60_000)
+      expect(screen.getByRole('status')).toHaveTextContent('Aim for #10')
+      click('Next')
+      expect(you()).toHaveTextContent('3You+79365')
+    })
   })
 
   it('gives away no answer from the question bank', () => {

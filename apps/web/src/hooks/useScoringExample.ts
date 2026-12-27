@@ -23,7 +23,7 @@ function useOpeningPlays(): boolean {
 }
 
 /**
- * Whether to play the scoring example before a round: once per device, to players still in their first few rounds.
+ * Whether to open the scoring example over the Daily page: once per device, to players still in their first few rounds.
  * Never by itself in a test browser, like the opening animation (app/opening.ts).
  */
 export function useScoringExample(): { due: boolean; seen: () => void } {

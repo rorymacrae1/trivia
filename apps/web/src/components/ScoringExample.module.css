@@ -1,17 +1,16 @@
-/* Fills the screen over the page it is opened from. */
-.screen {
-  width: 100vw;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  padding: max(var(--s-4), var(--safe-top)) max(var(--gutter), var(--safe-right))
-    max(var(--s-4), var(--safe-bottom)) max(var(--gutter), var(--safe-left));
-  border: 0;
-  border-radius: 0;
-  /* The page's own background (global.css), so it reads as the app, not a cover. */
-  background:
-    radial-gradient(60rem 36rem at 85% -12%, rgb(124 84 255 / 0.3), transparent 60%),
-    radial-gradient(48rem 30rem at -10% 4%, rgb(46 139 255 / 0.16), transparent 60%), var(--bg);
+/* A card over the page it is opened from, which shows around it. */
+.modal {
+  --card: var(--charcoal-800);
+
+  width: min(28rem, calc(100vw - var(--s-5)));
+  max-height: calc(100dvh - var(--s-5) - var(--safe-top) - var(--safe-bottom));
+  padding: var(--s-4);
+  background: var(--card);
+  animation: arrive var(--dur-enter) var(--ease);
+}
+
+.modal::backdrop {
+  background: rgb(5 9 25 / 0.7);
 }
 
 .confetti {
@@ -26,11 +25,6 @@
 .layout {
   display: grid;
   gap: var(--s-3);
-  align-content: center;
-  width: 100%;
-  max-width: 34rem;
-  min-height: 100%;
-  margin-inline: auto;
 }
 
 .head {
@@ -58,18 +52,31 @@
   text-wrap: balance;
 }
 
+.leagueTitle {
+  background: var(--navy-700);
+  color: var(--text);
+}
+
 .tag {
   font-size: var(--fs-xs);
   letter-spacing: 0;
 }
 
 /* Sized from the screen's height, so the whole list shows at once on any phone. */
-.ladder {
-  --row-h: clamp(1.25rem, 3.3dvh, 2.25rem);
-  --outside-h: clamp(1.0625rem, 2.3dvh, 1.5rem);
+.ladder,
+.league {
+  --row-h: clamp(1.25rem, 2.8dvh, 2rem);
+  --outside-h: clamp(1.0625rem, 2.1dvh, 1.375rem);
   --gap: var(--s-1);
   --cliff-h: 1.5rem;
+}
 
+/* As tall as the ranking it takes the place of. */
+.league {
+  height: calc(10 * var(--row-h) + 6 * var(--outside-h) + 15 * var(--gap) + var(--cliff-h));
+}
+
+.ladder {
   position: relative;
   display: grid;
   gap: var(--gap);
@@ -144,7 +151,7 @@
   left: 0;
   z-index: 1;
   padding-right: var(--s-2);
-  background: var(--bg);
+  background: var(--card);
   color: var(--gold-300);
   content: 'Top 10 ends here';
   transform: translateY(-50%);
@@ -226,6 +233,13 @@
   gap: var(--s-3);
 }
 
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.97);
+  }
+}
+
 @keyframes pop {
   40% {
     transform: scale(1.04, 1.25);
@@ -238,7 +252,11 @@
 }
 
 /* Small phones. */
-@media (max-width: 1023.98px) and (max-height: 700px) {
+@media (max-width: 1023.98px) and (max-height: 780px) {
+  .modal {
+    padding: var(--s-3) var(--s-4);
+  }
+
   .layout,
   .head,
   .panel {
@@ -247,29 +265,35 @@
 
   .question {
     padding-block: var(--s-2);
+    font-size: var(--fs-base);
   }
 
-  .ladder {
-    --row-h: 1.125rem;
-    --outside-h: 0.9375rem;
+  .ladder,
+  .league {
+    --row-h: 1.0625rem;
+    --outside-h: 0.875rem;
     --gap: 2px;
     --cliff-h: 1.125rem;
   }
 
   .verdict {
-    min-height: 5rem;
+    min-height: 4.5rem;
     font-size: var(--fs-sm);
   }
 }
 
 @media (min-width: 1024px) {
+  .modal {
+    width: min(58rem, calc(100vw - var(--s-10)));
+    padding: var(--s-6);
+  }
+
   .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'head ladder'
       'panel ladder';
-    gap: var(--s-6) var(--s-10);
-    max-width: 66rem;
+    gap: var(--s-5) var(--s-7);
   }
 
   .head {
@@ -281,16 +305,17 @@
   .question {
     padding: var(--s-5);
     border-radius: var(--r-lg);
-    font-size: var(--fs-2xl);
+    font-size: 2rem;
   }
 
   .tag {
     font-size: var(--fs-sm);
   }
 
-  .ladder {
-    --row-h: clamp(1.25rem, 4.6dvh, 2.5rem);
-    --outside-h: clamp(1.0625rem, 3.2dvh, 1.75rem);
+  .ladder,
+  .league {
+    --row-h: clamp(1.125rem, 3.9dvh, 2.25rem);
+    --outside-h: clamp(1rem, 2.8dvh, 1.5rem);
 
     grid-area: ladder;
   }

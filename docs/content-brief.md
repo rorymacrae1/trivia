@@ -118,7 +118,7 @@ Rules:
   - `6 questions.`
   - `One 60-second clock for the whole round.`
   - `#10 scores 10 points. #1 scores only 1.`
-- Scoring example (before the round, once per device, to players with fewer than 3 finished rounds; also `Watch an example` on How to play): `Name one of the first 10 people to walk on the Moon.` answered with #1, #10, #11 and a miss, then `Aim for #10`. Buttons: `Skip example` · `Next` · `Watch again` · `Got it`. It must not use a question from the bank
+- Scoring example (a pop-up over the Daily page, once per device, to players with fewer than 3 finished rounds; also `Watch an example` on How to play): `Name one of the first 10 people to walk on the Moon.` answered with #1, #10, #11 and a miss, then `Aim for #10`. Where leagues are on, it ends with Easy, Medium and Hard added together and put on the month's league total: `Join a league and every Daily adds to your total.` · `Your total grows all month. Finish near the top to move up a league.` Buttons: `Skip example` · `Next` · `Watch again` · `Got it`. It must not use a question from the bank
 - Note: `The clock starts after the countdown. It doesn't pause.`
 - Countdown (after Start): `First question in…` 3, 2, 1. Button: `Start now` (not "Skip", which means skipping a question). Left out for a resumed round and under reduced motion
 - CTA: Start round
