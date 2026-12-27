@@ -1,0 +1,9 @@
+.line {
+  color: var(--gold-300);
+  font-weight: 700;
+}
+
+.line a {
+  color: var(--text);
+  text-underline-offset: 4px;
+}

@@ -5,11 +5,12 @@
 
 import { usageOn } from '../lib/usage'
 
-/** The address to report: the path with round ids replaced by `:id`, and no query or fragment. */
+/** The address to report: the path with round ids and challenge scores replaced, and no query or fragment. */
 export function analyticsUrl(url: string): string {
   const parsed = new URL(url, 'https://example.invalid')
   const path = parsed.pathname
     .replace(/^\/play\/[^/]+/, '/play/:id')
+    .replace(/^\/beat\/.*/, '/beat/:challenge')
     .replace(/^(\/play\/:id\/results)\/[^/]+$/, '$1/:startedAt')
   // The origin is kept as given, so the dashboard still tells the sites apart.
   return url.startsWith('/') ? path : `${parsed.origin}${path}`

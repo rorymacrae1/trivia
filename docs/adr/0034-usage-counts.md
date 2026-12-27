@@ -16,9 +16,9 @@ Saved rounds already answer who comes back, who runs out of time and which quest
 
 | Event | Detail | When |
 | --- | --- | --- |
-| `visit` | `new` or `returning`, and `share`, `reminder`, `app` or `other` | Once per page load, when it is known whether this browser has a player |
+| `visit` | `new` or `returning`, and `share`, `challenge` ([ADR-0036](0036-beat-my-score-links.md)), `reminder`, `app` or `other` | Once per page load, when it is known whether this browser has a player |
 | `visit_played` | The same as its visit | The first round started in that visit |
-| `score_shared` | `text`, `image` | After sharing, copying or saving worked |
+| `score_shared` | `text`, `image`, `challenge` | After sharing, copying or saving worked |
 | `reminder` | `offered`, `set`, `blocked`, `stopped` | The card is on the page; the player's choice |
 | `install` | `offered`, `installed` | The card is on the page; the browser says it was installed (never on iPhone) |
 | `sign_in` | `offered`, `google`, `apple`, `email` | The card is on the page; the player picked a way |

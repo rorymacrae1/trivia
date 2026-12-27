@@ -48,6 +48,13 @@ describe('usage (ADR-0034)', () => {
     expect(fetchMock.mock.calls[0]?.[1].credentials).toBe('omit')
   })
 
+  it('knows a visit from a challenge link by its address (ADR-0036)', async () => {
+    const usage = await load('/beat/2026-12-27/e34')
+    usage.countVisit(false)
+    expect(sent()).toEqual([{ event: 'visit', detail: 'new_challenge' }])
+    expect(window.location.pathname).toBe('/beat/2026-12-27/e34')
+  })
+
   it('takes an unknown source as any other visit', async () => {
     const usage = await load('/?from=someone@example.com')
     usage.countVisit(false)

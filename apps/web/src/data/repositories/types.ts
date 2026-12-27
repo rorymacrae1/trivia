@@ -1,4 +1,11 @@
-import type { DailySet, Difficulty, Question, RoundResult, RoundSnapshot } from '@t10/domain'
+import type {
+  Challenge,
+  DailySet,
+  Difficulty,
+  Question,
+  RoundResult,
+  RoundSnapshot,
+} from '@t10/domain'
 
 export interface UnlimitedFilter {
   categories: readonly string[]
@@ -77,6 +84,9 @@ export interface ProgressRepository {
   /** The last day (London key) the streak flame was lit in front of the player, or null. */
   getFlameLitOn(): Promise<string | null>
   saveFlameLitOn(dateKey: string): Promise<void>
+  /** ADR-0036: the friend's score this player is out to beat, or null. */
+  getChallenge(): Promise<Challenge | null>
+  saveChallenge(challenge: Challenge): Promise<void>
   getLeaguePlace(): Promise<LeaguePlace | null>
   saveLeaguePlace(place: LeaguePlace): Promise<void>
   /** On signing out, so the player's name doesn't stay behind on a shared device. */
