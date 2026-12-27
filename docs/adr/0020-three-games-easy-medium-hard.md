@@ -3,6 +3,7 @@
 - Status: Accepted (2026-12-22)
 - Amendment 2026-12-22: the clock is 2:00 for Easy, Medium and Hard alike (Daily total 6:00). Mixed stays 1:30. The levels now differ by rules only. Rounds already started keep the length stored on them.
 - Amendment 2026-12-26: the clock is 3:00 for Easy, Medium and Hard (Daily total 9:00), because 21 of 62 timed Easy and Medium rounds on staging ran out at 2:00. Mixed goes from 1:30 to 3:00 too, so every timed round is the same length. Rounds already started keep the length stored on them.
+- Amendment 2026-12-27: 16 of the last 19 Hard Dailies on staging were wiped, and players didn't realise they could leave questions out. The rule stays. Lock in on Hard now asks "Are you sure?", says a wrong answer ends the round on 0, and offers Skip (End round on the last question). The clock keeps running, and an answer not yet confirmed when time runs out is dropped, like a half-typed one
 - Amends: ADR-0006 (one locked answer), ADR-0010 §3 (actions, grace), ADR-0011 (`round`), ADR-0018 (difficulty is no longer only the clock; its shared pool stays)
 - Amended by [ADR-0032](0032-easy-uses-easy-questions.md) (2026-12-24): §5 no longer holds for Easy
 

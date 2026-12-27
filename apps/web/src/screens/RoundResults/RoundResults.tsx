@@ -131,7 +131,9 @@ function Score({
         )}
       </h1>
       <p className={cx(styles.sub, play && (done ? styles.verdict : styles.waiting))}>
-        {wiped ? 'One miss wiped the round. Skipping is safe.' : headline(result.score)}
+        {wiped
+          ? "One miss wiped the round. You don't have to answer every question: skip when you're not sure."
+          : headline(result.score)}
       </p>
       <ScoreStacks
         records={result.records}

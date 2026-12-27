@@ -5,6 +5,7 @@ import {
   useState,
   useSyncExternalStore,
   type FormEvent,
+  type MouseEvent,
 } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { AnswerInput } from '../../components/AnswerInput'
@@ -50,8 +51,9 @@ import type { AnswerRecord } from '@t10/domain'
 import styles from './Gameplay.module.css'
 
 const TOTAL = QUESTIONS_PER_ROUND
-/** A second tap this soon after a suggestion is a double tap: nobody has read it yet (ADR-0033). */
+/** A second tap this soon after a suggestion or "Are you sure?" is a double tap: nobody has read it yet (ADR-0033). */
 const DOUBLE_TAP_MS = 400
+const isDoubleTap = (since: number) => performance.now() - since < DOUBLE_TAP_MS
 
 /** Spoken once per band: half-time, the last 10 s and the last 5 s, so long rounds stay quiet. */
 function milestone(remainingMs: number, totalMs: number): string {
@@ -122,6 +124,12 @@ function Round({ session }: { session: RoundSession }) {
   )
   const revealingRef = useRef(false)
   const [confirming, setConfirming] = useState(false)
+  /** Hard asks before it scores an answer (ADR-0020 §4): the question it is asking about. */
+  const [askingAbout, setAskingAbout] = useState<number | null>(null)
+  const askedAt = useRef(-Infinity)
+  /** Text the player has already said yes to, then was offered or asked to improve (ADR-0033): not asked again. */
+  const sureOf = useRef<{ question: number; text: string } | null>(null)
+  const sureRef = useRef<HTMLButtonElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const selectOnRender = useRef(false)
   const suggestedAt = useRef(-Infinity)
@@ -180,18 +188,36 @@ function Round({ session }: { session: RoundSession }) {
     inputRef.current?.setSelectionRange(0, inputRef.current.value.length, 'backward')
   }, [noticeSeq])
 
+  const allOrNothing = isAllOrNothing(state.config)
+  const asking = playing && !revealing && askingAbout === state.current
+  // Lock in has the focus, not Skip: Enter goes on with what the player started.
+  useEffect(() => {
+    if (!asking) return
+    askedAt.current = performance.now()
+    sureRef.current?.focus()
+  }, [asking])
+
   const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault()
 
   const lockIn = (e: FormEvent) => {
     e.preventDefault()
     if (revealingRef.current || checking || !playing) return
-    if (performance.now() - suggestedAt.current < DOUBLE_TAP_MS) return
+    if (isDoubleTap(suggestedAt.current)) return
     if (!state.draft.trim()) {
       setNotice({ kind: 'empty' })
       setNoticeSeq((n) => n + 1)
       return
     }
+    const sure = sureOf.current
+    if (allOrNothing && !(sure?.question === state.current && sure.text === state.draft.trim())) {
+      setNotice(null)
+      setAskingAbout(state.current)
+      return
+    }
+    submitDraft()
+  }
 
+  const submitDraft = () => {
     const now = app.clock.now()
     // A scored answer starts a rest: the clock stops during the reveal (ADR-0010 §3a).
     const pending: PendingReveal = {
@@ -215,6 +241,10 @@ function Round({ session }: { session: RoundSession }) {
       if (outcome) {
         suggestedAt.current = performance.now()
         const { suggestion } = outcome
+        sureOf.current = {
+          question: pending.questionIndex,
+          text: suggestion.kind === 'near' ? suggestion.text : pending.typed.trim(),
+        }
         setNotice(
           suggestion.kind === 'near'
             ? { kind: 'suggested', text: suggestion.text }
@@ -252,6 +282,14 @@ function Round({ session }: { session: RoundSession }) {
     setHelpNote('')
     act({ type: 'GOTO', index: target, now: app.clock.now() })
     inputRef.current?.focus()
+  }
+
+  /** Answers "Are you sure?". A second Enter straight after the first is ignored; the stylesheet does it for taps. */
+  const answerAsk = (e: MouseEvent, choice: () => void) => {
+    const fromKeyboard = e.detail === 0
+    if (fromKeyboard && isDoubleTap(askedAt.current)) return
+    setAskingAbout(null)
+    choice()
   }
 
   const pending = pendingCount(state.slots)
@@ -317,14 +355,13 @@ function Round({ session }: { session: RoundSession }) {
     queueMicrotask(() => inputRef.current?.focus())
   }, [act, app.clock])
 
-  const allOrNothing = isAllOrNothing(state.config)
   const helps = helpsFor(state.config)
   const canTime = canUseHelp(state, 'time')
   const canClue = canUseHelp(state, 'clue')
   const clue =
     state.help?.kind === 'clue' && state.help.position === index ? state.help.clue : undefined
   const helpLine = allOrNothing
-    ? 'A miss wipes your round to 0. Skipping is safe.'
+    ? "One miss wipes your round to 0. Not sure? Skip. You don't have to answer them all."
     : helps.length === 0
       ? ''
       : state.help
@@ -599,12 +636,48 @@ function Round({ session }: { session: RoundSession }) {
         )}
       </section>
 
+      {asking ? (
+        <Dialog open onClose={() => setAskingAbout(null)} titleId="sure-title">
+          <h2 id="sure-title" className={styles.endTitle}>
+            Are you sure?
+          </h2>
+          <p className={styles.sureBody}>
+            If <strong>{state.draft.trim()}</strong> is wrong, your round ends on 0.
+          </p>
+          <p className={styles.endBody}>
+            Not sure? {mayUseSkip ? 'Skip it' : 'End the round'}
+            {score > 0 ? ` and keep your ${score} ${score === 1 ? 'point' : 'points'}` : ''}. You
+            don't have to answer every question.
+          </p>
+          <div className={styles.sureActions}>
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={(e) => answerAsk(e, mayUseSkip ? skip : endRound)}
+            >
+              {mayUseSkip ? 'Skip it' : 'End round'}
+            </Button>
+            <Button
+              variant="gold"
+              size="lg"
+              ref={sureRef}
+              onClick={(e) => answerAsk(e, submitDraft)}
+            >
+              I'm sure
+            </Button>
+          </div>
+        </Dialog>
+      ) : null}
+
       {playing ? (
         <Dialog open={confirming} onClose={() => setConfirming(false)} titleId="end-title">
           <h2 id="end-title" className={styles.endTitle}>
             End the round?
           </h2>
           <p className={styles.endBody}>
+            {allOrNothing && score > 0
+              ? `You keep your ${score} ${score === 1 ? 'point' : 'points'}. `
+              : ''}
             {left} {left === 1 ? 'question is' : 'questions are'} unanswered or skipped and will
             score 0.{relaxed ? '' : ' The clock keeps running.'}
           </p>

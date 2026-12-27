@@ -65,6 +65,18 @@ test.describe('Level rules', () => {
     expect(await scoreOf(page)).toBe(9)
     await input(page).fill(WRONG)
     await page.getByRole('button', { name: 'Lock in' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Are you sure?' })
+    await expect(dialog).toContainText('is wrong, your round ends on 0.')
+    await expect(dialog).toContainText(
+      "keep your 9 points. You don't have to answer every question.",
+    )
+    // Skipping from the question keeps the points; the same answer can still be locked in on the next one.
+    await dialog.getByRole('button', { name: 'Skip it' }).click()
+    await expect(page.getByText('Question 4 of 6', { exact: true })).toBeVisible()
+    expect(await scoreOf(page)).toBe(9)
+    await input(page).fill(WRONG)
+    await page.getByRole('button', { name: 'Lock in' }).click()
+    await dialog.getByRole('button', { name: "I'm sure" }).click()
     await expect(page.getByText('That wipes your 9 points. Round over.')).toBeVisible()
     await page.getByRole('button', { name: 'See results' }).click()
     await expect(page).toHaveURL(/\/play\/daily-hard\/results$/)

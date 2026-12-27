@@ -311,6 +311,7 @@ test.describe('API mode', () => {
     const q = await currentQuestion(page)
     await input(page).fill(q.answers.find((a) => a.rank === 5)?.canonical ?? '')
     await page.getByRole('button', { name: 'Lock in' }).click()
+    await page.getByRole('button', { name: "I'm sure" }).click()
     await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeVisible()
     // 10 s on the reveal is a rest: the 180 s clock still shows its full three minutes afterwards.
     await advance(page, request, 10_000)

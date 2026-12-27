@@ -243,6 +243,26 @@
   margin-top: var(--s-5);
 }
 
+.sureBody {
+  margin-top: var(--s-3);
+  overflow-wrap: anywhere;
+}
+
+.sureActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+  /* A double tap on Lock in must not answer "Are you sure?" too. All in the delay, so reduced motion keeps it. */
+  animation: taps-off 1ms 400ms backwards;
+}
+
+@keyframes taps-off {
+  from {
+    pointer-events: none;
+  }
+}
+
 .endActions > * {
   padding-inline: var(--s-4);
 }
