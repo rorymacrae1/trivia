@@ -1,8 +1,12 @@
 import { useCues } from '../hooks/useCues'
+import { cuesLabel } from '../lib/cues'
 import { Icon } from './Icon'
 import styles from './SoundSwitch.module.css'
 
-/** Turns sound and vibration on or off. `labelled` adds the word where there is room and no clock running. */
+/**
+ * Turns sound, and vibration where the phone has it, on or off. `labelled` adds the word where there is room and no
+ * clock running.
+ */
 export function SoundSwitch({ labelled = false }: { labelled?: boolean }) {
   const { on, toggle } = useCues()
   return (
@@ -10,7 +14,7 @@ export function SoundSwitch({ labelled = false }: { labelled?: boolean }) {
       type="button"
       role="switch"
       aria-checked={on}
-      aria-label="Sound and vibration"
+      aria-label={cuesLabel()}
       className={styles.switch}
       // Keeps the answer box focused, and the phone keyboard open, mid-round.
       onMouseDown={(e) => e.preventDefault()}

@@ -31,6 +31,8 @@ beforeAll(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  Reflect.deleteProperty(navigator, 'vibrate')
 })
 
 function open(
@@ -87,10 +89,19 @@ describe('Settings', () => {
     expect(screen.getByRole('checkbox', { name: /Count my visits/ })).toBeInTheDocument()
   })
 
+  it('offers sound alone on iPhone, and says silent mode mutes it', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone)')
+    open(guest)
+    expect(screen.getByRole('checkbox', { name: 'Sound' })).toBeInTheDocument()
+    expect(screen.getByText(/silent mode/)).toBeInTheDocument()
+  })
+
   it('turns sound and vibration on and remembers it', async () => {
+    Object.defineProperty(navigator, 'vibrate', { value: vi.fn(), configurable: true })
     open(guest)
     const box = screen.getByRole('checkbox', { name: 'Sound and vibration' })
     expect(box).not.toBeChecked()
+    expect(screen.queryByText(/silent mode/)).not.toBeInTheDocument()
     await userEvent.click(box)
     expect(box).toBeChecked()
     expect(cuesOn()).toBe(true)
