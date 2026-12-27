@@ -154230,5 +154230,156 @@
       "batchId": "owner-2026-12-27",
       "generatedOn": "2026-12-27"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "hist-highest-us-army-ranks",
+    "contentType": "objective",
+    "prompt": "Name one of the 10 highest ranks in the US Army.",
+    "rankHint": "Ranked by seniority, highest first. #10 scores 10.",
+    "explainer": "A rank shows who is in charge of whom. This asks for the 10 most senior ranks in use today. The special five-star rank, last given in the 1940s and 1950s, is not counted.",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Seniority",
+      "unit": "pay grade",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Seniority in the order given by the US Army, as listed in 2026. The top 10 are its 10 officer ranks in use, pay grades O-10 to O-1. General of the Army, a wartime rank last held after World War II, is left out. In the near misses, the four chief warrant officer levels count as one, and so do the three kinds of sergeant major."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "General",
+        "aliases": ["Four-star general", "4 star general"],
+        "value": "O-10"
+      },
+      {
+        "rank": 2,
+        "canonical": "Lieutenant General",
+        "aliases": ["Three-star general", "3 star general"],
+        "value": "O-9"
+      },
+      {
+        "rank": 3,
+        "canonical": "Major General",
+        "aliases": ["Two-star general", "2 star general"],
+        "value": "O-8"
+      },
+      {
+        "rank": 4,
+        "canonical": "Brigadier General",
+        "aliases": ["Brigadier", "One-star general", "1 star general"],
+        "value": "O-7"
+      },
+      {
+        "rank": 5,
+        "canonical": "Colonel",
+        "aliases": ["Full colonel"],
+        "value": "O-6"
+      },
+      {
+        "rank": 6,
+        "canonical": "Lieutenant Colonel",
+        "aliases": [],
+        "value": "O-5"
+      },
+      {
+        "rank": 7,
+        "canonical": "Major",
+        "aliases": [],
+        "value": "O-4"
+      },
+      {
+        "rank": 8,
+        "canonical": "Captain",
+        "aliases": [],
+        "value": "O-3"
+      },
+      {
+        "rank": 9,
+        "canonical": "First Lieutenant",
+        "aliases": ["1st Lieutenant", "Lieutenant"],
+        "value": "O-2"
+      },
+      {
+        "rank": 10,
+        "canonical": "Second Lieutenant",
+        "aliases": ["2nd Lieutenant"],
+        "value": "O-1"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Chief Warrant Officer",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Warrant Officer",
+        "aliases": ["Warrant Officer 1"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Sergeant Major",
+        "aliases": ["Command Sergeant Major", "Sergeant Major of the Army"]
+      },
+      {
+        "rank": 14,
+        "canonical": "First Sergeant",
+        "aliases": ["1st Sergeant"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Master Sergeant",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Sergeant First Class",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Staff Sergeant",
+        "aliases": []
+      },
+      {
+        "rank": 18,
+        "canonical": "Sergeant",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Corporal",
+        "aliases": []
+      },
+      {
+        "rank": 20,
+        "canonical": "Private",
+        "aliases": ["Private First Class"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "US Army Ranks (army.mil)",
+        "url": "https://www.army.mil/ranks/",
+        "sourceRetrievedOn": "2026-12-27"
+      }
+    ],
+    "explanation": "A lieutenant general outranks a major general, even though a major outranks a lieutenant.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["army", "ranks", "usa"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-27",
+      "generatedOn": "2026-12-27"
+    }
   }
 ]
