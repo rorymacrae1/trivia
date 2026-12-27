@@ -78,7 +78,9 @@ export function Opening({ ready, onDone }: Props) {
     <div className={cx(styles.screen, leaving && styles.leaving)} data-opening aria-hidden="true">
       <div className={cx(styles.stage, played && !leaving && styles.waiting)}>
         <Strands />
-        <span className={styles.name}>Tengle</span>
+        <span className={styles.name}>
+          <span className={styles.ten}>Ten</span>gle
+        </span>
       </div>
     </div>
   )
