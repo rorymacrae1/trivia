@@ -222,9 +222,11 @@ function feedbackOf(slot: {
   matchedRank: number | null
   via: string | null
   points: number
+  lost: number
   matched: string | null
 }): Feedback | null {
   if (slot.status !== 'answered') return null
+  const lost = slot.lost > 0 && { lost: slot.lost }
   switch (slot.resultKind) {
     case 'ranked':
       // The player's own matched answer only (ADR-0005, ADR-0010 §8).
@@ -239,10 +241,10 @@ function feedbackOf(slot: {
       }
     case 'extra':
       if (slot.matchedRank === null) throw new Error('extra answer without a matched rank')
-      return { kind: 'extra', rank: slot.matchedRank, points: 0 }
+      return { kind: 'extra', rank: slot.matchedRank, points: 0, ...lost }
     case 'none':
     case 'ambiguous':
-      return { kind: slot.resultKind, points: 0 }
+      return { kind: slot.resultKind, points: 0, ...lost }
     default:
       return null
   }
@@ -292,6 +294,7 @@ function revealOf(q: Question, position: number, slot: AnswerRow | undefined): R
         matchedRank: slot.matchedRank,
         via: slot.via,
         points: slot.points,
+        lost: slot.lost,
         matched,
       }),
     },
@@ -340,6 +343,7 @@ async function readView(
       matchedRank: roundAnswer.matchedRank,
       via: roundAnswer.via,
       points: roundAnswer.points,
+      lost: roundAnswer.lost,
       matched: questionAnswer.canonical,
     })
     .from(roundAnswer)
@@ -408,7 +412,7 @@ async function readView(
       skips: s.skips,
       feedback: feedbackOf(s),
     })),
-    score: r.endReason === 'busted' ? 0 : slots.reduce((sum, s) => sum + s.points, 0),
+    score: r.endReason === 'busted' ? 0 : slots.reduce((sum, s) => sum + s.points - s.lost, 0),
     help: help && { ...help, ...(clue !== undefined && { clue }) },
     suggestion: null,
   }

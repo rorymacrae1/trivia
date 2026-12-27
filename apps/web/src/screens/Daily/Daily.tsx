@@ -16,7 +16,7 @@ import styles from './Daily.module.css'
 const RULE: Record<Difficulty, string> = {
   easy: 'One help',
   medium: 'One second guess',
-  hard: 'One miss scores 0',
+  hard: 'A miss halves points',
 }
 
 export function Daily() {

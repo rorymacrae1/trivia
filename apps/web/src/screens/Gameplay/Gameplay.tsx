@@ -25,7 +25,8 @@ import {
   canSkip,
   canUseHelp,
   helpsFor,
-  isAllOrNothing,
+  isWrong,
+  missHalves,
   pendingCount,
   remainingMs,
   retryOffered,
@@ -317,14 +318,14 @@ function Round({ session }: { session: RoundSession }) {
     queueMicrotask(() => inputRef.current?.focus())
   }, [act, app.clock])
 
-  const allOrNothing = isAllOrNothing(state.config)
+  const halves = missHalves(state.config)
   const helps = helpsFor(state.config)
   const canTime = canUseHelp(state, 'time')
   const canClue = canUseHelp(state, 'clue')
   const clue =
     state.help?.kind === 'clue' && state.help.position === index ? state.help.clue : undefined
-  const helpLine = allOrNothing
-    ? 'A miss wipes your round to 0. Skipping is safe.'
+  const helpLine = halves
+    ? 'A miss halves your points so far. Skipping is safe.'
     : helps.length === 0
       ? ''
       : state.help
@@ -412,6 +413,8 @@ function Round({ session }: { session: RoundSession }) {
                   ) : rec ? (
                     rec.points > 0 ? (
                       `+${rec.points}`
+                    ) : rec.lost ? (
+                      `−${rec.lost}`
                     ) : (
                       '0'
                     )
@@ -489,7 +492,14 @@ function Round({ session }: { session: RoundSession }) {
             record={reveal.record}
             onComplete={revealComplete}
             onRetry={offered ? guessAgain : undefined}
-            lostPoints={state.endReason === 'busted' ? reveal.previousScore : undefined}
+            halved={
+              halves && isWrong(reveal.record.result)
+                ? {
+                    from: reveal.previousScore,
+                    to: reveal.previousScore - (reveal.record.lost ?? 0),
+                  }
+                : undefined
+            }
           />
         ) : checking && !reveal ? (
           <p className={styles.checking} role="status">
@@ -530,12 +540,10 @@ function Round({ session }: { session: RoundSession }) {
               inputRef={inputRef}
             />
             <p className={styles.helper} id="answer-help">
-              {allOrNothing || helps.length > 0 ? '' : 'One guess per question. '}Position N scores
-              N points. {mayUseSkip ? 'Skipped questions come back.' : lastOne}
+              {halves || helps.length > 0 ? '' : 'One guess per question. '}Position N scores N
+              points. {mayUseSkip ? 'Skipped questions come back.' : lastOne}
             </p>
-            {helpLine ? (
-              <p className={allOrNothing ? styles.danger : styles.helper}>{helpLine}</p>
-            ) : null}
+            {helpLine ? <p className={halves ? styles.danger : styles.helper}>{helpLine}</p> : null}
             {canTime || canClue ? (
               <div className={styles.helps} role="group" aria-label="Use your help">
                 {canTime ? (

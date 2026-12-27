@@ -39,17 +39,20 @@ export function helpsFor(config: Pick<RoundConfig, 'difficulty' | 'timing'>): re
   return config.timing === 'relaxed' ? helps.filter((h) => h !== 'time') : helps
 }
 
-/** Hard: one miss wipes the round. Skipping is safe. */
-export const isAllOrNothing = (config: Pick<RoundConfig, 'difficulty'>): boolean =>
+/** Hard: a miss halves the points won so far (ADR-0035). Skipping is safe. */
+export const missHalves = (config: Pick<RoundConfig, 'difficulty'>): boolean =>
   config.difficulty === 'hard'
 
 /** Submitted and scored nothing. */
 export const isMiss = (result: AnswerResult): boolean =>
   result.kind === 'extra' || result.kind === 'none' || result.kind === 'ambiguous'
 
-/** An answer that fits several entries isn't wrong, only vague, so it scores 0 without wiping a Hard round. */
-export const wipesRound = (result: AnswerResult): boolean =>
+/** An answer that fits several entries isn't wrong, only vague, so it scores 0 without costing points on Hard. */
+export const isWrong = (result: AnswerResult): boolean =>
   result.kind === 'extra' || result.kind === 'none'
+
+/** What a miss on Hard takes from `score`: half, the odd point staying with the player. */
+export const halfLost = (score: number): number => Math.floor(score / 2)
 
 /** The clue for an answer: its first letter or digit, ignoring a leading "The". */
 export function firstLetterOf(canonical: string): string {

@@ -210,7 +210,7 @@ The levels also play differently (ADR-0020), and Easy uses only questions labell
 
 - **Easy:** one help per round: 30 more seconds, a clue (the first letter of the #5 answer), or a second guess after a miss.
 - **Medium:** one second guess per round, after a miss.
-- **Hard:** all or nothing. One miss ends the round on 0. Skipping is safe.
+- **Hard:** a miss halves the points won so far, rounded up, and the round goes on (ADR-0035). Skipping is safe.
 
 A full Daily Challenge (all three difficulties) has 540 seconds of play time.
 

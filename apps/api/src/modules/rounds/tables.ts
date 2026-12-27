@@ -166,6 +166,8 @@ export const roundAnswer = pgTable(
     matchedRank: smallint('matched_rank'),
     via: text('via'),
     points: smallint('points').notNull().default(0),
+    /** Taken from the score by a miss on Hard (ADR-0035). */
+    lost: smallint('lost').notNull().default(0),
     atMs: integer('at_ms'),
     answeredAt: timestamptz('answered_at'),
   },
@@ -186,6 +188,10 @@ export const roundAnswer = pgTable(
     ),
     check('round_answer_skips_check', sql`${t.skips} >= 0`),
     check('round_answer_points_check', sql`${t.points} between 0 and 10`),
+    check(
+      'round_answer_lost_check',
+      sql`${t.lost} between 0 and 30 and (${t.lost} = 0 or ${t.points} = 0)`,
+    ),
     check('round_answer_input_length_check', sql`length(${t.input}) <= 200`),
     check(
       'round_answer_answered_input_check',

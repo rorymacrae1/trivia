@@ -7,15 +7,15 @@ import {
   SUGGESTIONS_PER_QUESTION,
   clueFor,
   helpsFor,
-  isAllOrNothing,
+  halfLost,
   isMiss,
-  wipesRound,
+  isWrong,
+  missHalves,
 } from './rules'
 import {
   REST_MAX_MS,
   durationFor,
   type AnswerRecord,
-  type AnswerResult,
   type EndReason,
   type QuestionSlot,
   type RoundAction,
@@ -138,22 +138,33 @@ export function endRest(state: RoundState, now: number): RoundState {
   }
 }
 
-/** A busted Hard round scores 0, whatever its answers earned (ADR-0020). */
+/** Points won less points lost to misses on Hard (ADR-0035). A busted round scores 0, whatever its answers earned. */
 export function roundScore(
   state: Pick<RoundState, 'slots'> & Partial<Pick<RoundState, 'endReason'>>,
 ): number {
   if (state.endReason === 'busted') return 0
-  return state.slots.reduce((sum, s) => sum + (s.record?.points ?? 0), 0)
+  return state.slots.reduce((sum, s) => sum + (s.record?.points ?? 0) - (s.record?.lost ?? 0), 0)
 }
 
+/** Scores `input` on `question`. A miss on Hard takes half of what the round has won so far (ADR-0035). */
 function record(
+  state: RoundState,
   question: Question,
   input: string,
-  result: AnswerResult,
   atMs: number,
   skips: number,
 ): AnswerRecord {
-  return { questionId: question.id, input, result, points: pointsForResult(result), atMs, skips }
+  const result = matchAnswer(input, question)
+  const lost = missHalves(state.config) && isWrong(result) ? halfLost(roundScore(state)) : 0
+  return {
+    questionId: question.id,
+    input,
+    result,
+    points: pointsForResult(result),
+    ...(lost > 0 && { lost }),
+    atMs,
+    skips,
+  }
 }
 
 /** One record per question in question order; unanswered and skipped slots become 0-point records. */
@@ -230,24 +241,16 @@ function moveOn(state: RoundState, slots: readonly QuestionSlot[], now: number):
 
 /**
  * Scores the draft against `current` (if still open), then finalises the round. On Hard a half-typed answer is
- * dropped, so the clock can't wipe a round: only one the player locked in counts (ADR-0020).
+ * dropped, so the clock can't cost points: only one the player locked in counts (ADR-0020).
  */
 function expire(state: RoundState, draft: string, endsAt: number, lockedIn = false): RoundState {
   const question = state.config.questions[state.current]
   const slot = state.slots[state.current]
-  const allOrNothing = isAllOrNothing(state.config)
-  const text = allOrNothing && !lockedIn ? '' : draft.trim()
+  const text = missHalves(state.config) && !lockedIn ? '' : draft.trim()
   let slots = state.slots
   if (question && slot && slot.status !== 'answered' && text) {
-    const rec = record(
-      question,
-      text,
-      matchAnswer(text, question),
-      roundDurationMs(state.config) ?? 0,
-      slot.skips,
-    )
+    const rec = record(state, question, text, roundDurationMs(state.config) ?? 0, slot.skips)
     slots = replaceSlot(slots, state.current, { ...slot, status: 'answered', record: rec })
-    if (allOrNothing && wipesRound(rec.result)) return finish(state, slots, endsAt, 'busted')
   }
   return finish(state, slots, endsAt, 'expired')
 }
@@ -292,13 +295,13 @@ export function suggestionFor(
 }
 
 /**
- * An answer locked in on Hard just too late to confirm (ADR-0033): it nearly fits, so scoring it as typed would wipe
- * the round for an answer the player would have been asked about. It is dropped, like a half-typed one (ADR-0020).
+ * An answer locked in on Hard just too late to confirm (ADR-0033): it nearly fits, so scoring it as typed would
+ * halve the score for an answer the player would have been asked about. It is dropped, like a half-typed one (ADR-0020).
  */
 export function droppedAtDeadline(state: RoundState, text: string): boolean {
   const question = currentQuestion(state)
   return (
-    question !== undefined && isAllOrNothing(state.config) && suggestAnswer(text, question) !== null
+    question !== undefined && missHalves(state.config) && suggestAnswer(text, question) !== null
   )
 }
 
@@ -327,20 +330,12 @@ function apply(state: RoundState, action: Exclude<RoundAction, { type: 'CONTINUE
       if (!question || !slot || slot.status === 'answered' || !text) return state
       if (isPastDeadline(state, action.now))
         return expire(state, text, state.endsAt as number, true)
-      const rec = record(
-        question,
-        text,
-        matchAnswer(text, question),
-        elapsed(state, action.now),
-        slot.skips,
-      )
+      const rec = record(state, question, text, elapsed(state, action.now), slot.skips)
       const slots = replaceSlot(state.slots, state.current, {
         ...slot,
         status: 'answered',
         record: rec,
       })
-      if (isAllOrNothing(state.config) && wipesRound(rec.result))
-        return finish(state, slots, action.now, 'busted')
       const held =
         isMiss(rec.result) && state.help === null && helpsFor(state.config).includes('retry')
       const next = held ? { ...state, slots, draft: '' } : moveOn(state, slots, action.now)

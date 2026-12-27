@@ -232,6 +232,20 @@
       "when": 1798308674558,
       "tag": "0032_usage_counts_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798366001008,
+      "tag": "0033_points_lost",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798366001980,
+      "tag": "0034_points_lost_grants",
+      "breakpoints": true
     }
   ]
 }

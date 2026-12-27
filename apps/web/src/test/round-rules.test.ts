@@ -151,15 +151,44 @@ describe('extra time and the clue (Easy)', () => {
   })
 })
 
-describe('Hard: all or nothing', () => {
-  it('a miss ends the round and wipes the points', () => {
-    const s = act(start('hard'), submit('Alaska'), submit('nonsense', 2000))
-    expect(s).toMatchObject({ phase: 'finished', endReason: 'busted' })
-    expect(roundScore(s)).toBe(0)
-    const result = toRoundResult(s)
-    expect(result?.score).toBe(0)
-    // The record still shows what the answers earned, so the result can say what was lost.
-    expect(result?.records.map((r) => r.points)).toEqual([1, 0, 0])
+describe('Hard: a miss halves the points so far (ADR-0035)', () => {
+  const at = (rank: number) => states.answers.find((a) => a.rank === rank)!.canonical // ten ranks each
+  const six = Array.from({ length: 6 }, (_, i): Question => ({ ...states, id: `q${i}` }))
+  /** Plays the ranks in order; 0 is a miss. */
+  const play = (ranks: readonly number[]) =>
+    act(
+      start('hard', { questions: six }),
+      ...ranks.map((r, i) => submit(r === 0 ? 'nonsense' : at(r), (i + 1) * 1000)),
+    )
+
+  it.each([
+    ['a miss with nothing won costs nothing', [0, 9], [undefined, undefined], 9],
+    ['points won after a miss are whole', [8, 0, 7], [undefined, 4, undefined], 11],
+    ['the odd point stays', [9, 0], [undefined, 4], 5],
+    ['a single point is kept', [1, 0], [undefined, undefined], 1],
+    ['each miss halves what is left', [8, 0, 0, 0], [undefined, 4, 2, 1], 1],
+  ])('%s', (_name, ranks, lost, score) => {
+    const s = play(ranks)
+    expect(s.phase).toBe('playing')
+    expect(s.slots.slice(0, ranks.length).map((x) => x.record?.lost)).toEqual(lost)
+    expect(roundScore(s)).toBe(score)
+  })
+
+  it('all six questions are played, and the result keeps what each miss took', () => {
+    const result = toRoundResult(play([10, 0, 6, 0, 3, 0]))
+    // 10, 5, 11, 6, 9, 5
+    expect(result).toMatchObject({ endReason: 'completed', score: 5 })
+    expect(result?.records.map((r) => r.lost ?? 0)).toEqual([0, 5, 0, 5, 0, 4])
+  })
+
+  it.each(['easy', 'medium', 'mixed'] as const)('%s loses nothing', (d) => {
+    const s = act(start(d), submit('Alaska'), submit('nonsense', 2000))
+    expect(s.slots[1]?.record?.lost).toBeUndefined()
+    expect(roundScore(s)).toBe(1)
+  })
+
+  it('a round wiped before the change still scores 0', () => {
+    expect(roundScore({ ...play([9, 0]), endReason: 'busted' })).toBe(0)
   })
 
   it('skipping and ending early are safe', () => {
@@ -169,7 +198,7 @@ describe('Hard: all or nothing', () => {
     expect(roundScore(done)).toBe(1)
   })
 
-  it('an ambiguous answer scores 0 without wiping the round', () => {
+  it('an ambiguous answer scores 0 without costing points', () => {
     const [first, second] = states.answers
     const vague: Question = {
       ...states,
@@ -183,7 +212,7 @@ describe('Hard: all or nothing', () => {
     expect(s.current).toBe(1)
   })
 
-  it('the clock drops a half-typed answer, so it cannot wipe the round', () => {
+  it('the clock drops a half-typed answer, so it cannot cost points', () => {
     const s = act(
       start('hard'),
       submit('Alaska'),
@@ -195,8 +224,16 @@ describe('Hard: all or nothing', () => {
     expect(roundScore(s)).toBe(1)
   })
 
+  const LATE = durationFor('hard') + 100
   it('an answer locked in as time runs out still counts, either way', () => {
-    expect(roundScore(act(start('hard'), submit('Alaska', 60_100)))).toBe(1)
-    expect(act(start('hard'), submit('nonsense', 60_100)).endReason).toBe('busted')
+    expect(roundScore(act(start('hard'), submit('Alaska', LATE)))).toBe(1)
+    const missed = act(
+      start('hard', { questions: six }),
+      submit(at(8)),
+      { type: 'CONTINUE', now: 1000 },
+      submit('nonsense', LATE),
+    )
+    expect(missed.endReason).toBe('expired')
+    expect(roundScore(missed)).toBe(4)
   })
 })

@@ -360,19 +360,25 @@ describe('Gameplay: level rules (ADR-0020)', () => {
     expect(box()).toHaveValue('Tex')
   })
 
-  it('Hard: a miss says what was lost and ends the round on 0', async () => {
+  it('Hard: a miss says what it cost, and the round goes on', async () => {
     const user = userEvent.setup()
     await open(submit(submit(level('hard'), 'Alaska'), 'Sun'))
     const dialog = await lockIn(user, 'nonsense')
-    expect(dialog).toHaveTextContent('That wipes your 2 points. Round over.')
-    await user.click(within(dialog).getByRole('button', { name: 'See results' }))
-    expect(await screen.findByText('results page')).toBeInTheDocument()
-    expect((await progress.getHistory())[0]).toMatchObject({ endReason: 'busted', score: 0 })
+    expect(dialog).toHaveTextContent('That halves your 2 points to 1.')
+    await user.click(within(dialog).getByRole('button', { name: 'Continue' }))
+    expect(screen.getAllByText('Question 4 of 6').length).toBeGreaterThan(0)
+    expect(document.body).toHaveTextContent('Not in the Top 10 · −1')
+  })
+
+  it('Hard: a miss before any points says nothing was lost', async () => {
+    const user = userEvent.setup()
+    await open(level('hard'))
+    expect(await lockIn(user, 'nonsense')).toHaveTextContent('No points lost this time.')
   })
 
   it('Hard: says that skipping is safe', async () => {
     await open(level('hard'))
-    expect(document.body).toHaveTextContent('A miss wipes your round to 0. Skipping is safe.')
+    expect(document.body).toHaveTextContent('A miss halves your points so far. Skipping is safe.')
   })
 })
 

@@ -6,6 +6,7 @@ import {
   mulberry32,
   remainingMs,
   roundReducer,
+  roundScore,
   type Question,
   type RoundState,
 } from '@t10/domain'
@@ -74,10 +75,11 @@ describe('decide: suggestions (ADR-0033)', () => {
     expect(d.state).toMatchObject({ phase: 'finished', endReason: 'expired' })
   })
 
-  it('on Hard, a wrong answer in grace still wipes the round', () => {
+  it('on Hard, a wrong answer in grace still counts as a miss', () => {
     const wrong = { ...submit('atlantis'), suggest: true } as RoundActionRequest
     const d = decide(started('timed', 'daily', 'hard'), wrong, late, GRACE)
-    expect(d).toMatchObject({ outcome: 'grace', state: { endReason: 'busted' } })
+    expect(d).toMatchObject({ outcome: 'grace', state: { endReason: 'expired' } })
+    expect(d.state.slots[0]?.record?.result.kind).toBe('none')
   })
 })
 
@@ -311,12 +313,17 @@ describe('decide: Hard in the grace period (ADR-0020)', () => {
   const hard = () => started('timed', 'daily', 'hard')
   const inGrace = T0 + 120_000 + 500
 
-  it('a locked-in answer scores, or wipes the round when it misses', () => {
+  it('a locked-in answer scores, or halves the points when it misses', () => {
     const hit = decide(hard(), submit(rank3), inGrace, GRACE)
     expect(hit).toMatchObject({ outcome: 'grace', state: { endReason: 'expired' } })
     expect(hit.state.slots[0]?.record?.points).toBe(3)
-    const miss = decide(hard(), submit('definitely not an answer'), inGrace, GRACE)
-    expect(miss).toMatchObject({ outcome: 'grace', problem: null, state: { endReason: 'busted' } })
+    const won = decide(hard(), submit(rank3), T0 + 1000, GRACE).state
+    const wrong = { type: 'SUBMIT', position: 1, text: 'definitely not an answer' } as const
+    // The rest after the first answer moved the deadline on by its full length.
+    const miss = decide(won, wrong, inGrace + REST_MAX_MS, GRACE)
+    expect(miss).toMatchObject({ outcome: 'grace', problem: null, state: { endReason: 'expired' } })
+    expect(miss.state.slots[1]?.record?.lost).toBe(1)
+    expect(roundScore(miss.state)).toBe(2)
   })
 
   it('a half-typed answer is dropped, not scored', () => {

@@ -4,8 +4,9 @@ import styles from './ScoreStacks.module.css'
 
 const RUNGS = 10
 
-function outcome({ points, result }: AnswerRecord): string {
+function outcome({ points, lost, result }: AnswerRecord): string {
   if (points > 0) return `+${points}`
+  if (lost) return `−${lost}`
   // Never reached counts as skipped, as in the breakdown below (`roundBreakdown`).
   return result.kind === 'skipped' || result.kind === 'unanswered' ? 'Skip' : 'Miss'
 }
@@ -14,7 +15,7 @@ interface Props {
   records: readonly AnswerRecord[]
   /** Points to show for each question, for the build-up; null before its turn. Left out, all of them. */
   shown?: readonly (number | null)[]
-  /** A Hard round that a miss wiped: what was won shows, but dimmed. */
+  /** A Hard round that a miss wiped (before ADR-0035): what was won shows, but dimmed. */
   wiped?: boolean
   className?: string | undefined
 }

@@ -27,6 +27,7 @@ const record = z.object({
   input: z.string(),
   result: z.custom<AnswerResult>(isAnswerResult),
   points: z.number(),
+  lost: z.number().optional(),
   atMs: z.number(),
   skips: z.number(),
 })

@@ -1,5 +1,6 @@
 import { countPlayed } from '../../lib/usage'
 import type { RoundActionRequest, RoundView, StartRoundRequest } from '@t10/contracts'
+import { lostOf } from '../../data/api/lost'
 import {
   remainingMs,
   roundReducer,
@@ -128,6 +129,7 @@ export function stateOf(view: RoundView, memo: Memo): RoundState {
       input,
       result: resultOf(slot, input),
       points: slot.feedback?.points ?? 0,
+      ...lostOf(slot.feedback),
       atMs: at,
       skips: slot.skips,
     }

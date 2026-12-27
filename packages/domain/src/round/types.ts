@@ -33,6 +33,8 @@ export interface AnswerRecord {
   input: string
   result: AnswerResult
   points: number
+  /** Points a miss on Hard took from the score so far (ADR-0035). Absent when it took none. */
+  lost?: number
   /** Milliseconds since the round started, clamped to the deadline. */
   atMs: number
   /** Times the player left this question without answering it. */
@@ -61,7 +63,7 @@ export interface QuestionSlot {
   record: AnswerRecord | null
 }
 
-/** `busted`: a miss on Hard, which ends the round at 0 (ADR-0020). */
+/** `busted`: a miss that ended a Hard round at 0. Only rounds played before ADR-0035 have it. */
 export type EndReason = 'completed' | 'expired' | 'ended' | 'busted'
 
 export interface RoundState {

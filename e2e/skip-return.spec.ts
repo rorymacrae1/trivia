@@ -296,7 +296,7 @@ test.describe('Clocks by difficulty', () => {
     expect(daily['2026-12-08']?.medium).toMatchObject({ durationMs: 180_000, endReason: 'expired' })
   })
 
-  test('Daily Hard expires at exactly 3:00 and drops the draft, so the clock cannot wipe the round (ADR-0020)', async ({
+  test('Daily Hard expires at exactly 3:00 and drops the draft, so the clock cannot cost points (ADR-0020)', async ({
     page,
   }) => {
     await dailyRound(page, 'Hard')

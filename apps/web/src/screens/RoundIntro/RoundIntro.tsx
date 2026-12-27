@@ -31,7 +31,7 @@ const LEVEL_RULES: Partial<Record<string, { figure: string; text: string }>> = {
     text: 'One help: 30 more seconds, a clue, or a second guess after a miss.',
   },
   medium: { figure: '+1', text: 'One second guess if you miss the Top 10.' },
-  hard: { figure: '0', text: 'One miss wipes the round to 0. Skipping is safe.' },
+  hard: { figure: '½', text: 'A miss halves your points so far. Skipping is safe.' },
 }
 const pointsRule = { figure: '#7', text: 'Position in the Top 10 is your points.' }
 

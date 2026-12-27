@@ -25,6 +25,13 @@ describe('ScoreStacks', () => {
     expect(screen.getByRole('img').getAttribute('aria-label')).toContain('question 6 Skip')
   })
 
+  it('shows what a miss on Hard cost', () => {
+    const cut = records.map((r, i) => (i === 1 ? { ...r, lost: 4 } : r))
+    render(<ScoreStacks records={cut} />)
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('question 2 −4')
+    expect(screen.getByText('−4')).toBeInTheDocument()
+  })
+
   it('labels each question once it is reached', () => {
     render(<ScoreStacks records={records} />)
     expect(screen.getAllByText('Miss')).toHaveLength(2)

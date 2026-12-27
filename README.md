@@ -2,7 +2,7 @@
 
 A browser trivia game built around ranking. Each question has a verified top ten. Players submit one answer per question, and the answer's rank in that top ten sets its points: 1st place scores 1, 10th scores 10, and anything outside the top ten scores 0. A less obvious answer is worth more, so players weigh a safe answer against a riskier one.
 
-A round is six questions against one timer (3:00 at every level, Mixed included). Easy gives one help per round, Medium one second guess, and on Hard one miss wipes the round to 0 while skipping is safe (ADR-0020). The Daily challenge is the same questions for everyone on a given Europe/London date, in three difficulties. Unlimited rounds pick categories and difficulty and can repeat.
+A round is six questions against one timer (3:00 at every level, Mixed included). Easy gives one help per round, Medium one second guess, and on Hard a miss halves the points so far while skipping is safe (ADR-0020, ADR-0035). The Daily challenge is the same questions for everyone on a given Europe/London date, in three difficulties. Unlimited rounds pick categories and difficulty and can repeat.
 
 The product definition is in [PRD.md](PRD.md). The delivery plan and its current status are in [docs/plan.md](docs/plan.md). Architecture decisions are in [docs/adr/](docs/adr/).
 
@@ -16,15 +16,15 @@ The product definition is in [PRD.md](PRD.md). The delivery plan and its current
 
 npm workspaces, Node 22 (see `.nvmrc`):
 
-| Path | What it is |
-|---|---|
-| `apps/web` | React + TypeScript + Vite single-page app (`@t10/web`) |
-| `apps/api` | Fastify + Zod + Drizzle/PostgreSQL API (`@t10/api`) |
-| `packages/domain` | Pure TypeScript game rules: scoring, matching, round reducer, Daily selection, stats |
-| `packages/content` | Question seed, categories, Daily schedule and content lint |
-| `packages/contracts` | API contract (Zod schemas and generated `openapi.json`) |
-| `e2e/` | Playwright end-to-end tests |
-| `docs/` | Plan, ADRs, brief critique, content notes, evidence |
+| Path                 | What it is                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `apps/web`           | React + TypeScript + Vite single-page app (`@t10/web`)                               |
+| `apps/api`           | Fastify + Zod + Drizzle/PostgreSQL API (`@t10/api`)                                  |
+| `packages/domain`    | Pure TypeScript game rules: scoring, matching, round reducer, Daily selection, stats |
+| `packages/content`   | Question seed, categories, Daily schedule and content lint                           |
+| `packages/contracts` | API contract (Zod schemas and generated `openapi.json`)                              |
+| `e2e/`               | Playwright end-to-end tests                                                          |
+| `docs/`              | Plan, ADRs, brief critique, content notes, evidence                                  |
 
 Package boundaries are enforced by ESLint and by `packages/content/test/import-boundaries.test.ts`.
 

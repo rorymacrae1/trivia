@@ -38,11 +38,11 @@ interface Props {
   onComplete: () => void
   /** Set when a miss can be guessed again (ADR-0020). Continue moves on. */
   onRetry?: () => void
-  /** Points a Hard miss just wiped (ADR-0020). */
-  lostPoints?: number
+  /** The score before and after a miss on Hard (ADR-0035). */
+  halved?: { from: number; to: number }
 }
 
-export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props) {
+export function AnswerReveal({ record, onComplete, onRetry, halved }: Props) {
   const result = record.result
   const targetRank = result.kind === 'ranked' || result.kind === 'extra' ? result.rank : null
   // Fits more than one answer: worth nothing, but not wrong, so it mustn't be called missing from the list.
@@ -188,11 +188,11 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
             {record.points} {record.points === 1 ? 'point' : 'points'}
           </p>
           {sharedNote ? <p className={styles.lockNote}>{sharedNote}</p> : null}
-          {lostPoints !== undefined ? (
+          {halved ? (
             <p className={styles.lockNote}>
-              {lostPoints > 0
-                ? `That wipes your ${lostPoints} ${lostPoints === 1 ? 'point' : 'points'}. Round over.`
-                : 'A miss on Hard ends the round.'}
+              {halved.to < halved.from
+                ? `That halves your ${halved.from} points to ${halved.to}.`
+                : 'No points lost this time.'}
             </p>
           ) : null}
           {onRetry ? (
@@ -210,7 +210,7 @@ export function AnswerReveal({ record, onComplete, onRetry, lostPoints }: Props)
             className={onRetry ? styles.moveOn : undefined}
             onClick={complete}
           >
-            {onRetry ? 'Move on' : lostPoints !== undefined ? 'See results' : 'Continue'}
+            {onRetry ? 'Move on' : 'Continue'}
           </Button>
         </Dialog>
       ) : null}

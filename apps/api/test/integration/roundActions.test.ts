@@ -1302,7 +1302,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       }
     })
 
-    it('Hard: a miss ends the Daily on 0, and it cannot be replayed', async () => {
+    it('Hard: a miss halves the points so far, and the Daily goes on (ADR-0035)', async () => {
       const app = await make()
       const { token } = await guest(app)
       const { roundId: id } = await startRound(app, token, { mode: 'daily', difficulty: 'hard' })
@@ -1310,8 +1310,30 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       const lost = viewOf(
         await act(app, id, { type: 'SUBMIT', position: 1, text: 'no such answer' }, token),
       )
-      expect(lost).toMatchObject({ status: 'finished', endReason: 'busted', score: 0 })
-      expect(await row(id)).toMatchObject({ status: 'finished', end_reason: 'busted', score: 0 })
+      expect(lost).toMatchObject({ status: 'playing', endReason: null, current: 2, score: 5 })
+      expect(lost.slots[1]?.feedback).toEqual({ kind: 'none', points: 0, lost: 4 })
+      // Stored with the answer, so a reload tells the same story.
+      const loaded = RoundView.parse(
+        (
+          await app.inject({ method: 'GET', url: `/api/v1/rounds/${id}`, ...cookies(token) })
+        ).json(),
+      )
+      expect(loaded).toMatchObject({ score: 5, slots: lost.slots })
+      await act(app, id, { type: 'SUBMIT', position: 2, text: rank(7) }, token)
+      const done = viewOf(await act(app, id, { type: 'FINISH' }, token))
+      expect(done).toMatchObject({ status: 'finished', endReason: 'ended', score: 12 })
+      expect(await row(id)).toMatchObject({ status: 'finished', end_reason: 'ended', score: 12 })
+      const results = RoundResults.parse(
+        (
+          await app.inject({
+            method: 'GET',
+            url: `/api/v1/rounds/${id}/results`,
+            ...cookies(token),
+          })
+        ).json(),
+      )
+      expect(results.score).toBe(12)
+      expect(results.questions[1]?.player.feedback).toMatchObject({ lost: 4 })
       const again = await post(app, '/api/v1/rounds', { mode: 'daily', difficulty: 'hard' }, token)
       expect(again.statusCode).toBe(409)
     })

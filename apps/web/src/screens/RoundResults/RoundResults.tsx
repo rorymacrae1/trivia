@@ -38,8 +38,12 @@ function headline(score: number): string {
   return 'Near perfect.'
 }
 
+const pointsText = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`
+
 function outcome(rec: AnswerRecord): { short: string; long: string } {
   const r = rec.result
+  const missed = rec.lost ? `Missed, −${rec.lost}` : 'Missed'
+  const cost = rec.lost ? `. Cost you ${pointsText(rec.lost)}` : ''
   switch (r.kind) {
     case 'ranked':
       return {
@@ -50,11 +54,14 @@ function outcome(rec: AnswerRecord): { short: string; long: string } {
             : `#${r.rank}, +${rec.points}`,
       }
     case 'extra':
-      return { short: 'Missed', long: `#${r.rank}, just outside the Top 10 (${r.entry.canonical})` }
+      return {
+        short: missed,
+        long: `#${r.rank}, just outside the Top 10 (${r.entry.canonical})${cost}`,
+      }
     case 'ambiguous':
       return { short: 'Missed', long: 'Too vague to score' }
     case 'none':
-      return { short: 'Missed', long: 'Not in the Top 10' }
+      return { short: missed, long: `Not in the Top 10${cost}` }
     case 'skipped':
       return { short: 'Skipped', long: 'Skipped' }
     case 'unanswered':
@@ -96,7 +103,9 @@ function Score({
   play: boolean
   heading: RefObject<HTMLHeadingElement | null>
 }) {
+  /** Only rounds played before ADR-0035 end this way. */
   const wiped = result.endReason === 'busted'
+  const lost = result.records.reduce((sum, r) => sum + (r.lost ?? 0), 0)
   const { done, total, shown } = useScoreBuildUp(
     result.records.map((r) => r.points),
     play,
@@ -131,7 +140,8 @@ function Score({
         )}
       </h1>
       <p className={cx(styles.sub, play && (done ? styles.verdict : styles.waiting))}>
-        {wiped ? 'One miss wiped the round. Skipping is safe.' : headline(result.score)}
+        {wiped ? 'One miss wiped the round.' : headline(result.score)}
+        {lost > 0 ? ` Misses cost you ${pointsText(lost)}.` : ''}
       </p>
       <ScoreStacks
         records={result.records}

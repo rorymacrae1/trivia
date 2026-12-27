@@ -57,7 +57,7 @@ test.describe('Level rules', () => {
     expect(await scoreOf(page)).toBe(8)
   })
 
-  test('Hard: a miss wipes the round to 0, and the Daily is spent', async ({ page }) => {
+  test('Hard: a miss halves the points so far, and the round goes on', async ({ page }) => {
     await openAt(page, DAY1, '/')
     await startDaily(page, 'Hard')
     await answerStep(page, 9)
@@ -65,14 +65,19 @@ test.describe('Level rules', () => {
     expect(await scoreOf(page)).toBe(9)
     await input(page).fill(WRONG)
     await page.getByRole('button', { name: 'Lock in' }).click()
-    await expect(page.getByText('That wipes your 9 points. Round over.')).toBeVisible()
-    await page.getByRole('button', { name: 'See results' }).click()
+    await expect(page.getByText('That halves your 9 points to 5.')).toBeVisible()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await answerStep(page, 7)
+    expect(await scoreOf(page)).toBe(12)
+    await page.getByRole('button', { name: 'End round' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'End round' }).click()
     await expect(page).toHaveURL(/\/play\/daily-hard\/results$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 / 60')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('12 / 60')
+    await expect(page.getByText('Misses cost you 4 points.')).toBeVisible()
     const daily = (await storedKey(page, 'daily')) as Record<
       string,
       Record<string, { endReason: string; score: number }>
     >
-    expect(daily['2026-12-08']?.hard).toMatchObject({ endReason: 'busted', score: 0 })
+    expect(daily['2026-12-08']?.hard).toMatchObject({ endReason: 'ended', score: 12 })
   })
 })

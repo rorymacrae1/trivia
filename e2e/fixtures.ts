@@ -137,8 +137,8 @@ export async function answerStep(page: Page, step: Step, viaEnter = false): Prom
   if (viaEnter) await input(page).press('Enter')
   else await page.getByRole('button', { name: 'Lock in' }).click()
 
-  // A miss with a second guess on offer says "Move on" (ADR-0020), and one that wipes a Hard round "See results".
-  const continueButton = page.getByRole('button', { name: /^(Continue|Move on|See results)$/ })
+  // A miss with a second guess on offer says "Move on" (ADR-0020).
+  const continueButton = page.getByRole('button', { name: /^(Continue|Move on)$/ })
   await continueButton.waitFor({ state: 'visible' })
   await continueButton.click()
 
