@@ -24,6 +24,8 @@ Streaks are the reason to come back, and the most common way to lose one is to f
 
 **8. Privacy.** `/privacy` names the stored subscription and hour, the push services as recipients, and that turning off, a gone subscription or deleting the account removes it.
 
+**9. Whose reminder it is** (added 2026-12-27). A browser has one subscription, and it follows the player using that browser: the card saves it again whenever it is shown, signing out removes it, and deleting the account clears it. Saving never clears `last_sent_date`, so moving the hour can't make a second reminder in one day. An hour that has already begun starts tomorrow, and the card says so. After one or two finished levels the text says a level is left, not that all three are waiting.
+
 ## Options considered
 
 | Option                                | Why not                                                                  |

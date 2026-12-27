@@ -8,7 +8,8 @@ import type { AccountView } from '../../data/views/types'
 import { AccountContext } from '../../hooks/useAccount'
 import { AppContext, defaultServices } from '../../hooks/useApp'
 import { cuesOn } from '../../lib/cues'
-import { DELETED_URL, Settings, SIGNED_OUT_URL } from './Settings'
+import { DELETED_URL } from '../../components/DeleteProgressDialog'
+import { Settings, SIGNED_OUT_URL } from './Settings'
 
 vi.mock('../../data/source', () => ({ DATA_SOURCE: 'api' }))
 
@@ -32,7 +33,12 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function open(account: AccountView | null, features: Features | null = ON, over: object = {}) {
+function open(
+  account: AccountView | null,
+  features: Features | null = ON,
+  over: object = {},
+  failed = false,
+) {
   const views = Object.assign(
     Object.create(defaultServices.views) as typeof defaultServices.views,
     over,
@@ -41,7 +47,7 @@ function open(account: AccountView | null, features: Features | null = ON, over:
     const [state, setState] = useState(account)
     const setName = (name: string) => setState((a) => (a ? { ...a, name } : a))
     return (
-      <AccountContext.Provider value={{ account: state, features, setName }}>
+      <AccountContext.Provider value={{ account: state, failed, features, setName }}>
         <Settings />
         <output aria-label="Header name">{state?.name}</output>
       </AccountContext.Provider>
@@ -102,9 +108,18 @@ describe('Settings', () => {
     expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument()
   })
 
+  it('says so when the account cannot be loaded', () => {
+    open(null, null)
+    expect(screen.queryByText(/can't be loaded/)).not.toBeInTheDocument()
+    cleanup()
+    open(null, null, {}, true)
+    expect(screen.getByText(/Your account can't be loaded right now/)).toBeInTheDocument()
+  })
+
   it('gives someone who has not played nothing to delete', () => {
     open(none)
     expect(screen.queryByRole('button', { name: /Delete/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Played before?' })).toBeInTheDocument()
   })
 
   it('shows the signed-in name and shuffles it everywhere, with nothing to type in', async () => {
@@ -139,6 +154,7 @@ describe('Settings', () => {
     const signOut = vi.fn(async () => {})
     const { progress } = defaultServices
     await progress.saveLeaguePlace(place)
+    await progress.saveSettings({ ...(await progress.loadSettings()), reminderHour: 18 })
     open(signed, ON, { signOut })
     await click('Sign out')
     expect(signOut).not.toHaveBeenCalled()
@@ -147,8 +163,9 @@ describe('Settings', () => {
     await userEvent.click(dialog().getByRole('button', { name: 'Sign out' }))
     await waitFor(() => expect(assign).toHaveBeenCalledWith(SIGNED_OUT_URL))
     expect(signOut).toHaveBeenCalledOnce()
-    // Nothing with the player's name stays on a shared device.
+    // Nothing of the player's stays on a shared device.
     expect(await progress.getLeaguePlace()).toBeNull()
+    expect((await progress.loadSettings()).reminderHour).toBeNull()
   })
 
   it('deletes the account only after confirming, and forgets the reminder and league place', async () => {

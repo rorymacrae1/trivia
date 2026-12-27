@@ -9,6 +9,8 @@ import { useOnline } from './useOnline'
 export interface AccountState {
   /** Null while loading, or when it couldn't be loaded. */
   account: AccountView | null
+  /** The last try to load `account` got no answer. */
+  failed?: boolean
   /** Null while loading. */
   features: Features | null
   /** Shows a new name everywhere at once, after a save. */
@@ -30,6 +32,7 @@ export function useAccountState(): AccountState {
   const online = useOnline()
   const [features, setFeatures] = useState<Features | null>(null)
   const [account, setAccount] = useState<AccountView | null>(null)
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
     if (!online) return
     let cancelled = false
@@ -39,14 +42,18 @@ export function useAccountState(): AccountState {
     views.account().then(
       (a) => {
         countVisit(a.kind !== 'none')
-        if (!cancelled) setAccount(a)
+        if (cancelled) return
+        setAccount(a)
+        setFailed(false)
       },
-      () => {},
+      () => {
+        if (!cancelled) setFailed(true)
+      },
     )
     return () => {
       cancelled = true
     }
   }, [views, online])
   const setName = useCallback((name: string) => setAccount((a) => (a ? { ...a, name } : a)), [])
-  return { account, features, setName }
+  return { account, failed, features, setName }
 }

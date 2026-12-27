@@ -4,3 +4,12 @@
   padding-left: var(--s-5);
   list-style: decimal;
 }
+
+.note {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.note:empty {
+  display: none;
+}

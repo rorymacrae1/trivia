@@ -5,7 +5,7 @@ import { OPERATOR } from '../../app/operator'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { CheckRow } from '../../components/CheckRow'
-import { DeleteProgressDialog } from '../../components/DeleteProgressDialog'
+import { DELETED_URL, DeleteProgressDialog } from '../../components/DeleteProgressDialog'
 import { Dialog } from '../../components/Dialog'
 import { GetAppButton } from '../../components/GetAppButton'
 import { NamePicker } from '../../components/NamePicker'
@@ -18,11 +18,12 @@ import { useAccount } from '../../hooks/useAccount'
 import { useApp } from '../../hooks/useApp'
 import { useCues } from '../../hooks/useCues'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useOnline } from '../../hooks/useOnline'
+import { useReminder } from '../../hooks/useReminder'
 import styles from './Settings.module.css'
 
-/** Where the browser lands afterwards; the notice there says what happened (`SignInNotice`). */
+/** Where a signed-out browser lands; the notice there says what happened (`SignInNotice`). */
 export const SIGNED_OUT_URL = '/?account=signed-out'
-export const DELETED_URL = '/?account=deleted'
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -48,7 +49,7 @@ export function Settings() {
       </Section>
 
       <Section id="playing" title="Playing">
-        <ReminderCard heading="h3" />
+        <ReminderCard heading="h3" explain />
         <Card>
           <CheckRow checked={cues} onChange={toggleCues}>
             Sound and vibration
@@ -95,12 +96,21 @@ export function Settings() {
 }
 
 function Account() {
-  const { account, features } = useAccount()
+  const { account, failed, features } = useAccount()
+  const online = useOnline()
   const [deleting, setDeleting] = useState(false)
   const registered = account?.kind === 'registered' && account.name !== null
   const kept = DATA_SOURCE !== 'api' ? 'device' : registered ? 'account' : 'guest'
   // Someone who hasn't played yet has nothing to delete.
   const canDelete = DATA_SOURCE !== 'api' || (account !== null && account.kind !== 'none')
+  if (DATA_SOURCE === 'api' && account === null) {
+    return failed || !online ? (
+      <p className={styles.body}>
+        Your account can't be loaded right now. Your progress is safe. Try again when you have a
+        connection.
+      </p>
+    ) : null
+  }
   return (
     <>
       {account && registered ? (
@@ -110,13 +120,18 @@ function Account() {
         </Card>
       ) : account && features?.signIn.length ? (
         <Card className={styles.stack}>
-          <h3 className={styles.h3}>Save your progress</h3>
+          <h3 className={styles.h3}>
+            {account.kind === 'none' ? 'Played before?' : 'Save your progress'}
+          </h3>
           <p className={styles.body}>
-            You're playing as a guest. Sign in to keep your rounds and streak, and play on any
-            device.
+            {account.kind === 'none'
+              ? "If you've played on another device, sign in the same way to carry on here."
+              : "You're playing as a guest. Sign in to keep your rounds and streak, and play on any device."}
           </p>
           <SignInOptions returnTo="settings" />
         </Card>
+      ) : account ? (
+        <p className={styles.body}>You're playing as a guest.</p>
       ) : null}
       {canDelete ? (
         <div className={styles.actions}>
@@ -165,6 +180,7 @@ function Logins({ logins }: { logins: readonly SignInMethod[] }) {
 
 function SignOut() {
   const { views, progress } = useApp()
+  const { stopOnServer, forget } = useReminder()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -173,7 +189,10 @@ function SignOut() {
     setBusy(true)
     setFailed(false)
     try {
+      // The reminder is the account's, and this device may be shared.
+      await stopOnServer()
       await views.signOut()
+      await forget()
       await progress.clearLeaguePlace()
       // A fresh load, so nothing of the signed-in player is left on screen.
       window.location.assign(SIGNED_OUT_URL)
@@ -195,7 +214,7 @@ function SignOut() {
           </h2>
           <p className={styles.body}>
             Your rounds and streak stay with your account. On this device you'll play as a new guest
-            until you sign in again.
+            until you sign in again, and daily reminders stop here.
           </p>
           {failed ? <p role="alert">Couldn't sign out just now. Try again.</p> : null}
           <div className={styles.dialogActions}>

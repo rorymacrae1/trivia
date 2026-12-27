@@ -46,7 +46,8 @@ const FAQS: Faq[] = [
     answer: (
       <>
         Add Tengle to your Home Screen first: tap Share, then Add to Home Screen. Open it from there
-        and turn the reminder on in <Link to="/settings">Settings</Link>.
+        and turn the reminder on in <Link to="/settings">Settings</Link>. The Home Screen app
+        doesn't share your progress with Safari, so sign in to both to keep your streak.
       </>
     ),
   },

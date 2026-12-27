@@ -1,20 +1,26 @@
 import { useEffect, useId, useState } from 'react'
+import { londonHourOf } from '@t10/domain'
+import { ApiError } from '../data/api/client'
 import { useApp } from '../hooks/useApp'
 import { useAccount } from '../hooks/useAccount'
 import { useCountShown } from '../hooks/useCountShown'
+import { useReminder } from '../hooks/useReminder'
 import { count } from '../lib/usage'
 import { currentPush, pushSupport, subscribePush, unsubscribePush } from '../lib/push'
 import { Button } from './Button'
 import { Card } from './Card'
+import { HomeScreenNote } from './HomeScreenNote'
 import styles from './ReminderCard.module.css'
 
 const HOURS = Array.from({ length: 17 }, (_, i) => i + 6) // 06:00 to 22:00
 const clock = (h: number) => `${String(h).padStart(2, '0')}:00`
 const DEFAULT_HOUR = 8
 
-type Status = '' | 'saved' | 'off' | 'denied' | 'failed'
+type Status = '' | 'saved' | 'tomorrow' | 'off' | 'denied' | 'failed'
 const STATUS: Record<Exclude<Status, ''>, string> = {
   saved: "Saved. We'll remind you on days you haven't finished the Daily.",
+  // The hour's reminders go out as it starts, so this hour's have gone.
+  tomorrow: "Saved. Reminders start tomorrow, on days you haven't finished the Daily.",
   off: 'Reminders are off.',
   denied:
     'Notifications are blocked for this site. Allow them in your browser settings to turn this on.',
@@ -25,13 +31,20 @@ const STATUS: Record<Exclude<Status, ''>, string> = {
 export function ReminderCard({
   className,
   heading: Heading = 'h2',
+  explain = false,
 }: {
   className?: string
   /** `h3` inside a section that has its own heading. */
   heading?: 'h2' | 'h3'
+  /** Says so when this browser can't show reminders, where someone may be looking for them. Else nothing. */
+  explain?: boolean
 }) {
   const app = useApp()
-  const key = useAccount().features?.reminderKey ?? null
+  const { account, features } = useAccount()
+  const key = features?.reminderKey ?? null
+  // A reminder belongs to someone who has played (the server refuses it otherwise).
+  const unplayed = account?.kind === 'none'
+  const { remember, forget } = useReminder()
   const support = pushSupport()
   const [on, setOn] = useState<boolean | null>(null)
   const [hour, setHour] = useState(DEFAULT_HOUR)
@@ -42,19 +55,42 @@ export function ReminderCard({
   useEffect(() => {
     if (!key || support !== 'supported') return
     let live = true
-    void Promise.all([currentPush(), app.progress.loadSettings()]).then(([sub, settings]) => {
-      if (!live) return
-      setOn(sub !== null && settings.reminderHour !== null)
-      if (settings.reminderHour !== null) setHour(settings.reminderHour)
-    })
+    const load = async () => {
+      const [sub, settings] = await Promise.all([currentPush(), app.progress.loadSettings()])
+      const saved = settings.reminderHour
+      if (live) {
+        setOn(sub !== null && saved !== null)
+        if (saved !== null) setHour(saved)
+      }
+      if (sub === null || saved === null) return
+      // Saved again, so it follows whoever is signed in here now. No session means whoever set it has gone.
+      try {
+        await app.views.saveReminder(sub.toJSON(), saved)
+      } catch (e) {
+        if (!(e instanceof ApiError && e.type === 'no_session')) return
+        await forget()
+        if (live) setOn(false)
+      }
+    }
+    void load()
     return () => {
       live = false
     }
-  }, [key, support, app.progress])
+  }, [key, support, app.progress, app.views, forget])
 
-  useCountShown('reminder', key !== null && support === 'supported' && on === false)
+  useCountShown('reminder', key !== null && support === 'supported' && on === false && !unplayed)
 
-  if (!key || support === 'unsupported') return null
+  if (!key) return null
+  const note = (text: string) =>
+    explain ? (
+      <Card className={className}>
+        <Heading className={styles.head}>Daily reminder</Heading>
+        <p className={styles.body}>{text}</p>
+      </Card>
+    ) : null
+  if (support === 'unsupported') {
+    return note("This browser can't show reminders. Try Chrome, Edge, Firefox or Safari.")
+  }
 
   if (support === 'install-first') {
     return (
@@ -62,17 +98,13 @@ export function ReminderCard({
         <Heading className={styles.head}>Get a daily reminder</Heading>
         <p className={styles.body}>
           On iPhone and iPad, add Tengle to your Home Screen first: tap Share, then Add to Home
-          Screen. Open it from there to turn reminders on.
+          Screen. Open it from there to turn reminders on. <HomeScreenNote />
         </p>
       </Card>
     )
   }
+  if (unplayed) return note('Play a round first, then you can set a reminder here.')
   if (on === null) return null
-
-  const remember = async (h: number | null) => {
-    const settings = await app.progress.loadSettings()
-    await app.progress.saveSettings({ ...settings, reminderHour: h })
-  }
 
   const turnOn = async () => {
     setBusy(true)
@@ -88,7 +120,7 @@ export function ReminderCard({
       // Not when a reminder that is already on moves to another hour.
       if (!on) count({ event: 'reminder', detail: 'set' })
       setOn(true)
-      setStatus('saved')
+      setStatus(hour > londonHourOf(app.clock.now()) ? 'saved' : 'tomorrow')
     } catch {
       setStatus('failed')
     } finally {

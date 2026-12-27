@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { useApp } from '../hooks/useApp'
-import { unsubscribePush } from '../lib/push'
+import { useReminder } from '../hooks/useReminder'
 import { Button } from './Button'
 import styles from './DeleteProgressDialog.module.css'
 import { Dialog } from './Dialog'
+
+/** Where the browser goes once an account is gone; `SignInNotice` says what happened. */
+export const DELETED_URL = '/?account=deleted'
 
 /** Where the player's progress is, which decides what goes with it. */
 export type Kept = 'device' | 'guest' | 'account'
@@ -26,6 +29,7 @@ interface Props {
 /** Deletes everything kept about the player, once they confirm. */
 export function DeleteProgressDialog({ open, title, action, kept, onClose, onDeleted }: Props) {
   const { views, progress } = useApp()
+  const { forget } = useReminder()
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -44,15 +48,9 @@ export function DeleteProgressDialog({ open, title, action, kept, onClose, onDel
       setBusy(false)
       return
     }
-    // The server has forgotten the league place and the reminder (ADR-0028), so this browser does too. Nothing here
-    // may make a deletion that worked look as if it failed.
-    try {
-      await progress.clearLeaguePlace()
-      await progress.saveSettings({ ...(await progress.loadSettings()), reminderHour: null })
-      await unsubscribePush()
-    } catch {
-      // Only leftovers in this browser.
-    }
+    // The server has forgotten the reminder and the league place, so this browser does too.
+    await forget()
+    await progress.clearLeaguePlace().catch(() => {})
     setBusy(false)
     onDeleted()
   }

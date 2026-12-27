@@ -3,7 +3,7 @@ import { Button, LinkButton } from '../../components/Button'
 import { CategoryBadge } from '../../components/CategoryIcon'
 import { cx } from '../../components/cx'
 import { Card } from '../../components/Card'
-import { DeleteProgressDialog } from '../../components/DeleteProgressDialog'
+import { DELETED_URL, DeleteProgressDialog } from '../../components/DeleteProgressDialog'
 import { EmptyState } from '../../components/EmptyState'
 import { LoadFailed } from '../../components/LoadFailed'
 import { PercentileTrend } from '../../components/PercentileTrend'
@@ -228,6 +228,8 @@ export function Stats() {
         }
         onClose={() => setConfirming(false)}
         onDeleted={() => {
+          // The header still shows the deleted account, so load afresh.
+          if (view.scope !== 'device') return window.location.assign(DELETED_URL)
           setConfirming(false)
           loaded.reload()
         }}

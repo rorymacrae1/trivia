@@ -35,9 +35,11 @@ describe.skipIf(templateUrl === null)('reminders (ADR-0028, Postgres, as t10_app
   let now = T0
   const apps: FastifyInstance[] = []
   const sent: string[] = []
+  const bodies: string[] = []
   let outcome: Awaited<ReturnType<PushSend>> = 'sent'
-  const pushSend: PushSend = async (sub) => {
+  const pushSend: PushSend = async (sub, payload) => {
     sent.push(sub.endpoint)
+    bodies.push((JSON.parse(payload) as { body: string }).body)
     return outcome
   }
 
@@ -76,6 +78,7 @@ describe.skipIf(templateUrl === null)('reminders (ADR-0028, Postgres, as t10_app
     await Promise.all(apps.splice(0).map((a) => a.close()))
     await owner.query('truncate player cascade')
     sent.length = 0
+    bodies.length = 0
     outcome = 'sent'
     now = T0
   })
@@ -244,6 +247,28 @@ describe.skipIf(templateUrl === null)('reminders (ADR-0028, Postgres, as t10_app
     const next = T0 + 86_400_000
     expect((await sendDueReminders(appDb.db, next, pushSend)).gone).toBe(2)
     expect((await rows()).map((r) => r.endpoint)).toEqual([FCM('later')])
+  })
+
+  it('a new hour, or saving again, never makes a second reminder in one day', async () => {
+    const app = await make()
+    const a = await guest(app)
+    await reminder(app, 'PUT', { endpoint: FCM('a'), keys, hour: 8 }, a.token)
+    expect((await sendDueReminders(appDb.db, now, pushSend)).sent).toBe(1)
+    await reminder(app, 'PUT', { endpoint: FCM('a'), keys, hour: 9 }, a.token)
+    expect((await sendDueReminders(appDb.db, now + 3_600_000, pushSend)).sent).toBe(0)
+    expect((await sendDueReminders(appDb.db, now + 25 * 3_600_000, pushSend)).sent).toBe(1)
+  })
+
+  it('goes by the progress of whoever saved it last, and says when a level is already done', async () => {
+    const app = await make()
+    const a = await guest(app)
+    const b = await guest(app)
+    await reminder(app, 'PUT', { endpoint: FCM('a'), keys, hour: 8 }, a.token)
+    // The same browser, now signed in as b, who has played one level.
+    await reminder(app, 'PUT', { endpoint: FCM('a'), keys, hour: 8 }, b.token)
+    await finishDaily(app, b.token, 'easy')
+    expect((await sendDueReminders(appDb.db, now, pushSend)).sent).toBe(1)
+    expect(bodies).toEqual([expect.stringMatching(/^You still have a level to play\./)])
   })
 
   it('a player deleted takes their reminders with them', async () => {
