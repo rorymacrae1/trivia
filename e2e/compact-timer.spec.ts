@@ -99,11 +99,10 @@ test.describe('small timer while scrolled', () => {
 
   test('steps aside while the clock is stopped, so Skip reveal can be tapped', async ({ page }) => {
     // The full reveal plays only for a player who hasn't asked for less motion and isn't a test browser.
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await page.addInitScript(() =>
-      Object.defineProperty(navigator, 'webdriver', { get: () => false }),
-    )
+    // Changed once the round is on, so the scoring example for new players doesn't come first.
     await startUnlimited(page)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.evaluate(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }))
     await input(page).fill('zzzz nothing')
     await input(page).press('Enter')
     const skip = page.getByRole('button', { name: 'Skip reveal' })
