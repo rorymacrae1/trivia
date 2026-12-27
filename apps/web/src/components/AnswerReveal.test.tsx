@@ -270,13 +270,13 @@ describe('AnswerReveal with motion', () => {
       expect(playCue).toHaveBeenCalledWith({ type: 'bust', still: true })
     })
 
-    it('less motion: only the 0, no balloon', () => {
+    it('less motion: only the 0', () => {
       miss(17)
       expect(screen.queryByText('17')).toBeNull()
       expect(screen.getByText('0', { selector: 'dialog span' })).toBeInTheDocument()
     })
 
-    it('the balloon holds the points, once the result is up', () => {
+    it('the points drop through the floor, once the result is up', () => {
       vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }))
       Element.prototype.scrollIntoView = vi.fn()
       vi.mocked(playCue).mockClear()

@@ -110,4 +110,34 @@ test.describe('Level rules', () => {
     >
     expect(daily['2026-12-08']?.hard).toMatchObject({ endReason: 'ended', score: 7 })
   })
+
+  test('Hard: the bust animation draws its strands, and Continue stays in reach on a small phone', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await openAt(page, DAY1, '/')
+    await startDaily(page, 'Hard')
+    await answerStep(page, 9)
+    await input(page).fill(WRONG)
+    await page.getByRole('button', { name: 'Lock in' }).click()
+    // Test browsers get no staged reveals (lib/motion.ts), so this one says it isn't one.
+    await page.evaluate(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }))
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.getByRole('button', { name: "I'm sure" }).click()
+    await page.getByRole('button', { name: 'Skip reveal' }).click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet.getByText('Bust!')).toBeVisible()
+    await page.clock.runFor(300)
+    const strands = sheet.locator('canvas')
+    // Sized to the sheet and with something on it: the sheet isn't open yet when React runs its effects.
+    expect(
+      await strands.evaluate((c: HTMLCanvasElement) => {
+        const { width, height } = c
+        return width > 0 && c.getContext('2d')!.getImageData(0, 0, width, height).data.some(Boolean)
+      }),
+    ).toBe(true)
+    await page.clock.runFor(2500)
+    await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeInViewport()
+    await expectNoHorizontalOverflow(page)
+  })
 })
