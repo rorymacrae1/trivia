@@ -160,3 +160,15 @@ Five `draft` questions the owner asked for, men's teams only, each on the rankin
 - **Film stars:** 16 questions, `film-<name>-highest-grossing`, on worldwide box office from The Numbers. The owner also asked for Leonardo DiCaprio, who was already in the bank. The owner agreed that cameos are left out. Lead, supporting and voice parts count, and English dubs of foreign films do not. The Numbers' labels are followed except where a question's methodology says otherwise. Its totals change, and for some older films it only has US takings.
 - **Weaker pages:** the only copy of The Numbers' page for Russell Crowe that could be read stops in 2017, so `Thor: Love and Thunder` was added by hand. Emma Stone's and Julia Roberts's copies have no date.
 - **Oscars:** 7 questions, `film-oscars-most-nominations-<category>`, up to the 2026 ceremony, from Wikipedia. The owner chose the seven categories and the tie-break: more wins, then the latest nomination. They are in `TIES_SETTLED`. They need updating after each ceremony.
+
+## International goalscorers (2026-12-28)
+
+Six `draft` questions the owner asked for, `sport-top-goalscorers-<country>-men`, from each team's Wikipedia page, checked against 11v11 or the German FA. Ties go to the player who appeared most recently. That tie-break was chosen for the drafts, not by the owner, so confirm it before approval. It leaves Vivian Woodward (England), Ademir (Brazil) and Leopoldo Luque (Argentina) just outside, level on goals with 10th. Sources differ by a goal or two for Brazil and Argentina. Active players' totals need checking again before approval.
+
+## Formula 1 hosts (2026-12-28)
+
+`sport-countries-hosted-most-f1-races` (`draft`), asked for by the owner. Added up from circuit totals, by where the track is, to the end of the 2026 season. There are no ties in the top 11. The United States total includes the 11 Indianapolis 500s from 1950 to 1960. Without them it would be fourth.
+
+## Longest-reigning current monarchs (2026-12-28)
+
+`hist-countries-longest-reigning-current-monarchs` (`draft`). The owner first asked for the oldest monarchies. Sources disagree too much on founding dates (the UK is given as 800, 829, 1707 or 1801), and ranking by date is not allowed, so the owner chose this instead. Check it again whenever a monarch dies or steps down.

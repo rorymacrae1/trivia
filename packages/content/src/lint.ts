@@ -37,6 +37,11 @@ export const TIES_SETTLED = new Set([
   'film-oscars-most-nominations-best-director',
   'film-oscars-most-nominations-best-original-score',
   'film-oscars-most-nominations-best-international-film',
+  'sport-top-goalscorers-england-men',
+  'sport-top-goalscorers-france-men',
+  'sport-top-goalscorers-germany-men',
+  'sport-top-goalscorers-brazil-men',
+  'sport-top-goalscorers-argentina-men',
 ])
 /** Questions with fewer than three near misses, because the whole pool is smaller than 13. Only 12 teams play men's Tests. */
 export const SMALL_POOLS = new Set(['sport-mens-test-cricket-ranking-2026'])

@@ -159322,5 +159322,1087 @@
       "batchId": "owner-films-2026-12-28",
       "generatedOn": "2026-12-28"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-top-goalscorers-england-men",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 top goalscorers ever for the England men's football team (November 2026).",
+    "rankHint": "Ranked by goals, most first. #10 scores 10.",
+    "explainer": "The list goes back to 1872, when England played their first match. When players have the same number of goals, the one who played for the team most recently comes first.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Goals",
+      "unit": "goals",
+      "order": "desc",
+      "rankingEffectiveDate": "November 2026",
+      "methodology": "Goals for the senior England men's team, as of November 2026. Ties are settled by who played for the team most recently. Lofthouse's last match was in November 1958 and Finney's was in October 1958."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Harry Kane",
+        "aliases": ["Kane"],
+        "value": "93 goals"
+      },
+      {
+        "rank": 2,
+        "canonical": "Wayne Rooney",
+        "aliases": ["Rooney"],
+        "value": "53 goals"
+      },
+      {
+        "rank": 3,
+        "canonical": "Bobby Charlton",
+        "aliases": ["Charlton", "Sir Bobby Charlton"],
+        "value": "49 goals"
+      },
+      {
+        "rank": 4,
+        "canonical": "Gary Lineker",
+        "aliases": ["Lineker"],
+        "value": "48 goals"
+      },
+      {
+        "rank": 5,
+        "canonical": "Jimmy Greaves",
+        "aliases": ["Greaves"],
+        "value": "44 goals"
+      },
+      {
+        "rank": 6,
+        "canonical": "Michael Owen",
+        "aliases": ["Owen"],
+        "value": "40 goals"
+      },
+      {
+        "rank": 7,
+        "canonical": "Alan Shearer",
+        "aliases": ["Shearer"],
+        "value": "30 goals"
+      },
+      {
+        "rank": 8,
+        "canonical": "Nat Lofthouse",
+        "aliases": ["Lofthouse"],
+        "value": "30 goals"
+      },
+      {
+        "rank": 9,
+        "canonical": "Tom Finney",
+        "aliases": ["Finney"],
+        "value": "30 goals"
+      },
+      {
+        "rank": 10,
+        "canonical": "Frank Lampard",
+        "aliases": ["Lampard"],
+        "value": "29 goals"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Vivian Woodward",
+        "aliases": ["Woodward"],
+        "value": "29 goals"
+      },
+      {
+        "rank": 12,
+        "canonical": "Steve Bloomer",
+        "aliases": ["Bloomer"],
+        "value": "28 goals"
+      },
+      {
+        "rank": 13,
+        "canonical": "David Platt",
+        "aliases": ["Platt"],
+        "value": "27 goals"
+      },
+      {
+        "rank": 14,
+        "canonical": "Bryan Robson",
+        "aliases": ["Robson"],
+        "value": "26 goals"
+      },
+      {
+        "rank": 15,
+        "canonical": "Geoff Hurst",
+        "aliases": ["Hurst"],
+        "value": "24 goals"
+      }
+    ],
+    "sources": [
+      {
+        "title": "England national football team (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/England_national_football_team",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "England top scorers (11v11)",
+        "url": "https://www.11v11.com/teams/england/tab/stats/option/scorers/",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Jimmy Greaves scored his 44 goals in only 57 matches.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["football", "goals"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-goalscorers-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-top-goalscorers-france-men",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 top goalscorers ever for the France men's football team (September 2026).",
+    "rankHint": "Ranked by goals, most first. #10 scores 10.",
+    "explainer": "France have won the men's World Cup twice, in 1998 and 2018. When players have the same number of goals, the one who played for the team most recently comes first.",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Goals",
+      "unit": "goals",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2026",
+      "methodology": "Goals for the senior France men's team, as of September 2026. Ties are settled by who played for the team most recently."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Kylian Mbappé",
+        "aliases": ["Mbappé"],
+        "value": "67 goals"
+      },
+      {
+        "rank": 2,
+        "canonical": "Olivier Giroud",
+        "aliases": ["Giroud"],
+        "value": "57 goals"
+      },
+      {
+        "rank": 3,
+        "canonical": "Thierry Henry",
+        "aliases": ["Henry"],
+        "value": "51 goals"
+      },
+      {
+        "rank": 4,
+        "canonical": "Antoine Griezmann",
+        "aliases": ["Griezmann"],
+        "value": "44 goals"
+      },
+      {
+        "rank": 5,
+        "canonical": "Michel Platini",
+        "aliases": ["Platini"],
+        "value": "41 goals"
+      },
+      {
+        "rank": 6,
+        "canonical": "Karim Benzema",
+        "aliases": ["Benzema"],
+        "value": "37 goals"
+      },
+      {
+        "rank": 7,
+        "canonical": "David Trezeguet",
+        "aliases": ["Trezeguet"],
+        "value": "34 goals"
+      },
+      {
+        "rank": 8,
+        "canonical": "Zinedine Zidane",
+        "aliases": ["Zidane"],
+        "value": "31 goals"
+      },
+      {
+        "rank": 9,
+        "canonical": "Jean-Pierre Papin",
+        "aliases": ["Papin"],
+        "value": "30 goals"
+      },
+      {
+        "rank": 10,
+        "canonical": "Just Fontaine",
+        "aliases": ["Fontaine"],
+        "value": "30 goals"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Youri Djorkaeff",
+        "aliases": ["Djorkaeff"],
+        "value": "28 goals"
+      },
+      {
+        "rank": 12,
+        "canonical": "Sylvain Wiltord",
+        "aliases": ["Wiltord"],
+        "value": "26 goals"
+      },
+      {
+        "rank": 13,
+        "canonical": "Jean Vincent",
+        "aliases": ["Vincent"],
+        "value": "22 goals"
+      },
+      {
+        "rank": 14,
+        "canonical": "Eric Cantona",
+        "aliases": ["Cantona"],
+        "value": "20 goals"
+      }
+    ],
+    "sources": [
+      {
+        "title": "France national football team (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/France_national_football_team",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "France top scorers (11v11)",
+        "url": "https://www.11v11.com/teams/france/tab/stats/option/scorers/",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Just Fontaine scored his 30 goals in only 21 matches, including 13 at the 1958 World Cup.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["football", "goals"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-goalscorers-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-top-goalscorers-germany-men",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 top goalscorers ever for the Germany men's football team (December 2026).",
+    "rankHint": "Ranked by goals, most first. #10 scores 10.",
+    "explainer": "Goals for West Germany count, but goals for East Germany don't. Two of the ten share a surname, so give a first name too. When players have the same number of goals, the one who played for the team most recently comes first.",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Goals",
+      "unit": "goals",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Goals for the senior Germany men's team, as of December 2026. Ties are settled by who played for the team most recently. West Germany's goals count and East Germany's do not, as in the source."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Miroslav Klose",
+        "aliases": ["Klose"],
+        "value": "71 goals"
+      },
+      {
+        "rank": 2,
+        "canonical": "Gerd Müller",
+        "aliases": [],
+        "value": "68 goals"
+      },
+      {
+        "rank": 3,
+        "canonical": "Lukas Podolski",
+        "aliases": ["Podolski"],
+        "value": "49 goals"
+      },
+      {
+        "rank": 4,
+        "canonical": "Jürgen Klinsmann",
+        "aliases": ["Klinsmann"],
+        "value": "47 goals"
+      },
+      {
+        "rank": 5,
+        "canonical": "Rudi Völler",
+        "aliases": ["Völler"],
+        "value": "47 goals"
+      },
+      {
+        "rank": 6,
+        "canonical": "Thomas Müller",
+        "aliases": [],
+        "value": "45 goals"
+      },
+      {
+        "rank": 7,
+        "canonical": "Karl-Heinz Rummenigge",
+        "aliases": ["Rummenigge"],
+        "value": "45 goals"
+      },
+      {
+        "rank": 8,
+        "canonical": "Uwe Seeler",
+        "aliases": ["Seeler"],
+        "value": "43 goals"
+      },
+      {
+        "rank": 9,
+        "canonical": "Michael Ballack",
+        "aliases": ["Ballack"],
+        "value": "42 goals"
+      },
+      {
+        "rank": 10,
+        "canonical": "Oliver Bierhoff",
+        "aliases": ["Bierhoff"],
+        "value": "37 goals"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Fritz Walter",
+        "aliases": ["Walter"],
+        "value": "33 goals"
+      },
+      {
+        "rank": 12,
+        "canonical": "Klaus Fischer",
+        "aliases": ["Fischer"],
+        "value": "32 goals"
+      },
+      {
+        "rank": 13,
+        "canonical": "Mario Gómez",
+        "aliases": ["Gómez"],
+        "value": "31 goals"
+      },
+      {
+        "rank": 14,
+        "canonical": "Serge Gnabry",
+        "aliases": ["Gnabry"],
+        "value": "26 goals"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Germany national football team (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Germany_national_football_team",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Record scorers (German Football Association)",
+        "url": "https://datencenter.dfb.de/en/teams/germany/record_scorers",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Gerd Müller scored 68 goals in just 62 matches.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["football", "goals"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-goalscorers-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-top-goalscorers-spain-men",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 top goalscorers ever for the Spain men's football team (November 2026).",
+    "rankHint": "Ranked by goals, most first. #10 scores 10.",
+    "explainer": "Spain won the men's World Cup in 2010 and 2026. Two of the ten share a surname, so give a first name too. When players have the same number of goals, the one who played for the team most recently comes first.",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Goals",
+      "unit": "goals",
+      "order": "desc",
+      "rankingEffectiveDate": "November 2026",
+      "methodology": "Goals for the senior Spain men's team, as of November 2026. Ties are settled by who played for the team most recently."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "David Villa",
+        "aliases": ["Villa"],
+        "value": "59 goals",
+        "fuzzy": "off"
+      },
+      {
+        "rank": 2,
+        "canonical": "Raúl",
+        "aliases": ["Raúl González"],
+        "value": "44 goals"
+      },
+      {
+        "rank": 3,
+        "canonical": "Fernando Torres",
+        "aliases": [],
+        "value": "38 goals"
+      },
+      {
+        "rank": 4,
+        "canonical": "Álvaro Morata",
+        "aliases": ["Morata"],
+        "value": "37 goals"
+      },
+      {
+        "rank": 5,
+        "canonical": "David Silva",
+        "aliases": ["Silva"],
+        "value": "35 goals",
+        "fuzzy": "off"
+      },
+      {
+        "rank": 6,
+        "canonical": "Mikel Oyarzabal",
+        "aliases": ["Oyarzabal"],
+        "value": "32 goals"
+      },
+      {
+        "rank": 7,
+        "canonical": "Fernando Hierro",
+        "aliases": ["Hierro"],
+        "value": "29 goals"
+      },
+      {
+        "rank": 8,
+        "canonical": "Fernando Morientes",
+        "aliases": ["Morientes"],
+        "value": "27 goals"
+      },
+      {
+        "rank": 9,
+        "canonical": "Emilio Butragueño",
+        "aliases": ["Butragueño"],
+        "value": "26 goals"
+      },
+      {
+        "rank": 10,
+        "canonical": "Ferran Torres",
+        "aliases": ["Ferran"],
+        "value": "25 goals"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Sergio Ramos",
+        "aliases": ["Ramos"],
+        "value": "23 goals"
+      },
+      {
+        "rank": 12,
+        "canonical": "Alfredo Di Stéfano",
+        "aliases": ["Di Stéfano"],
+        "value": "23 goals"
+      },
+      {
+        "rank": 13,
+        "canonical": "Julio Salinas",
+        "aliases": ["Salinas"],
+        "value": "22 goals"
+      },
+      {
+        "rank": 14,
+        "canonical": "Míchel",
+        "aliases": [],
+        "value": "21 goals"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Spain national football team (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Spain_national_football_team",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Spain national football team records and statistics (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Spain_national_football_team_records_and_statistics",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Fernando Hierro played mostly in defence and midfield, and still scored 29.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["football", "goals"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-goalscorers-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-top-goalscorers-brazil-men",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 top goalscorers ever for the Brazil men's football team (September 2026).",
+    "rankHint": "Ranked by goals, most first. #10 scores 10.",
+    "explainer": "Brazil have won the men's World Cup five times. Many Brazilian players are known by just one name. When players have the same number of goals, the one who played for the team most recently comes first.",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Goals",
+      "unit": "goals",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2026",
+      "methodology": "Goals for the senior Brazil men's team, as of September 2026. Ties are settled by who played for the team most recently. Sources differ by a goal or two on several players, depending on which matches they count. This follows Wikipedia, which counts one match against a World XI."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Neymar",
+        "aliases": ["Neymar Jr"],
+        "value": "80 goals"
+      },
+      {
+        "rank": 2,
+        "canonical": "Pelé",
+        "aliases": ["Edson Arantes do Nascimento"],
+        "value": "77 goals"
+      },
+      {
+        "rank": 3,
+        "canonical": "Ronaldo",
+        "aliases": ["Ronaldo Nazário", "R9"],
+        "value": "62 goals"
+      },
+      {
+        "rank": 4,
+        "canonical": "Romário",
+        "aliases": [],
+        "value": "55 goals"
+      },
+      {
+        "rank": 5,
+        "canonical": "Zico",
+        "aliases": [],
+        "value": "48 goals"
+      },
+      {
+        "rank": 6,
+        "canonical": "Bebeto",
+        "aliases": [],
+        "value": "38 goals"
+      },
+      {
+        "rank": 7,
+        "canonical": "Rivaldo",
+        "aliases": [],
+        "value": "35 goals"
+      },
+      {
+        "rank": 8,
+        "canonical": "Ronaldinho",
+        "aliases": ["Ronaldinho Gaúcho"],
+        "value": "33 goals"
+      },
+      {
+        "rank": 9,
+        "canonical": "Jairzinho",
+        "aliases": [],
+        "value": "33 goals"
+      },
+      {
+        "rank": 10,
+        "canonical": "Tostão",
+        "aliases": [],
+        "value": "32 goals"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Ademir",
+        "aliases": ["Ademir de Menezes"],
+        "value": "32 goals"
+      },
+      {
+        "rank": 12,
+        "canonical": "Zizinho",
+        "aliases": [],
+        "value": "30 goals"
+      },
+      {
+        "rank": 13,
+        "canonical": "Kaká",
+        "aliases": [],
+        "value": "29 goals"
+      },
+      {
+        "rank": 14,
+        "canonical": "Careca",
+        "aliases": [],
+        "value": "29 goals"
+      },
+      {
+        "rank": 15,
+        "canonical": "Robinho",
+        "aliases": [],
+        "value": "28 goals"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Brazil national football team (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Brazil_national_football_team",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "List of Brazil international footballers (Wikiwand, from Wikipedia)",
+        "url": "https://wikiwand.com/en/articles/List_of_Brazil_international_footballers",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Brazil top scorers (11v11)",
+        "url": "https://www.11v11.com/teams/brazil/tab/stats/option/scorers/",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Pelé won the World Cup three times, more than any other player.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["football", "goals"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-goalscorers-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-top-goalscorers-argentina-men",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 top goalscorers ever for the Argentina men's football team (October 2026).",
+    "rankHint": "Ranked by goals, most first. #10 scores 10.",
+    "explainer": "Argentina won the men's World Cup in 1978, 1986 and 2022. When players have the same number of goals, the one who played for the team most recently comes first.",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Goals",
+      "unit": "goals",
+      "order": "desc",
+      "rankingEffectiveDate": "October 2026",
+      "methodology": "Goals for the senior Argentina men's team, as of October 2026. Ties are settled by who played for the team most recently. Sources differ by a goal or two on several players. This follows Wikipedia."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Lionel Messi",
+        "aliases": ["Messi"],
+        "value": "126 goals"
+      },
+      {
+        "rank": 2,
+        "canonical": "Gabriel Batistuta",
+        "aliases": ["Batistuta"],
+        "value": "56 goals"
+      },
+      {
+        "rank": 3,
+        "canonical": "Lautaro Martínez",
+        "aliases": ["Martínez"],
+        "value": "42 goals"
+      },
+      {
+        "rank": 4,
+        "canonical": "Sergio Agüero",
+        "aliases": ["Agüero"],
+        "value": "41 goals"
+      },
+      {
+        "rank": 5,
+        "canonical": "Hernán Crespo",
+        "aliases": ["Crespo"],
+        "value": "35 goals"
+      },
+      {
+        "rank": 6,
+        "canonical": "Diego Maradona",
+        "aliases": ["Maradona"],
+        "value": "34 goals"
+      },
+      {
+        "rank": 7,
+        "canonical": "Ángel Di María",
+        "aliases": ["Di María"],
+        "value": "31 goals"
+      },
+      {
+        "rank": 8,
+        "canonical": "Gonzalo Higuaín",
+        "aliases": ["Higuaín"],
+        "value": "31 goals"
+      },
+      {
+        "rank": 9,
+        "canonical": "Luis Artime",
+        "aliases": ["Artime"],
+        "value": "24 goals"
+      },
+      {
+        "rank": 10,
+        "canonical": "Daniel Passarella",
+        "aliases": ["Passarella"],
+        "value": "22 goals"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Leopoldo Luque",
+        "aliases": ["Luque"],
+        "value": "22 goals"
+      },
+      {
+        "rank": 12,
+        "canonical": "José Sanfilippo",
+        "aliases": ["Sanfilippo"],
+        "value": "21 goals"
+      },
+      {
+        "rank": 13,
+        "canonical": "Herminio Masantonio",
+        "aliases": ["Masantonio"],
+        "value": "21 goals"
+      },
+      {
+        "rank": 14,
+        "canonical": "Norberto Méndez",
+        "aliases": ["Méndez"],
+        "value": "21 goals"
+      },
+      {
+        "rank": 15,
+        "canonical": "Mario Kempes",
+        "aliases": ["Kempes"],
+        "value": "20 goals"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Argentina national football team (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Argentina_national_football_team",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Argentina top scorers (11v11)",
+        "url": "https://www.11v11.com/teams/argentina/tab/stats/option/scorers/",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Daniel Passarella was a defender, and captained the team that won the 1978 World Cup.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["football", "goals"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-goalscorers-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-countries-hosted-most-f1-races",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries that have hosted the most Formula 1 races (up to the end of 2026).",
+    "rankHint": "Ranked by races hosted, most first. #10 scores 10.",
+    "explainer": "We count World Championship races since 1950, by the country the track is in. Some countries host more than one race a year, and some races are named after a different country.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Races hosted",
+      "unit": "races",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Races hosted in the Formula One World Championship from 1950 to the end of the 2026 season, added up from each circuit's total. A race counts for the country its circuit is in, whatever its name. The source runs to the 2026 Mexico City Grand Prix, so the last four races of 2026 were added. The United States includes the Indianapolis 500 from 1950 to 1960, which counted towards the championship."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Italy",
+        "aliases": [],
+        "value": "110 races"
+      },
+      {
+        "rank": 2,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "United States of America", "America"],
+        "value": "85 races"
+      },
+      {
+        "rank": 3,
+        "canonical": "United Kingdom",
+        "aliases": ["UK", "Great Britain", "Britain", "England", "GB"],
+        "value": "81 races"
+      },
+      {
+        "rank": 4,
+        "canonical": "Germany",
+        "aliases": ["West Germany"],
+        "value": "79 races"
+      },
+      {
+        "rank": 5,
+        "canonical": "Monaco",
+        "aliases": ["Monte Carlo"],
+        "value": "72 races"
+      },
+      {
+        "rank": 6,
+        "canonical": "Belgium",
+        "aliases": [],
+        "value": "71 races"
+      },
+      {
+        "rank": 7,
+        "canonical": "Spain",
+        "aliases": [],
+        "value": "64 races"
+      },
+      {
+        "rank": 8,
+        "canonical": "France",
+        "aliases": [],
+        "value": "63 races"
+      },
+      {
+        "rank": 9,
+        "canonical": "Canada",
+        "aliases": [],
+        "value": "55 races"
+      },
+      {
+        "rank": 10,
+        "canonical": "Brazil",
+        "aliases": [],
+        "value": "53 races"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Japan",
+        "aliases": [],
+        "value": "42 races"
+      },
+      {
+        "rank": 12,
+        "canonical": "Hungary",
+        "aliases": [],
+        "value": "41 races"
+      },
+      {
+        "rank": 13,
+        "canonical": "Austria",
+        "aliases": [],
+        "value": "41 races"
+      },
+      {
+        "rank": 14,
+        "canonical": "Australia",
+        "aliases": [],
+        "value": "40 races"
+      },
+      {
+        "rank": 15,
+        "canonical": "Netherlands",
+        "aliases": ["Holland", "The Netherlands"],
+        "value": "36 races"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of Formula One circuits (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_Formula_One_circuits",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "List of Formula One Grands Prix (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_Formula_One_Grands_Prix",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "2026 Formula One World Championship (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/2026_Formula_One_World_Championship",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Italy has often held two races in a year, at Monza and Imola. The Imola race was called the San Marino Grand Prix for many years.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["formula-1", "countries", "hosts"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-f1-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "hist-countries-longest-reigning-current-monarchs",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries whose current monarch has reigned the longest (December 2026).",
+    "rankHint": "Ranked by length of reign, longest first. #10 scores 10.",
+    "explainer": "Name the country, not the person. A monarch can be a king, queen, sultan, emir or prince. Only whole countries count, not states or regions inside one.",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Length of reign",
+      "unit": "days",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Length of reign of each country's current monarch, counted in days to 28 December 2026. Rulers of parts of a country, such as the emirates of the UAE and the states of Malaysia, are left out. Lesotho's king has had two reigns, which are added together."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Brunei",
+        "aliases": ["Brunei Darussalam"],
+        "value": "21,634 days (59 years)"
+      },
+      {
+        "rank": 2,
+        "canonical": "Sweden",
+        "aliases": [],
+        "value": "19,462 days (53 years)"
+      },
+      {
+        "rank": 3,
+        "canonical": "Eswatini",
+        "aliases": ["Swaziland"],
+        "value": "14,857 days (40 years)"
+      },
+      {
+        "rank": 4,
+        "canonical": "Liechtenstein",
+        "aliases": [],
+        "value": "13,559 days (37 years)"
+      },
+      {
+        "rank": 5,
+        "canonical": "Lesotho",
+        "aliases": [],
+        "value": "12,817 days (35 years, in two reigns)"
+      },
+      {
+        "rank": 6,
+        "canonical": "Jordan",
+        "aliases": [],
+        "value": "10,186 days (27 years)"
+      },
+      {
+        "rank": 7,
+        "canonical": "Bahrain",
+        "aliases": [],
+        "value": "10,159 days (27 years)"
+      },
+      {
+        "rank": 8,
+        "canonical": "Morocco",
+        "aliases": [],
+        "value": "10,020 days (27 years)"
+      },
+      {
+        "rank": 9,
+        "canonical": "Cambodia",
+        "aliases": [],
+        "value": "8,110 days (22 years)"
+      },
+      {
+        "rank": 10,
+        "canonical": "Monaco",
+        "aliases": [],
+        "value": "7,936 days (21 years)"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Bhutan",
+        "aliases": [],
+        "value": "7,324 days (20 years)"
+      },
+      {
+        "rank": 12,
+        "canonical": "Netherlands",
+        "aliases": ["Holland", "The Netherlands"],
+        "value": "4,990 days (13 years)"
+      },
+      {
+        "rank": 13,
+        "canonical": "Qatar",
+        "aliases": [],
+        "value": "4,934 days (13 years)"
+      },
+      {
+        "rank": 14,
+        "canonical": "Belgium",
+        "aliases": [],
+        "value": "4,908 days (13 years)"
+      },
+      {
+        "rank": 15,
+        "canonical": "Spain",
+        "aliases": [],
+        "value": "4,575 days (12 years)"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of current reigning monarchs by length of reign (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_current_reigning_monarchs_by_length_of_reign",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "List of current monarchies (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_current_monarchies",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Hassanal Bolkiah has been Sultan of Brunei since 1967. Carl XVI Gustaf of Sweden is the longest-reigning monarch in Europe today.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["monarchs", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-monarchs-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]
