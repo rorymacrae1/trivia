@@ -39,6 +39,9 @@ const Settings = async () => ({
 const Faqs = async () => ({ Component: (await import('../screens/Faqs/Faqs')).Faqs })
 const Privacy = async () => ({ Component: (await import('../screens/Legal/Privacy')).Privacy })
 const Terms = async () => ({ Component: (await import('../screens/Legal/Terms')).Terms })
+const ReportProblem = async () => ({
+  Component: (await import('../screens/ReportProblem/ReportProblem')).ReportProblem,
+})
 const PlayMore = async () => ({
   Component: (await import('../screens/PlayMore/PlayMore')).PlayMore,
 })
@@ -88,6 +91,7 @@ export const appRoutes: RouteObject[] = [
               { path: 'how-to-play', lazy: HowToPlay },
               { path: 'settings', lazy: Settings },
               { path: 'faqs', lazy: Faqs },
+              { path: 'report', lazy: ReportProblem },
               { path: 'privacy', lazy: Privacy },
               { path: 'terms', lazy: Terms },
               ...devRoutes,

@@ -1,4 +1,4 @@
-import type { ReminderRequest } from '@t10/contracts'
+import type { ProblemReportRequest, ReminderRequest } from '@t10/contracts'
 import {
   CategoriesResponse,
   CatchUp,
@@ -110,6 +110,9 @@ export function createApi(client: ApiClient = new ApiClient()) {
     league: () => client.get('/league', LeagueView),
     joinLeague: () => client.send('POST', '/league/join', {}, LeagueView),
     leaveLeague: () => client.sendEmpty('DELETE', '/league'),
+    /** ADR-0038 */
+    reportProblem: (body: ProblemReportRequest) =>
+      client.sendBody('POST', '/problem-reports', body),
     /** ADR-0028: remind this browser at a London hour, or stop. */
     saveReminder: (body: ReminderRequest) => client.sendBody('PUT', '/me/reminder', body),
     removeReminder: (endpoint: string) => client.sendBody('DELETE', '/me/reminder', { endpoint }),

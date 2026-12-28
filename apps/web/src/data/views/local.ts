@@ -152,6 +152,10 @@ export class LocalViews implements PlayerViews {
     throw new Error('Names need the API')
   }
 
+  async reportProblem(): Promise<never> {
+    throw new Error('Reporting a problem needs the API')
+  }
+
   async league() {
     return { status: 'off' as const }
   }

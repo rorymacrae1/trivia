@@ -71,14 +71,21 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
                 Daily.
               </li>
               <li>
+                <strong>Problems you report.</strong> If you use Report a problem, we keep what you
+                write, the page you came from, your type of device, whether you use the installed
+                app, and the version of the game. We don't link it to your account. We remove links
+                and email addresses, but please don't include anything personal. We may use AI tools
+                to help us read reports and fix problems.
+              </li>
+              <li>
                 <strong>Your IP address.</strong> We use it to block abuse, such as someone flooding
                 the game with requests. It also appears in our server logs. We don't store it with
                 your account.
               </li>
               <li>
-                <strong>A check that you're not a bot.</strong> When you first play, or sign in,
-                Cloudflare may look at your IP address and details of your browser and device to
-                tell people from bots. We only learn whether you passed.
+                <strong>A check that you're not a bot.</strong> When you first play, sign in or
+                report a problem, Cloudflare may look at your IP address and details of your browser
+                and device to tell people from bots. We only learn whether you passed.
               </li>
             </>
           ) : null}
@@ -141,8 +148,8 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
           ) : null}
           {server ? (
             <li>
-              <strong>Cloudflare</strong> checks that players aren't bots, when they first play or
-              sign in.
+              <strong>Cloudflare</strong> checks that players aren't bots, when they first play,
+              sign in or report a problem.
             </li>
           ) : null}
           {server ? (
@@ -175,6 +182,7 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
                 is deleted.
               </li>
               <li>Server logs: up to 30 days.</li>
+              <li>Problems you report: about 180 days.</li>
             </>
           ) : (
             <li>Your progress: in your browser, until you reset it or clear your browser data.</li>

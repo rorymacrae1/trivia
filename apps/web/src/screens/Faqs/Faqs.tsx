@@ -71,6 +71,16 @@ const FAQS: Faq[] = [
       </>
     ),
   },
+  {
+    question: 'Something in the app is broken. How do I tell you?',
+    server: true,
+    answer: (
+      <>
+        <Link to="/report">Report a problem</Link>. There's a link at the bottom of every page and
+        in Settings.
+      </>
+    ),
+  },
 ]
 
 /** Short answers to what players ask most. Keep them in step with the rules on How to play. */

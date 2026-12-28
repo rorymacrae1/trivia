@@ -63,6 +63,7 @@ import {
   type PushSend,
 } from './modules/reminders'
 import { createUsage, usageRoutes } from './modules/usage'
+import { createReports, deleteOldReports, reportRoutes } from './modules/reports'
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -222,6 +223,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       'retention.email_codes': async (_j, { db, now }) => ({
         emailCodesDeleted: (await deleteOldEmailCodes(db, now, retention)).deleted,
       }),
+      'retention.problem_reports': (_j, { db, now }) => deleteOldReports(db, now),
       'round_action.partitions': async (_j, { db, now }) => {
         const res = await db.execute<{ created: number }>(
           sql`select t10_create_round_action_partitions(${new Date(now)}, 9) as created`,
@@ -260,6 +262,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       { name: 'retention.sessions', every: 'day' },
       { name: 'retention.guests', every: 'month' },
       { name: 'retention.email_codes', every: 'hour' },
+      { name: 'retention.problem_reports', every: 'day' },
       { name: 'round_action.partitions', every: 'week' },
       { name: 'progress.reconcile_buckets', every: 'day' },
       { name: 'jobs.purge_failed', every: 'day' },
@@ -428,6 +431,19 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     usageRoutes(
       createUsage({ database, clock }),
       createLimit(app, 'usage', config.RATE_LIMIT_USAGE_PER_MINUTE, 60_000, (r) => r.ip),
+    ),
+  )
+  await app.register(
+    reportRoutes(
+      createReports({ database, clock }),
+      botCheck,
+      createLimit(
+        app,
+        'problem-report',
+        config.RATE_LIMIT_PROBLEM_REPORT_PER_HOUR,
+        3_600_000,
+        (r) => r.ip,
+      ),
     ),
   )
   if (clock instanceof ControllableClock) await app.register(testClockRoutes(clock))

@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react'
-import { useRouteError } from 'react-router'
+import { useLocation, useRouteError } from 'react-router'
 import { isStaleChunkError, reportError } from '../../app/errorTracking'
 import { Button, LinkButton } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { LoadFailed } from '../../components/LoadFailed'
+import { DATA_SOURCE } from '../../data/source'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useOnline } from '../../hooks/useOnline'
+import { reportPage } from '../../lib/problemReport'
 
 /**
  * What a route shows when it throws while loading or rendering, in place of the router's developer error page.
@@ -15,6 +17,7 @@ import { useOnline } from '../../hooks/useOnline'
 export function RouteError() {
   const error = useRouteError()
   const online = useOnline()
+  const { pathname } = useLocation()
   const stale = isStaleChunkError(error)
   useDocumentTitle('Something went wrong · Tengle')
   useEffect(() => {
@@ -45,6 +48,12 @@ export function RouteError() {
           <LinkButton to="/" variant="secondary">
             Go home
           </LinkButton>
+          {/* A live round has no footer, and a crash is what we most want to hear about. */}
+          {DATA_SOURCE === 'api' && !stale ? (
+            <LinkButton to="/report" state={{ page: reportPage(pathname) }} variant="ghost">
+              Report a problem
+            </LinkButton>
+          ) : null}
         </>
       }
     />

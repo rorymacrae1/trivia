@@ -114,8 +114,9 @@
 /* Last on the page, so it carries the space the fixed bar covers. */
 .footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: var(--s-5);
+  gap: 0 var(--s-5);
   width: 100%;
   padding: 0 var(--gutter) calc(5rem + var(--safe-bottom));
   font-size: var(--fs-sm);

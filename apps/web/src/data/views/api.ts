@@ -1,6 +1,7 @@
 import type {
   Features,
   HistoryItem,
+  ProblemReportRequest,
   RoundResultQuestion,
   RoundResults,
   SignInMethod,
@@ -33,6 +34,7 @@ import type {
   NameShuffle,
   PlayerViews,
   RoundReveal,
+  ReportOutcome,
 } from './types'
 
 /** First page of the Stats history list; the rest comes in MORE_PAGE pages. */
@@ -394,6 +396,18 @@ export class ApiViews implements PlayerViews {
   async signOut() {
     await this.api.signOut()
     this.resultsCache.clear()
+  }
+
+  async reportProblem(report: ProblemReportRequest): Promise<ReportOutcome> {
+    try {
+      await this.api.reportProblem(report)
+      return { ok: true }
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 429) return { ok: false, reason: 'busy' }
+      if (e instanceof ApiError && e.type === 'bot_check_required')
+        return { ok: false, reason: 'bot' }
+      throw e
+    }
   }
 
   async shuffleName(): Promise<NameShuffle> {
