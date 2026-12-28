@@ -20,6 +20,8 @@ import { useCues } from '../../hooks/useCues'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useOnline } from '../../hooks/useOnline'
 import { useReminder } from '../../hooks/useReminder'
+import { cuesLabel } from '../../lib/cues'
+import { isIos } from '../../lib/install'
 import styles from './Settings.module.css'
 
 /** Where a signed-out browser lands; the notice there says what happened (`SignInNotice`). */
@@ -52,8 +54,13 @@ export function Settings() {
         <ReminderCard heading="h3" explain />
         <Card>
           <CheckRow checked={cues} onChange={toggleCues}>
-            Sound and vibration
+            {cuesLabel()}
           </CheckRow>
+          {isIos() ? (
+            <p className={styles.body}>
+              You won't hear anything while your phone or tablet is in silent mode.
+            </p>
+          ) : null}
         </Card>
       </Section>
 
