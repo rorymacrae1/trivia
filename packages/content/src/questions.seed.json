@@ -160127,5 +160127,146 @@
       "batchId": "owner-goalscorers-2026-12-28",
       "generatedOn": "2026-12-28"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-countries-hosted-most-f1-races",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries that have hosted the most Formula 1 races (up to the end of 2026).",
+    "rankHint": "Ranked by races hosted, most first. #10 scores 10.",
+    "explainer": "We count World Championship races since 1950, by the country the track is in. Some countries host more than one race a year, and some races are named after a different country.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Races hosted",
+      "unit": "races",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Races hosted in the Formula One World Championship from 1950 to the end of the 2026 season, added up from each circuit's total. A race counts for the country its circuit is in, whatever its name. The source runs to the 2026 Mexico City Grand Prix, so the last four races of 2026 were added. The United States includes the Indianapolis 500 from 1950 to 1960, which counted towards the championship."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Italy",
+        "aliases": [],
+        "value": "110 races"
+      },
+      {
+        "rank": 2,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "United States of America", "America"],
+        "value": "85 races"
+      },
+      {
+        "rank": 3,
+        "canonical": "United Kingdom",
+        "aliases": ["UK", "Great Britain", "Britain", "England", "GB"],
+        "value": "81 races"
+      },
+      {
+        "rank": 4,
+        "canonical": "Germany",
+        "aliases": ["West Germany"],
+        "value": "79 races"
+      },
+      {
+        "rank": 5,
+        "canonical": "Monaco",
+        "aliases": ["Monte Carlo"],
+        "value": "72 races"
+      },
+      {
+        "rank": 6,
+        "canonical": "Belgium",
+        "aliases": [],
+        "value": "71 races"
+      },
+      {
+        "rank": 7,
+        "canonical": "Spain",
+        "aliases": [],
+        "value": "64 races"
+      },
+      {
+        "rank": 8,
+        "canonical": "France",
+        "aliases": [],
+        "value": "63 races"
+      },
+      {
+        "rank": 9,
+        "canonical": "Canada",
+        "aliases": [],
+        "value": "55 races"
+      },
+      {
+        "rank": 10,
+        "canonical": "Brazil",
+        "aliases": [],
+        "value": "53 races"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Japan",
+        "aliases": [],
+        "value": "42 races"
+      },
+      {
+        "rank": 12,
+        "canonical": "Hungary",
+        "aliases": [],
+        "value": "41 races"
+      },
+      {
+        "rank": 13,
+        "canonical": "Austria",
+        "aliases": [],
+        "value": "41 races"
+      },
+      {
+        "rank": 14,
+        "canonical": "Australia",
+        "aliases": [],
+        "value": "40 races"
+      },
+      {
+        "rank": 15,
+        "canonical": "Netherlands",
+        "aliases": ["Holland", "The Netherlands"],
+        "value": "36 races"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of Formula One circuits (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_Formula_One_circuits",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "List of Formula One Grands Prix (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_Formula_One_Grands_Prix",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "2026 Formula One World Championship (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/2026_Formula_One_World_Championship",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Italy has often held two races in a year, at Monza and Imola. The Imola race was called the San Marino Grand Prix for many years.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["formula-1", "countries", "hosts"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-f1-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]
