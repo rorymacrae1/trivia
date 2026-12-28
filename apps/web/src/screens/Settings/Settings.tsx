@@ -10,6 +10,7 @@ import { Dialog } from '../../components/Dialog'
 import { GetAppButton } from '../../components/GetAppButton'
 import { NamePicker } from '../../components/NamePicker'
 import { ReminderCard } from '../../components/ReminderCard'
+import { ReportLink } from '../../components/ReportLink'
 import { SignInOptions } from '../../components/SignInOptions'
 import { METHOD_LABEL } from '../../components/signInMethods'
 import { UsageSwitch } from '../../components/UsageSwitch'
@@ -72,6 +73,11 @@ export function Settings() {
           <li>
             <Link to="/faqs">Common questions</Link>
           </li>
+          {DATA_SOURCE === 'api' ? (
+            <li>
+              <ReportLink />
+            </li>
+          ) : null}
           <li>
             <a href={`mailto:${OPERATOR.email}`}>
               Contact us

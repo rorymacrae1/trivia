@@ -11,4 +11,4 @@ export interface Operator {
 export const OPERATOR: Operator = { name: null, email: 'top10trivia@gmail.com' }
 
 /** Shown on both pages. Change it whenever their meaning changes. */
-export const LEGAL_UPDATED = '27 December 2026'
+export const LEGAL_UPDATED = '28 December 2026'

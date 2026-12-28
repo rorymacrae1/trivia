@@ -3,6 +3,7 @@ import type {
   Features,
   LeagueView,
   PercentileHistory,
+  ProblemReportRequest,
   ScoreDistribution,
   SignInMethod,
   SignInReturnTo,
@@ -119,6 +120,9 @@ export type EmailCodeProblem = 'wrong' | 'expired' | 'busy' | 'bot'
 /** A new made-up name, or `busy`: too many in the last hour. Other failures (network, 5xx) throw. */
 export type NameShuffle = { ok: true; name: string } | { ok: false; reason: 'busy' }
 
+/** `busy`: too many reports for now. `bot`: the bot check failed. Other failures (network, 5xx) throw. */
+export type ReportOutcome = { ok: true } | { ok: false; reason: 'busy' | 'bot' }
+
 export interface PlayerViews {
   categories(): Promise<CategoryInfo[]>
   countUnlimited(filter: UnlimitedFilter): Promise<number>
@@ -167,6 +171,8 @@ export interface PlayerViews {
   /** ADR-0028: saves this browser's push subscription and hour on the server. Throws on failure. Local: never called. */
   saveReminder(subscription: PushSubscriptionJSON, hour: number): Promise<void>
   removeReminder(endpoint: string): Promise<void>
+  /** ADR-0038. Local mode has no server to tell: never called. */
+  reportProblem(report: ProblemReportRequest): Promise<ReportOutcome>
   league(): Promise<LeagueView>
   joinLeague(): Promise<LeagueView>
   leaveLeague(): Promise<void>

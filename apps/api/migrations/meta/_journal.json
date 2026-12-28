@@ -253,6 +253,20 @@
       "when": 1798379623527,
       "tag": "0035_monthly_league_seasons",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798475890066,
+      "tag": "0036_problem_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798475891054,
+      "tag": "0037_problem_reports_grants",
+      "breakpoints": true
     }
   ]
 }

@@ -53,10 +53,14 @@ describe('AppShell (ADR-0019, amendment 2026-12-22)', () => {
     expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument()
   })
 
-  it('links to the privacy notice and the terms on every page', async () => {
+  it('links to reporting a problem, the privacy notice and the terms on every page', async () => {
     open(Promise.resolve({ leagues: false, signIn: [] }), '/stats')
     await act(async () => {})
     const footer = within(screen.getByRole('contentinfo'))
+    expect(footer.getByRole('link', { name: 'Report a problem' })).toHaveAttribute(
+      'href',
+      '/report',
+    )
     expect(footer.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
     expect(footer.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
   })

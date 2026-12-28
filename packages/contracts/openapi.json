@@ -3278,6 +3278,68 @@
           }
         ]
       },
+      "ProblemReportRequestInput": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "details": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "page": {
+            "type": "string",
+            "enum": [
+              "home",
+              "daily",
+              "play_more",
+              "round",
+              "results",
+              "stats",
+              "league",
+              "settings",
+              "other"
+            ]
+          },
+          "device": {
+            "type": "string",
+            "enum": [
+              "iphone_ipad",
+              "android",
+              "windows",
+              "mac",
+              "other"
+            ]
+          },
+          "installed": {
+            "type": "boolean"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{7,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "details",
+          "page",
+          "device",
+          "installed",
+          "version"
+        ],
+        "additionalProperties": false
+      },
       "StartRoundRequest": {
         "oneOf": [
           {
@@ -6637,6 +6699,68 @@
             "additionalProperties": false
           }
         ]
+      },
+      "ProblemReportRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "details": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "page": {
+            "type": "string",
+            "enum": [
+              "home",
+              "daily",
+              "play_more",
+              "round",
+              "results",
+              "stats",
+              "league",
+              "settings",
+              "other"
+            ]
+          },
+          "device": {
+            "type": "string",
+            "enum": [
+              "iphone_ipad",
+              "android",
+              "windows",
+              "mac",
+              "other"
+            ]
+          },
+          "installed": {
+            "type": "boolean"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{7,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "details",
+          "page",
+          "device",
+          "installed",
+          "version"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -9319,6 +9443,97 @@
           },
           "415": {
             "description": "Body is not application/json (`unsupported_media_type`, ADR-0009 §3)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (`rate_limited`); see Retry-After (ADR-0009 §4)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a retry may succeed",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/problem-reports": {
+      "post": {
+        "summary": "Tell us about a problem in the app (ADR-0038). Reads no session and keeps nothing about who sent it. Links, email addresses and hidden characters are removed. 403 bot_check_required. 422 empty_report.",
+        "tags": [
+          "reports"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProblemReportRequestInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Kept"
+          },
+          "400": {
+            "description": "Request validation failed (`validation_failed`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Body is not application/json (`unsupported_media_type`, ADR-0009 §3)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request refused by a rule",
             "content": {
               "application/problem+json": {
                 "schema": {

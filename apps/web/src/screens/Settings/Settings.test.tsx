@@ -81,6 +81,7 @@ describe('Settings', () => {
     for (const [name, href] of [
       ['How to play', '/how-to-play'],
       ['Common questions', '/faqs'],
+      ['Report a problem', '/report'],
       ['Privacy notice', '/privacy'],
       ['Terms of use', '/terms'],
       [/^Contact us/, 'mailto:top10trivia@gmail.com'],

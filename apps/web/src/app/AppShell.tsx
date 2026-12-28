@@ -4,6 +4,7 @@ import { AccountMenu } from '../components/AccountMenu'
 import { Icon, type IconName } from '../components/Icon'
 import { Logo } from '../components/Logo'
 import { OfflinePanel } from '../components/OfflinePanel'
+import { ReportLink } from '../components/ReportLink'
 import { SignInNotice } from '../components/SignInNotice'
 import { cx } from '../components/cx'
 import { UpdateNotice } from '../components/UpdateNotice'
@@ -95,6 +96,7 @@ export function AppShell() {
           <Outlet />
         </main>
         <footer className={styles.footer}>
+          <ReportLink />
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
         </footer>

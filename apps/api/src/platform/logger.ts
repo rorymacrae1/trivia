@@ -23,6 +23,11 @@ export const REDACT_PATHS = [
   'body.email',
   'req.body.code',
   'body.code',
+  // Problem reports (ADR-0038).
+  'req.body.title',
+  'body.title',
+  'req.body.details',
+  'body.details',
 ]
 
 export function loggerOptions(config: Config, stream?: LogStream): FastifyServerOptions['logger'] {

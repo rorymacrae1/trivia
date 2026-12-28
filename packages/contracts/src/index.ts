@@ -873,3 +873,42 @@ export const UsageEvent = z
   ])
   .meta({ id: 'UsageEvent' })
 export type UsageEvent = z.infer<typeof UsageEvent>
+
+/** Longest title and description of a problem report, as typed and as kept (ADR-0038). */
+export const REPORT_TITLE_MAX = 100
+export const REPORT_DETAILS_MAX = 1000
+
+/** The page a player was on when they chose "Report a problem". A fixed list, so an address is never sent. */
+export const ReportPage = z.enum([
+  'home',
+  'daily',
+  'play_more',
+  'round',
+  'results',
+  'stats',
+  'league',
+  'settings',
+  'other',
+])
+export type ReportPage = z.infer<typeof ReportPage>
+
+export const ReportDevice = z.enum(['iphone_ipad', 'android', 'windows', 'mac', 'other'])
+export type ReportDevice = z.infer<typeof ReportDevice>
+
+/** POST /api/v1/problem-reports (ADR-0038). The two typed fields are untrusted wherever they are read. */
+export const ProblemReportRequest = z
+  .strictObject({
+    title: z.string().trim().min(1).max(REPORT_TITLE_MAX),
+    details: z.string().trim().min(1).max(REPORT_DETAILS_MAX),
+    page: ReportPage,
+    device: ReportDevice,
+    /** Opened from the Home Screen or as an installed app. */
+    installed: z.boolean(),
+    /** The commit the site was built from. */
+    version: z
+      .string()
+      .regex(/^[0-9a-f]{7,40}$/)
+      .nullable(),
+  })
+  .meta({ id: 'ProblemReportRequest' })
+export type ProblemReportRequest = z.infer<typeof ProblemReportRequest>
