@@ -154790,5 +154790,149 @@
       "batchId": "owner-2026-12-28",
       "generatedOn": "2026-12-28"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-longest-snakes",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 longest kinds of snake in the world.",
+    "rankHint": "Ranked by length, longest first. #10 scores 10.",
+    "explainer": "This uses the longest snake of each kind that experts trust, not unproven stories of giants. When two kinds are the same length, the heavier one comes first. Extinct snakes don't count.",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Longest reliable length",
+      "unit": "m",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Longest reliable length of each living kind of snake, as published in 2026. Places 1 to 7 follow BBC Wildlife's list, and the rest use Wikipedia's figures. The two African rock pythons count as one kind, and so do the Australian scrub python and the amethystine python. Ties are settled by greatest reliable weight, heaviest first."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Reticulated python",
+        "aliases": ["Reticulated", "Retic"],
+        "value": "7.0 m"
+      },
+      {
+        "rank": 2,
+        "canonical": "African rock python",
+        "aliases": ["Rock python", "Central African rock python", "Southern African rock python"],
+        "value": "6.5 m"
+      },
+      {
+        "rank": 3,
+        "canonical": "Green anaconda",
+        "aliases": ["Anaconda", "Common anaconda"],
+        "value": "6.3 m"
+      },
+      {
+        "rank": 4,
+        "canonical": "Burmese python",
+        "aliases": ["Burmese"],
+        "value": "5.8 m"
+      },
+      {
+        "rank": 5,
+        "canonical": "King cobra",
+        "aliases": ["Cobra"],
+        "value": "5.7 m"
+      },
+      {
+        "rank": 6,
+        "canonical": "Cuban boa",
+        "aliases": ["Cuban tree boa"],
+        "value": "5.65 m (over 40 kg)"
+      },
+      {
+        "rank": 7,
+        "canonical": "Scrub python",
+        "aliases": ["Australian scrub python", "Amethystine python", "Amethyst python"],
+        "value": "5.65 m (35 kg)"
+      },
+      {
+        "rank": 8,
+        "canonical": "Yellow anaconda",
+        "aliases": ["Paraguayan anaconda"],
+        "value": "4.6 m (over 55 kg)"
+      },
+      {
+        "rank": 9,
+        "canonical": "Indian python",
+        "aliases": ["Indian rock python"],
+        "value": "4.6 m (52 kg)"
+      },
+      {
+        "rank": 10,
+        "canonical": "Black mamba",
+        "aliases": ["Mamba"],
+        "value": "4.5 m"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Papuan python",
+        "aliases": [],
+        "value": "4.39 m"
+      },
+      {
+        "rank": 12,
+        "canonical": "Boa constrictor",
+        "aliases": ["Boa", "Red-tailed boa"],
+        "value": "4.3 m"
+      },
+      {
+        "rank": 13,
+        "canonical": "Olive python",
+        "aliases": [],
+        "value": "over 4 m"
+      }
+    ],
+    "sources": [
+      {
+        "title": "World's biggest snakes (BBC Wildlife)",
+        "url": "https://www.discoverwildlife.com/animal-facts/reptiles/worlds-biggest-snakes",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "List of largest snakes (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_largest_snakes",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Black mamba (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Black_mamba",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Yellow anaconda (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Yellow_anaconda",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Cuban boa (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Cuban_boa",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Olive python (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Olive_python",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "The reticulated python is the longest snake, but the green anaconda is usually the heaviest. The king cobra is the longest venomous snake.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["snakes", "reptiles", "animals"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]

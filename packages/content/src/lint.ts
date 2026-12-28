@@ -25,7 +25,10 @@ const metricBase = (metric: string) => (metric.split('(')[0] ?? metric).trim().t
  * Questions the owner allowed to rank equal values, because their methodology settles every tie with a second
  * measure (ADR-0001, "Ties in source data"). Add one only when the owner asks for it.
  */
-export const TIES_SETTLED = new Set(['nature-smallest-dog-breeds-by-weight'])
+export const TIES_SETTLED = new Set([
+  'nature-smallest-dog-breeds-by-weight',
+  'nature-longest-snakes',
+])
 const maxEdits = (n: number) => (n <= 4 ? 0 : n <= 8 ? 1 : 2)
 
 /**
