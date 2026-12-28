@@ -160268,5 +160268,141 @@
       "batchId": "owner-f1-2026-12-28",
       "generatedOn": "2026-12-28"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "hist-countries-longest-reigning-current-monarchs",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries whose current monarch has reigned the longest (December 2026).",
+    "rankHint": "Ranked by length of reign, longest first. #10 scores 10.",
+    "explainer": "Name the country, not the person. A monarch can be a king, queen, sultan, emir or prince. Only whole countries count, not states or regions inside one.",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Length of reign",
+      "unit": "days",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Length of reign of each country's current monarch, counted in days to 28 December 2026. Rulers of parts of a country, such as the emirates of the UAE and the states of Malaysia, are left out. Lesotho's king has had two reigns, which are added together."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Brunei",
+        "aliases": ["Brunei Darussalam"],
+        "value": "21,634 days (59 years)"
+      },
+      {
+        "rank": 2,
+        "canonical": "Sweden",
+        "aliases": [],
+        "value": "19,462 days (53 years)"
+      },
+      {
+        "rank": 3,
+        "canonical": "Eswatini",
+        "aliases": ["Swaziland"],
+        "value": "14,857 days (40 years)"
+      },
+      {
+        "rank": 4,
+        "canonical": "Liechtenstein",
+        "aliases": [],
+        "value": "13,559 days (37 years)"
+      },
+      {
+        "rank": 5,
+        "canonical": "Lesotho",
+        "aliases": [],
+        "value": "12,817 days (35 years, in two reigns)"
+      },
+      {
+        "rank": 6,
+        "canonical": "Jordan",
+        "aliases": [],
+        "value": "10,186 days (27 years)"
+      },
+      {
+        "rank": 7,
+        "canonical": "Bahrain",
+        "aliases": [],
+        "value": "10,159 days (27 years)"
+      },
+      {
+        "rank": 8,
+        "canonical": "Morocco",
+        "aliases": [],
+        "value": "10,020 days (27 years)"
+      },
+      {
+        "rank": 9,
+        "canonical": "Cambodia",
+        "aliases": [],
+        "value": "8,110 days (22 years)"
+      },
+      {
+        "rank": 10,
+        "canonical": "Monaco",
+        "aliases": [],
+        "value": "7,936 days (21 years)"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Bhutan",
+        "aliases": [],
+        "value": "7,324 days (20 years)"
+      },
+      {
+        "rank": 12,
+        "canonical": "Netherlands",
+        "aliases": ["Holland", "The Netherlands"],
+        "value": "4,990 days (13 years)"
+      },
+      {
+        "rank": 13,
+        "canonical": "Qatar",
+        "aliases": [],
+        "value": "4,934 days (13 years)"
+      },
+      {
+        "rank": 14,
+        "canonical": "Belgium",
+        "aliases": [],
+        "value": "4,908 days (13 years)"
+      },
+      {
+        "rank": 15,
+        "canonical": "Spain",
+        "aliases": [],
+        "value": "4,575 days (12 years)"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of current reigning monarchs by length of reign (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_current_reigning_monarchs_by_length_of_reign",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "List of current monarchies (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_current_monarchies",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Hassanal Bolkiah has been Sultan of Brunei since 1967. Carl XVI Gustaf of Sweden is the longest-reigning monarch in Europe today.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["monarchs", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-monarchs-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]
