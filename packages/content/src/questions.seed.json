@@ -154512,5 +154512,152 @@
       "batchId": "owner-2026-12-27",
       "generatedOn": "2026-12-28"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-smallest-dog-breeds-by-weight",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 smallest dog breeds, by weight.",
+    "rankHint": "Ranked by top weight, lightest first. #10 scores 10.",
+    "explainer": "This uses the top weight that the American Kennel Club gives for each breed. When breeds weigh the same, the shorter one ranks as smaller. Only breeds the club fully recognises count.",
+    "categoryId": "nature",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Top weight",
+      "unit": "kg",
+      "order": "asc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Top weight of the normal range given by the American Kennel Club for each breed it fully recognises, as published in 2026, converted from pounds. Ties are settled by the top of the breed's height range, shortest first. The Brussels Griffon and Silky Terrier share that too, so the bottom of the range decides (18 cm against 23 cm). Toy sizes of the Poodle and American Eskimo Dog are used."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Chihuahua",
+        "aliases": ["Chiwawa"],
+        "value": "2.7 kg (up to 20 cm tall)"
+      },
+      {
+        "rank": 2,
+        "canonical": "Toy Poodle",
+        "aliases": ["Poodle", "Poodle (Toy)"],
+        "value": "2.7 kg (up to 25 cm tall)"
+      },
+      {
+        "rank": 3,
+        "canonical": "Russian Toy",
+        "aliases": ["Russian Toy Terrier"],
+        "value": "2.9 kg (up to 28 cm tall)"
+      },
+      {
+        "rank": 4,
+        "canonical": "Pomeranian",
+        "aliases": ["Pom"],
+        "value": "3.2 kg (up to 18 cm tall)"
+      },
+      {
+        "rank": 5,
+        "canonical": "Yorkshire Terrier",
+        "aliases": ["Yorkie"],
+        "value": "3.2 kg (up to 20 cm tall)"
+      },
+      {
+        "rank": 6,
+        "canonical": "Maltese",
+        "aliases": ["Maltese Terrier"],
+        "value": "3.2 kg (up to 23 cm tall)"
+      },
+      {
+        "rank": 7,
+        "canonical": "Biewer Terrier",
+        "aliases": ["Biewer", "Biewer Yorkshire Terrier"],
+        "value": "3.6 kg (up to 28 cm tall)"
+      },
+      {
+        "rank": 8,
+        "canonical": "Russian Tsvetnaya Bolonka",
+        "aliases": ["Bolonka", "Russian Bolonka"],
+        "value": "4.1 kg (up to 26 cm tall)"
+      },
+      {
+        "rank": 9,
+        "canonical": "Toy Fox Terrier",
+        "aliases": [],
+        "value": "4.1 kg (up to 29 cm tall)"
+      },
+      {
+        "rank": 10,
+        "canonical": "Brussels Griffon",
+        "aliases": ["Griffon Bruxellois", "Griffon"],
+        "value": "4.5 kg (up to 25 cm tall)"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Silky Terrier",
+        "aliases": ["Australian Silky Terrier"],
+        "value": "4.5 kg (up to 25 cm tall)"
+      },
+      {
+        "rank": 12,
+        "canonical": "Papillon",
+        "aliases": [],
+        "value": "4.5 kg (up to 28 cm tall)"
+      },
+      {
+        "rank": 13,
+        "canonical": "Affenpinscher",
+        "aliases": [],
+        "value": "4.5 kg (up to 29 cm tall)"
+      },
+      {
+        "rank": 14,
+        "canonical": "American Eskimo Dog",
+        "aliases": ["American Eskimo", "Toy American Eskimo Dog"],
+        "value": "4.5 kg (up to 30 cm tall)"
+      },
+      {
+        "rank": 15,
+        "canonical": "Miniature Pinscher",
+        "aliases": ["Min Pin"],
+        "value": "4.5 kg (up to 32 cm tall)"
+      },
+      {
+        "rank": 16,
+        "canonical": "Japanese Chin",
+        "aliases": [],
+        "value": "5.0 kg (up to 28 cm tall)"
+      }
+    ],
+    "sources": [
+      {
+        "title": "15 of the Smallest Dog Breeds, AKC sizes (PetHelpful, 2026)",
+        "url": "https://pethelpful.com/dogs/smallest-dog-breeds",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Newly recognized breeds in 2026 (American Kennel Club)",
+        "url": "https://www.akc.org/expert-advice/dog-breeds/newly-recognized-breeds-2026/",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "AKC breed data (open dataset of American Kennel Club pages)",
+        "url": "https://github.com/tmfilho/akcdata",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "A Chihuahua weighs up to 2.7 kg, a little less than three bags of sugar.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["dogs", "animals"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-27",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]

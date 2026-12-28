@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { categories } from '../src/categories'
+import { TIES_SETTLED } from '../src/lint'
 import raw from '../src/questions.seed.json'
 import { seedErrors, seedQuestions } from '../src/seedQuestions'
 import { compactKey, matchAnswer, normalize, type Question } from '@t10/domain'
@@ -198,6 +199,10 @@ describe('content lint: seed bank', () => {
     })
 
     it('has no tied values across ranks 1 to 11 (checklist 7)', () => {
+      if (TIES_SETTLED.has(question.id)) {
+        expect(question.ranking.methodology).toMatch(/ties are settled by/i)
+        return
+      }
       expect(findTies(question)).toEqual([])
     })
 

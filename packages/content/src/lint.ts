@@ -21,6 +21,11 @@ const DATE_RANGE_PROMPT = /\b(1[5-9]|20)\d{2}\s*(to|-|–|—)\s*(1[5-9]|20)\d{2
 const YEAR = /\b(1[5-9]|20)\d{2}\b/
 const RANK_HINT = /^Ranked by [^,]+, [a-z][a-z -]* first\. #10 scores 10\.$/
 const metricBase = (metric: string) => (metric.split('(')[0] ?? metric).trim().toLowerCase()
+/**
+ * Questions the owner allowed to rank equal values, because their methodology settles every tie with a second
+ * measure (ADR-0001, "Ties in source data"). Add one only when the owner asks for it.
+ */
+export const TIES_SETTLED = new Set(['nature-smallest-dog-breeds-by-weight'])
 const maxEdits = (n: number) => (n <= 4 ? 0 : n <= 8 ? 1 : 2)
 
 /**
@@ -84,7 +89,8 @@ export function lintQuestion(q: Question): LintFinding[] {
       content(`quality-${item.n}`, item.label)
   }
   const ties = findTies(q)
-  if (ties.length > 0) content('ties', `tied values across ranks 1 to 11: ${ties.join('; ')}`)
+  if (ties.length > 0 && !TIES_SETTLED.has(q.id))
+    content('ties', `tied values across ranks 1 to 11: ${ties.join('; ')}`)
   if (q.prompt.length > MAX_PROMPT_LENGTH)
     content('prompt-length', `prompt is ${q.prompt.length} chars (max ${MAX_PROMPT_LENGTH})`)
   if (
