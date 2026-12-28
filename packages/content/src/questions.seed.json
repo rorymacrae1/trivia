@@ -156414,5 +156414,2913 @@
       "batchId": "owner-rankings-2026-12-28",
       "generatedOn": "2026-12-28"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-tom-hanks-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Tom Hanks in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Tom Hanks is one of Hollywood's best-loved actors. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Tom Hanks as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not. The Simpsons Movie is left out as a cameo."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Toy Story 5",
+        "aliases": [],
+        "value": "1,149.7 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Toy Story 4",
+        "aliases": [],
+        "value": "1,071.2 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Toy Story 3",
+        "aliases": [],
+        "value": "1,068.9 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "The Da Vinci Code",
+        "aliases": ["Da Vinci Code"],
+        "value": "767.8 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Forrest Gump",
+        "aliases": [],
+        "value": "679.8 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Toy Story 2",
+        "aliases": [],
+        "value": "511.4 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Angels & Demons",
+        "aliases": ["Angels and Demons"],
+        "value": "490.9 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "Saving Private Ryan",
+        "aliases": [],
+        "value": "485.0 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Cast Away",
+        "aliases": [],
+        "value": "427.2 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Toy Story",
+        "aliases": [],
+        "value": "375.5 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Catch Me If You Can",
+        "aliases": [],
+        "value": "355.6 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Apollo 13",
+        "aliases": [],
+        "value": "336.7 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "The Polar Express",
+        "aliases": ["Polar Express"],
+        "value": "322.7 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "The Green Mile",
+        "aliases": ["Green Mile"],
+        "value": "290.7 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Tom Hanks (The Numbers)",
+        "url": "https://www.the-numbers.com/person/650401-Tom-Hanks",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "His voice work as a toy cowboy fills half of this list.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-al-pacino-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Al Pacino in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Al Pacino is famous for playing gangsters and detectives. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Al Pacino as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not. Jack and Jill counts, because he has a proper part in it."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Once Upon a Time in Hollywood",
+        "aliases": ["Once Upon a Time... in Hollywood"],
+        "value": "379.2 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Ocean's Thirteen",
+        "aliases": ["Oceans 13", "Ocean's 13"],
+        "value": "311.7 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "The Godfather",
+        "aliases": ["Godfather"],
+        "value": "270.0 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Heat",
+        "aliases": [],
+        "value": "187.4 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Dick Tracy",
+        "aliases": [],
+        "value": "162.7 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "The Devil's Advocate",
+        "aliases": ["Devil's Advocate"],
+        "value": "153.0 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Jack and Jill",
+        "aliases": [],
+        "value": "150.5 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "House of Gucci",
+        "aliases": [],
+        "value": "149.1 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Insomnia",
+        "aliases": [],
+        "value": "113.6 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Sea of Love",
+        "aliases": [],
+        "value": "110.9 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Recruit",
+        "aliases": ["Recruit"],
+        "value": "101.2 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Any Given Sunday",
+        "aliases": [],
+        "value": "100.2 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Righteous Kill",
+        "aliases": [],
+        "value": "78.5 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "The Godfather Part III",
+        "aliases": ["Godfather Part III", "The Godfather 3", "Godfather 3"],
+        "value": "66.8 million dollars"
+      },
+      {
+        "rank": 15,
+        "canonical": "Scarface",
+        "aliases": [],
+        "value": "65.7 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Al Pacino (The Numbers)",
+        "url": "https://www.the-numbers.com/person/1340401-Al-Pacino",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Scarface, one of his best-known films, took too little to make the top 10.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-russell-crowe-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Russell Crowe in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Russell Crowe was born in New Zealand and grew up mostly in Australia. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Russell Crowe as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not. The source's page for him stops in 2017, so Thor: Love and Thunder was added from the same source."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Thor: Love and Thunder",
+        "aliases": ["Love and Thunder", "Thor 4"],
+        "value": "760.9 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Man of Steel",
+        "aliases": [],
+        "value": "668.0 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Gladiator",
+        "aliases": [],
+        "value": "457.7 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Les Misérables",
+        "aliases": ["Les Mis", "Les Miserables"],
+        "value": "442.2 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "The Mummy",
+        "aliases": ["Mummy"],
+        "value": "409.3 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Noah",
+        "aliases": [],
+        "value": "352.8 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Robin Hood",
+        "aliases": [],
+        "value": "322.2 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "A Beautiful Mind",
+        "aliases": [],
+        "value": "317.7 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "American Gangster",
+        "aliases": [],
+        "value": "268.0 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Master and Commander: The Far Side of the World",
+        "aliases": ["Master and Commander"],
+        "value": "212.9 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "L.A. Confidential",
+        "aliases": [],
+        "value": "126.2 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Body of Lies",
+        "aliases": [],
+        "value": "118.6 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Cinderella Man",
+        "aliases": [],
+        "value": "105.0 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Russell Crowe (The Numbers)",
+        "url": "https://www.the-numbers.com/person/33810401-Russell-Crowe",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Christian Bale, for Thor: Love and Thunder (The Numbers)",
+        "url": "https://www.the-numbers.com/person/9490401-Christian-Bale",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "He won the Oscar for Best Actor for playing Maximus in Gladiator.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-tom-cruise-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Tom Cruise in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Tom Cruise is famous for doing his own stunts. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Tom Cruise as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not. Austin Powers in Goldmember is left out as a cameo."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Top Gun: Maverick",
+        "aliases": ["Maverick", "Top Gun 2"],
+        "value": "1,452.2 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Mission: Impossible – Fallout",
+        "aliases": ["Fallout", "Mission Impossible Fallout", "Mission Impossible 6"],
+        "value": "786.3 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Mission: Impossible – Ghost Protocol",
+        "aliases": ["Ghost Protocol", "Mission Impossible Ghost Protocol", "Mission Impossible 4"],
+        "value": "694.7 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Mission: Impossible – Rogue Nation",
+        "aliases": ["Rogue Nation", "Mission Impossible Rogue Nation", "Mission Impossible 5"],
+        "value": "688.9 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "War of the Worlds",
+        "aliases": [],
+        "value": "606.8 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Mission: Impossible – The Final Reckoning",
+        "aliases": [
+          "The Final Reckoning",
+          "Final Reckoning",
+          "Mission Impossible Final Reckoning",
+          "Mission Impossible 8"
+        ],
+        "value": "591.4 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Mission: Impossible – Dead Reckoning",
+        "aliases": [
+          "Dead Reckoning",
+          "Dead Reckoning Part One",
+          "Mission Impossible Dead Reckoning Part One",
+          "Mission Impossible 7"
+        ],
+        "value": "565.4 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "Mission: Impossible 2",
+        "aliases": ["Mission Impossible II", "MI2"],
+        "value": "549.6 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Mission: Impossible",
+        "aliases": ["Mission Impossible 1"],
+        "value": "457.7 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "The Last Samurai",
+        "aliases": ["Last Samurai"],
+        "value": "456.8 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Rain Man",
+        "aliases": [],
+        "value": "412.8 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "The Mummy",
+        "aliases": ["Mummy"],
+        "value": "410.0 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Mission: Impossible III",
+        "aliases": ["Mission Impossible 3", "MI3"],
+        "value": "399.4 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "Edge of Tomorrow",
+        "aliases": [],
+        "value": "367.0 million dollars"
+      },
+      {
+        "rank": 15,
+        "canonical": "Top Gun",
+        "aliases": [],
+        "value": "364.0 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Tom Cruise (The Numbers)",
+        "url": "https://www.the-numbers.com/person/540401-Tom-Cruise",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Seven of the ten come from one spy series.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-michael-caine-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Michael Caine in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Michael Caine is a British actor who has been in films since the 1950s. Many of his biggest hits came after he turned 70. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Michael Caine as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not. Kingsman: The Golden Circle is left out, because the source lists him in it by mistake."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Dark Knight Rises",
+        "aliases": ["Dark Knight Rises"],
+        "value": "1,082.2 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "The Dark Knight",
+        "aliases": ["Dark Knight"],
+        "value": "1,010.1 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Inception",
+        "aliases": [],
+        "value": "826.9 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Interstellar",
+        "aliases": [],
+        "value": "642.5 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Cars 2",
+        "aliases": [],
+        "value": "558.6 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Kingsman: The Secret Service",
+        "aliases": ["Kingsman", "The Secret Service"],
+        "value": "404.6 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Tenet",
+        "aliases": [],
+        "value": "366.3 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "Batman Begins",
+        "aliases": [],
+        "value": "356.8 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Now You See Me",
+        "aliases": [],
+        "value": "342.8 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Now You See Me 2",
+        "aliases": [],
+        "value": "328.3 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Journey 2: The Mysterious Island",
+        "aliases": ["Journey 2", "The Mysterious Island"],
+        "value": "318.1 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Austin Powers in Goldmember",
+        "aliases": ["Goldmember", "Austin Powers 3"],
+        "value": "296.3 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Miss Congeniality",
+        "aliases": [],
+        "value": "213.4 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Michael Caine (The Numbers)",
+        "url": "https://www.the-numbers.com/person/22680401-Michael-Caine",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Six of the ten were directed by Christopher Nolan.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-clint-eastwood-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Clint Eastwood in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Clint Eastwood is an actor and a director. This only counts films he acted in. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Clint Eastwood as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not. For older films the source may only have US takings."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Gran Torino",
+        "aliases": [],
+        "value": "274.5 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Million Dollar Baby",
+        "aliases": [],
+        "value": "231.9 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "In the Line of Fire",
+        "aliases": [],
+        "value": "187.3 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "The Bridges of Madison County",
+        "aliases": ["Bridges of Madison County"],
+        "value": "175.5 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "The Mule",
+        "aliases": ["Mule"],
+        "value": "174.8 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Unforgiven",
+        "aliases": [],
+        "value": "159.2 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Space Cowboys",
+        "aliases": [],
+        "value": "128.9 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "Every Which Way but Loose",
+        "aliases": [],
+        "value": "104.3 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Any Which Way You Can",
+        "aliases": [],
+        "value": "70.7 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Sudden Impact",
+        "aliases": [],
+        "value": "67.6 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Absolute Power",
+        "aliases": [],
+        "value": "50.1 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Tightrope",
+        "aliases": [],
+        "value": "48.1 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Trouble with the Curve",
+        "aliases": [],
+        "value": "47.8 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "The Enforcer",
+        "aliases": ["Enforcer"],
+        "value": "46.2 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Clint Eastwood (The Numbers)",
+        "url": "https://www.the-numbers.com/person/43320401-Clint-Eastwood",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "He was 78 when his biggest hit as an actor, Gran Torino, came out.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-brad-pitt-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Brad Pitt in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Brad Pitt has been a Hollywood star since the early 1990s. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Brad Pitt as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not. Deadpool 2 is left out as a cameo."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "F1: The Movie",
+        "aliases": ["F1"],
+        "value": "634.1 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "World War Z",
+        "aliases": [],
+        "value": "531.9 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Mr. & Mrs. Smith",
+        "aliases": ["Mr and Mrs Smith"],
+        "value": "486.1 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Troy",
+        "aliases": [],
+        "value": "483.2 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Ocean's Eleven",
+        "aliases": ["Oceans 11", "Ocean's 11"],
+        "value": "450.7 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Once Upon a Time in Hollywood",
+        "aliases": ["Once Upon a Time... in Hollywood"],
+        "value": "379.2 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Ocean's Twelve",
+        "aliases": ["Oceans 12", "Ocean's 12"],
+        "value": "363.0 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "Se7en",
+        "aliases": ["Seven"],
+        "value": "329.9 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "The Curious Case of Benjamin Button",
+        "aliases": ["Benjamin Button", "Curious Case of Benjamin Button"],
+        "value": "329.6 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Megamind",
+        "aliases": [],
+        "value": "321.9 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Inglourious Basterds",
+        "aliases": [],
+        "value": "316.8 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Ocean's Thirteen",
+        "aliases": ["Oceans 13", "Ocean's 13"],
+        "value": "311.7 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Bullet Train",
+        "aliases": [],
+        "value": "238.5 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "Interview with the Vampire",
+        "aliases": [],
+        "value": "223.6 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Brad Pitt (The Numbers)",
+        "url": "https://www.the-numbers.com/person/730401-Brad-Pitt",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "He voiced the hero Metro Man in Megamind.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-julia-roberts-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Julia Roberts in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Julia Roberts is best known for romantic comedies, but not all of these are. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Julia Roberts as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Ocean's Eleven",
+        "aliases": ["Oceans 11", "Ocean's 11"],
+        "value": "450.7 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Pretty Woman",
+        "aliases": [],
+        "value": "432.6 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Notting Hill",
+        "aliases": [],
+        "value": "363.7 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Ocean's Twelve",
+        "aliases": ["Oceans 12", "Ocean's 12"],
+        "value": "363.0 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Wonder",
+        "aliases": [],
+        "value": "310.2 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Runaway Bride",
+        "aliases": [],
+        "value": "310.1 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Hook",
+        "aliases": [],
+        "value": "300.9 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "My Best Friend's Wedding",
+        "aliases": [],
+        "value": "298.9 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Erin Brockovich",
+        "aliases": [],
+        "value": "257.8 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Valentine's Day",
+        "aliases": [],
+        "value": "217.6 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Eat Pray Love",
+        "aliases": [],
+        "value": "206.6 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Smurfs: The Lost Village",
+        "aliases": ["The Lost Village", "The Smurfs The Lost Village"],
+        "value": "197.6 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "The Pelican Brief",
+        "aliases": ["Pelican Brief"],
+        "value": "188.0 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "Sleeping with the Enemy",
+        "aliases": [],
+        "value": "175.0 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Julia Roberts (The Numbers)",
+        "url": "https://thenumbers.com/person/750401-Julia-Roberts",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "She won the Oscar for Best Actress for Erin Brockovich.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-meryl-streep-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Meryl Streep in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Meryl Streep has been nominated for more acting Oscars than anyone else. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Meryl Streep as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not. A.I. Artificial Intelligence is left out, because she only voices one short scene."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Devil Wears Prada 2",
+        "aliases": ["Devil Wears Prada 2"],
+        "value": "693.5 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Mamma Mia!",
+        "aliases": [],
+        "value": "580.8 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Mamma Mia! Here We Go Again",
+        "aliases": ["Here We Go Again", "Mamma Mia 2"],
+        "value": "401.8 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Mary Poppins Returns",
+        "aliases": [],
+        "value": "345.6 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "The Devil Wears Prada",
+        "aliases": ["Devil Wears Prada"],
+        "value": "326.1 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Out of Africa",
+        "aliases": [],
+        "value": "258.2 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "It's Complicated",
+        "aliases": [],
+        "value": "224.6 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "Little Women",
+        "aliases": [],
+        "value": "219.0 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Lemony Snicket's A Series of Unfortunate Events",
+        "aliases": [
+          "A Series of Unfortunate Events",
+          "Series of Unfortunate Events",
+          "Lemony Snicket"
+        ],
+        "value": "213.0 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Into the Woods",
+        "aliases": [],
+        "value": "212.4 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Post",
+        "aliases": ["Post"],
+        "value": "179.8 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "The Bridges of Madison County",
+        "aliases": ["Bridges of Madison County"],
+        "value": "175.5 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Death Becomes Her",
+        "aliases": [],
+        "value": "149.0 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Meryl Streep (The Numbers)",
+        "url": "https://www.the-numbers.com/person/780401-Meryl-Streep",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Two of these are musicals built on ABBA songs.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-george-clooney-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with George Clooney in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "George Clooney first became famous as a doctor in the TV show ER. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with George Clooney as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not. His short parts in Spy Kids and IF count, because the source does not list them as cameos."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Gravity",
+        "aliases": [],
+        "value": "684.7 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Ocean's Eleven",
+        "aliases": ["Oceans 11", "Ocean's 11"],
+        "value": "450.7 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Ocean's Twelve",
+        "aliases": ["Oceans 12", "Ocean's 12"],
+        "value": "363.0 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "The Perfect Storm",
+        "aliases": ["Perfect Storm"],
+        "value": "328.7 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Ocean's Thirteen",
+        "aliases": ["Oceans 13", "Ocean's 13"],
+        "value": "311.7 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Batman & Robin",
+        "aliases": [],
+        "value": "238.3 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Tomorrowland",
+        "aliases": [],
+        "value": "206.6 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "Spy Kids",
+        "aliases": [],
+        "value": "197.7 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "IF",
+        "aliases": ["Imaginary Friends"],
+        "value": "184.9 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "The Descendants",
+        "aliases": ["Descendants"],
+        "value": "175.5 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Ticket to Paradise",
+        "aliases": [],
+        "value": "168.7 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Burn After Reading",
+        "aliases": [],
+        "value": "168.2 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Spy Kids 3-D: Game Over",
+        "aliases": ["Spy Kids 3", "Spy Kids 3D"],
+        "value": "167.9 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "Up in the Air",
+        "aliases": [],
+        "value": "166.8 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "George Clooney (The Numbers)",
+        "url": "https://www.the-numbers.com/person/29530401-George-Clooney",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "He played Batman once, in Batman & Robin.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-matt-damon-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Matt Damon in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Matt Damon became famous in the late 1990s, after co-writing a film he also starred in. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Matt Damon as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not. Interstellar counts, because he has a proper part in it. Thor: Ragnarok, Thor: Love and Thunder and Deadpool 2 are left out as cameos."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Odyssey",
+        "aliases": ["Odyssey"],
+        "value": "1,812.8 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Oppenheimer",
+        "aliases": [],
+        "value": "986.2 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "The Martian",
+        "aliases": ["Martian"],
+        "value": "653.6 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Interstellar",
+        "aliases": [],
+        "value": "642.5 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Saving Private Ryan",
+        "aliases": [],
+        "value": "485.0 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Ocean's Eleven",
+        "aliases": ["Oceans 11", "Ocean's 11"],
+        "value": "450.7 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "The Bourne Ultimatum",
+        "aliases": ["Bourne Ultimatum"],
+        "value": "444.0 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "Jason Bourne",
+        "aliases": [],
+        "value": "416.2 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Ocean's Twelve",
+        "aliases": ["Oceans 12", "Ocean's 12"],
+        "value": "363.0 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "The Great Wall",
+        "aliases": ["Great Wall"],
+        "value": "334.5 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Ocean's Thirteen",
+        "aliases": ["Oceans 13", "Ocean's 13"],
+        "value": "311.7 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "The Bourne Supremacy",
+        "aliases": ["Bourne Supremacy"],
+        "value": "311.0 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "The Departed",
+        "aliases": ["Departed"],
+        "value": "289.7 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "Elysium",
+        "aliases": [],
+        "value": "286.2 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Matt Damon (The Numbers)",
+        "url": "https://www.the-numbers.com/person/550401-Matt-Damon",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "His biggest film came out in 2026.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-will-smith-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Will Smith in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Will Smith was a rapper and a TV star before he made films. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Will Smith as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Aladdin",
+        "aliases": [],
+        "value": "1,042.1 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Independence Day",
+        "aliases": [],
+        "value": "817.4 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Suicide Squad",
+        "aliases": [],
+        "value": "749.2 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Men in Black 3",
+        "aliases": ["Men in Black III", "MIB 3"],
+        "value": "654.2 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Hancock",
+        "aliases": [],
+        "value": "624.2 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Men in Black",
+        "aliases": ["MIB", "Men in Black 1"],
+        "value": "587.8 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "I Am Legend",
+        "aliases": [],
+        "value": "585.5 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "Men in Black II",
+        "aliases": ["Men in Black 2", "MIB 2"],
+        "value": "441.8 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Bad Boys for Life",
+        "aliases": ["Bad Boys 3"],
+        "value": "424.5 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Bad Boys: Ride or Die",
+        "aliases": ["Ride or Die", "Bad Boys 4"],
+        "value": "400.5 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Shark Tale",
+        "aliases": [],
+        "value": "371.7 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Hitch",
+        "aliases": [],
+        "value": "366.8 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "I, Robot",
+        "aliases": [],
+        "value": "348.6 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "The Pursuit of Happyness",
+        "aliases": ["Pursuit of Happiness", "The Pursuit of Happiness", "Pursuit of Happyness"],
+        "value": "307.3 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Will Smith (The Numbers)",
+        "url": "https://www.the-numbers.com/person/770401-Will-Smith",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Five of the ten come from two long-running series.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-emma-stone-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Emma Stone in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Emma Stone has won the Oscar for Best Actress twice. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Emma Stone as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Amazing Spider-Man",
+        "aliases": ["Amazing Spider-Man"],
+        "value": "758.4 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "The Amazing Spider-Man 2",
+        "aliases": ["Amazing Spider-Man 2"],
+        "value": "709.0 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "The Croods",
+        "aliases": ["Croods"],
+        "value": "573.1 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "La La Land",
+        "aliases": [],
+        "value": "503.9 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Cruella",
+        "aliases": [],
+        "value": "225.8 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "The Croods: A New Age",
+        "aliases": [
+          "A New Age",
+          "The Croods 2",
+          "Croods 2",
+          "Croods A New Age",
+          "Croods: A New Age"
+        ],
+        "value": "214.8 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "The Help",
+        "aliases": ["Help"],
+        "value": "213.1 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "Superbad",
+        "aliases": [],
+        "value": "170.0 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Friends with Benefits",
+        "aliases": [],
+        "value": "146.6 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Crazy, Stupid, Love",
+        "aliases": [],
+        "value": "146.5 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Zombieland: Double Tap",
+        "aliases": ["Double Tap", "Zombieland 2"],
+        "value": "125.2 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Poor Things",
+        "aliases": [],
+        "value": "111.9 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Gangster Squad",
+        "aliases": [],
+        "value": "104.1 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "Birdman",
+        "aliases": [],
+        "value": "102.9 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Emma Stone (The Numbers)",
+        "url": "https://m.the-numbers.com/people/ESTON.php",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "La La Land (The Numbers)",
+        "url": "https://www.the-numbers.com/movie/La-La-Land",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "She voices a cave girl called Eep in two of these.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-ryan-gosling-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Ryan Gosling in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Ryan Gosling is a Canadian actor who started out as a child on TV. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Ryan Gosling as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Barbie",
+        "aliases": [],
+        "value": "1,447.7 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Project Hail Mary",
+        "aliases": [],
+        "value": "689.0 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "La La Land",
+        "aliases": [],
+        "value": "503.9 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Blade Runner 2049",
+        "aliases": [],
+        "value": "259.7 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "The Fall Guy",
+        "aliases": ["Fall Guy"],
+        "value": "181.3 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Crazy, Stupid, Love",
+        "aliases": [],
+        "value": "146.5 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Remember the Titans",
+        "aliases": [],
+        "value": "136.8 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "The Big Short",
+        "aliases": ["Big Short"],
+        "value": "132.6 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "The Notebook",
+        "aliases": ["Notebook"],
+        "value": "116.2 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "First Man",
+        "aliases": [],
+        "value": "106.4 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Gangster Squad",
+        "aliases": [],
+        "value": "104.1 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Fracture",
+        "aliases": [],
+        "value": "89.2 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Drive",
+        "aliases": [],
+        "value": "81.4 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Ryan Gosling (The Numbers)",
+        "url": "https://www.the-numbers.com/person/56840401-Ryan-Gosling",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "He played Neil Armstrong in First Man.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-harrison-ford-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Harrison Ford in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Harrison Ford worked as a carpenter before he became a film star. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Harrison Ford as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not. Star Wars: The Rise of Skywalker is left out as a cameo."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Star Wars: The Force Awakens",
+        "aliases": ["The Force Awakens", "Force Awakens", "Star Wars Episode VII", "Star Wars 7"],
+        "value": "2,056.0 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "Indiana Jones and the Kingdom of the Crystal Skull",
+        "aliases": ["Kingdom of the Crystal Skull", "Crystal Skull", "Indiana Jones 4"],
+        "value": "786.6 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Star Wars: A New Hope",
+        "aliases": ["Star Wars", "A New Hope", "Star Wars Episode IV", "Star Wars 4"],
+        "value": "775.4 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Star Wars: The Empire Strikes Back",
+        "aliases": [
+          "The Empire Strikes Back",
+          "Empire Strikes Back",
+          "Star Wars Episode V",
+          "Star Wars 5"
+        ],
+        "value": "549.0 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Star Wars: Return of the Jedi",
+        "aliases": ["Return of the Jedi", "Star Wars Episode VI", "Star Wars 6"],
+        "value": "482.4 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Indiana Jones and the Last Crusade",
+        "aliases": ["The Last Crusade", "Last Crusade", "Indiana Jones 3"],
+        "value": "474.2 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "The Secret Life of Pets 2",
+        "aliases": ["Secret Life of Pets 2"],
+        "value": "447.0 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "Captain America: Brave New World",
+        "aliases": ["Brave New World", "Captain America 4"],
+        "value": "415.1 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Indiana Jones and the Dial of Destiny",
+        "aliases": ["Dial of Destiny", "Indiana Jones 5"],
+        "value": "384.0 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Raiders of the Lost Ark",
+        "aliases": [
+          "Indiana Jones and the Raiders of the Lost Ark",
+          "Indiana Jones",
+          "Indiana Jones 1"
+        ],
+        "value": "367.5 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Fugitive",
+        "aliases": ["Fugitive"],
+        "value": "353.8 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "Indiana Jones and the Temple of Doom",
+        "aliases": ["Temple of Doom", "Indiana Jones 2"],
+        "value": "333.1 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Air Force One",
+        "aliases": [],
+        "value": "315.3 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "What Lies Beneath",
+        "aliases": [],
+        "value": "288.7 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Harrison Ford (The Numbers)",
+        "url": "https://www.the-numbers.com/person/600401-Harrison-Ford",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Eight of the ten come from two famous series.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-christian-bale-highest-grossing",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-grossing films with Christian Bale in the cast (not cameos).",
+    "rankHint": "Ranked by worldwide box office, highest first. #10 scores 10.",
+    "explainer": "Christian Bale was born in Wales and first starred in a film as a child. Cartoon voices count, but cameos don't.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Worldwide box office",
+      "unit": "US dollars",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Worldwide box office in US dollars, not adjusted for rising prices, from The Numbers, for films with Christian Bale as an actor. Retrieved in December 2026. Lead, supporting and voice parts count, but cameos and English dubs of foreign films do not. The Boy and the Heron and Howl's Moving Castle are left out, because he is only in the English versions."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Dark Knight Rises",
+        "aliases": ["Dark Knight Rises"],
+        "value": "1,082.2 million dollars"
+      },
+      {
+        "rank": 2,
+        "canonical": "The Dark Knight",
+        "aliases": ["Dark Knight"],
+        "value": "1,010.1 million dollars"
+      },
+      {
+        "rank": 3,
+        "canonical": "Thor: Love and Thunder",
+        "aliases": ["Love and Thunder", "Thor 4"],
+        "value": "760.9 million dollars"
+      },
+      {
+        "rank": 4,
+        "canonical": "Terminator Salvation",
+        "aliases": [],
+        "value": "365.5 million dollars"
+      },
+      {
+        "rank": 5,
+        "canonical": "Batman Begins",
+        "aliases": [],
+        "value": "356.8 million dollars"
+      },
+      {
+        "rank": 6,
+        "canonical": "Pocahontas",
+        "aliases": [],
+        "value": "347.1 million dollars"
+      },
+      {
+        "rank": 7,
+        "canonical": "Exodus: Gods and Kings",
+        "aliases": ["Exodus"],
+        "value": "268.3 million dollars"
+      },
+      {
+        "rank": 8,
+        "canonical": "American Hustle",
+        "aliases": [],
+        "value": "257.9 million dollars"
+      },
+      {
+        "rank": 9,
+        "canonical": "Le Mans '66",
+        "aliases": ["Ford v Ferrari", "Ford vs Ferrari", "Le Mans 66"],
+        "value": "224.4 million dollars"
+      },
+      {
+        "rank": 10,
+        "canonical": "Public Enemies",
+        "aliases": [],
+        "value": "212.3 million dollars"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Big Short",
+        "aliases": ["Big Short"],
+        "value": "132.6 million dollars"
+      },
+      {
+        "rank": 12,
+        "canonical": "The Fighter",
+        "aliases": ["Fighter"],
+        "value": "129.3 million dollars"
+      },
+      {
+        "rank": 13,
+        "canonical": "Shaft",
+        "aliases": [],
+        "value": "107.2 million dollars"
+      },
+      {
+        "rank": 14,
+        "canonical": "The Prestige",
+        "aliases": ["Prestige"],
+        "value": "104.4 million dollars"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Christian Bale (The Numbers)",
+        "url": "https://www.the-numbers.com/person/9490401-Christian-Bale",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "He won an Oscar for The Fighter, which just misses the top 10.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["box-office", "actors"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-oscars-most-nominations-best-actor",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 actors with the most Oscar nominations for Best Actor (up to 2026).",
+    "rankHint": "Ranked by nominations, most first. #10 scores 10.",
+    "explainer": "This is the prize for a man in a leading role. Supporting roles have their own prize and don't count here. When the number of nominations is the same, more wins comes first, then the latest nomination.",
+    "categoryId": "film",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Nominations",
+      "unit": "nominations",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Nominations for the Academy Award for Best Actor, up to the ceremony in 2026. Ties are settled by wins in the same category, then by the latest nomination."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Spencer Tracy",
+        "aliases": ["Tracy"],
+        "value": "9 nominations, 2 wins"
+      },
+      {
+        "rank": 2,
+        "canonical": "Laurence Olivier",
+        "aliases": ["Olivier"],
+        "value": "9 nominations, 1 win"
+      },
+      {
+        "rank": 3,
+        "canonical": "Jack Nicholson",
+        "aliases": ["Nicholson"],
+        "value": "8 nominations, 2 wins"
+      },
+      {
+        "rank": 4,
+        "canonical": "Paul Newman",
+        "aliases": ["Newman"],
+        "value": "8 nominations, 1 win"
+      },
+      {
+        "rank": 5,
+        "canonical": "Peter O'Toole",
+        "aliases": ["O'Toole"],
+        "value": "8 nominations, 0 wins"
+      },
+      {
+        "rank": 6,
+        "canonical": "Dustin Hoffman",
+        "aliases": ["Hoffman"],
+        "value": "7 nominations, 2 wins"
+      },
+      {
+        "rank": 7,
+        "canonical": "Marlon Brando",
+        "aliases": ["Brando"],
+        "value": "7 nominations, 2 wins"
+      },
+      {
+        "rank": 8,
+        "canonical": "Denzel Washington",
+        "aliases": ["Washington"],
+        "value": "7 nominations, 1 win"
+      },
+      {
+        "rank": 9,
+        "canonical": "Jack Lemmon",
+        "aliases": ["Lemmon"],
+        "value": "7 nominations, 1 win"
+      },
+      {
+        "rank": 10,
+        "canonical": "Daniel Day-Lewis",
+        "aliases": ["Day-Lewis"],
+        "value": "6 nominations, 3 wins"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Leonardo DiCaprio",
+        "aliases": ["DiCaprio"],
+        "value": "6 nominations, 1 win"
+      },
+      {
+        "rank": 12,
+        "canonical": "Paul Muni",
+        "aliases": ["Muni"],
+        "value": "6 nominations, 1 win"
+      },
+      {
+        "rank": 13,
+        "canonical": "Richard Burton",
+        "aliases": ["Burton"],
+        "value": "6 nominations, 0 wins"
+      },
+      {
+        "rank": 14,
+        "canonical": "Tom Hanks",
+        "aliases": ["Hanks"],
+        "value": "5 nominations"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Academy Award for Best Actor (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Academy_Award_for_Best_Actor",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Peter O'Toole was nominated eight times and never won, though he was given an honorary Oscar.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["oscars", "awards"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-oscars-most-nominations-best-actress",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 actresses with the most Oscar nominations for Best Actress (up to 2026).",
+    "rankHint": "Ranked by nominations, most first. #10 scores 10.",
+    "explainer": "This is the prize for a woman in a leading role. Supporting roles have their own prize and don't count here. When the number of nominations is the same, more wins comes first, then the latest nomination.",
+    "categoryId": "film",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Nominations",
+      "unit": "nominations",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Nominations for the Academy Award for Best Actress, up to the ceremony in 2026. Ties are settled by wins in the same category, then by the latest nomination. Bette Davis's 11 includes a write-in vote. Norma Shearer counts as five, the source's total, although its yearly list shows six entries for her."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Meryl Streep",
+        "aliases": ["Streep"],
+        "value": "17 nominations, 2 wins"
+      },
+      {
+        "rank": 2,
+        "canonical": "Katharine Hepburn",
+        "aliases": ["Katherine Hepburn", "Hepburn"],
+        "value": "12 nominations, 4 wins"
+      },
+      {
+        "rank": 3,
+        "canonical": "Bette Davis",
+        "aliases": ["Davis"],
+        "value": "11 nominations, 2 wins"
+      },
+      {
+        "rank": 4,
+        "canonical": "Greer Garson",
+        "aliases": ["Garson"],
+        "value": "7 nominations, 1 win"
+      },
+      {
+        "rank": 5,
+        "canonical": "Jane Fonda",
+        "aliases": ["Fonda"],
+        "value": "6 nominations, 2 wins"
+      },
+      {
+        "rank": 6,
+        "canonical": "Ingrid Bergman",
+        "aliases": ["Bergman"],
+        "value": "6 nominations, 2 wins"
+      },
+      {
+        "rank": 7,
+        "canonical": "Sissy Spacek",
+        "aliases": ["Spacek"],
+        "value": "6 nominations, 1 win"
+      },
+      {
+        "rank": 8,
+        "canonical": "Deborah Kerr",
+        "aliases": ["Kerr"],
+        "value": "6 nominations, 0 wins"
+      },
+      {
+        "rank": 9,
+        "canonical": "Elizabeth Taylor",
+        "aliases": ["Taylor"],
+        "value": "5 nominations, 2 wins"
+      },
+      {
+        "rank": 10,
+        "canonical": "Cate Blanchett",
+        "aliases": ["Blanchett"],
+        "value": "5 nominations, 1 win"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Ellen Burstyn",
+        "aliases": ["Burstyn"],
+        "value": "5 nominations, 1 win"
+      },
+      {
+        "rank": 12,
+        "canonical": "Susan Sarandon",
+        "aliases": ["Sarandon"],
+        "value": "5 nominations, 1 win"
+      },
+      {
+        "rank": 13,
+        "canonical": "Jessica Lange",
+        "aliases": ["Lange"],
+        "value": "5 nominations, 1 win"
+      },
+      {
+        "rank": 14,
+        "canonical": "Judi Dench",
+        "aliases": ["Dench"],
+        "value": "5 nominations"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Academy Award for Best Actress (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Academy_Award_for_Best_Actress",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Katharine Hepburn won four times, more than any other actor or actress.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["oscars", "awards"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-oscars-most-nominations-best-supporting-actor",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 actors with the most Oscar nominations for Best Supporting Actor (up to 2026).",
+    "rankHint": "Ranked by nominations, most first. #10 scores 10.",
+    "explainer": "This is the prize for a man in a smaller role. Leading roles have their own prize and don't count here. When the number of nominations is the same, more wins comes first, then the latest nomination.",
+    "categoryId": "film",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Nominations",
+      "unit": "nominations",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Nominations for the Academy Award for Best Supporting Actor, up to the ceremony in 2026. Ties are settled by wins in the same category, then by the latest nomination."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Walter Brennan",
+        "aliases": ["Brennan"],
+        "value": "4 nominations, 3 wins"
+      },
+      {
+        "rank": 2,
+        "canonical": "Jack Nicholson",
+        "aliases": ["Nicholson"],
+        "value": "4 nominations, 1 win"
+      },
+      {
+        "rank": 3,
+        "canonical": "Mark Ruffalo",
+        "aliases": ["Ruffalo"],
+        "value": "4 nominations, 0 wins"
+      },
+      {
+        "rank": 4,
+        "canonical": "Al Pacino",
+        "aliases": ["Pacino"],
+        "value": "4 nominations, 0 wins"
+      },
+      {
+        "rank": 5,
+        "canonical": "Jeff Bridges",
+        "aliases": ["Bridges"],
+        "value": "4 nominations, 0 wins"
+      },
+      {
+        "rank": 6,
+        "canonical": "Robert Duvall",
+        "aliases": ["Duvall"],
+        "value": "4 nominations, 0 wins"
+      },
+      {
+        "rank": 7,
+        "canonical": "Arthur Kennedy",
+        "aliases": ["Kennedy"],
+        "value": "4 nominations, 0 wins"
+      },
+      {
+        "rank": 8,
+        "canonical": "Claude Rains",
+        "aliases": ["Rains"],
+        "value": "4 nominations, 0 wins"
+      },
+      {
+        "rank": 9,
+        "canonical": "Jason Robards",
+        "aliases": ["Robards"],
+        "value": "3 nominations, 2 wins"
+      },
+      {
+        "rank": 10,
+        "canonical": "Peter Ustinov",
+        "aliases": ["Ustinov"],
+        "value": "3 nominations, 2 wins"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Benicio Del Toro",
+        "aliases": ["Del Toro"],
+        "value": "3 nominations, 1 win"
+      },
+      {
+        "rank": 12,
+        "canonical": "Joe Pesci",
+        "aliases": ["Pesci"],
+        "value": "3 nominations, 1 win"
+      },
+      {
+        "rank": 13,
+        "canonical": "Christopher Plummer",
+        "aliases": ["Plummer"],
+        "value": "3 nominations, 1 win"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Academy Award for Best Supporting Actor (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Academy_Award_for_Best_Supporting_Actor",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Walter Brennan won this prize three times in the first five years it was given.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["oscars", "awards"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-oscars-most-nominations-best-supporting-actress",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 actresses with the most Oscar nominations for Best Supporting Actress (up to 2026).",
+    "rankHint": "Ranked by nominations, most first. #10 scores 10.",
+    "explainer": "This is the prize for a woman in a smaller role. Leading roles have their own prize and don't count here. When the number of nominations is the same, more wins comes first, then the latest nomination.",
+    "categoryId": "film",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Nominations",
+      "unit": "nominations",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Nominations for the Academy Award for Best Supporting Actress, up to the ceremony in 2026. Ties are settled by wins in the same category, then by the latest nomination."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Thelma Ritter",
+        "aliases": ["Ritter"],
+        "value": "6 nominations, 0 wins"
+      },
+      {
+        "rank": 2,
+        "canonical": "Amy Adams",
+        "aliases": ["Adams"],
+        "value": "5 nominations, 0 wins"
+      },
+      {
+        "rank": 3,
+        "canonical": "Meryl Streep",
+        "aliases": ["Streep"],
+        "value": "4 nominations, 1 win"
+      },
+      {
+        "rank": 4,
+        "canonical": "Maggie Smith",
+        "aliases": ["Smith"],
+        "value": "4 nominations, 1 win"
+      },
+      {
+        "rank": 5,
+        "canonical": "Maureen Stapleton",
+        "aliases": ["Stapleton"],
+        "value": "4 nominations, 1 win"
+      },
+      {
+        "rank": 6,
+        "canonical": "Lee Grant",
+        "aliases": ["Grant"],
+        "value": "4 nominations, 1 win"
+      },
+      {
+        "rank": 7,
+        "canonical": "Ethel Barrymore",
+        "aliases": ["Barrymore"],
+        "value": "4 nominations, 1 win"
+      },
+      {
+        "rank": 8,
+        "canonical": "Glenn Close",
+        "aliases": ["Close"],
+        "value": "4 nominations, 0 wins"
+      },
+      {
+        "rank": 9,
+        "canonical": "Geraldine Page",
+        "aliases": ["Page"],
+        "value": "4 nominations, 0 wins"
+      },
+      {
+        "rank": 10,
+        "canonical": "Agnes Moorehead",
+        "aliases": ["Moorehead"],
+        "value": "4 nominations, 0 wins"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Dianne Wiest",
+        "aliases": ["Wiest"],
+        "value": "3 nominations, 2 wins"
+      },
+      {
+        "rank": 12,
+        "canonical": "Shelley Winters",
+        "aliases": ["Winters"],
+        "value": "3 nominations, 2 wins"
+      },
+      {
+        "rank": 13,
+        "canonical": "Judi Dench",
+        "aliases": ["Dench"],
+        "value": "3 nominations, 1 win"
+      },
+      {
+        "rank": 14,
+        "canonical": "Kate Winslet",
+        "aliases": ["Winslet"],
+        "value": "3 nominations"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Academy Award for Best Supporting Actress (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Academy_Award_for_Best_Supporting_Actress",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Thelma Ritter was nominated six times and never won.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["oscars", "awards"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-oscars-most-nominations-best-director",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 directors with the most Oscar nominations for Best Director (up to 2026).",
+    "rankHint": "Ranked by nominations, most first. #10 scores 10.",
+    "explainer": "The director is in charge of how a film is made. This prize has been given since the first Oscars in 1929. When the number of nominations is the same, more wins comes first, then the latest nomination.",
+    "categoryId": "film",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Nominations",
+      "unit": "nominations",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Nominations for the Academy Award for Best Director, up to the ceremony in 2026. Ties are settled by wins in the same category, then by the latest nomination."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "William Wyler",
+        "aliases": ["Wyler"],
+        "value": "12 nominations, 3 wins"
+      },
+      {
+        "rank": 2,
+        "canonical": "Martin Scorsese",
+        "aliases": ["Scorsese"],
+        "value": "10 nominations, 1 win"
+      },
+      {
+        "rank": 3,
+        "canonical": "Steven Spielberg",
+        "aliases": ["Spielberg"],
+        "value": "9 nominations, 2 wins"
+      },
+      {
+        "rank": 4,
+        "canonical": "Billy Wilder",
+        "aliases": ["Wilder"],
+        "value": "8 nominations, 2 wins"
+      },
+      {
+        "rank": 5,
+        "canonical": "David Lean",
+        "aliases": ["Lean"],
+        "value": "7 nominations, 2 wins"
+      },
+      {
+        "rank": 6,
+        "canonical": "Fred Zinnemann",
+        "aliases": ["Zinnemann"],
+        "value": "7 nominations, 2 wins"
+      },
+      {
+        "rank": 7,
+        "canonical": "Woody Allen",
+        "aliases": ["Allen"],
+        "value": "7 nominations, 1 win"
+      },
+      {
+        "rank": 8,
+        "canonical": "Frank Capra",
+        "aliases": ["Capra"],
+        "value": "6 nominations, 3 wins"
+      },
+      {
+        "rank": 9,
+        "canonical": "John Ford",
+        "aliases": ["Ford"],
+        "value": "5 nominations, 4 wins"
+      },
+      {
+        "rank": 10,
+        "canonical": "Elia Kazan",
+        "aliases": ["Kazan"],
+        "value": "5 nominations, 2 wins"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "George Stevens",
+        "aliases": ["Stevens"],
+        "value": "5 nominations, 2 wins"
+      },
+      {
+        "rank": 12,
+        "canonical": "John Huston",
+        "aliases": ["Huston"],
+        "value": "5 nominations, 1 win"
+      },
+      {
+        "rank": 13,
+        "canonical": "George Cukor",
+        "aliases": ["Cukor"],
+        "value": "5 nominations, 1 win"
+      },
+      {
+        "rank": 14,
+        "canonical": "Alfred Hitchcock",
+        "aliases": ["Hitchcock"],
+        "value": "5 nominations"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Academy Award for Best Director (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Academy_Award_for_Best_Director",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Alfred Hitchcock was nominated five times and never won.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["oscars", "awards"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-oscars-most-nominations-best-original-score",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 composers with the most Oscar nominations for Best Original Score (up to 2026).",
+    "rankHint": "Ranked by nominations, most first. #10 scores 10.",
+    "explainer": "This is the prize for a film's background music. Songs have their own prize and don't count here. When the number of nominations is the same, more wins comes first, then the latest nomination.",
+    "categoryId": "film",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Nominations",
+      "unit": "nominations",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Nominations for the Academy Award for Best Original Score, up to the ceremony in 2026. Ties are settled by wins in the same category, then by the latest nomination. Counts include the older versions of the music prize. The source gives both 43 and 41 for Alfred Newman, who is second either way."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "John Williams",
+        "aliases": ["Williams"],
+        "value": "49 nominations, 5 wins"
+      },
+      {
+        "rank": 2,
+        "canonical": "Alfred Newman",
+        "aliases": [],
+        "value": "43 nominations, 9 wins"
+      },
+      {
+        "rank": 3,
+        "canonical": "Max Steiner",
+        "aliases": ["Steiner"],
+        "value": "24 nominations, 3 wins"
+      },
+      {
+        "rank": 4,
+        "canonical": "Ray Heindorf",
+        "aliases": ["Heindorf"],
+        "value": "17 nominations, 3 wins"
+      },
+      {
+        "rank": 5,
+        "canonical": "Morris Stoloff",
+        "aliases": ["Stoloff"],
+        "value": "17 nominations, 3 wins"
+      },
+      {
+        "rank": 6,
+        "canonical": "Jerry Goldsmith",
+        "aliases": ["Goldsmith"],
+        "value": "17 nominations, 1 win"
+      },
+      {
+        "rank": 7,
+        "canonical": "Victor Young",
+        "aliases": ["Young"],
+        "value": "17 nominations, 1 win"
+      },
+      {
+        "rank": 8,
+        "canonical": "Miklós Rózsa",
+        "aliases": ["Rózsa"],
+        "value": "16 nominations, 3 wins"
+      },
+      {
+        "rank": 9,
+        "canonical": "Dimitri Tiomkin",
+        "aliases": ["Tiomkin"],
+        "value": "14 nominations, 3 wins"
+      },
+      {
+        "rank": 10,
+        "canonical": "Thomas Newman",
+        "aliases": [],
+        "value": "14 nominations, 0 wins"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Alex North",
+        "aliases": ["North"],
+        "value": "14 nominations, 0 wins"
+      },
+      {
+        "rank": 12,
+        "canonical": "Johnny Green",
+        "aliases": ["Green"],
+        "value": "12 nominations, 4 wins"
+      },
+      {
+        "rank": 13,
+        "canonical": "Hans Zimmer",
+        "aliases": ["Zimmer"],
+        "value": "12 nominations, 2 wins"
+      },
+      {
+        "rank": 14,
+        "canonical": "André Previn",
+        "aliases": ["Previn"],
+        "value": "11 nominations"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Academy Award for Best Original Score (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Academy_Award_for_Best_Original_Score",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Thomas Newman is Alfred Newman's son. John Williams wrote the music for Star Wars, Jaws and Harry Potter.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["oscars", "awards"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "film-oscars-most-nominations-best-international-film",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries with the most Oscar nominations for Best International Feature Film (up to 2026).",
+    "rankHint": "Ranked by nominations, most first. #10 scores 10.",
+    "explainer": "This is the prize for a film mostly not in English. It used to be called Best Foreign Language Film. When the number of nominations is the same, more wins comes first, then the latest nomination.",
+    "categoryId": "film",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Nominations",
+      "unit": "nominations",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Nominations for the Academy Award for Best International Feature Film, up to the ceremony in 2026. Ties are settled by wins in the same category, then by the latest nomination. West Germany's 8 nominations are counted separately from Germany's, and the Soviet Union's from Russia's, as in the source."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "France",
+        "aliases": [],
+        "value": "43 nominations, 12 wins"
+      },
+      {
+        "rank": 2,
+        "canonical": "Italy",
+        "aliases": [],
+        "value": "33 nominations, 14 wins"
+      },
+      {
+        "rank": 3,
+        "canonical": "Spain",
+        "aliases": [],
+        "value": "22 nominations, 4 wins"
+      },
+      {
+        "rank": 4,
+        "canonical": "Japan",
+        "aliases": [],
+        "value": "18 nominations, 5 wins"
+      },
+      {
+        "rank": 5,
+        "canonical": "Sweden",
+        "aliases": [],
+        "value": "16 nominations, 3 wins"
+      },
+      {
+        "rank": 6,
+        "canonical": "Denmark",
+        "aliases": [],
+        "value": "15 nominations, 4 wins"
+      },
+      {
+        "rank": 7,
+        "canonical": "Germany",
+        "aliases": [],
+        "value": "14 nominations, 3 wins"
+      },
+      {
+        "rank": 8,
+        "canonical": "Poland",
+        "aliases": [],
+        "value": "13 nominations, 1 win"
+      },
+      {
+        "rank": 9,
+        "canonical": "Hungary",
+        "aliases": [],
+        "value": "10 nominations, 2 wins"
+      },
+      {
+        "rank": 10,
+        "canonical": "Israel",
+        "aliases": [],
+        "value": "10 nominations, 0 wins"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Soviet Union",
+        "aliases": ["USSR", "Russia"],
+        "value": "9 nominations, 3 wins"
+      },
+      {
+        "rank": 12,
+        "canonical": "Mexico",
+        "aliases": [],
+        "value": "9 nominations, 1 win"
+      },
+      {
+        "rank": 13,
+        "canonical": "Argentina",
+        "aliases": [],
+        "value": "8 nominations, 2 wins"
+      },
+      {
+        "rank": 14,
+        "canonical": "Belgium",
+        "aliases": [],
+        "value": "8 nominations"
+      },
+      {
+        "rank": 15,
+        "canonical": "Netherlands",
+        "aliases": [],
+        "value": "7 nominations"
+      },
+      {
+        "rank": 16,
+        "canonical": "Norway",
+        "aliases": [],
+        "value": "7 nominations"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Countries by Academy Awards for Best International Feature Film (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_countries_by_number_of_Academy_Awards_for_Best_International_Feature_Film",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Italy has won more often than France, even though France has been nominated more.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["oscars", "awards"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-films-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]

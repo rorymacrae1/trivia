@@ -30,6 +30,13 @@ export const TIES_SETTLED = new Set([
   'nature-longest-snakes',
   'sport-countries-hosted-most-olympics',
   'sport-countries-most-mens-olympic-100m-medals',
+  'film-oscars-most-nominations-best-actor',
+  'film-oscars-most-nominations-best-actress',
+  'film-oscars-most-nominations-best-supporting-actor',
+  'film-oscars-most-nominations-best-supporting-actress',
+  'film-oscars-most-nominations-best-director',
+  'film-oscars-most-nominations-best-original-score',
+  'film-oscars-most-nominations-best-international-film',
 ])
 /** Questions with fewer than three near misses, because the whole pool is smaller than 13. Only 12 teams play men's Tests. */
 export const SMALL_POOLS = new Set(['sport-mens-test-cricket-ranking-2026'])
