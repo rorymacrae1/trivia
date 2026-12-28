@@ -34,6 +34,12 @@ describe('SoundSwitch', () => {
     expect(vibrate).toHaveBeenCalled()
   })
 
+  it('does not promise vibration where the browser has none, as on iPhone', () => {
+    Reflect.deleteProperty(navigator, 'vibrate')
+    render(<SoundSwitch />)
+    expect(screen.getByRole('switch', { name: 'Sound' })).toBeInTheDocument()
+  })
+
   it('remembers the choice and leaves the other settings alone', async () => {
     await progress.saveSettings({ ...(await progress.loadSettings()), reminderHour: 19 })
     render(<SoundSwitch />)

@@ -98,8 +98,14 @@ function sound({ hz, at = 0, length, volume = 1, shape = 'triangle', to }: Tone)
 const chord = (semitones: readonly number[], gap: number, length: number) =>
   semitones.forEach((s, i) => sound({ hz: note(s), at: i * gap, length, volume: 0.7 }))
 
+/** No browser on iPhone or iPad lets a page vibrate the phone, so nothing there should offer it. */
+export const canVibrate = () => typeof navigator.vibrate === 'function'
+
+/** What the setting is called on this device. */
+export const cuesLabel = () => (canVibrate() ? 'Sound and vibration' : 'Sound')
+
 function buzz(pattern: number[]) {
-  if (prefersReducedMotion() || typeof navigator.vibrate !== 'function') return
+  if (prefersReducedMotion() || !canVibrate()) return
   navigator.vibrate(pattern)
 }
 

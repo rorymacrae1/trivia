@@ -4,10 +4,12 @@ import { Chip } from '../../components/Chip'
 import { LinkButton } from '../../components/Button'
 import { LoadFailed } from '../../components/LoadFailed'
 import { NextDaily } from '../../components/NextDaily'
+import { ScoringExample } from '../../components/ScoringExample'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useOnline } from '../../hooks/useOnline'
+import { useScoringExample } from '../../hooks/useScoringExample'
 import { useStorageTick, useToday } from '../../hooks/useToday'
 import { difficultyLabel } from '../../lib/roundId'
 import { DAILY_TOTAL_MS, DIFFICULTIES, durationFor, type Difficulty } from '@t10/domain'
@@ -31,6 +33,9 @@ export function Daily() {
     return { active, view: await app.views.daily(today) }
   }, `${today}|${tick}`)
   const data = loaded.data
+  const example = useScoringExample()
+  // A round in progress has its clock running: nothing goes in the way of it.
+  const idle = data !== undefined && data.active === null && data.view.playing.length === 0
 
   const rounds = data?.view.summary.rounds ?? []
   const resultOf = (d: Difficulty) => rounds.find((r) => r.difficulty === d)?.result ?? null
@@ -39,6 +44,7 @@ export function Daily() {
 
   return (
     <div className={styles.page}>
+      {example.due && idle ? <ScoringExample onClose={example.seen} /> : null}
       <header className={styles.head}>
         <h1 className={styles.title}>Daily</h1>
         <p className={styles.intro}>
