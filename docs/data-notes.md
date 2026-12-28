@@ -127,7 +127,7 @@ The owner found single-year music questions too hard. All 50 `music-billboard-ye
 - **Artists count on album questions:** all 14 in play accept the artist as well as the title, and their explainers say so. An artist with several albums in the list counts as the best-placed one, which scores the fewest points, unless an album is named after them (The Beatles, Simon and Garfunkel's Greatest Hits). Cast recordings and many-artist soundtracks have no artist. `packages/content/test/albumArtists.ts` holds the names.
 - **Year kept:** questions where the year only dates the figures, such as "Spotify (2026)", are unchanged.
 
-## Owner's questions (2026-12-27)
+## Owner's questions (2026-12-27 and 2026-12-28)
 
 - **Added:** `nature-animals-most-human-deaths` (`draft`), from Our World in Data's 2026 estimates. Humans, second in the source, are left out. Bites and attacks count together with diseases an animal spreads. The figures are rounded, and lower places are uncertain.
 - **Already in the bank:** most common letters (`lit-most-common-letters-in-english-text`) and most common car colours (`technology-most-common-car-colours-britain-2025`).
@@ -135,3 +135,4 @@ The owner found single-year music questions too hard. All 50 `music-billboard-ye
 - **Added:** `hist-highest-us-army-ranks` (`draft`), from army.mil. General of the Army is left out as a wartime rank, which leaves exactly ten officer ranks. Bare "Lieutenant" counts as First Lieutenant.
 - **Added:** `nature-largest-dog-breeds-uk-2019` (`draft`), from a 2026 study of UK vet records. The Mastiff comes 11th at 48.8 kg, far below its American Kennel Club range (73 to 104 kg for males). The paper does not explain this; other mastiffs may have been recorded under that name.
 - **Added:** `nature-smallest-dog-breeds-by-weight` (`draft`), from American Kennel Club weights read through PetHelpful and an open dataset, because the club's breed pages block automated access. Many breeds share a top weight. The owner chose to split them by height, so `TIES_SETTLED` in `packages/content/src/lint.ts` lets this one question through the no-ties rule.
+- **Added:** `food-uk-best-selling-breakfast-cereals-2026` (`draft`), from The Grocer's Top Products 2026 with NIQ. It ranks sales, not favourites: a 2024 poll of 2,000 people put Crunchy Nut first and had a tie at 10%. The source does not say whether its figures cover the UK or Great Britain.

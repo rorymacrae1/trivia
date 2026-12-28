@@ -154659,5 +154659,136 @@
       "batchId": "owner-2026-12-27",
       "generatedOn": "2026-12-28"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-uk-best-selling-breakfast-cereals-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 best-selling breakfast cereals in the UK (2026).",
+    "rankHint": "Ranked by sales value, highest first. #10 scores 10.",
+    "explainer": "This asks which cereals people in the UK spend the most on. Porridge oats count too. Name the brand on the box. Supermarkets' own versions are not counted.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "UK sales value",
+      "unit": "£ million",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "UK sales value of cereal brands in the 52 weeks to 5 September 2026, from The Grocer's Top Products 2026 with NIQ. Brands are grouped as in the source, which lists Crunchy Nut and Corn Flakes separately. Supermarket own-label cereal is left out."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Weetabix",
+        "aliases": ["Weetabix Original", "Weetabix Biscuits"],
+        "value": "£179.4m"
+      },
+      {
+        "rank": 2,
+        "canonical": "Quaker",
+        "aliases": ["Quaker Oats", "Quaker Porridge", "Oat So Simple", "Quaker Oat So Simple"],
+        "value": "£121.2m"
+      },
+      {
+        "rank": 3,
+        "canonical": "Crunchy Nut",
+        "aliases": ["Crunchy Nut Corn Flakes", "Crunchy Nut Cornflakes", "Kellogg's Crunchy Nut"],
+        "value": "£101.4m"
+      },
+      {
+        "rank": 4,
+        "canonical": "Corn Flakes",
+        "aliases": ["Cornflakes", "Kellogg's Corn Flakes", "Kellogg's Cornflakes"],
+        "value": "£54.6m"
+      },
+      {
+        "rank": 5,
+        "canonical": "Coco Pops",
+        "aliases": ["Cocopops", "Kellogg's Coco Pops"],
+        "value": "£53.4m"
+      },
+      {
+        "rank": 6,
+        "canonical": "Cheerios",
+        "aliases": ["Nestlé Cheerios"],
+        "value": "£47.1m"
+      },
+      {
+        "rank": 7,
+        "canonical": "Special K",
+        "aliases": ["Kellogg's Special K"],
+        "value": "£45.8m"
+      },
+      {
+        "rank": 8,
+        "canonical": "Shredded Wheat",
+        "aliases": ["Nestlé Shredded Wheat"],
+        "value": "£45.4m"
+      },
+      {
+        "rank": 9,
+        "canonical": "Shreddies",
+        "aliases": ["Nestlé Shreddies"],
+        "value": "£36.8m"
+      },
+      {
+        "rank": 10,
+        "canonical": "Rice Krispies",
+        "aliases": ["Rice Crispies", "Kellogg's Rice Krispies"],
+        "value": "£36.5m"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Krave",
+        "aliases": ["Kellogg's Krave"],
+        "value": "£35.4m"
+      },
+      {
+        "rank": 12,
+        "canonical": "Frosties",
+        "aliases": ["Kellogg's Frosties"],
+        "value": "£34.2m"
+      },
+      {
+        "rank": 13,
+        "canonical": "Fuel10K",
+        "aliases": ["Fuel 10K"],
+        "value": "£32.8m"
+      },
+      {
+        "rank": 14,
+        "canonical": "Jordans Crunchy Cereal",
+        "aliases": ["Jordans Crunchy", "Jordans", "Jordan's", "Jordans Granola"],
+        "value": "£31.9m"
+      },
+      {
+        "rank": 15,
+        "canonical": "Alpen",
+        "aliases": ["Alpen Muesli"],
+        "value": "£23.1m"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top Products 2026: cereal (The Grocer, with NIQ)",
+        "url": "https://www.thegrocer.co.uk/726147.article",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Weetabix sold about £179 million in a year. Crunchy Nut sold nearly twice as much as plain Corn Flakes.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cereal", "breakfast", "brands", "uk"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]
