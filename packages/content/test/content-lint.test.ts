@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { categories } from '../src/categories'
-import { SMALL_POOLS, TIES_SETTLED } from '../src/lint'
+import { DATE_ORDER_ALLOWED, SMALL_POOLS, TIES_SETTLED } from '../src/lint'
 import raw from '../src/questions.seed.json'
 import { seedErrors, seedQuestions } from '../src/seedQuestions'
 import { compactKey, matchAnswer, normalize, type Question } from '@t10/domain'
@@ -92,7 +92,11 @@ describe('content lint: seed bank', () => {
     })
 
     it('is not a "first N" set or a date-range question', () => {
-      expect(question.prompt).not.toMatch(/\bfirst \d+\b/i)
+      if (DATE_ORDER_ALLOWED.has(question.id)) {
+        expect(question.ranking.metric).toMatch(/ order$/)
+      } else {
+        expect(question.prompt).not.toMatch(/\bfirst \d+\b/i)
+      }
       expect(question.prompt).not.toMatch(DATE_RANGE_PROMPT)
     })
 

@@ -172,3 +172,11 @@ Six `draft` questions the owner asked for, `sport-top-goalscorers-<country>-men`
 ## Longest-reigning current monarchs (2026-12-28)
 
 `hist-countries-longest-reigning-current-monarchs` (`draft`). The owner first asked for the oldest monarchies. Sources disagree too much on founding dates (the UK is given as 800, 829, 1707 or 1801), and ranking by date is not allowed, so the owner chose this instead. Check it again whenever a monarch dies or steps down.
+
+## First ten official James Bond films (2026-12-28)
+
+`film-first-ten-official-james-bond-films` (`draft`). The owner asked for this one by name, so it is an exception to the rule against ranking by date (`DATE_ORDER_ALLOWED` in `packages/content/src/lint.ts`). "Official" means made by Eon Productions. Casino Royale (1967) and Never Say Never Again are left out.
+
+## First ten presidents of the USA (2026-12-28)
+
+`hist-first-ten-presidents-of-the-usa` (`draft`). Also asked for by the owner, so it is a second exception (`DATE_ORDER_ALLOWED`). It brings back the idea behind the retired `hist-first-ten-us-presidents` under a new id, because retired ids are never reused. "Adams" alone counts as John Adams (#2) and "Harrison" alone as William Henry Harrison (#9).

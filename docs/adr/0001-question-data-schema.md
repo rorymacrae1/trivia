@@ -84,6 +84,8 @@ Not allowed:
 - "Winners of X from year A to year B", complete sets and lists of exactly ten, or anything where rank is arbitrary (atomic number order, accession order).
 - Rankings with no defensible tie-break.
 
+Exception (2026-12-28): the owner asked for `film-first-ten-official-james-bond-films` and `hist-first-ten-presidents-of-the-usa`, which rank by date order. Exceptions are listed by id in `DATE_ORDER_ALLOWED` (`packages/content/src/lint.ts`), and only the owner adds one.
+
 Ranking films by a measure such as worldwide box office is fine. The first seed bank broke this rule in six questions. They were replaced and their ids are retired (see `docs/data-notes.md`), never reused.
 
 ## Addendum (2026-12-08): editorial quality standard
