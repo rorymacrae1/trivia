@@ -154381,5 +154381,136 @@
       "batchId": "owner-2026-12-27",
       "generatedOn": "2026-12-27"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-largest-dog-breeds-uk-2019",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 largest dog breeds in the UK, by typical weight (2019).",
+    "rankHint": "Ranked by typical weight, heaviest first. #10 scores 10.",
+    "explainer": "Vets across the UK weighed these dogs. This uses the typical weight of a grown-up dog of each breed. Very rare breeds, with fewer than 100 dogs in the study, are left out.",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Typical weight",
+      "unit": "kg",
+      "order": "desc",
+      "rankingEffectiveDate": "2019",
+      "methodology": "Typical weight is the median for adult dogs, males and females together, in UK vet records for 2019. It comes from a Royal Veterinary College study of 29 giant breeds chosen with the Royal Kennel Club, published in June 2026. Breeds with fewer than 100 dogs in the study are left out. No ties."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Saint Bernard",
+        "aliases": ["St Bernard", "St. Bernard"],
+        "value": "65.1"
+      },
+      {
+        "rank": 2,
+        "canonical": "Irish Wolfhound",
+        "aliases": ["Wolfhound"],
+        "value": "64.0"
+      },
+      {
+        "rank": 3,
+        "canonical": "Great Dane",
+        "aliases": [],
+        "value": "60.5"
+      },
+      {
+        "rank": 4,
+        "canonical": "Neapolitan Mastiff",
+        "aliases": [],
+        "value": "59.8"
+      },
+      {
+        "rank": 5,
+        "canonical": "Newfoundland",
+        "aliases": ["Newfie"],
+        "value": "58.8"
+      },
+      {
+        "rank": 6,
+        "canonical": "Leonberger",
+        "aliases": [],
+        "value": "56.9"
+      },
+      {
+        "rank": 7,
+        "canonical": "Anatolian Shepherd Dog",
+        "aliases": ["Anatolian Shepherd", "Karabash"],
+        "value": "54.0"
+      },
+      {
+        "rank": 8,
+        "canonical": "Dogue de Bordeaux",
+        "aliases": ["French Mastiff", "Bordeaux Mastiff"],
+        "value": "51.2"
+      },
+      {
+        "rank": 9,
+        "canonical": "Pyrenean Mountain Dog",
+        "aliases": ["Great Pyrenees", "Pyrenean"],
+        "value": "50.1"
+      },
+      {
+        "rank": 10,
+        "canonical": "Bullmastiff",
+        "aliases": ["Bull Mastiff"],
+        "value": "49.3"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Mastiff",
+        "aliases": ["English Mastiff", "Old English Mastiff"],
+        "value": "48.8"
+      },
+      {
+        "rank": 12,
+        "canonical": "Black Russian Terrier",
+        "aliases": ["Russian Black Terrier"],
+        "value": "48.7"
+      },
+      {
+        "rank": 13,
+        "canonical": "Tibetan Mastiff",
+        "aliases": [],
+        "value": "47.3"
+      },
+      {
+        "rank": 14,
+        "canonical": "Bloodhound",
+        "aliases": [],
+        "value": "46.7"
+      },
+      {
+        "rank": 15,
+        "canonical": "Bernese Mountain Dog",
+        "aliases": ["Bernese"],
+        "value": "45.3"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Giant dog breeds under primary veterinary care in the UK (Companion Animal Health and Genetics, 2026)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13308189/",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "The Mastiff, often called the biggest dog breed, just missed out in 11th place.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["dogs", "animals", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-27",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]
