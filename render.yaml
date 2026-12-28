@@ -76,3 +76,6 @@ services:
         sync: false
       - key: VAPID_SUBJECT
         sync: false
+      # Entered in the dashboard: 'true' shows sample adverts in the ad slots (ADR-0033). Unset means off.
+      - key: TEST_ADS_ENABLED
+        sync: false

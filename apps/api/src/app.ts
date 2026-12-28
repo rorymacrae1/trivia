@@ -408,6 +408,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       providers: { google, apple },
       leagues: config.LEAGUES_ENABLED,
       reminderKey: vapid?.publicKey ?? null,
+      testAds: config.TEST_ADS_ENABLED,
       limit: perIp('sign-in'),
       email,
       emailLimit: perIp('email-start'),

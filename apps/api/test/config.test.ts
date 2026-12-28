@@ -23,6 +23,7 @@ describe('loadConfig', () => {
       RATE_LIMIT_IMPORT_PER_DAY: 5,
       RATE_LIMIT_SIGN_IN_PER_HOUR: 20,
       LEAGUES_ENABLED: false,
+      TEST_ADS_ENABLED: false,
       SUBMIT_GRACE_MS: 2000,
       ROUND_SWEEP_INTERVAL_MS: 60000,
       JOB_POLL_INTERVAL_MS: 5000,
@@ -85,6 +86,12 @@ describe('loadConfig', () => {
     SESSION_TOKEN_PEPPER: 'p'.repeat(32),
     PUBLIC_ORIGIN: 'https://top10.example',
   }
+
+  it('allows sample adverts on staging, never in production (ADR-0033)', () => {
+    const ads = { ...PROD, TEST_ADS_ENABLED: 'true' }
+    expect(() => loadConfig(ads)).toThrow(/TEST_ADS_ENABLED/)
+    expect(loadConfig({ ...ads, DEPLOY_ENV: 'staging' }).TEST_ADS_ENABLED).toBe(true)
+  })
 
   it.each([
     [{ PORT: '4318' }, { PORT: 4318 }],

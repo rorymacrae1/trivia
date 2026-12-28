@@ -2404,6 +2404,9 @@
               "string",
               "null"
             ]
+          },
+          "testAds": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -5355,6 +5358,9 @@
               "string",
               "null"
             ]
+          },
+          "testAds": {
+            "type": "boolean"
           }
         },
         "required": [

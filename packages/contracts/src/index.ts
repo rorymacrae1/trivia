@@ -619,6 +619,8 @@ export const Features = z
      * older than reminders, which means off.
      */
     reminderKey: z.string().nullable().optional(),
+    /** Show sample adverts in the ad slots (ADR-0033). Absent from older servers, which means off. */
+    testAds: z.boolean().optional(),
   })
   .meta({ id: 'Features' })
 export type Features = z.infer<typeof Features>

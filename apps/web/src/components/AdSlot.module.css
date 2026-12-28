@@ -1,0 +1,21 @@
+.slot {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+}
+
+.label {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+/* The height of a common 300 × 250 advert, held from the start so the page doesn't move when one loads. */
+.box {
+  display: grid;
+  place-items: center;
+  min-height: 15.625rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text-muted);
+}

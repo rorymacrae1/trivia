@@ -96,6 +96,8 @@ const ConfigSchema = z
       .optional(),
     // ADR-0019: weekly leagues. Off by default; other players see the names of those who join.
     LEAGUES_ENABLED: z.stringbool().default(false),
+    // ADR-0033: sample adverts in the ad slots, to judge the layout. Never for real players.
+    TEST_ADS_ENABLED: z.stringbool().default(false),
     // ADR-0010 §3: a late SUBMIT/EXPIRE within this many ms of endsAt still scores. Estimate; tune from beta telemetry.
     SUBMIT_GRACE_MS: z.coerce.number().int().min(0).max(30_000).default(2000),
     // ADR-0010 §4 sweeper period. 0 disables it (integration tests drive sweep() directly).
@@ -117,6 +119,10 @@ const ConfigSchema = z
         'below 50 is allowed only outside production or with DEPLOY_ENV=staging (ADR-0017 §10)',
     },
   )
+  .refine((c) => !c.TEST_ADS_ENABLED || c.NODE_ENV !== 'production' || c.DEPLOY_ENV === 'staging', {
+    path: ['TEST_ADS_ENABLED'],
+    message: 'sample adverts are allowed only outside production or with DEPLOY_ENV=staging',
+  })
   .refine((c) => c.NODE_ENV !== 'production' || c.DATABASE_URL !== undefined, {
     path: ['DATABASE_URL'],
     message: 'DATABASE_URL is required when NODE_ENV=production',

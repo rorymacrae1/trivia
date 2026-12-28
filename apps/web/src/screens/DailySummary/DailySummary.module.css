@@ -157,6 +157,8 @@
     grid-template-areas:
       'head side'
       'rounds side';
+    /* The side column is the taller one: its extra height goes below the rounds, not above them. */
+    grid-template-rows: auto 1fr;
     column-gap: var(--s-9);
     row-gap: var(--s-7);
     align-items: start;

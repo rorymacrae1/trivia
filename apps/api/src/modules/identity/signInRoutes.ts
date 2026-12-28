@@ -57,6 +57,8 @@ export interface SignInRoutesDeps {
   leagues: boolean
   /** ADR-0028: the public VAPID key when Daily reminders are on, else null. */
   reminderKey: string | null
+  /** Sample adverts in the ad slots (ADR-0033). */
+  testAds: boolean
   /** ADR-0009 §4: callbacks per IP. Each one costs a call to the provider. */
   limit: RateLimitCheck
   /** Null when no email sender is configured. */
@@ -72,6 +74,7 @@ export function signInRoutes({
   providers,
   leagues,
   reminderKey,
+  testAds,
   limit,
   email,
   emailLimit,
@@ -112,6 +115,7 @@ export function signInRoutes({
         return {
           leagues,
           reminderKey,
+          testAds,
           signIn: [
             ...OidcProviderName.options.filter((name) => providers[name]),
             ...(email ? ['email' as const] : []),
