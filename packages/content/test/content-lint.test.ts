@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { categories } from '../src/categories'
-import { TIES_SETTLED } from '../src/lint'
+import { SMALL_POOLS, TIES_SETTLED } from '../src/lint'
 import raw from '../src/questions.seed.json'
 import { seedErrors, seedQuestions } from '../src/seedQuestions'
 import { compactKey, matchAnswer, normalize, type Question } from '@t10/domain'
@@ -117,6 +117,10 @@ describe('content lint: seed bank', () => {
     })
 
     it('has at least 3 extra answers beyond rank 10', () => {
+      if (SMALL_POOLS.has(question.id)) {
+        expect(question.ranking.methodology).toMatch(/only 1[12] /i)
+        return
+      }
       expect(question.extraAnswers.length).toBeGreaterThanOrEqual(3)
     })
 

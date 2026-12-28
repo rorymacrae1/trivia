@@ -28,7 +28,11 @@ const metricBase = (metric: string) => (metric.split('(')[0] ?? metric).trim().t
 export const TIES_SETTLED = new Set([
   'nature-smallest-dog-breeds-by-weight',
   'nature-longest-snakes',
+  'sport-countries-hosted-most-olympics',
+  'sport-countries-most-mens-olympic-100m-medals',
 ])
+/** Questions with fewer than three near misses, because the whole pool is smaller than 13. Only 12 teams play men's Tests. */
+export const SMALL_POOLS = new Set(['sport-mens-test-cricket-ranking-2026'])
 const maxEdits = (n: number) => (n <= 4 ? 0 : n <= 8 ? 1 : 2)
 
 /**
@@ -77,7 +81,7 @@ export function lintQuestion(q: Question): LintFinding[] {
   if (!methodology.toLowerCase().includes(metricBase(metric)))
     content('methodology-metric', 'methodology must name the metric')
   if (!YEAR.test(methodology)) content('methodology-year', 'methodology must name a year')
-  if (q.extraAnswers.length < 3)
+  if (q.extraAnswers.length < 3 && !SMALL_POOLS.has(q.id))
     content('extras-count', 'needs at least 3 extra answers beyond rank 10')
   if (q.contentType === 'data-dependent') {
     if (!YEAR.test(rankingEffectiveDate))
