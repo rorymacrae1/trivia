@@ -206,12 +206,12 @@ describe('daily determinism', () => {
     expect(selectDailyIds('2026-12-08', seedQuestions, { statuses })).toMatchInlineSnapshot(`
       {
         "easy": [
-          "nature-heaviest-wild-cats",
-          "geo-european-countries-by-population-2025",
-          "lit-julia-donaldson-most-rated-books",
-          "art-most-popular-baby-boy-names-ireland-2025",
-          "sport-paris-2024-total-medals-by-country",
+          "nature-animals-britons-could-beat-in-a-fight-2021",
           "tv-most-popular-current-programmes-uk-2026",
+          "art-most-staged-pantomimes-uk-2026",
+          "sci-most-studied-uk-university-subjects",
+          "music-most-played-instruments-uk-2024",
+          "econ-largest-economies-gdp-ppp-2026",
         ],
         "hard": [
           "sport-premier-league-2007-2008-points",

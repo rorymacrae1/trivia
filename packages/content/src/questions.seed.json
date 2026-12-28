@@ -154934,5 +154934,184 @@
       "batchId": "owner-2026-12-28",
       "generatedOn": "2026-12-28"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-fruits-heaviest-world-records-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 fruits with the heaviest Guinness World Records (2026).",
+    "rankHint": "Ranked by record weight, heaviest first. #10 scores 10.",
+    "explainer": "Guinness World Records lists the heaviest single fruit ever grown of many kinds. Pumpkins, tomatoes and others we cook as vegetables don't count here. Nor do bunches.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Record weight",
+      "unit": "kg",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Record weight of the heaviest single fruit of each kind, on Guinness World Records pages read in December 2026. Fruits used as vegetables, such as pumpkins, are left out, and so are bunches. Fruits with no current record page, such as papaya, durian and soursop, are not ranked."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Watermelon",
+        "aliases": [],
+        "value": "159 kg"
+      },
+      {
+        "rank": 2,
+        "canonical": "Jackfruit",
+        "aliases": ["Jack fruit"],
+        "value": "54.43 kg"
+      },
+      {
+        "rank": 3,
+        "canonical": "Cantaloupe melon",
+        "aliases": ["Cantaloupe", "Melon", "Cantaloup"],
+        "value": "31.446 kg"
+      },
+      {
+        "rank": 4,
+        "canonical": "Pineapple",
+        "aliases": [],
+        "value": "8.28 kg"
+      },
+      {
+        "rank": 5,
+        "canonical": "Pomelo",
+        "aliases": ["Pummelo"],
+        "value": "5.528 kg"
+      },
+      {
+        "rank": 6,
+        "canonical": "Lemon",
+        "aliases": [],
+        "value": "5.265 kg"
+      },
+      {
+        "rank": 7,
+        "canonical": "Mango",
+        "aliases": [],
+        "value": "4.25 kg"
+      },
+      {
+        "rank": 8,
+        "canonical": "Grapefruit",
+        "aliases": [],
+        "value": "3.59 kg"
+      },
+      {
+        "rank": 9,
+        "canonical": "Pear",
+        "aliases": [],
+        "value": "2.948 kg"
+      },
+      {
+        "rank": 10,
+        "canonical": "Pomegranate",
+        "aliases": [],
+        "value": "2.6 kg"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Avocado",
+        "aliases": ["Avocado pear"],
+        "value": "2.55 kg"
+      },
+      {
+        "rank": 12,
+        "canonical": "Quince",
+        "aliases": [],
+        "value": "2.34 kg"
+      },
+      {
+        "rank": 13,
+        "canonical": "Apple",
+        "aliases": [],
+        "value": "1.849 kg"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Heaviest watermelon (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-watermelon",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest jackfruit (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/78709-heaviest-jackfruit",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest cantaloupe melon (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/73907-heaviest-cantaloupe-melon",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest pineapple (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/73911-heaviest-pineapple",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest pomelo (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-pummelopomelo",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest lemon (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-lemon",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest mango (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-mango",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest grapefruit (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-grapefruit",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest pear (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-pear",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest pomegranate (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-pomegranate",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest avocado (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-avocado",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest quince (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-quince",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest apple (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-apple",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "The record watermelon weighed 159 kg, about as much as two grown men. The record lemon was heavier than the record mango.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["fruit", "records"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]

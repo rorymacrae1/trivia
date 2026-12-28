@@ -33,7 +33,7 @@ const bodies = q('sci-largest-solar-system-bodies-by-diameter')
 describe('seed loader', () => {
   it('loads the seed without errors', () => {
     expect(seedErrors).toEqual([])
-    expect(seedQuestions).toHaveLength(1239)
+    expect(seedQuestions).toHaveLength(1240)
   })
   it('reports bad items individually', () => {
     const r = parseQuestions([{ id: 'x' }, states, states])
