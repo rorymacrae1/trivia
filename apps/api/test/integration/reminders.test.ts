@@ -36,9 +36,11 @@ describe.skipIf(templateUrl === null)('reminders (ADR-0028, Postgres, as t10_app
   const apps: FastifyInstance[] = []
   const sent: string[] = []
   const bodies: string[] = []
+  const ttls: number[] = []
   let outcome: Awaited<ReturnType<PushSend>> = 'sent'
-  const pushSend: PushSend = async (sub, payload) => {
+  const pushSend: PushSend = async (sub, payload, ttlSeconds) => {
     sent.push(sub.endpoint)
+    ttls.push(ttlSeconds)
     bodies.push((JSON.parse(payload) as { body: string }).body)
     return outcome
   }
@@ -79,6 +81,7 @@ describe.skipIf(templateUrl === null)('reminders (ADR-0028, Postgres, as t10_app
     await owner.query('truncate player cascade')
     sent.length = 0
     bodies.length = 0
+    ttls.length = 0
     outcome = 'sent'
     now = T0
   })
@@ -259,7 +262,7 @@ describe.skipIf(templateUrl === null)('reminders (ADR-0028, Postgres, as t10_app
     expect((await sendDueReminders(appDb.db, now + 25 * 3_600_000, pushSend)).sent).toBe(1)
   })
 
-  it('goes by the progress of whoever saved it last, and says when a level is already done', async () => {
+  it('goes by the progress of whoever saved it last, and says how many levels are left', async () => {
     const app = await make()
     const a = await guest(app)
     const b = await guest(app)
@@ -268,7 +271,36 @@ describe.skipIf(templateUrl === null)('reminders (ADR-0028, Postgres, as t10_app
     await reminder(app, 'PUT', { endpoint: FCM('a'), keys, hour: 8 }, b.token)
     await finishDaily(app, b.token, 'easy')
     expect((await sendDueReminders(appDb.db, now, pushSend)).sent).toBe(1)
-    expect(bodies).toEqual([expect.stringMatching(/^You still have a level to play\./)])
+    await finishDaily(app, b.token, 'medium')
+    await reminder(app, 'PUT', { endpoint: FCM('b'), keys, hour: 8 }, b.token)
+    expect((await sendDueReminders(appDb.db, now, pushSend)).sent).toBe(1)
+    expect(bodies).toEqual([
+      expect.stringMatching(/^You have 2 levels left to play\./),
+      expect.stringMatching(/^You have 1 level left to play\./),
+    ])
+  })
+
+  it('expires at midnight, when the questions it is about go', async () => {
+    const app = await make()
+    const a = await guest(app)
+    await reminder(app, 'PUT', { endpoint: FCM('a'), keys, hour: 22 }, a.token)
+    await sendDueReminders(appDb.db, Date.parse(`${TODAY}T22:00:00Z`), pushSend)
+    expect(ttls).toEqual([2 * 3600])
+  })
+
+  it('two jobs running at once send one reminder', async () => {
+    const app = await make()
+    const a = await guest(app)
+    // The second job starts, and sends to everyone it can, while the first is on its first push.
+    for (const id of ['a', 'b', 'c'])
+      await reminder(app, 'PUT', { endpoint: FCM(id), keys, hour: 8 }, a.token)
+    let second: Promise<unknown> | undefined
+    const slow: PushSend = async (sub, payload, ttl) => {
+      await (second ??= sendDueReminders(appDb.db, now, pushSend))
+      return pushSend(sub, payload, ttl)
+    }
+    await sendDueReminders(appDb.db, now, slow)
+    expect([...sent].sort()).toEqual(['a', 'b', 'c'].map(FCM))
   })
 
   it('a player deleted takes their reminders with them', async () => {

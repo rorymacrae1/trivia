@@ -7,6 +7,7 @@ declare module 'web-push' {
   export interface SendOptions {
     vapidDetails: { subject: string; publicKey: string; privateKey: string }
     TTL?: number
+    topic?: string
     urgency?: 'very-low' | 'low' | 'normal' | 'high'
     timeout?: number
   }

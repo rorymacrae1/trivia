@@ -1,7 +1,7 @@
 import { and, eq, isNull, lt, or, sql } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { ReminderRemove, ReminderRequest } from '@t10/contracts'
-import { DIFFICULTIES, dailyKeyFromInstant, londonHourOf } from '@t10/domain'
+import { DIFFICULTIES, dailyKeyFromInstant, londonHourOf, nextDailyResetAt } from '@t10/domain'
 import type { Clock } from '../../platform/clock'
 import type { Database, Db } from '../../platform/db'
 import { ProblemError } from '../../platform/problem'
@@ -32,10 +32,14 @@ export function isPushEndpoint(endpoint: string): boolean {
   return PUSH_HOSTS.includes(host) || PUSH_HOST_SUFFIXES.some((s) => host.endsWith(s))
 }
 
-/** Sends one push. `gone`: the browser unsubscribed (404/410), so the row is deleted. */
+/**
+ * Sends one push, which the push service drops if it can't deliver it in `ttlSeconds`. `gone`: the browser
+ * unsubscribed (404/410), so the row is deleted.
+ */
 export type PushSend = (
   subscription: { endpoint: string; keys: { p256dh: string; auth: string } },
   payload: string,
+  ttlSeconds: number,
 ) => Promise<'sent' | 'gone' | 'failed'>
 
 /** Browsers per player that can be reminded (ADR-0028 §4). */
@@ -51,7 +55,8 @@ export const REMINDER_TEXT = {
   url: '/daily?from=reminder',
 }
 /** For someone who has finished a level or two today: not all three are waiting. */
-const REMINDER_BODY_STARTED = "You still have a level to play. Today's questions go at midnight."
+const startedBody = (left: number) =>
+  `You have ${left} ${left === 1 ? 'level' : 'levels'} left to play. Today's questions go at midnight.`
 
 /**
  * The hourly job: remind everyone whose chosen London hour it is and who hasn't finished today's Daily yet. At most
@@ -63,6 +68,10 @@ export async function sendDueReminders(
   send: PushSend,
 ): Promise<{ sent: number; gone: number; failed: number; skipped: number }> {
   const today = dailyKeyFromInstant(now)
+  const notSentToday = or(
+    isNull(pushSubscription.lastSentDate),
+    lt(pushSubscription.lastSentDate, today),
+  )
   const due = await db
     .select({
       endpoint: pushSubscription.endpoint,
@@ -78,30 +87,29 @@ export async function sendDueReminders(
         eq(dailyProgress.dailyDate, today),
       ),
     )
-    .where(
-      and(
-        eq(pushSubscription.hour, londonHourOf(now)),
-        or(isNull(pushSubscription.lastSentDate), lt(pushSubscription.lastSentDate, today)),
-      ),
-    )
+    .where(and(eq(pushSubscription.hour, londonHourOf(now)), notSentToday))
     .limit(SEND_BATCH)
 
   const counts = { sent: 0, gone: 0, failed: 0, skipped: 0 }
-  const fresh = JSON.stringify(REMINDER_TEXT)
-  const started = JSON.stringify({ ...REMINDER_TEXT, body: REMINDER_BODY_STARTED })
   for (const s of due) {
     // Mark first: a crash after sending then sends nothing twice (at most once a day beats at least once).
-    await db
+    // No row: another run got here first, or the player has just turned it off.
+    const marked = await db
       .update(pushSubscription)
       .set({ lastSentDate: today })
-      .where(eq(pushSubscription.endpoint, s.endpoint))
-    if ((s.played ?? 0) >= DIFFICULTIES.length) {
+      .where(and(eq(pushSubscription.endpoint, s.endpoint), notSentToday))
+      .returning({ endpoint: pushSubscription.endpoint })
+    if (marked.length === 0) continue
+    const left = DIFFICULTIES.length - (s.played ?? 0)
+    if (left <= 0) {
       counts.skipped++
       continue
     }
     const outcome = await send(
       { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-      s.played ? started : fresh,
+      JSON.stringify(s.played ? { ...REMINDER_TEXT, body: startedBody(left) } : REMINDER_TEXT),
+      // Not into tomorrow, when "today's questions" would be the wrong ones.
+      Math.ceil((nextDailyResetAt(now) - now) / 1000),
     )
     counts[outcome]++
     if (outcome === 'gone')

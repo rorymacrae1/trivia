@@ -7,13 +7,15 @@ export interface Vapid {
   privateKey: string
 }
 
-/** Sends through the browser's push service with our VAPID keys (ADR-0028). The reminder lasts 12 hours unsent. */
+/** Sends through the browser's push service with our VAPID keys (ADR-0028). */
 export function webPushSender(vapid: Vapid): PushSend {
-  return async (subscription, payload) => {
+  return async (subscription, payload, ttlSeconds) => {
     try {
       await sendNotification(subscription, payload, {
         vapidDetails: vapid,
-        TTL: 12 * 3600,
+        TTL: ttlSeconds,
+        // One still waiting for an offline device is replaced, not joined.
+        topic: 'daily-reminder',
         urgency: 'normal',
         timeout: 10_000,
       })
