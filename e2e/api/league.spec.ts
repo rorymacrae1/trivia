@@ -100,6 +100,8 @@ test("the scoring example ends with a day's points going on the league total", a
     await example.getByRole('button', { name: 'Next' }).click()
   }
   await expect(example.getByRole('status')).toContainText('+79 points')
+  // Even with less motion the heading takes a frame or two to change colour, and axe can catch it half way.
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0)
   await axe(page)
   await example.getByRole('button', { name: 'Got it' }).click()
   await expect(example).toHaveCount(0)
