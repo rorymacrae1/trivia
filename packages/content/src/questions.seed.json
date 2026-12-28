@@ -155113,5 +155113,195 @@
       "batchId": "owner-2026-12-28",
       "generatedOn": "2026-12-28"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-vegetables-heaviest-world-records-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 vegetables with the heaviest Guinness World Records (2026).",
+    "rankHint": "Ranked by record weight, heaviest first. #10 scores 10.",
+    "explainer": "Guinness World Records lists the heaviest single vegetable ever grown of many kinds. Anything cooked as a vegetable counts, even if scientists call it a fruit. Different colours or types of the same vegetable count once.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Record weight",
+      "unit": "kg",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Record weight of the heaviest single vegetable of each kind, from Guinness World Records, read in December 2026. Types with their own record count under the main vegetable at its heaviest, such as red cabbage under cabbage. Vegetables with no Guinness weight record are not ranked."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Pumpkin",
+        "aliases": ["Giant pumpkin"],
+        "value": "1,431.5 kg"
+      },
+      {
+        "rank": 2,
+        "canonical": "Squash",
+        "aliases": ["Butternut squash", "Green squash"],
+        "value": "997.9 kg"
+      },
+      {
+        "rank": 3,
+        "canonical": "Gourd",
+        "aliases": ["Bushel gourd"],
+        "value": "213.41 kg"
+      },
+      {
+        "rank": 4,
+        "canonical": "Marrow",
+        "aliases": ["Courgette", "Zucchini"],
+        "value": "116.4 kg"
+      },
+      {
+        "rank": 5,
+        "canonical": "Cabbage",
+        "aliases": ["Green cabbage", "Red cabbage"],
+        "value": "62.71 kg"
+      },
+      {
+        "rank": 6,
+        "canonical": "Swede",
+        "aliases": ["Rutabaga"],
+        "value": "54 kg"
+      },
+      {
+        "rank": 7,
+        "canonical": "Kale",
+        "aliases": [],
+        "value": "48.04 kg"
+      },
+      {
+        "rank": 8,
+        "canonical": "Kohlrabi",
+        "aliases": [],
+        "value": "47 kg"
+      },
+      {
+        "rank": 9,
+        "canonical": "Radish",
+        "aliases": ["Daikon", "Mooli"],
+        "value": "45.865 kg"
+      },
+      {
+        "rank": 10,
+        "canonical": "Sweet potato",
+        "aliases": ["Yam"],
+        "value": "43.2 kg"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Celery",
+        "aliases": [],
+        "value": "42 kg"
+      },
+      {
+        "rank": 12,
+        "canonical": "Turnip",
+        "aliases": [],
+        "value": "29 kg"
+      },
+      {
+        "rank": 13,
+        "canonical": "Cauliflower",
+        "aliases": [],
+        "value": "27.48 kg"
+      },
+      {
+        "rank": 14,
+        "canonical": "Beetroot",
+        "aliases": ["Beet"],
+        "value": "26.02 kg"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Heaviest pumpkin (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-pumpkin",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest squash (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-squash",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest gourd (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/69463-heaviest-gourd",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest marrow (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-marrow",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest cabbage (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-cabbage",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest swede (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/72973-heaviest-swede",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest kale (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-kale",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest kohlrabi (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-kohlrabi",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest radish (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-radish",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest sweet potato (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-sweet-potato",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest celery (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/73749-heaviest-celery",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "World-record turnip (CBC News)",
+        "url": "https://amp.cbc.ca/news/canada/montreal/world-record-turnip-1.5911439",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Malvern Autumn Show records 2025 (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/news/2025/10/latest-crop-of-supersized-fruit-and-vegetables-recognized-at-malvern-autumn-show",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Malvern Autumn Show records 2026 (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/news/2026/9/more-monster-veg-crowned-at-malvern-but-will-david-beckham-heed-the-challenge.html",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "The record pumpkin weighed over 1,400 kg, about as much as a family car. The record cabbage was heavier than many ten-year-olds.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["vegetables", "records"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]
