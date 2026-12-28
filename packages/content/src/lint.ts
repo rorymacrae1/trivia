@@ -45,6 +45,14 @@ export const TIES_SETTLED = new Set([
 ])
 /** Questions with fewer than three near misses, because the whole pool is smaller than 13. Only 12 teams play men's Tests. */
 export const SMALL_POOLS = new Set(['sport-mens-test-cricket-ranking-2026'])
+/**
+ * Questions the owner asked to rank by date order, against the usual rule (ADR-0001, "what counts as a Top 10").
+ * Add one only when the owner asks for it.
+ */
+export const DATE_ORDER_ALLOWED = new Set([
+  'film-first-ten-official-james-bond-films',
+  'hist-first-ten-presidents-of-the-usa',
+])
 const maxEdits = (n: number) => (n <= 4 ? 0 : n <= 8 ? 1 : 2)
 
 /**
@@ -73,7 +81,10 @@ export function lintQuestion(q: Question): LintFinding[] {
     content('ranking-empty', 'metric and methodology are required')
   if (/\bin order\b|first 10\b.*\border\b/i.test(q.prompt))
     content('ordered-list', 'asks for an ordered list, not a single answer')
-  if (/\bfirst \d+\b/i.test(q.prompt) || DATE_RANGE_PROMPT.test(q.prompt)) {
+  if (
+    (/\bfirst \d+\b/i.test(q.prompt) && !DATE_ORDER_ALLOWED.has(q.id)) ||
+    DATE_RANGE_PROMPT.test(q.prompt)
+  ) {
     content('first-n-or-range', 'is a "first N" set or a date-range question')
   }
   if (q.rankHint.length === 0 || q.rankHint.length > 90 || !RANK_HINT.test(q.rankHint)) {
