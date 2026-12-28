@@ -155303,5 +155303,1116 @@
       "batchId": "owner-2026-12-28",
       "generatedOn": "2026-12-28"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-mens-football-world-ranking-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-ranked men's football teams in the world (December 2026).",
+    "rankHint": "Ranked by FIFA ranking points, highest first. #10 scores 10.",
+    "explainer": "FIFA, football's world governing body, ranks every national team. Teams gain points by winning, and gain more for beating strong teams.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "FIFA ranking points",
+      "unit": "points",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "FIFA ranking points in the final men's world ranking of 2026, published in November 2026 and still in force on 28 December 2026."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Spain",
+        "aliases": [],
+        "value": "2,004.48"
+      },
+      {
+        "rank": 2,
+        "canonical": "Argentina",
+        "aliases": [],
+        "value": "1,966.13"
+      },
+      {
+        "rank": 3,
+        "canonical": "France",
+        "aliases": [],
+        "value": "1,950.82"
+      },
+      {
+        "rank": 4,
+        "canonical": "England",
+        "aliases": [],
+        "value": "1,938.90"
+      },
+      {
+        "rank": 5,
+        "canonical": "Portugal",
+        "aliases": [],
+        "value": "1,801.28"
+      },
+      {
+        "rank": 6,
+        "canonical": "Brazil",
+        "aliases": [],
+        "value": "1,800.91"
+      },
+      {
+        "rank": 7,
+        "canonical": "Morocco",
+        "aliases": [],
+        "value": "1,791.35"
+      },
+      {
+        "rank": 8,
+        "canonical": "Belgium",
+        "aliases": [],
+        "value": "1,790.37"
+      },
+      {
+        "rank": 9,
+        "canonical": "Netherlands",
+        "aliases": ["Holland", "The Netherlands"],
+        "value": "1,774.06"
+      },
+      {
+        "rank": 10,
+        "canonical": "Colombia",
+        "aliases": [],
+        "value": "1,735.90"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Germany",
+        "aliases": [],
+        "value": "1,730.22"
+      },
+      {
+        "rank": 12,
+        "canonical": "Switzerland",
+        "aliases": [],
+        "value": "1,726.15"
+      },
+      {
+        "rank": 13,
+        "canonical": "Mexico",
+        "aliases": [],
+        "value": "1,723.64"
+      },
+      {
+        "rank": 14,
+        "canonical": "Italy",
+        "aliases": [],
+        "value": "1,717.20"
+      },
+      {
+        "rank": 15,
+        "canonical": "Croatia",
+        "aliases": [],
+        "value": "1,714.22"
+      }
+    ],
+    "sources": [
+      {
+        "title": "FIFA World Rankings (GiveMeSport)",
+        "url": "https://www.givemesport.com/fifa-world-rankings/",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "World ranking wrap 2026 (FIFA)",
+        "url": "https://inside.fifa.com/news/coca-cola-world-ranking-wrap-2026-spain-argentina-france-england",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Germany, four times world champions, just miss out in 11th. Portugal are less than half a point ahead of Brazil.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["football", "world-rankings", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-rankings-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-mens-rugby-union-world-ranking-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-ranked men's rugby union teams in the world (December 2026).",
+    "rankHint": "Ranked by World Rugby ranking points, highest first. #10 scores 10.",
+    "explainer": "World Rugby ranks every national team in rugby union, the 15-a-side game. When two teams play, the winner can take points from the loser.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "World Rugby ranking points",
+      "unit": "points",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "World Rugby ranking points after the Nations Championship finals of 27 to 29 November 2026, still in force in late December 2026."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "France",
+        "aliases": [],
+        "value": "90.58"
+      },
+      {
+        "rank": 2,
+        "canonical": "Ireland",
+        "aliases": ["Republic of Ireland"],
+        "value": "90.43"
+      },
+      {
+        "rank": 3,
+        "canonical": "New Zealand",
+        "aliases": ["All Blacks"],
+        "value": "90.17"
+      },
+      {
+        "rank": 4,
+        "canonical": "South Africa",
+        "aliases": ["Springboks"],
+        "value": "89.17"
+      },
+      {
+        "rank": 5,
+        "canonical": "England",
+        "aliases": [],
+        "value": "87.48"
+      },
+      {
+        "rank": 6,
+        "canonical": "Scotland",
+        "aliases": [],
+        "value": "83.91"
+      },
+      {
+        "rank": 7,
+        "canonical": "Argentina",
+        "aliases": ["Pumas", "Los Pumas"],
+        "value": "83.00"
+      },
+      {
+        "rank": 8,
+        "canonical": "Australia",
+        "aliases": ["Wallabies"],
+        "value": "82.51"
+      },
+      {
+        "rank": 9,
+        "canonical": "Wales",
+        "aliases": [],
+        "value": "79.65"
+      },
+      {
+        "rank": 10,
+        "canonical": "Fiji",
+        "aliases": [],
+        "value": "77.24"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Italy",
+        "aliases": [],
+        "value": "76.39"
+      },
+      {
+        "rank": 12,
+        "canonical": "Georgia",
+        "aliases": [],
+        "value": "74.86"
+      },
+      {
+        "rank": 13,
+        "canonical": "Japan",
+        "aliases": [],
+        "value": "74.26"
+      },
+      {
+        "rank": 14,
+        "canonical": "Samoa",
+        "aliases": ["Toa Samoa"],
+        "value": "68.94"
+      },
+      {
+        "rank": 15,
+        "canonical": "Portugal",
+        "aliases": [],
+        "value": "68.24"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Latest World Rugby rankings, 29 November 2026 (Planet Rugby)",
+        "url": "https://www.planetrugby.com/news/latest-world-rugby-rankings-france-riding-high-at-summit-as-springboks-drop-out-of-top-three",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "World Rugby rankings, 30 November 2026 (Ultimate Rugby)",
+        "url": "https://www.ultimaterugby.com/news/france-move-up-the-world-rugby-rankings-to-number-one/667639",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "France went top by beating South Africa in the 2026 Nations Championship final. Fewer than 1.5 points separate the top four.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["rugby-union", "world-rankings", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-rankings-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-mens-rugby-league-world-ranking-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-ranked men's rugby league teams in the world (December 2026).",
+    "rankHint": "Ranked by ranking score, highest first. #10 scores 10.",
+    "explainer": "Rugby league is the 13-a-side game. Its world governing body gives each national team a score for its results over four seasons. The top team gets 100%.",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Ranking score",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Ranking score in the International Rugby League men's world rankings after the World Cup in 2026, as shown on 28 December 2026. Places 10 to 12 all round to 16%, so those figures are not shown and the source's own order is kept."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Australia",
+        "aliases": ["Kangaroos"],
+        "value": "100%"
+      },
+      {
+        "rank": 2,
+        "canonical": "New Zealand",
+        "aliases": ["Kiwis"],
+        "value": "81%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Samoa",
+        "aliases": ["Toa Samoa"],
+        "value": "57%"
+      },
+      {
+        "rank": 4,
+        "canonical": "England",
+        "aliases": [],
+        "value": "53%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Tonga",
+        "aliases": ["Mate Ma'a Tonga"],
+        "value": "52%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Papua New Guinea",
+        "aliases": ["PNG"],
+        "value": "34%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Fiji",
+        "aliases": [],
+        "value": "32%"
+      },
+      {
+        "rank": 8,
+        "canonical": "Cook Islands",
+        "aliases": [],
+        "value": "23%"
+      },
+      {
+        "rank": 9,
+        "canonical": "France",
+        "aliases": [],
+        "value": "19%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Netherlands",
+        "aliases": ["Holland", "The Netherlands"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Lebanon",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Ukraine",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Wales",
+        "aliases": [],
+        "value": "15%"
+      }
+    ],
+    "sources": [
+      {
+        "title": "World rankings (International Rugby League)",
+        "url": "https://www.intrl.sport/world-rankings",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Samoa leapfrog England in IRL World Rankings (NRL)",
+        "url": "https://www.nrl.com/news/2026/12/02/irl-world-rankings-toa-samoa-leapfrog-england-fiji-bullikula-the-big-movers/",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Australia won the 2026 World Cup and stay top. Samoa moved above England into third.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["rugby-league", "world-rankings", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-rankings-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-mens-test-cricket-ranking-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-ranked men's Test cricket teams in the world (December 2026).",
+    "rankHint": "Ranked by Test rating, highest first. #10 scores 10.",
+    "explainer": "Test cricket is the longest kind of cricket, played over up to five days. The sport's world governing body rates each team on its results over about three years.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Test rating",
+      "unit": "rating points",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Test rating in the ICC men's team rankings dated 1 December 2026, unchanged on 28 December 2026. Only 12 teams play men's Tests. The two near misses have played too few recent Tests to be rated."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "South Africa",
+        "aliases": ["Proteas"],
+        "value": "125"
+      },
+      {
+        "rank": 2,
+        "canonical": "Australia",
+        "aliases": [],
+        "value": "122"
+      },
+      {
+        "rank": 3,
+        "canonical": "New Zealand",
+        "aliases": ["Black Caps"],
+        "value": "106"
+      },
+      {
+        "rank": 4,
+        "canonical": "India",
+        "aliases": [],
+        "value": "105"
+      },
+      {
+        "rank": 5,
+        "canonical": "England",
+        "aliases": [],
+        "value": "102"
+      },
+      {
+        "rank": 6,
+        "canonical": "West Indies",
+        "aliases": ["Windies"],
+        "value": "78"
+      },
+      {
+        "rank": 7,
+        "canonical": "Pakistan",
+        "aliases": [],
+        "value": "75"
+      },
+      {
+        "rank": 8,
+        "canonical": "Bangladesh",
+        "aliases": [],
+        "value": "72"
+      },
+      {
+        "rank": 9,
+        "canonical": "Sri Lanka",
+        "aliases": [],
+        "value": "70"
+      },
+      {
+        "rank": 10,
+        "canonical": "Zimbabwe",
+        "aliases": [],
+        "value": "21"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Ireland",
+        "aliases": ["Republic of Ireland"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Afghanistan",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "ICC Men's Test Team Rankings (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/ICC_Men%27s_Test_Team_Rankings",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Men's rankings overview (ICC)",
+        "url": "https://www.icc-cricket.com/rankings/mens/overview",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Men's Test team rankings (ICC Rankings)",
+        "url": "https://iccrankings.in/team-rankings/mens/test/",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "South Africa took top spot from Australia in October 2026. The West Indies are one team, but they represent many Caribbean countries and territories.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cricket", "world-rankings", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-rankings-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-mens-basketball-world-ranking-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-ranked men's basketball teams in the world (December 2026).",
+    "rankHint": "Ranked by FIBA ranking points, highest first. #10 scores 10.",
+    "explainer": "FIBA, basketball's world governing body, ranks national teams, not clubs. Teams earn points from their games, and recent ones count more.",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "FIBA ranking points",
+      "unit": "points",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "FIBA ranking points in the men's world ranking dated 1 December 2026."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "United States of America", "America"],
+        "value": "982.5"
+      },
+      {
+        "rank": 2,
+        "canonical": "Germany",
+        "aliases": [],
+        "value": "907.2"
+      },
+      {
+        "rank": 3,
+        "canonical": "France",
+        "aliases": [],
+        "value": "903.7"
+      },
+      {
+        "rank": 4,
+        "canonical": "Serbia",
+        "aliases": [],
+        "value": "899.5"
+      },
+      {
+        "rank": 5,
+        "canonical": "Canada",
+        "aliases": [],
+        "value": "885.3"
+      },
+      {
+        "rank": 6,
+        "canonical": "Spain",
+        "aliases": [],
+        "value": "859.4"
+      },
+      {
+        "rank": 7,
+        "canonical": "Australia",
+        "aliases": [],
+        "value": "844.3"
+      },
+      {
+        "rank": 8,
+        "canonical": "Argentina",
+        "aliases": [],
+        "value": "842.4"
+      },
+      {
+        "rank": 9,
+        "canonical": "Turkey",
+        "aliases": ["Türkiye"],
+        "value": "836.4"
+      },
+      {
+        "rank": 10,
+        "canonical": "Lithuania",
+        "aliases": [],
+        "value": "835.8"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Brazil",
+        "aliases": [],
+        "value": "828.9"
+      },
+      {
+        "rank": 12,
+        "canonical": "Latvia",
+        "aliases": [],
+        "value": "815.6"
+      },
+      {
+        "rank": 13,
+        "canonical": "Greece",
+        "aliases": [],
+        "value": "808.4"
+      },
+      {
+        "rank": 14,
+        "canonical": "Slovenia",
+        "aliases": [],
+        "value": "785.4"
+      },
+      {
+        "rank": 15,
+        "canonical": "Italy",
+        "aliases": [],
+        "value": "773.6"
+      }
+    ],
+    "sources": [
+      {
+        "title": "FIBA World Ranking for Men (FIBA)",
+        "url": "https://www.fiba.basketball/en/ranking/men",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Lithuania has fewer than three million people but still makes the top 10. Basketball is its favourite sport.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["basketball", "world-rankings", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-rankings-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-countries-hosted-most-olympics",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries that have hosted the most Olympic Games (up to 2026).",
+    "rankHint": "Ranked by Games hosted, most first. #10 scores 10.",
+    "explainer": "Summer and Winter Olympics both count. Games that were cancelled or haven't happened yet don't. When countries have hosted the same number, the one that hosted most recently comes first.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Games hosted",
+      "unit": "Games",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Games hosted, Summer and Winter together, from 1896 to the 2026 Winter Olympics. Ties are settled by the latest Games hosted, most recent first. Moscow 1980 counts for Russia and Munich 1972 for Germany, as in the source. The 1956 riding events in Stockholm do not count as a separate Games."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "United States of America", "America"],
+        "value": "8 (latest 2002)"
+      },
+      {
+        "rank": 2,
+        "canonical": "France",
+        "aliases": [],
+        "value": "6 (latest 2024)"
+      },
+      {
+        "rank": 3,
+        "canonical": "Italy",
+        "aliases": [],
+        "value": "4 (latest 2026)"
+      },
+      {
+        "rank": 4,
+        "canonical": "Japan",
+        "aliases": [],
+        "value": "4 (latest 2021)"
+      },
+      {
+        "rank": 5,
+        "canonical": "United Kingdom",
+        "aliases": ["UK", "Great Britain", "Britain", "England", "GB"],
+        "value": "3 (latest 2012)"
+      },
+      {
+        "rank": 6,
+        "canonical": "Canada",
+        "aliases": [],
+        "value": "3 (latest 2010)"
+      },
+      {
+        "rank": 7,
+        "canonical": "Germany",
+        "aliases": ["West Germany"],
+        "value": "3 (latest 1972)"
+      },
+      {
+        "rank": 8,
+        "canonical": "China",
+        "aliases": [],
+        "value": "2 (latest 2022)"
+      },
+      {
+        "rank": 9,
+        "canonical": "South Korea",
+        "aliases": ["Korea", "Republic of Korea"],
+        "value": "2 (latest 2018)"
+      },
+      {
+        "rank": 10,
+        "canonical": "Russia",
+        "aliases": ["Soviet Union", "USSR"],
+        "value": "2 (latest 2014)"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Greece",
+        "aliases": [],
+        "value": "2 (latest 2004)"
+      },
+      {
+        "rank": 12,
+        "canonical": "Australia",
+        "aliases": [],
+        "value": "2 (latest 2000)"
+      },
+      {
+        "rank": 13,
+        "canonical": "Norway",
+        "aliases": [],
+        "value": "2 (latest 1994)"
+      },
+      {
+        "rank": 14,
+        "canonical": "Austria",
+        "aliases": [],
+        "value": "2 (latest 1976)"
+      },
+      {
+        "rank": 15,
+        "canonical": "Switzerland",
+        "aliases": [],
+        "value": "2 (latest 1948)"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of Olympic Games host cities (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_Olympic_Games_host_cities",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "The United States has hosted eight Games, and Los Angeles will add another in 2028. London is the only UK city to host, in 1908, 1948 and 2012.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["olympics", "countries", "hosts"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-rankings-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-countries-most-mens-olympic-100m-medals",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries with the most men's Olympic 100m medals (up to 2024).",
+    "rankHint": "Ranked by medals won, most first. #10 scores 10.",
+    "explainer": "The 100 metres is the famous Olympic sprint. Gold, silver and bronze all count. When countries have the same number of medals, the one with more golds comes first, then more silvers, then the most recent medal.",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Medals won",
+      "unit": "medals",
+      "order": "desc",
+      "rankingEffectiveDate": "2024",
+      "methodology": "Medals won in the men's 100 metres at the Summer Olympics from 1896 to 2024, counted from the list of medallists. Ties are settled by golds, then silvers, then the most recent medal. The 1960 gold for the United Team of Germany counts for Germany. The Soviet Union is kept separate. The 1906 Games do not count, and both 1896 bronzes do."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "United States of America", "America"],
+        "value": "42 medals (17 gold)"
+      },
+      {
+        "rank": 2,
+        "canonical": "Jamaica",
+        "aliases": [],
+        "value": "9 medals (3 gold)"
+      },
+      {
+        "rank": 3,
+        "canonical": "Great Britain",
+        "aliases": ["United Kingdom", "UK", "Britain", "England", "Scotland", "GB", "Team GB"],
+        "value": "8 medals (3 gold)"
+      },
+      {
+        "rank": 4,
+        "canonical": "Canada",
+        "aliases": [],
+        "value": "7 medals (2 gold)"
+      },
+      {
+        "rank": 5,
+        "canonical": "Trinidad and Tobago",
+        "aliases": ["Trinidad", "Trinidad & Tobago"],
+        "value": "4 medals (1 gold)"
+      },
+      {
+        "rank": 6,
+        "canonical": "Germany",
+        "aliases": ["United Team of Germany", "West Germany"],
+        "value": "4 medals (1 gold)"
+      },
+      {
+        "rank": 7,
+        "canonical": "Soviet Union",
+        "aliases": ["USSR", "Russia", "Ukraine"],
+        "value": "2 medals (1 gold)"
+      },
+      {
+        "rank": 8,
+        "canonical": "Namibia",
+        "aliases": [],
+        "value": "2 medals (0 gold)"
+      },
+      {
+        "rank": 9,
+        "canonical": "Cuba",
+        "aliases": [],
+        "value": "2 medals (0 gold)"
+      },
+      {
+        "rank": 10,
+        "canonical": "Australia",
+        "aliases": [],
+        "value": "2 medals (0 gold)"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Italy",
+        "aliases": [],
+        "value": "1 medal (1 gold)"
+      },
+      {
+        "rank": 12,
+        "canonical": "South Africa",
+        "aliases": [],
+        "value": "1 medal (1 gold)"
+      },
+      {
+        "rank": 13,
+        "canonical": "Portugal",
+        "aliases": [],
+        "value": "1 medal (0 gold)"
+      },
+      {
+        "rank": 14,
+        "canonical": "Barbados",
+        "aliases": [],
+        "value": "1 medal (0 gold)"
+      },
+      {
+        "rank": 15,
+        "canonical": "Bulgaria",
+        "aliases": [],
+        "value": "1 medal (0 gold)"
+      },
+      {
+        "rank": 16,
+        "canonical": "Panama",
+        "aliases": [],
+        "value": "1 medal (0 gold)"
+      },
+      {
+        "rank": 17,
+        "canonical": "Netherlands",
+        "aliases": ["Holland", "The Netherlands"],
+        "value": "1 medal (0 gold)"
+      },
+      {
+        "rank": 18,
+        "canonical": "New Zealand",
+        "aliases": [],
+        "value": "1 medal (0 gold)"
+      },
+      {
+        "rank": 19,
+        "canonical": "Hungary",
+        "aliases": [],
+        "value": "1 medal (0 gold)"
+      }
+    ],
+    "sources": [
+      {
+        "title": "100 metres at the Olympics (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/100_metres_at_the_Olympics",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "List of Olympic medalists in athletics (men) (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_Olympic_medalists_in_athletics_(men)",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Usain Bolt won three of Jamaica's golds in a row, in 2008, 2012 and 2016. Great Britain's winners are Harold Abrahams, Allan Wells and Linford Christie.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["olympics", "athletics", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-rankings-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-largest-marathons-by-finishers-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest marathons in the world by number of finishers (2026).",
+    "rankHint": "Ranked by finishers, most first. #10 scores 10.",
+    "explainer": "Name the city. We count people who finished the full 26.2 miles in the 2026 race, not shorter races on the same day. Some big races, mostly in China, don't publish how many people finish, so they aren't ranked.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Finishers",
+      "unit": "finishers",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Finishers of the full marathon at each 2026 race, from reported totals. Chicago is from unofficial results and Valencia is provisional. Osaka leaves out its 7.2 km race. Beijing, Shanghai, Guangzhou, Wuhan, Mexico City and Cape Town had fields of about 27,000 to 32,000, but no official finisher total was found, so they are not ranked."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "New York City",
+        "aliases": [
+          "New York",
+          "NYC",
+          "New York Marathon",
+          "NYC Marathon",
+          "New York City Marathon"
+        ],
+        "value": "61,146"
+      },
+      {
+        "rank": 2,
+        "canonical": "London",
+        "aliases": ["London Marathon"],
+        "value": "59,830"
+      },
+      {
+        "rank": 3,
+        "canonical": "Paris",
+        "aliases": ["Paris Marathon"],
+        "value": "57,464"
+      },
+      {
+        "rank": 4,
+        "canonical": "Chicago",
+        "aliases": ["Chicago Marathon"],
+        "value": "54,581"
+      },
+      {
+        "rank": 5,
+        "canonical": "Berlin",
+        "aliases": ["Berlin Marathon"],
+        "value": "50,069"
+      },
+      {
+        "rank": 6,
+        "canonical": "Tokyo",
+        "aliases": ["Tokyo Marathon"],
+        "value": "37,567"
+      },
+      {
+        "rank": 7,
+        "canonical": "Sydney",
+        "aliases": ["Sydney Marathon"],
+        "value": "36,259"
+      },
+      {
+        "rank": 8,
+        "canonical": "Valencia",
+        "aliases": ["Valencia Marathon"],
+        "value": "31,091"
+      },
+      {
+        "rank": 9,
+        "canonical": "Osaka",
+        "aliases": ["Osaka Marathon"],
+        "value": "30,778"
+      },
+      {
+        "rank": 10,
+        "canonical": "Boston",
+        "aliases": ["Boston Marathon"],
+        "value": "29,033"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Honolulu",
+        "aliases": ["Hawaii", "Honolulu Marathon"],
+        "value": "24,970"
+      },
+      {
+        "rank": 12,
+        "canonical": "Marine Corps Marathon",
+        "aliases": ["Marine Corps", "Washington DC", "Washington"],
+        "value": "24,855"
+      },
+      {
+        "rank": 13,
+        "canonical": "Los Angeles",
+        "aliases": ["LA", "LA Marathon", "Los Angeles Marathon"],
+        "value": "21,902"
+      },
+      {
+        "rank": 14,
+        "canonical": "Shanghai",
+        "aliases": ["Shanghai Marathon"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Beijing",
+        "aliases": ["Beijing Marathon"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Guangzhou",
+        "aliases": ["Guangzhou Marathon"]
+      },
+      {
+        "rank": 17,
+        "canonical": "Wuhan",
+        "aliases": ["Wuhan Marathon"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Mexico City",
+        "aliases": ["Mexico City Marathon"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Cape Town",
+        "aliases": ["Cape Town Marathon"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "2026 in Running: Records, Results and Numbers of the Year (Marathon Handbook)",
+        "url": "https://marathonhandbook.com/2026-running-year-in-review/",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Paris Marathon 2026 in numbers (Marathons.com)",
+        "url": "https://www.marathons.com/en/save-the-date/paris-marathon-2026-in-numbers-a-record-breaking-people-powered-edition_kppg",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Valencia Marathon breaks its finishers record with 31,091 (Valencia Ciudad del Running)",
+        "url": "https://www.valenciaciudaddelrunning.com/en/valencia-marathon-breaks-finishers-record-31091-city/",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Osaka Marathon 2026 results (Osaka Marathon)",
+        "url": "https://www.osaka-lakebiwa-marathon.com/pdf/result_2026.pdf",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "The 25 Largest Marathons in the United States in 2026 (Running with Rock)",
+        "url": "https://runningwithrock.com/largest-marathons-us-2026/",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "New York's 2026 race was the first marathon with more than 60,000 finishers. Valencia's 31,091 is a record for any marathon in Spain.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["running", "marathons", "cities"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-rankings-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]
