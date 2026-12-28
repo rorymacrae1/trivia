@@ -153917,5 +153917,1391 @@
       "batchId": "music-decades-2026-12-25",
       "generatedOn": "2026-12-25"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-animals-most-human-deaths",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 animals that cause the most human deaths each year.",
+    "rankHint": "Ranked by deaths a year, most first. #10 scores 10.",
+    "explainer": "This counts people killed around the world in a typical year. It includes deaths from illnesses that an animal spreads, not only bites and attacks. Humans are not counted as an animal here.",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Human deaths a year",
+      "unit": "deaths",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Estimated human deaths a year worldwide, from Our World in Data, published in March 2026 and mostly using 2021 to 2023 figures. Deaths from diseases an animal spreads count under that animal. Humans, second in the source with 600,000, are left out. Figures are rounded estimates, and some are very uncertain."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Mosquito",
+        "aliases": ["Mosquitoes", "Mosquitos"],
+        "value": "760,000"
+      },
+      {
+        "rank": 2,
+        "canonical": "Snake",
+        "aliases": ["Snakes", "Venomous snake"],
+        "value": "100,000"
+      },
+      {
+        "rank": 3,
+        "canonical": "Dog",
+        "aliases": ["Dogs"],
+        "value": "40,000"
+      },
+      {
+        "rank": 4,
+        "canonical": "Freshwater snail",
+        "aliases": ["Snail", "Snails", "Freshwater snails", "Water snail"],
+        "value": "14,000"
+      },
+      {
+        "rank": 5,
+        "canonical": "Kissing bug",
+        "aliases": ["Kissing bugs", "Assassin bug", "Assassin bugs", "Triatomine bug"],
+        "value": "8,000"
+      },
+      {
+        "rank": 6,
+        "canonical": "Sandfly",
+        "aliases": ["Sandflies", "Sand fly", "Sand flies"],
+        "value": "5,000"
+      },
+      {
+        "rank": 7,
+        "canonical": "Roundworm",
+        "aliases": ["Roundworms", "Ascaris"],
+        "value": "4,000"
+      },
+      {
+        "rank": 8,
+        "canonical": "Scorpion",
+        "aliases": ["Scorpions"],
+        "value": "3,000"
+      },
+      {
+        "rank": 9,
+        "canonical": "Tapeworm",
+        "aliases": ["Tapeworms"],
+        "value": "2,000"
+      },
+      {
+        "rank": 10,
+        "canonical": "Tsetse fly",
+        "aliases": ["Tsetse", "Tsetse flies"],
+        "value": "1,500"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Elephant",
+        "aliases": ["Elephants"],
+        "value": "1,000"
+      },
+      {
+        "rank": 12,
+        "canonical": "Bees, wasps and hornets",
+        "aliases": ["Bee", "Bees", "Wasp", "Wasps", "Hornet", "Hornets"],
+        "value": "500"
+      },
+      {
+        "rank": 13,
+        "canonical": "Big cats",
+        "aliases": ["Big cat", "Lion", "Lions", "Tiger", "Tigers", "Leopard"],
+        "value": "300"
+      },
+      {
+        "rank": 14,
+        "canonical": "Crocodile",
+        "aliases": ["Crocodiles"],
+        "value": "150"
+      },
+      {
+        "rank": 15,
+        "canonical": "Jellyfish",
+        "aliases": ["Box jellyfish"],
+        "value": "100"
+      },
+      {
+        "rank": 16,
+        "canonical": "Hippopotamus",
+        "aliases": ["Hippo", "Hippos"],
+        "value": "just over 50"
+      },
+      {
+        "rank": 17,
+        "canonical": "Spider",
+        "aliases": ["Spiders"],
+        "value": "50"
+      },
+      {
+        "rank": 18,
+        "canonical": "Bear",
+        "aliases": ["Bears"],
+        "value": "20"
+      },
+      {
+        "rank": 19,
+        "canonical": "Shark",
+        "aliases": ["Sharks"],
+        "value": "6"
+      },
+      {
+        "rank": 20,
+        "canonical": "Wolf",
+        "aliases": ["Wolves"],
+        "value": "5"
+      }
+    ],
+    "sources": [
+      {
+        "title": "What are the world's deadliest animals? Method and figures (Our World in Data)",
+        "url": "https://docs.owid.io/projects/etl/analyses/deadliest_animals/",
+        "sourceRetrievedOn": "2026-12-27"
+      },
+      {
+        "title": "The world's deadliest animals (Our World in Data)",
+        "url": "https://ourworldindata.org/deadliest-animals",
+        "sourceRetrievedOn": "2026-12-27"
+      }
+    ],
+    "explanation": "Mosquitoes spread malaria and other diseases that kill about 760,000 people a year. Sharks kill about six.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["animals", "health"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-27",
+      "generatedOn": "2026-12-27"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-uk-coffee-shop-chains-most-branches",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 coffee shop chains with the most branches in the UK (2026).",
+    "rankHint": "Ranked by number of branches, most first. #10 scores 10.",
+    "explainer": "This counts the shops each coffee chain has in the UK. Places that are mainly bakeries, such as Greggs and Gail's, are not counted. Neither are cafés in petrol stations.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "UK branches",
+      "unit": "branches",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "UK branches in British Baker's Top 75 report for 2026, keeping only chains that are mainly coffee shops or cafés. Bakeries, dessert shops, Subway, travel caterers and petrol station cafés are left out. Chains with the same owner, such as Caffè Nero and Coffee#1, are counted separately. Esquires is its own UK count for June 2026, because the report adds Ireland. The Blank Street near miss is an estimate from Iceflower."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Costa Coffee",
+        "aliases": ["Costa", "Costas"],
+        "value": "2,627"
+      },
+      {
+        "rank": 2,
+        "canonical": "Starbucks",
+        "aliases": ["Starbucks Coffee"],
+        "value": "1,290"
+      },
+      {
+        "rank": 3,
+        "canonical": "Caffè Nero",
+        "aliases": ["Caffe Nero", "Cafe Nero", "Café Nero", "Nero"],
+        "value": "631"
+      },
+      {
+        "rank": 4,
+        "canonical": "Pret A Manger",
+        "aliases": ["Pret"],
+        "value": "500"
+      },
+      {
+        "rank": 5,
+        "canonical": "Coffee#1",
+        "aliases": ["Coffee #1", "Coffee Number One", "Coffee No 1", "Coffee 1", "Coffee One"],
+        "value": "127"
+      },
+      {
+        "rank": 6,
+        "canonical": "Black Sheep Coffee",
+        "aliases": ["Black Sheep"],
+        "value": "115"
+      },
+      {
+        "rank": 7,
+        "canonical": "Joe & The Juice",
+        "aliases": ["Joe and the Juice"],
+        "value": "90"
+      },
+      {
+        "rank": 8,
+        "canonical": "Esquires Coffee",
+        "aliases": ["Esquires", "Esquire"],
+        "value": "84"
+      },
+      {
+        "rank": 9,
+        "canonical": "Café W",
+        "aliases": ["Cafe W", "Waterstones", "Waterstones cafe"],
+        "value": "74"
+      },
+      {
+        "rank": 10,
+        "canonical": "Tim Hortons",
+        "aliases": ["Tim Horton", "Tim Horton's", "Tims"],
+        "value": "69"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Blank Street",
+        "aliases": ["Blank Street Coffee"],
+        "value": "about 40"
+      },
+      {
+        "rank": 12,
+        "canonical": "Puccino's",
+        "aliases": ["Puccinos"],
+        "value": "39"
+      },
+      {
+        "rank": 13,
+        "canonical": "Ground Espresso Bars",
+        "aliases": ["Ground"],
+        "value": "31"
+      },
+      {
+        "rank": 14,
+        "canonical": "Boston Tea Party",
+        "aliases": [],
+        "value": "22"
+      },
+      {
+        "rank": 15,
+        "canonical": "Dunkin'",
+        "aliases": [
+          "Dunkin",
+          "Dunkin Donuts",
+          "Dunkin' Donuts",
+          "Dunkin Doughnuts",
+          "Dunkin' Doughnuts"
+        ],
+        "value": "21"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 75 businesses 2026 (British Baker)",
+        "url": "https://britishbaker.shorthandstories.com/top-75-businesses-2026/index.html",
+        "sourceRetrievedOn": "2026-12-27"
+      },
+      {
+        "title": "Cooks Coffee Company trading update, June 2026 (Aquis)",
+        "url": "https://www.aquis.eu/stock-exchange/announcements/5881736",
+        "sourceRetrievedOn": "2026-12-27"
+      },
+      {
+        "title": "Blank Street Coffee UK (Iceflower)",
+        "url": "https://www.iceflower.ai/trends/united-kingdom/chains/blank-street-coffee",
+        "sourceRetrievedOn": "2026-12-27"
+      }
+    ],
+    "explanation": "Costa has about twice as many UK branches as Starbucks. Café W is the café inside Waterstones bookshops.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["coffee", "shops", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-27",
+      "generatedOn": "2026-12-27"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "hist-highest-us-army-ranks",
+    "contentType": "objective",
+    "prompt": "Name one of the 10 highest ranks in the US Army.",
+    "rankHint": "Ranked by seniority, highest first. #10 scores 10.",
+    "explainer": "A rank shows who is in charge of whom. This asks for the 10 most senior ranks in use today. The special five-star rank, last given in the 1940s and 1950s, is not counted.",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Seniority",
+      "unit": "pay grade",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Seniority in the order given by the US Army, as listed in 2026. The top 10 are its 10 officer ranks in use, pay grades O-10 to O-1. General of the Army, a wartime rank last held after World War II, is left out. In the near misses, the four chief warrant officer levels count as one, and so do the three kinds of sergeant major."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "General",
+        "aliases": ["Four-star general", "4 star general"],
+        "value": "O-10"
+      },
+      {
+        "rank": 2,
+        "canonical": "Lieutenant General",
+        "aliases": ["Three-star general", "3 star general"],
+        "value": "O-9"
+      },
+      {
+        "rank": 3,
+        "canonical": "Major General",
+        "aliases": ["Two-star general", "2 star general"],
+        "value": "O-8"
+      },
+      {
+        "rank": 4,
+        "canonical": "Brigadier General",
+        "aliases": ["Brigadier", "One-star general", "1 star general"],
+        "value": "O-7"
+      },
+      {
+        "rank": 5,
+        "canonical": "Colonel",
+        "aliases": ["Full colonel"],
+        "value": "O-6"
+      },
+      {
+        "rank": 6,
+        "canonical": "Lieutenant Colonel",
+        "aliases": [],
+        "value": "O-5"
+      },
+      {
+        "rank": 7,
+        "canonical": "Major",
+        "aliases": [],
+        "value": "O-4"
+      },
+      {
+        "rank": 8,
+        "canonical": "Captain",
+        "aliases": [],
+        "value": "O-3"
+      },
+      {
+        "rank": 9,
+        "canonical": "First Lieutenant",
+        "aliases": ["1st Lieutenant", "Lieutenant"],
+        "value": "O-2"
+      },
+      {
+        "rank": 10,
+        "canonical": "Second Lieutenant",
+        "aliases": ["2nd Lieutenant"],
+        "value": "O-1"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Chief Warrant Officer",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Warrant Officer",
+        "aliases": ["Warrant Officer 1"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Sergeant Major",
+        "aliases": ["Command Sergeant Major", "Sergeant Major of the Army"]
+      },
+      {
+        "rank": 14,
+        "canonical": "First Sergeant",
+        "aliases": ["1st Sergeant"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Master Sergeant",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Sergeant First Class",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Staff Sergeant",
+        "aliases": []
+      },
+      {
+        "rank": 18,
+        "canonical": "Sergeant",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Corporal",
+        "aliases": []
+      },
+      {
+        "rank": 20,
+        "canonical": "Private",
+        "aliases": ["Private First Class"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "US Army Ranks (army.mil)",
+        "url": "https://www.army.mil/ranks/",
+        "sourceRetrievedOn": "2026-12-27"
+      }
+    ],
+    "explanation": "A lieutenant general outranks a major general, even though a major outranks a lieutenant.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["army", "ranks", "usa"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-27",
+      "generatedOn": "2026-12-27"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-largest-dog-breeds-uk-2019",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 largest dog breeds in the UK, by typical weight (2019).",
+    "rankHint": "Ranked by typical weight, heaviest first. #10 scores 10.",
+    "explainer": "Vets across the UK weighed these dogs. This uses the typical weight of a grown-up dog of each breed. Very rare breeds, with fewer than 100 dogs in the study, are left out.",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Typical weight",
+      "unit": "kg",
+      "order": "desc",
+      "rankingEffectiveDate": "2019",
+      "methodology": "Typical weight is the median for adult dogs, males and females together, in UK vet records for 2019. It comes from a Royal Veterinary College study of 29 giant breeds chosen with the Royal Kennel Club, published in June 2026. Breeds with fewer than 100 dogs in the study are left out. No ties."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Saint Bernard",
+        "aliases": ["St Bernard", "St. Bernard"],
+        "value": "65.1"
+      },
+      {
+        "rank": 2,
+        "canonical": "Irish Wolfhound",
+        "aliases": ["Wolfhound"],
+        "value": "64.0"
+      },
+      {
+        "rank": 3,
+        "canonical": "Great Dane",
+        "aliases": [],
+        "value": "60.5"
+      },
+      {
+        "rank": 4,
+        "canonical": "Neapolitan Mastiff",
+        "aliases": [],
+        "value": "59.8"
+      },
+      {
+        "rank": 5,
+        "canonical": "Newfoundland",
+        "aliases": ["Newfie"],
+        "value": "58.8"
+      },
+      {
+        "rank": 6,
+        "canonical": "Leonberger",
+        "aliases": [],
+        "value": "56.9"
+      },
+      {
+        "rank": 7,
+        "canonical": "Anatolian Shepherd Dog",
+        "aliases": ["Anatolian Shepherd", "Karabash"],
+        "value": "54.0"
+      },
+      {
+        "rank": 8,
+        "canonical": "Dogue de Bordeaux",
+        "aliases": ["French Mastiff", "Bordeaux Mastiff"],
+        "value": "51.2"
+      },
+      {
+        "rank": 9,
+        "canonical": "Pyrenean Mountain Dog",
+        "aliases": ["Great Pyrenees", "Pyrenean"],
+        "value": "50.1"
+      },
+      {
+        "rank": 10,
+        "canonical": "Bullmastiff",
+        "aliases": ["Bull Mastiff"],
+        "value": "49.3"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Mastiff",
+        "aliases": ["English Mastiff", "Old English Mastiff"],
+        "value": "48.8"
+      },
+      {
+        "rank": 12,
+        "canonical": "Black Russian Terrier",
+        "aliases": ["Russian Black Terrier"],
+        "value": "48.7"
+      },
+      {
+        "rank": 13,
+        "canonical": "Tibetan Mastiff",
+        "aliases": [],
+        "value": "47.3"
+      },
+      {
+        "rank": 14,
+        "canonical": "Bloodhound",
+        "aliases": [],
+        "value": "46.7"
+      },
+      {
+        "rank": 15,
+        "canonical": "Bernese Mountain Dog",
+        "aliases": ["Bernese"],
+        "value": "45.3"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Giant dog breeds under primary veterinary care in the UK (Companion Animal Health and Genetics, 2026)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13308189/",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "The Mastiff, often called the biggest dog breed, just missed out in 11th place.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["dogs", "animals", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-27",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-smallest-dog-breeds-by-weight",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 smallest dog breeds, by weight.",
+    "rankHint": "Ranked by top weight, lightest first. #10 scores 10.",
+    "explainer": "This uses the top weight that the American Kennel Club gives for each breed. When breeds weigh the same, the shorter one ranks as smaller. Only breeds the club fully recognises count.",
+    "categoryId": "nature",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Top weight",
+      "unit": "kg",
+      "order": "asc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Top weight of the normal range given by the American Kennel Club for each breed it fully recognises, as published in 2026, converted from pounds. Ties are settled by the top of the breed's height range, shortest first. The Brussels Griffon and Silky Terrier share that too, so the bottom of the range decides (18 cm against 23 cm). Toy sizes of the Poodle and American Eskimo Dog are used."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Chihuahua",
+        "aliases": ["Chiwawa"],
+        "value": "2.7 kg (up to 20 cm tall)"
+      },
+      {
+        "rank": 2,
+        "canonical": "Toy Poodle",
+        "aliases": ["Poodle", "Poodle (Toy)"],
+        "value": "2.7 kg (up to 25 cm tall)"
+      },
+      {
+        "rank": 3,
+        "canonical": "Russian Toy",
+        "aliases": ["Russian Toy Terrier"],
+        "value": "2.9 kg (up to 28 cm tall)"
+      },
+      {
+        "rank": 4,
+        "canonical": "Pomeranian",
+        "aliases": ["Pom"],
+        "value": "3.2 kg (up to 18 cm tall)"
+      },
+      {
+        "rank": 5,
+        "canonical": "Yorkshire Terrier",
+        "aliases": ["Yorkie"],
+        "value": "3.2 kg (up to 20 cm tall)"
+      },
+      {
+        "rank": 6,
+        "canonical": "Maltese",
+        "aliases": ["Maltese Terrier"],
+        "value": "3.2 kg (up to 23 cm tall)"
+      },
+      {
+        "rank": 7,
+        "canonical": "Biewer Terrier",
+        "aliases": ["Biewer", "Biewer Yorkshire Terrier"],
+        "value": "3.6 kg (up to 28 cm tall)"
+      },
+      {
+        "rank": 8,
+        "canonical": "Russian Tsvetnaya Bolonka",
+        "aliases": ["Bolonka", "Russian Bolonka"],
+        "value": "4.1 kg (up to 26 cm tall)"
+      },
+      {
+        "rank": 9,
+        "canonical": "Toy Fox Terrier",
+        "aliases": [],
+        "value": "4.1 kg (up to 29 cm tall)"
+      },
+      {
+        "rank": 10,
+        "canonical": "Brussels Griffon",
+        "aliases": ["Griffon Bruxellois", "Griffon"],
+        "value": "4.5 kg (up to 25 cm tall)"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Silky Terrier",
+        "aliases": ["Australian Silky Terrier"],
+        "value": "4.5 kg (up to 25 cm tall)"
+      },
+      {
+        "rank": 12,
+        "canonical": "Papillon",
+        "aliases": [],
+        "value": "4.5 kg (up to 28 cm tall)"
+      },
+      {
+        "rank": 13,
+        "canonical": "Affenpinscher",
+        "aliases": [],
+        "value": "4.5 kg (up to 29 cm tall)"
+      },
+      {
+        "rank": 14,
+        "canonical": "American Eskimo Dog",
+        "aliases": ["American Eskimo", "Toy American Eskimo Dog"],
+        "value": "4.5 kg (up to 30 cm tall)"
+      },
+      {
+        "rank": 15,
+        "canonical": "Miniature Pinscher",
+        "aliases": ["Min Pin"],
+        "value": "4.5 kg (up to 32 cm tall)"
+      },
+      {
+        "rank": 16,
+        "canonical": "Japanese Chin",
+        "aliases": [],
+        "value": "5.0 kg (up to 28 cm tall)"
+      }
+    ],
+    "sources": [
+      {
+        "title": "15 of the Smallest Dog Breeds, AKC sizes (PetHelpful, 2026)",
+        "url": "https://pethelpful.com/dogs/smallest-dog-breeds",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Newly recognized breeds in 2026 (American Kennel Club)",
+        "url": "https://www.akc.org/expert-advice/dog-breeds/newly-recognized-breeds-2026/",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "AKC breed data (open dataset of American Kennel Club pages)",
+        "url": "https://github.com/tmfilho/akcdata",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "A Chihuahua weighs up to 2.7 kg, a little less than three bags of sugar.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["dogs", "animals"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-27",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-uk-best-selling-breakfast-cereals-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 best-selling breakfast cereals in the UK (2026).",
+    "rankHint": "Ranked by sales value, highest first. #10 scores 10.",
+    "explainer": "This asks which cereals people in the UK spend the most on. Porridge oats count too. Name the brand on the box. Supermarkets' own versions are not counted.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "UK sales value",
+      "unit": "£ million",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "UK sales value of cereal brands in the 52 weeks to 5 September 2026, from The Grocer's Top Products 2026 with NIQ. Brands are grouped as in the source, which lists Crunchy Nut and Corn Flakes separately. Supermarket own-label cereal is left out."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Weetabix",
+        "aliases": ["Weetabix Original", "Weetabix Biscuits"],
+        "value": "£179.4m"
+      },
+      {
+        "rank": 2,
+        "canonical": "Quaker",
+        "aliases": ["Quaker Oats", "Quaker Porridge", "Oat So Simple", "Quaker Oat So Simple"],
+        "value": "£121.2m"
+      },
+      {
+        "rank": 3,
+        "canonical": "Crunchy Nut",
+        "aliases": ["Crunchy Nut Corn Flakes", "Crunchy Nut Cornflakes", "Kellogg's Crunchy Nut"],
+        "value": "£101.4m"
+      },
+      {
+        "rank": 4,
+        "canonical": "Corn Flakes",
+        "aliases": ["Cornflakes", "Kellogg's Corn Flakes", "Kellogg's Cornflakes"],
+        "value": "£54.6m"
+      },
+      {
+        "rank": 5,
+        "canonical": "Coco Pops",
+        "aliases": ["Cocopops", "Kellogg's Coco Pops"],
+        "value": "£53.4m"
+      },
+      {
+        "rank": 6,
+        "canonical": "Cheerios",
+        "aliases": ["Nestlé Cheerios"],
+        "value": "£47.1m"
+      },
+      {
+        "rank": 7,
+        "canonical": "Special K",
+        "aliases": ["Kellogg's Special K"],
+        "value": "£45.8m"
+      },
+      {
+        "rank": 8,
+        "canonical": "Shredded Wheat",
+        "aliases": ["Nestlé Shredded Wheat"],
+        "value": "£45.4m"
+      },
+      {
+        "rank": 9,
+        "canonical": "Shreddies",
+        "aliases": ["Nestlé Shreddies"],
+        "value": "£36.8m"
+      },
+      {
+        "rank": 10,
+        "canonical": "Rice Krispies",
+        "aliases": ["Rice Crispies", "Kellogg's Rice Krispies"],
+        "value": "£36.5m"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Krave",
+        "aliases": ["Kellogg's Krave"],
+        "value": "£35.4m"
+      },
+      {
+        "rank": 12,
+        "canonical": "Frosties",
+        "aliases": ["Kellogg's Frosties"],
+        "value": "£34.2m"
+      },
+      {
+        "rank": 13,
+        "canonical": "Fuel10K",
+        "aliases": ["Fuel 10K"],
+        "value": "£32.8m"
+      },
+      {
+        "rank": 14,
+        "canonical": "Jordans Crunchy Cereal",
+        "aliases": ["Jordans Crunchy", "Jordans", "Jordan's", "Jordans Granola"],
+        "value": "£31.9m"
+      },
+      {
+        "rank": 15,
+        "canonical": "Alpen",
+        "aliases": ["Alpen Muesli"],
+        "value": "£23.1m"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top Products 2026: cereal (The Grocer, with NIQ)",
+        "url": "https://www.thegrocer.co.uk/726147.article",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "Weetabix sold about £179 million in a year. Crunchy Nut sold nearly twice as much as plain Corn Flakes.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cereal", "breakfast", "brands", "uk"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-longest-snakes",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 longest kinds of snake in the world.",
+    "rankHint": "Ranked by length, longest first. #10 scores 10.",
+    "explainer": "This uses the longest snake of each kind that experts trust, not unproven stories of giants. When two kinds are the same length, the heavier one comes first. Extinct snakes don't count.",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Longest reliable length",
+      "unit": "m",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Longest reliable length of each living kind of snake, as published in 2026. Places 1 to 7 follow BBC Wildlife's list, and the rest use Wikipedia's figures. The two African rock pythons count as one kind, and so do the Australian scrub python and the amethystine python. Ties are settled by greatest reliable weight, heaviest first."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Reticulated python",
+        "aliases": ["Reticulated", "Retic"],
+        "value": "7.0 m"
+      },
+      {
+        "rank": 2,
+        "canonical": "African rock python",
+        "aliases": ["Rock python", "Central African rock python", "Southern African rock python"],
+        "value": "6.5 m"
+      },
+      {
+        "rank": 3,
+        "canonical": "Green anaconda",
+        "aliases": ["Anaconda", "Common anaconda"],
+        "value": "6.3 m"
+      },
+      {
+        "rank": 4,
+        "canonical": "Burmese python",
+        "aliases": ["Burmese"],
+        "value": "5.8 m"
+      },
+      {
+        "rank": 5,
+        "canonical": "King cobra",
+        "aliases": ["Cobra"],
+        "value": "5.7 m"
+      },
+      {
+        "rank": 6,
+        "canonical": "Cuban boa",
+        "aliases": ["Cuban tree boa"],
+        "value": "5.65 m (over 40 kg)"
+      },
+      {
+        "rank": 7,
+        "canonical": "Scrub python",
+        "aliases": ["Australian scrub python", "Amethystine python", "Amethyst python"],
+        "value": "5.65 m (35 kg)"
+      },
+      {
+        "rank": 8,
+        "canonical": "Yellow anaconda",
+        "aliases": ["Paraguayan anaconda"],
+        "value": "4.6 m (over 55 kg)"
+      },
+      {
+        "rank": 9,
+        "canonical": "Indian python",
+        "aliases": ["Indian rock python"],
+        "value": "4.6 m (52 kg)"
+      },
+      {
+        "rank": 10,
+        "canonical": "Black mamba",
+        "aliases": ["Mamba"],
+        "value": "4.5 m"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Papuan python",
+        "aliases": [],
+        "value": "4.39 m"
+      },
+      {
+        "rank": 12,
+        "canonical": "Boa constrictor",
+        "aliases": ["Boa", "Red-tailed boa"],
+        "value": "4.3 m"
+      },
+      {
+        "rank": 13,
+        "canonical": "Olive python",
+        "aliases": [],
+        "value": "over 4 m"
+      }
+    ],
+    "sources": [
+      {
+        "title": "World's biggest snakes (BBC Wildlife)",
+        "url": "https://www.discoverwildlife.com/animal-facts/reptiles/worlds-biggest-snakes",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "List of largest snakes (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_largest_snakes",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Black mamba (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Black_mamba",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Yellow anaconda (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Yellow_anaconda",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Cuban boa (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Cuban_boa",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Olive python (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Olive_python",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "The reticulated python is the longest snake, but the green anaconda is usually the heaviest. The king cobra is the longest venomous snake.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["snakes", "reptiles", "animals"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-fruits-heaviest-world-records-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 fruits with the heaviest Guinness World Records (2026).",
+    "rankHint": "Ranked by record weight, heaviest first. #10 scores 10.",
+    "explainer": "Guinness World Records lists the heaviest single fruit ever grown of many kinds. Pumpkins, tomatoes and others we cook as vegetables don't count here. Nor do bunches.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Record weight",
+      "unit": "kg",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Record weight of the heaviest single fruit of each kind, on Guinness World Records pages read in December 2026. Fruits used as vegetables, such as pumpkins, are left out, and so are bunches. Fruits with no current record page, such as papaya, durian and soursop, are not ranked."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Watermelon",
+        "aliases": [],
+        "value": "159 kg"
+      },
+      {
+        "rank": 2,
+        "canonical": "Jackfruit",
+        "aliases": ["Jack fruit"],
+        "value": "54.43 kg"
+      },
+      {
+        "rank": 3,
+        "canonical": "Cantaloupe melon",
+        "aliases": ["Cantaloupe", "Melon", "Cantaloup"],
+        "value": "31.446 kg"
+      },
+      {
+        "rank": 4,
+        "canonical": "Pineapple",
+        "aliases": [],
+        "value": "8.28 kg"
+      },
+      {
+        "rank": 5,
+        "canonical": "Pomelo",
+        "aliases": ["Pummelo"],
+        "value": "5.528 kg"
+      },
+      {
+        "rank": 6,
+        "canonical": "Lemon",
+        "aliases": [],
+        "value": "5.265 kg"
+      },
+      {
+        "rank": 7,
+        "canonical": "Mango",
+        "aliases": [],
+        "value": "4.25 kg"
+      },
+      {
+        "rank": 8,
+        "canonical": "Grapefruit",
+        "aliases": [],
+        "value": "3.59 kg"
+      },
+      {
+        "rank": 9,
+        "canonical": "Pear",
+        "aliases": [],
+        "value": "2.948 kg"
+      },
+      {
+        "rank": 10,
+        "canonical": "Pomegranate",
+        "aliases": [],
+        "value": "2.6 kg"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Avocado",
+        "aliases": ["Avocado pear"],
+        "value": "2.55 kg"
+      },
+      {
+        "rank": 12,
+        "canonical": "Quince",
+        "aliases": [],
+        "value": "2.34 kg"
+      },
+      {
+        "rank": 13,
+        "canonical": "Apple",
+        "aliases": [],
+        "value": "1.849 kg"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Heaviest watermelon (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-watermelon",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest jackfruit (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/78709-heaviest-jackfruit",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest cantaloupe melon (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/73907-heaviest-cantaloupe-melon",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest pineapple (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/73911-heaviest-pineapple",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest pomelo (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-pummelopomelo",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest lemon (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-lemon",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest mango (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-mango",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest grapefruit (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-grapefruit",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest pear (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-pear",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest pomegranate (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-pomegranate",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest avocado (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-avocado",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest quince (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-quince",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest apple (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-apple",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "The record watermelon weighed 159 kg, about as much as two grown men. The record lemon was heavier than the record mango.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["fruit", "records"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-vegetables-heaviest-world-records-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 vegetables with the heaviest Guinness World Records (2026).",
+    "rankHint": "Ranked by record weight, heaviest first. #10 scores 10.",
+    "explainer": "Guinness World Records lists the heaviest single vegetable ever grown of many kinds. Anything cooked as a vegetable counts, even if scientists call it a fruit. Different colours or types of the same vegetable count once.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Record weight",
+      "unit": "kg",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Record weight of the heaviest single vegetable of each kind, from Guinness World Records, read in December 2026. Types with their own record count under the main vegetable at its heaviest, such as red cabbage under cabbage. Vegetables with no Guinness weight record are not ranked."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Pumpkin",
+        "aliases": ["Giant pumpkin"],
+        "value": "1,431.5 kg"
+      },
+      {
+        "rank": 2,
+        "canonical": "Squash",
+        "aliases": ["Butternut squash", "Green squash"],
+        "value": "997.9 kg"
+      },
+      {
+        "rank": 3,
+        "canonical": "Gourd",
+        "aliases": ["Bushel gourd"],
+        "value": "213.41 kg"
+      },
+      {
+        "rank": 4,
+        "canonical": "Marrow",
+        "aliases": ["Courgette", "Zucchini"],
+        "value": "116.4 kg"
+      },
+      {
+        "rank": 5,
+        "canonical": "Cabbage",
+        "aliases": ["Green cabbage", "Red cabbage"],
+        "value": "62.71 kg"
+      },
+      {
+        "rank": 6,
+        "canonical": "Swede",
+        "aliases": ["Rutabaga"],
+        "value": "54 kg"
+      },
+      {
+        "rank": 7,
+        "canonical": "Kale",
+        "aliases": [],
+        "value": "48.04 kg"
+      },
+      {
+        "rank": 8,
+        "canonical": "Kohlrabi",
+        "aliases": [],
+        "value": "47 kg"
+      },
+      {
+        "rank": 9,
+        "canonical": "Radish",
+        "aliases": ["Daikon", "Mooli"],
+        "value": "45.865 kg"
+      },
+      {
+        "rank": 10,
+        "canonical": "Sweet potato",
+        "aliases": ["Yam"],
+        "value": "43.2 kg"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Celery",
+        "aliases": [],
+        "value": "42 kg"
+      },
+      {
+        "rank": 12,
+        "canonical": "Turnip",
+        "aliases": [],
+        "value": "29 kg"
+      },
+      {
+        "rank": 13,
+        "canonical": "Cauliflower",
+        "aliases": [],
+        "value": "27.48 kg"
+      },
+      {
+        "rank": 14,
+        "canonical": "Beetroot",
+        "aliases": ["Beet"],
+        "value": "26.02 kg"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Heaviest pumpkin (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-pumpkin",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest squash (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-squash",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest gourd (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/69463-heaviest-gourd",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest marrow (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-marrow",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest cabbage (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-cabbage",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest swede (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/72973-heaviest-swede",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest kale (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-kale",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest kohlrabi (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-kohlrabi",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest radish (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-radish",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest sweet potato (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/heaviest-sweet-potato",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Heaviest celery (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/world-records/73749-heaviest-celery",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "World-record turnip (CBC News)",
+        "url": "https://amp.cbc.ca/news/canada/montreal/world-record-turnip-1.5911439",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Malvern Autumn Show records 2025 (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/news/2025/10/latest-crop-of-supersized-fruit-and-vegetables-recognized-at-malvern-autumn-show",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Malvern Autumn Show records 2026 (Guinness World Records)",
+        "url": "https://www.guinnessworldrecords.com/news/2026/9/more-monster-veg-crowned-at-malvern-but-will-david-beckham-heed-the-challenge.html",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "The record pumpkin weighed over 1,400 kg, about as much as a family car. The record cabbage was heavier than many ten-year-olds.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["vegetables", "records"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { summarizeDaily, type Difficulty } from '@t10/domain'
@@ -55,7 +55,10 @@ describe('Beat (ADR-0036)', () => {
       'href',
       '/play/daily-easy/intro',
     )
-    expect(saved).toHaveBeenCalledWith({ dateKey: '2026-12-27', scores: { easy: 34, hard: 10 } })
+    // Saved in an effect, which can run just after the title appears.
+    await waitFor(() =>
+      expect(saved).toHaveBeenCalledWith({ dateKey: '2026-12-27', scores: { easy: 34, hard: 10 } }),
+    )
   })
 
   it('goes on to the next level the friend played', async () => {
