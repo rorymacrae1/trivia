@@ -156239,5 +156239,180 @@
       "batchId": "owner-rankings-2026-12-28",
       "generatedOn": "2026-12-28"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-largest-marathons-by-finishers-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest marathons in the world by number of finishers (2026).",
+    "rankHint": "Ranked by finishers, most first. #10 scores 10.",
+    "explainer": "Name the city. We count people who finished the full 26.2 miles in the 2026 race, not shorter races on the same day. Some big races, mostly in China, don't publish how many people finish, so they aren't ranked.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Finishers",
+      "unit": "finishers",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Finishers of the full marathon at each 2026 race, from reported totals. Chicago is from unofficial results and Valencia is provisional. Osaka leaves out its 7.2 km race. Beijing, Shanghai, Guangzhou, Wuhan, Mexico City and Cape Town had fields of about 27,000 to 32,000, but no official finisher total was found, so they are not ranked."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "New York City",
+        "aliases": [
+          "New York",
+          "NYC",
+          "New York Marathon",
+          "NYC Marathon",
+          "New York City Marathon"
+        ],
+        "value": "61,146"
+      },
+      {
+        "rank": 2,
+        "canonical": "London",
+        "aliases": ["London Marathon"],
+        "value": "59,830"
+      },
+      {
+        "rank": 3,
+        "canonical": "Paris",
+        "aliases": ["Paris Marathon"],
+        "value": "57,464"
+      },
+      {
+        "rank": 4,
+        "canonical": "Chicago",
+        "aliases": ["Chicago Marathon"],
+        "value": "54,581"
+      },
+      {
+        "rank": 5,
+        "canonical": "Berlin",
+        "aliases": ["Berlin Marathon"],
+        "value": "50,069"
+      },
+      {
+        "rank": 6,
+        "canonical": "Tokyo",
+        "aliases": ["Tokyo Marathon"],
+        "value": "37,567"
+      },
+      {
+        "rank": 7,
+        "canonical": "Sydney",
+        "aliases": ["Sydney Marathon"],
+        "value": "36,259"
+      },
+      {
+        "rank": 8,
+        "canonical": "Valencia",
+        "aliases": ["Valencia Marathon"],
+        "value": "31,091"
+      },
+      {
+        "rank": 9,
+        "canonical": "Osaka",
+        "aliases": ["Osaka Marathon"],
+        "value": "30,778"
+      },
+      {
+        "rank": 10,
+        "canonical": "Boston",
+        "aliases": ["Boston Marathon"],
+        "value": "29,033"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Honolulu",
+        "aliases": ["Hawaii", "Honolulu Marathon"],
+        "value": "24,970"
+      },
+      {
+        "rank": 12,
+        "canonical": "Marine Corps Marathon",
+        "aliases": ["Marine Corps", "Washington DC", "Washington"],
+        "value": "24,855"
+      },
+      {
+        "rank": 13,
+        "canonical": "Los Angeles",
+        "aliases": ["LA", "LA Marathon", "Los Angeles Marathon"],
+        "value": "21,902"
+      },
+      {
+        "rank": 14,
+        "canonical": "Shanghai",
+        "aliases": ["Shanghai Marathon"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Beijing",
+        "aliases": ["Beijing Marathon"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Guangzhou",
+        "aliases": ["Guangzhou Marathon"]
+      },
+      {
+        "rank": 17,
+        "canonical": "Wuhan",
+        "aliases": ["Wuhan Marathon"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Mexico City",
+        "aliases": ["Mexico City Marathon"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Cape Town",
+        "aliases": ["Cape Town Marathon"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "2026 in Running: Records, Results and Numbers of the Year (Marathon Handbook)",
+        "url": "https://marathonhandbook.com/2026-running-year-in-review/",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Paris Marathon 2026 in numbers (Marathons.com)",
+        "url": "https://www.marathons.com/en/save-the-date/paris-marathon-2026-in-numbers-a-record-breaking-people-powered-edition_kppg",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Valencia Marathon breaks its finishers record with 31,091 (Valencia Ciudad del Running)",
+        "url": "https://www.valenciaciudaddelrunning.com/en/valencia-marathon-breaks-finishers-record-31091-city/",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "Osaka Marathon 2026 results (Osaka Marathon)",
+        "url": "https://www.osaka-lakebiwa-marathon.com/pdf/result_2026.pdf",
+        "sourceRetrievedOn": "2026-12-28"
+      },
+      {
+        "title": "The 25 Largest Marathons in the United States in 2026 (Running with Rock)",
+        "url": "https://runningwithrock.com/largest-marathons-us-2026/",
+        "sourceRetrievedOn": "2026-12-28"
+      }
+    ],
+    "explanation": "New York's 2026 race was the first marathon with more than 60,000 finishers. Valencia's 31,091 is a record for any marathon in Spain.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["running", "marathons", "cities"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-rankings-2026-12-28",
+      "generatedOn": "2026-12-28"
+    }
   }
 ]
