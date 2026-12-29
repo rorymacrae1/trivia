@@ -12,7 +12,13 @@ import { useOnline } from '../../hooks/useOnline'
 import { useScoringExample } from '../../hooks/useScoringExample'
 import { useStorageTick, useToday } from '../../hooks/useToday'
 import { difficultyLabel } from '../../lib/roundId'
-import { DAILY_TOTAL_MS, DIFFICULTIES, durationFor, type Difficulty } from '@t10/domain'
+import {
+  DAILY_TOTAL_MS,
+  DIFFICULTIES,
+  durationFor,
+  formatPoints,
+  type Difficulty,
+} from '@t10/domain'
 import { formatDuration } from '../../lib/format'
 import styles from './Daily.module.css'
 
@@ -83,9 +89,7 @@ export function Daily() {
               </span>
               <span className={styles.roundState}>
                 {result ? (
-                  <Chip tone="gold">
-                    {result.score} / {result.maxScore}
-                  </Chip>
+                  <Chip tone="gold">{formatPoints(result.score)}</Chip>
                 ) : ready ? (
                   <Chip tone={online ? 'blue' : undefined}>
                     {!online ? 'Offline' : inProgress ? 'In progress' : 'Ready'}

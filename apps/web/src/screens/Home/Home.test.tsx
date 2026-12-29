@@ -62,30 +62,30 @@ describe('Home Daily card: Not played', () => {
     home()
     await screen.findByText(/3 rounds: Easy, Medium, Hard/)
     expect(screen.queryByText('Not played')).toBeNull()
-    expect(screen.queryByText(/ \/ 60/)).toBeNull()
+    expect(screen.queryByText(/\d+ points?/)).toBeNull()
   })
 
   it('1 played: unplayed rounds say Not played; total counts played rounds only', async () => {
     await play([played('easy', HITS, 0)])
     home()
-    expect(await screen.findByText('30 / 180 · 1 of 3 played')).toBeInTheDocument()
+    expect(await screen.findByText('30 points so far')).toBeInTheDocument()
     expect(screen.getAllByText('Not played')).toHaveLength(2)
-    expect(screen.getByText('30 / 60')).toBeInTheDocument()
+    expect(screen.getByText('30 points')).toBeInTheDocument()
   })
 
   it('3 played: no Not played', async () => {
     await play([played('easy', HITS, 0), played('medium', HITS, 1), played('hard', HITS, 2)])
     home()
-    expect(await screen.findByText("Today's Daily is done. 90 / 180.")).toBeInTheDocument()
+    expect(await screen.findByText("Today's Daily is done. 90 points.")).toBeInTheDocument()
     expect(screen.queryByText('Not played')).toBeNull()
   })
 
   it('a played round that scored 0 shows 0, not Not played', async () => {
     await play([played('easy', ZERO, 0)])
     home()
-    expect(await screen.findByText('0 / 60')).toBeInTheDocument()
+    expect(await screen.findByText('0 points')).toBeInTheDocument()
     expect(screen.getAllByText('Not played')).toHaveLength(2)
-    expect(screen.getByText('0 / 180 · 1 of 3 played')).toBeInTheDocument()
+    expect(screen.getByText('0 points so far')).toBeInTheDocument()
   })
 })
 
@@ -106,11 +106,11 @@ describe('Daily summary: Not played', () => {
     expect(await screen.findByRole('heading', { name: 'No summary yet' })).toBeInTheDocument()
   })
 
-  it('1 played: Not played for the others, "x / 180 · n of 3 played"', async () => {
+  it('1 played: Not played for the others, the total so far', async () => {
     await play([played('medium', HITS, 0)])
     summary()
     expect(await screen.findByText(/1 of 3 played/, { selector: 'span' })).toBeInTheDocument()
-    expect(screen.getByText('30 / 180')).toBeInTheDocument()
+    expect(screen.getByText('30', { selector: 'span' })).toBeInTheDocument()
     expect(screen.getAllByText('Not played')).toHaveLength(2)
     expect(screen.getByLabelText('Share text preview').textContent).toMatch(/Easy\s+Not played/)
   })
@@ -120,8 +120,8 @@ describe('Daily summary: Not played', () => {
     summary()
     expect(await screen.findByText(/3 of 3 played/, { selector: 'span' })).toBeInTheDocument()
     expect(screen.queryByText('Not played')).toBeNull()
-    expect(screen.getByText('0 / 60')).toBeInTheDocument()
-    expect(screen.getByText('60 / 180')).toBeInTheDocument()
+    expect(screen.getByText('0 points')).toBeInTheDocument()
+    expect(screen.getByText('60', { selector: 'span' })).toBeInTheDocument()
   })
 })
 

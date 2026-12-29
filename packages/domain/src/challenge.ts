@@ -1,6 +1,7 @@
 import { catchUpDates } from './daily/catchUp'
 import { isDateKey } from './dateKey'
 import { DIFFICULTIES, type Difficulty } from './question'
+import { formatPoints } from './scoring'
 import { formatShareDate, SHARE_BRAND } from './share'
 
 /** Six questions worth up to 10 each. */
@@ -71,12 +72,8 @@ export function challengeStanding(
   return standing
 }
 
-export function challengeTotal(c: Challenge): { score: number; max: number } {
-  const levels = challengeLevels(c)
-  return {
-    score: levels.reduce((sum, d) => sum + (c.scores[d] ?? 0), 0),
-    max: levels.length * LEVEL_MAX,
-  }
+export function challengeTotal(c: Challenge): number {
+  return challengeLevels(c).reduce((sum, d) => sum + (c.scores[d] ?? 0), 0)
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -90,9 +87,9 @@ export function levelList(levels: readonly Difficulty[]): string {
 
 /** Spoiler-free, like `buildShareText`: levels, date and scores only. */
 export function buildChallengeText(c: Challenge, origin: string): string {
-  const { score, max } = challengeTotal(c)
+  const score = challengeTotal(c)
   return [
-    `Beat my score on ${SHARE_BRAND}: ${score} / ${max}`,
+    `Beat my score on ${SHARE_BRAND}: ${formatPoints(score)}`,
     `Daily · ${levelList(challengeLevels(c))} · ${formatShareDate(c.dateKey)}`,
     'You get the same questions, one attempt each.',
     '',

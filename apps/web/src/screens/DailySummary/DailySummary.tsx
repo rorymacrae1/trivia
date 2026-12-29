@@ -18,10 +18,10 @@ import { StreakFlame } from '../../components/StreakFlame'
 import { ShareImage } from '../../components/ShareImage'
 import {
   buildShareText,
-  DAILY_MAX_SCORE,
   DAILY_TOTAL_MS,
   DIFFICULTIES,
   durationFor,
+  formatPoints,
   isDateKey,
 } from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
@@ -98,9 +98,8 @@ export function DailySummary() {
       <header className={styles.head}>
         <h1 className={styles.title}>Daily · {formatDate(date)}</h1>
         <p className={styles.totalRow}>
-          <span className={styles.total}>
-            {total} / {DAILY_MAX_SCORE}
-          </span>
+          <span className="sr-only">Total: </span>
+          <span className={styles.total}>{total}</span>
           <span className={styles.played}>
             {' '}
             · {played} of {DIFFICULTIES.length} played
@@ -129,7 +128,7 @@ export function DailySummary() {
               </span>
               {result ? (
                 <>
-                  <span className={styles.pts}>{result.score} / 60</span>
+                  <span className={styles.pts}>{formatPoints(result.score)}</span>
                   <span
                     className={styles.pattern}
                     role="img"
@@ -138,9 +137,6 @@ export function DailySummary() {
                     {result.records.map((r, i) => (
                       <span key={i} className={r.points > 0 ? styles.on : styles.off} />
                     ))}
-                  </span>
-                  <span className={styles.bar} aria-hidden="true">
-                    <span style={{ width: `${(result.score / 60) * 100}%` }} />
                   </span>
                   {date === today ? (
                     // The latest round at this level is today's: the summary itself carries no round ids.

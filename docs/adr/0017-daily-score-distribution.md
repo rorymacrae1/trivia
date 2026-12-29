@@ -91,7 +91,7 @@ Rejected: ranking at request time over `daily_progress (daily_date, total_score 
 
 ### 7. SPA
 
-- A `ScoreCurve` component (SVG, tokens, no chart library) on the Daily results and the Daily screen's finished state: one smooth, filled curve with the player marked on it, a text summary, and a collapsed data table of at most 30 rows. There are no bars. Each score is spread over its neighbours (`curveSpread`), more widely the fewer the players, so a small cohort makes one broad hump. The curve is always drawn from the real counts, never a stand-in bell.
+- A `ScoreCurve` component (SVG, tokens, no chart library) on the Daily results and the Daily screen's finished state: one smooth, filled curve with the player marked on it, a text summary, and a collapsed data table of at most 30 rows. There are no bars. Each score is spread over its neighbours (`curveSpread`), more widely the fewer the players, so a small cohort makes one broad hump. The curve is always drawn from the real counts, never a stand-in bell. It ends a little above the day's best score (`curveEnd`), not at the maximum, so a good score isn't stuck in its left half.
 - Through `PlayerViews` (`src/data/views`): the API implementation calls the endpoint; the **local implementation returns null** and the component renders nothing. Local scores are never submitted.
 - Respects `prefers-reduced-motion`. No animation is needed.
 

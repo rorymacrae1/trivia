@@ -93,14 +93,14 @@ function OpenChallenge({ challenge, today }: { challenge: Challenge; today: stri
             verdict(standing.friend, standing.you)
           ) : (
             <>
-              Can you beat <span className={styles.target}>{total.score}</span>?
+              Can you beat <span className={styles.target}>{total}</span>?
             </>
           )}
         </h1>
         <p className={styles.sub}>
           {over
-            ? `${standing.you} to ${standing.friend}, out of ${standing.max}.`
-            : `A friend scored ${total.score} out of ${total.max} on ${levelList(levels)}. You get the same questions, and one attempt.`}
+            ? `You scored ${standing.you} and your friend scored ${standing.friend}.`
+            : `A friend scored ${total} on ${levelList(levels)}. You get the same questions, and one attempt.`}
         </p>
         <div className={styles.actions}>
           {next ? (

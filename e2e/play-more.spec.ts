@@ -14,7 +14,7 @@ test('a missed level is caught up once, as practice, from Play more (ADR-0029)',
   await page.goto('/')
   await page.getByRole('link', { name: 'Play more' }).last().click()
   await expect(page).toHaveURL(/\/play-more$/)
-  await expect(page.getByText('1 / 60')).toBeVisible()
+  await expect(page.getByText('1 point')).toBeVisible()
 
   await page.getByRole('link', { name: 'Play Medium, 8 Dec 2026' }).click()
   await expect(page.getByText("It won't change your streak", { exact: false })).toBeVisible()
@@ -22,7 +22,7 @@ test('a missed level is caught up once, as practice, from Play more (ADR-0029)',
   await playRound(page, [1, 2, 3, 4, 5, 6])
   await expect(page.getByText('Catch-up · Medium · 8 Dec 2026')).toBeVisible()
   await page.getByRole('link', { name: 'Back to Play more' }).click()
-  await expect(page.getByText('21 / 60')).toBeVisible()
+  await expect(page.getByText('21 points')).toBeVisible()
   await expect(page.getByRole('link', { name: /Medium, 8 Dec 2026/ })).toHaveCount(0)
 
   await page.goto('/play/catchup-2026-12-08-medium/intro')
@@ -31,7 +31,7 @@ test('a missed level is caught up once, as practice, from Play more (ADR-0029)',
   await expect(page.getByText('Finish a Daily to start a streak.')).toBeVisible()
 
   await page.goto('/play-more')
-  await expect(page.getByText('21 / 60')).toBeVisible()
+  await expect(page.getByText('21 points')).toBeVisible()
   await page.clock.resume() // axe hangs on a paused clock
   const axe = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])

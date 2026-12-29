@@ -1,14 +1,15 @@
 import { useId } from 'react'
 import type { ScoreDistribution } from '@t10/contracts'
-import { binBuckets, curveSpread, smoothBuckets } from '@t10/domain'
+import { binBuckets, curveEnd, curveSpread, smoothBuckets } from '@t10/domain'
 import { cx } from './cx'
 import { Card } from './Card'
 import styles from './ScoreCurve.module.css'
 
 /** The most rows in the table of numbers. */
 const MAX_ROWS = 30
-/** Gaps between the scores named under the curve: every 10 points in a round, every 30 over the day. */
-const TICK_GAPS = 6
+/** Scores are named under the curve this many points apart: the first that leaves at most `MAX_TICK_GAPS` gaps. */
+const TICK_STEPS = [5, 10, 20, 30]
+const MAX_TICK_GAPS = 6
 /** A score named closer than this to the player's own (as a share of the width) makes way for "You". */
 const TICK_CLEARANCE = 0.09
 
@@ -45,8 +46,11 @@ interface Props {
  */
 export function ScoreCurve({ distribution, className }: Props) {
   const fillId = useId()
-  const { you, buckets, max } = distribution
+  const { you } = distribution
   if (!you) return null
+  // Up to a little above the best score, not the most anyone could get.
+  const max = distribution.buckets ? curveEnd(distribution.buckets, you.score) : distribution.max
+  const buckets = distribution.buckets?.slice(0, max + 1)
   const summary = curveSummary(distribution)
   const rows = buckets ? binBuckets(buckets, MAX_ROWS) : null
   const width = Math.ceil((max + 1) / MAX_ROWS)
@@ -58,7 +62,8 @@ export function ScoreCurve({ distribution, className }: Props) {
   const line = heights ? smoothPath(heights) : null
   const top = (heights?.[you.score] ?? 100).toFixed(2)
   const at = (score: number) => ({ left: `${(score / max) * 100}%` })
-  const ticks = Array.from({ length: TICK_GAPS + 1 }, (_, i) => (max / TICK_GAPS) * i).filter(
+  const step = TICK_STEPS.find((s) => max / s <= MAX_TICK_GAPS) ?? max
+  const ticks = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => step * i).filter(
     (tick) => Math.abs(tick - you.score) / max >= TICK_CLEARANCE,
   )
   const range = (i: number) => {

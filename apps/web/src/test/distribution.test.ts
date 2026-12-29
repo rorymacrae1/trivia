@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  curveEnd,
   curveSpread,
   smoothBuckets,
   EXACT_COHORT,
@@ -165,5 +166,22 @@ describe('curveSpread', () => {
     expect(curveSpread(counts({ 30: 1000 }))).toBeCloseTo(5.4)
     expect(curveSpread(counts({}))).toBeCloseTo(5.4)
     expect(curveSpread([])).toBe(0)
+  })
+})
+
+describe('curveEnd', () => {
+  const upTo = (best: number, max = 60) => Array.from({ length: max + 1 }, (_, s) => +(s === best))
+  it.each([
+    [32, 60, 40],
+    [40, 60, 45],
+    [58, 60, 60],
+    [61, 180, 70],
+    [0, 60, 20],
+  ])('best %i of %i: ends at %i', (best, max, end) => {
+    expect(curveEnd(upTo(best, max), 0)).toBe(end)
+  })
+
+  it('always has room for the player, whose score may not be counted yet', () => {
+    expect(curveEnd(upTo(10), 50)).toBe(55)
   })
 })

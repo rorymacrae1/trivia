@@ -36,7 +36,7 @@ describe('PlayMore (ADR-0029)', () => {
         ],
       },
     ])
-    expect(await screen.findByText('0 / 60')).toBeInTheDocument()
+    expect(await screen.findByText('0 points')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Easy/ })).toBeNull()
     expect(screen.getByRole('link', { name: 'Resume Medium, 19 Dec 2026' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Play Hard, 19 Dec 2026' })).toHaveAttribute(

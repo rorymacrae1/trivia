@@ -48,6 +48,6 @@ test.describe('Finishing a round after the results script has become unavailable
     // The file is gone, as after a deploy.
     await page.route('**/assets/RoundResults-*.js', (route) => route.abort())
     await playRound(page, ['skip', 'skip', 'skip', 'skip', 'skip', 'skip'])
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 / 60')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 points')
   })
 })

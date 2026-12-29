@@ -57,7 +57,7 @@ describe('challenge links (ADR-0036)', () => {
     )
     expect(text).toBe(
       [
-        'Beat my score on Tengle: 55 / 120',
+        'Beat my score on Tengle: 55 points',
         'Daily · Easy and Medium · 27 Dec 2026',
         'You get the same questions, one attempt each.',
         '',

@@ -140,22 +140,22 @@ test.describe('M4d round history in Stats', () => {
   }) => {
     await openAt(page, DAY1, '/')
     await startUnlimitedWith(page, { difficulty: 'Mixed' })
-    await playRound(page, LADDER) // 21 / 60
+    await playRound(page, LADDER) // 21 points
     await page.clock.runFor(60_000)
     await startDaily(page, 'Easy')
     await page.clock.runFor(30_000)
-    await playRound(page, SKIPS) // 0 / 60
+    await playRound(page, SKIPS) // 0 points
 
     await page.goto('/stats')
     const list = page.getByRole('list', { name: 'Round history' })
     const rows = list.getByRole('listitem')
     await expect(rows).toHaveCount(2)
     await expect(rows.nth(0)).toContainText('Daily · Easy')
-    await expect(rows.nth(0)).toContainText('0 / 60')
+    await expect(rows.nth(0)).toContainText('0 points')
     await expect(rows.nth(0)).toContainText('8 Dec 2026')
     await expect(rows.nth(0)).toContainText('0:30')
     await expect(rows.nth(1)).toContainText('Unlimited · Mixed')
-    await expect(rows.nth(1)).toContainText('21 / 60')
+    await expect(rows.nth(1)).toContainText('21 points')
     await expect(rows.nth(1)).toContainText('8 Dec 2026')
     await expect(rows.nth(1)).toContainText('0:00')
 
@@ -163,12 +163,12 @@ test.describe('M4d round history in Stats', () => {
 
     await rows.nth(0).getByRole('link').click()
     await expect(page).toHaveURL(/\/play\/daily-easy\/results\/\d+$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 / 60')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 points')
 
     await page.goto('/stats')
     await rows.nth(1).getByRole('link').click()
     await expect(page).toHaveURL(/\/play\/unl-mixed\/results\/\d+$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('21 / 60')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('21 points')
 
     await page.setViewportSize({ width: 320, height: 640 })
     await page.goto('/stats')
@@ -280,19 +280,19 @@ test.describe('M4f Not played', () => {
     const card = page.getByRole('region', { name: /^Daily · 8 Dec 2026/ })
     await expect(card.getByText('1 of 3 rounds done')).toBeVisible()
     await expect(card.getByText('Not played', { exact: true })).toHaveCount(2)
-    await expect(card.getByRole('listitem').filter({ hasText: 'Easy' })).toContainText('0 / 60')
+    await expect(card.getByRole('listitem').filter({ hasText: 'Easy' })).toContainText('0 points')
     await expect(card.getByRole('listitem').filter({ hasText: 'Medium' })).toContainText(
       'Not played',
     )
     await expect(card.getByRole('listitem').filter({ hasText: 'Hard' })).toContainText('Not played')
-    await expect(card.getByText('0 / 180 · 1 of 3 played')).toBeVisible()
-    await expect(card).not.toContainText('0 / 60 · 0 / 60')
+    await expect(card.getByText('0 points so far')).toBeVisible()
+    await expect(card).not.toContainText('0 points · 0 points')
 
     await page.goto('/daily/2026-12-08/summary')
     await expect(page.getByText('Not played', { exact: true })).toHaveCount(2)
-    await expect(page.getByText('0 / 180', { exact: true })).toBeVisible()
+    await expect(page.getByText('0', { exact: true })).toBeVisible()
     await expect(page.getByText('· 1 of 3 played', { exact: true })).toBeVisible()
-    await expect(page.getByRole('listitem').filter({ hasText: /^Easy/ })).toContainText('0 / 60')
+    await expect(page.getByRole('listitem').filter({ hasText: /^Easy/ })).toContainText('0 points')
     await expect(page.getByLabel('Share text preview')).toContainText(/Medium\s+Not played/)
     await expect(page.getByLabel('Share text preview')).toContainText(/Hard\s+Not played/)
   })

@@ -436,7 +436,7 @@ Avoid revealing the full ranking before the round ends.
 ## 7.2 End-of-round results
 
 The results screen should include:
-- Total score out of 60.
+- Total score, without the maximum, and a verdict on it for that level.
 - Number of correct answers.
 - Number of missed or skipped questions.
 - Time taken.

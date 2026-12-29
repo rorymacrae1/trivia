@@ -41,7 +41,7 @@ describe('RoundHistoryList', () => {
     )
     expect(items).toHaveLength(2)
     expect(items[0]).toHaveTextContent('Unlimited · Mixed')
-    expect(items[0]).toHaveTextContent('5 / 60')
+    expect(items[0]).toHaveTextContent('5 points')
     expect(items[0]).toHaveTextContent('1:00')
     expect(items[0]).toHaveTextContent('Relaxed, untimed')
     expect(items[1]).toHaveTextContent('Daily · Easy')
