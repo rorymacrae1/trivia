@@ -28,7 +28,7 @@ Rejected outright: running the API as Vercel Functions (ADR-0012 pattern B: per-
 
 - **Site:** Vercel, unchanged. A second Vercel project from the same repo serves staging (`VITE_DATA_SOURCE=api`).
 - **API and Postgres:** Render, region `frankfurt`. The API is a Docker web service described in `render.yaml`; the database is Render Postgres 17, matching local, CI and Testcontainers.
-- **Routing:** `apps/web/vercel.json` rewrites `/api/:path*` to the Render service, only for the staging host (a `has: host` condition), so the production site is untouched until it moves to API mode.
+- **Routing:** `apps/web/vercel.json` rewrites `/api/:path*` to the Render service, only for the staging host (a `has: host` condition), so the production site is untouched until it moves to API mode. Since December 2026 the same forward also covers `tengle.app`, one entry per host.
 
 ### 2. The image
 
