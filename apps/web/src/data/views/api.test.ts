@@ -421,7 +421,8 @@ describe('ApiViews: account (ADR-0019)', () => {
     })
   const withShuffle = (answer: () => Response) => {
     const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
-      if (url.endsWith('/me/name') && init?.method === 'POST') return answer()
+      if (url.endsWith('/me/name') && init?.method !== 'GET') return answer()
+      if (url.endsWith('/league/name-reports')) return answer()
       if (url.endsWith('/me')) return new Response(JSON.stringify(ME), { status: 200 })
       return problem(404, 'not_found')
     })
@@ -457,6 +458,30 @@ describe('ApiViews: account (ADR-0019)', () => {
   it('throws on anything else, for the page to say "try again"', async () => {
     const { v } = withShuffle(() => problem(403, 'csrf'))
     await expect(v.shuffleName()).rejects.toThrow()
+  })
+
+  it('returns a typed name once saved (ADR-0041)', async () => {
+    const { v } = withShuffle(
+      () =>
+        new Response(JSON.stringify({ ...ME, profile: { ...ME.profile, username: 'QuizFox7' } })),
+    )
+    expect(await v.chooseName('QuizFox7')).toEqual({ ok: true, name: 'QuizFox7' })
+  })
+
+  it.each([
+    [429, 'rate_limited', 'busy'],
+    [409, 'username_taken', 'taken'],
+    [422, 'name_not_allowed', 'refused'],
+    [403, 'made_up_names_only', 'made-up-only'],
+  ])('turns %i %s into %s', async (status, type, reason) => {
+    const { v } = withShuffle(() => problem(status, type))
+    expect(await v.chooseName('QuizFox7')).toEqual({ ok: false, reason })
+  })
+
+  it('throws on anything else, and reports a full report limit as false', async () => {
+    await expect(withShuffle(() => problem(403, 'csrf')).v.chooseName('QuizFox7')).rejects.toThrow()
+    const limited = withShuffle(() => problem(429, 'rate_limited')).v
+    expect(await limited.reportName('QuizFox7')).toBe(false)
   })
 })
 

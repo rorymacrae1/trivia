@@ -69,9 +69,15 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
               </li>
               <li>
                 <strong>Leagues, if you join one.</strong> Other players in your league see your
-                made-up name, points and days played. You can swap the name for another made-up one,
-                but you can't type your own. We look for scores that seem automated. A person checks
-                them before anything happens.
+                player name, points and days played. We look for scores that seem automated. A
+                person checks them before anything happens.
+              </li>
+              <li>
+                <strong>Your player name.</strong> You start with a made-up name. If you sign in,
+                you can type your own instead, but please don't use your full name or anything else
+                that says who you are. You can go back to a made-up name at any time. If another
+                player reports your name, we replace it and keep a note of it, so it can't be used
+                again on your account. We don't keep who reported it.
               </li>
               <li>
                 <strong>Reminders, if you turn them on.</strong> We keep the address your browser

@@ -88,6 +88,25 @@ export const playerProfile = pgTable(
 )
 
 /**
+ * A typed name another player reported (ADR-0041), in lower case. Its owner got a made-up name and can't take this one
+ * again. Who reported it is not kept.
+ */
+export const nameReport = pgTable(
+  'name_report',
+  {
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => player.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    createdAt: timestamptz('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.playerId, t.name] }),
+    check('name_report_name_length_check', sql`length(${t.name}) between 3 and 20`),
+  ],
+)
+
+/**
  * A login attached to a player (ADR-0009 §5, ADR-0019 §2). For Google and Apple, the provider's stable subject id and
  * nothing else: no email address, no name. For `email` the subject is the address itself, in lower case (ADR-0022 §3).
  * The player id never depends on it.

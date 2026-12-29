@@ -1,4 +1,5 @@
-import { and, asc, eq, isNull, lt, sql } from 'drizzle-orm'
+import { and, asc, eq, isNull, lt, ne, sql } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/pg-core'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { LastLeagueWeek, LeagueView } from '@t10/contracts'
 import {
@@ -20,7 +21,8 @@ import type { Clock } from '../../platform/clock'
 import type { Database, Db } from '../../platform/db'
 import { uuidv7 } from '../../platform/ids'
 import { ProblemError } from '../../platform/problem'
-import { playerProfile, type Identity } from '../identity'
+import type { KeyedRateLimitCheck } from '../../platform/rateLimit'
+import { isMadeUpName, playerProfile, type Identity } from '../identity'
 import { dailyProgress } from '../progress'
 import { round } from '../rounds'
 import { reasonsToHold } from './review'
@@ -372,6 +374,8 @@ export interface LeaguesDeps {
   clock: Clock
   identity: Identity
   enabled: boolean
+  /** ADR-0041: how many names one player may report. */
+  nameReportLimit: KeyedRateLimitCheck
 }
 
 export interface Leagues {
@@ -381,9 +385,17 @@ export interface Leagues {
   join(request: FastifyRequest, reply: FastifyReply): Promise<LeagueView>
   /** DELETE /league. Removes the player's league data; joining again starts in the lowest league. Idempotent. */
   leave(request: FastifyRequest, reply: FastifyReply): Promise<void>
+  /** Reports a typed name in the player's own league (ADR-0041). Quietly does nothing when nobody there has it. */
+  reportName(request: FastifyRequest, reply: FastifyReply, username: string): Promise<void>
 }
 
-export function createLeagues({ database, clock, identity, enabled }: LeaguesDeps): Leagues {
+export function createLeagues({
+  database,
+  clock,
+  identity,
+  enabled,
+  nameReportLimit,
+}: LeaguesDeps): Leagues {
   const db = () => {
     if (!database) throw new ProblemError(503, 'service_unavailable', 'Service unavailable')
     return database.db
@@ -489,6 +501,9 @@ export function createLeagues({ database, clock, identity, enabled }: LeaguesDep
         you: id === me.playerId,
         outcome,
       })),
+      reportableNames: rows
+        .filter((r) => r.id !== me.playerId && !isMadeUpName(r.username))
+        .map((r) => r.username),
       lastWeek,
     }
   }
@@ -525,5 +540,40 @@ export function createLeagues({ database, clock, identity, enabled }: LeaguesDep
     if (session) await db().delete(leaguePlayer).where(eq(leaguePlayer.playerId, session.playerId))
   }
 
-  return { view, join, leave }
+  /** The other player with this name in the reporter's own league this season, so only a name they can see. */
+  async function sharesLeagueWith(playerId: string, username: string): Promise<string | null> {
+    const mine = alias(leagueMember, 'mine')
+    const [row] = await db()
+      .select({ playerId: leagueMember.playerId })
+      .from(mine)
+      .innerJoin(leagueMember, eq(leagueMember.groupId, mine.groupId))
+      .innerJoin(playerProfile, eq(playerProfile.playerId, leagueMember.playerId))
+      .where(
+        and(
+          eq(mine.playerId, playerId),
+          eq(mine.weekStart, leagueSeasonOf(dailyKeyFromInstant(clock.now()))),
+          ne(leagueMember.playerId, playerId),
+          eq(playerProfile.username, username),
+        ),
+      )
+      .limit(1)
+    return row?.playerId ?? null
+  }
+
+  async function reportName(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    username: string,
+  ): Promise<void> {
+    const reporter = await identity.registeredPlayer(request, reply)
+    if (reporter === null)
+      throw new ProblemError(403, 'registration_required', 'Sign in to report a name')
+    await nameReportLimit(request, `player:${reporter}`)
+    if (isMadeUpName(username)) return
+    const owner = await sharesLeagueWith(reporter, username)
+    // Nobody: the name was changed or its player left, so there is nothing more to do.
+    if (owner !== null) await identity.replaceReportedName(owner, username)
+  }
+
+  return { view, join, leave, reportName }
 }

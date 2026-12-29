@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
-import { MeResponse, PlayerExport, ProfileUpdateRequest } from '@t10/contracts'
+import { MeResponse, NameUpdateRequest, PlayerExport, ProfileUpdateRequest } from '@t10/contracts'
 import { ProblemError, UNSAFE_PROBLEMS, problemResponses } from '../../platform/problem'
 import type { Identity } from './service'
 
@@ -62,6 +62,24 @@ export function identityRoutes(identity: Identity): FastifyPluginAsyncZod {
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
         return identity.shuffleName(request, reply)
+      },
+    )
+
+    app.put(
+      '/api/v1/me/name',
+      {
+        schema: {
+          tags: ['identity'],
+          summary:
+            'Save a username the player typed (ADR-0041). 403 registration_required for guests, 403 made_up_names_only ' +
+            'after too many reported names, 409 username_taken, 422 name_not_allowed.',
+          body: NameUpdateRequest,
+          response: { 200: MeResponse, ...problemResponses([400, 409, 422, ...UNSAFE_PROBLEMS]) },
+        },
+      },
+      async (request, reply) => {
+        reply.header('cache-control', 'no-store')
+        return identity.chooseName(request, reply, request.body.username)
       },
     )
 

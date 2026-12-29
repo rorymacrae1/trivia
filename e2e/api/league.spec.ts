@@ -110,6 +110,7 @@ test("the scoring example ends with a day's points going on the league total", a
 test('a guest signs in, keeps their round, joins a league and moves up next month', async ({
   page,
   request,
+  errors,
 }) => {
   await addRivals()
   await setClock(page, request, NOW)
@@ -136,13 +137,12 @@ test('a guest signs in, keeps their round, joins a league and moves up next mont
   await expect(page).toHaveURL('/league?signin=linked')
   await expect(page.getByText(/Your rounds and streak are saved/)).toBeVisible()
   await axe(page)
-  // Joining is where the name becomes public, so it can be swapped there. Names are made up, never typed (ADR-0031).
+  // Joining is where the name becomes public, so it can be changed there. It starts made up (ADR-0031).
   const form = page.getByRole('main')
   const shown = form.getByRole('status').filter({ hasText: /^([A-Z][a-z]+){2}\d{2,4}$/ })
   const given = await shown.innerText()
   await form.getByRole('button', { name: 'Shuffle name' }).click()
   await expect(shown).not.toHaveText(given)
-  await expect(page.getByRole('textbox')).toHaveCount(0)
   await page.getByRole('button', { name: 'Join' }).click()
   await expect(page.getByRole('button', { name: 'Join' })).toBeHidden()
 
@@ -159,12 +159,35 @@ test('a guest signs in, keeps their round, joins a league and moves up next mont
   await axe(page)
   await page.getByRole('button', { name: 'Shuffle name' }).click()
   await expect(menu).not.toHaveAttribute('aria-label', String(before))
-  const name = String(await menu.getAttribute('aria-label')).replace('Settings for ', '')
+  // Or one the player types (ADR-0041), checked by the server. Unique, because both projects share the database.
+  const letters = Array.from({ length: 6 }, () => 'bdghjm'[Math.floor(Math.random() * 6)]).join('')
+  const name = `Quiz${letters}7`
+  await page.getByRole('button', { name: 'Choose a name' }).click()
+  const box = page.getByRole('textbox', { name: 'New name' })
+  await box.fill('Sh1tHead')
+  await page.getByRole('button', { name: 'Save name' }).click()
+  await expect(page.getByRole('alert')).toHaveText("That name isn't allowed. Try another.")
+  // The browser logs the refusal, and nothing else.
+  expect(errors.splice(0)).toEqual([expect.stringContaining('422')])
+  await axe(page)
+  await box.fill(name)
+  await page.getByRole('button', { name: 'Save name' }).click()
+  await expect(menu).toHaveAttribute('aria-label', `Settings for ${name}`)
   await page.getByRole('link', { name: 'League', exact: true }).click()
   await expect(you).toContainText(`${name} (you)`)
   await expect(you).toContainText('53')
   await expect(you).toContainText('going up')
   await axe(page)
+
+  // A rival's typed name goes as soon as it is reported.
+  await page.getByRole('button', { name: 'Report a name' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Report a name' })
+  const rude = String(await dialog.getByRole('option').nth(1).textContent())
+  await dialog.getByLabel('Which name?').selectOption(rude)
+  await axe(page)
+  await dialog.getByRole('button', { name: 'Report', exact: true }).click()
+  await expect(page.getByRole('rowheader', { name: rude })).toHaveCount(0)
+  await expect(you).toContainText('going up')
 
   // Each difficulty is the same players on its own points; only Overall says who moves (ADR-0019 §7).
   await page.getByRole('radio', { name: 'Easy' }).check({ force: true })

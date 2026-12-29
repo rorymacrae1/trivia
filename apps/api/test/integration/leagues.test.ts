@@ -427,6 +427,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         status: 'active',
         tier: 'bronze',
         week,
+        reportableNames: [],
         standings: [
           {
             rank: 1,
@@ -854,6 +855,108 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       expect(await league(app, p.token)).toMatchObject({
         status: 'waiting',
         lastWeek: { points: 8, rank: 1 },
+      })
+    })
+
+    describe('typed names (ADR-0041)', () => {
+      const choose = (app: FastifyInstance, username: string, token?: string) =>
+        app.inject({
+          method: 'PUT',
+          url: '/api/v1/me/name',
+          headers: JSON_SAME_ORIGIN,
+          payload: JSON.stringify({ username }),
+          ...cookies(token),
+        })
+      const report = (app: FastifyInstance, username: string, token?: string) =>
+        post(app, '/api/v1/league/name-reports', { username }, token)
+      const nameOf = async (app: FastifyInstance, token: string) =>
+        (await me(app, token)).profile.username
+      const type = (res: { json: () => unknown }) => (res.json() as { type: string }).type
+      const reportable = (v: LeagueView) => (v.status === 'active' ? v.reportableNames : undefined)
+
+      it('saves a signed-in player’s name; refuses guests, bad names and taken ones', async () => {
+        const app = await make()
+        const g = await guest(app)
+        const before = await nameOf(app, g.token)
+        expect(type(await choose(app, 'QuizFox7', g.token))).toBe('registration_required')
+        expect((await choose(app, 'QuizFox7')).statusCode).toBe(403)
+        expect(await nameOf(app, g.token)).toBe(before)
+
+        const [a, b] = [await leaguePlayer(app, 'a'), await leaguePlayer(app, 'b')]
+        const saved = await choose(app, 'QuizFox7', a.token)
+        expect(saved.statusCode).toBe(200)
+        expect(saved.headers['cache-control']).toBe('no-store')
+        expect(MeResponse.parse(saved.json()).profile.username).toBe('QuizFox7')
+        const kept = await nameOf(app, b.token)
+        const taken = await choose(app, 'quizfox7', b.token)
+        expect([taken.statusCode, type(taken)]).toEqual([409, 'username_taken'])
+        const rude = await choose(app, 'Sh1tHead', b.token)
+        expect([rude.statusCode, type(rude)]).toEqual([422, 'name_not_allowed'])
+        expect(rude.body.toLowerCase()).not.toContain('sh1t')
+        expect((await choose(app, 'Emma2014', b.token)).statusCode).toBe(400)
+        expect(await nameOf(app, b.token)).toBe(kept)
+        // Changing only the capitals of one's own name is fine, and so is going back to a made-up one.
+        expect((await choose(app, 'QUIZFOX7', a.token)).statusCode).toBe(200)
+        expect((await post(app, '/api/v1/me/name', {}, a.token)).statusCode).toBe(200)
+        expect(await nameOf(app, a.token)).toMatch(/^([A-Z][a-z]+){2}\d{2,4}$/)
+      })
+
+      it('a report from the same league replaces the name at once, for good', async () => {
+        const app = await make()
+        const [a, b] = [await leaguePlayer(app, 'a'), await leaguePlayer(app, 'b')]
+        await playDaily(app, a.token, 5)
+        await playDaily(app, b.token, 4)
+        await runJobs(app)
+        expect(reportable(await league(app, a.token))).toEqual([])
+        await choose(app, 'QuizFox7', b.token)
+        expect(reportable(await league(app, a.token))).toEqual(['QuizFox7'])
+        expect(reportable(await league(app, b.token))).toEqual([])
+
+        expect((await report(app, 'QuizFox7', a.token)).statusCode).toBe(204)
+        expect(await nameOf(app, b.token)).toMatch(/^([A-Z][a-z]+){2}\d{2,4}$/)
+        expect(type(await choose(app, 'quizFOX7', b.token))).toBe('name_not_allowed')
+        expect((await choose(app, 'OtherFox7', b.token)).statusCode).toBe(200)
+        const exported = PlayerExport.parse((await get(app, '/api/v1/me/export', b.token)).json())
+        expect(exported.tables.name_report).toMatchObject([{ name: 'quizfox7' }])
+        // Someone else may still use it.
+        expect((await choose(app, 'QuizFox7', a.token)).statusCode).toBe(200)
+      })
+
+      it('nobody can report a name they cannot see, a made-up one or their own', async () => {
+        const app = await make({ RATE_LIMIT_NAME_REPORT_PER_DAY: '10' })
+        const [a, b] = [await leaguePlayer(app, 'a'), await leaguePlayer(app, 'b')]
+        const outsider = await leaguePlayer(app, 'c')
+        await playDaily(app, a.token, 5)
+        await playDaily(app, b.token, 4)
+        await runJobs(app)
+        const madeUp = await nameOf(app, a.token)
+        await choose(app, 'QuizFox7', b.token)
+        expect((await report(app, 'QuizFox7', outsider.token)).statusCode).toBe(204)
+        expect((await report(app, 'QuizFox7', b.token)).statusCode).toBe(204)
+        expect((await report(app, madeUp, b.token)).statusCode).toBe(204)
+        expect((await report(app, 'QuizFox7')).statusCode).toBe(403)
+        expect((await report(app, 'QuizFox7', (await guest(app)).token)).statusCode).toBe(403)
+        expect(await nameOf(app, b.token)).toBe('QuizFox7')
+        expect(await nameOf(app, a.token)).toBe(madeUp)
+      })
+
+      it('three reported names in 90 days mean made-up names only, and reports have a daily limit', async () => {
+        const app = await make({ RATE_LIMIT_NAME_REPORT_PER_DAY: '3' })
+        const [a, b] = [await leaguePlayer(app, 'a'), await leaguePlayer(app, 'b')]
+        await playDaily(app, a.token, 5)
+        await playDaily(app, b.token, 4)
+        await runJobs(app)
+        for (const name of ['FoxOne', 'FoxTwo', 'FoxThree']) {
+          expect((await choose(app, name, b.token)).statusCode).toBe(200)
+          expect((await report(app, name, a.token)).statusCode).toBe(204)
+        }
+        expect((await report(app, 'FoxThree', a.token)).statusCode).toBe(429)
+        const off = await choose(app, 'FoxFour', b.token)
+        expect([off.statusCode, type(off)]).toEqual([403, 'made_up_names_only'])
+        expect((await post(app, '/api/v1/me/name', {}, b.token)).statusCode).toBe(200)
+        now += 91 * DAY
+        expect((await choose(app, 'FoxFour', b.token)).statusCode).toBe(200)
+        expect(type(await choose(app, 'FoxOne', b.token))).toBe('name_not_allowed')
       })
     })
 
