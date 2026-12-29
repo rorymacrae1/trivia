@@ -164,15 +164,21 @@ test('a phone shows the round in one screen, with the question clear of the time
   const card = await box(page.getByRole('heading', { level: 1 }).locator('..'))
   expect((await box(input(page))).y - (card.y + card.height)).toBeLessThan(24)
 
-  // A message moves Lock in down. What takes its old place must not be a button that spends the help.
+  // A message sits between the question and the box, and moves nothing: neither the box under someone typing, nor
+  // Lock in, where a second tap would land on a help.
   const lockIn = page.getByRole('button', { name: 'Lock in' })
-  const before = await box(lockIn)
+  const before = [await box(input(page)), await box(lockIn)]
+  const boxTop = (await box(input(page))).y
   await lockIn.click()
-  await expect(page.getByText('Nothing entered')).toBeVisible()
-  expect((await box(lockIn)).y).toBeGreaterThan(before.y)
-  await page.mouse.click(before.x + before.width / 2, before.y + before.height / 2)
-  await expect(page.getByRole('button', { name: 'Show a clue' })).toBeVisible()
-  await expect(page.getByRole('timer')).toHaveText('03:00')
+  const message = page.getByRole('status').filter({ hasText: 'Nothing entered' })
+  const shown = await box(message)
+  expect(shown.y + shown.height).toBeLessThanOrEqual(boxTop)
+  const prompt = await box(page.getByRole('heading', { level: 1 }))
+  expect(shown.y).toBeGreaterThanOrEqual(prompt.y + prompt.height)
+  expect([await box(input(page)), await box(lockIn)]).toEqual(before)
+  await input(page).fill('a')
+  await expect(message).toHaveCount(0)
+  expect([await box(input(page)), await box(lockIn)]).toEqual(before)
 })
 
 for (const width of [320, 360, 375]) {

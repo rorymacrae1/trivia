@@ -585,7 +585,7 @@ function Round({ session }: { session: RoundSession }) {
                 feedback={feedback}
                 token={noticeSeq + index}
                 urgent={notice !== null}
-                className={styles.message}
+                className={notice ? styles.message : undefined}
               />
             )}
             <AnswerInput

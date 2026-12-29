@@ -6,6 +6,8 @@ import styles from './AnswerFeedback.module.css'
 interface Text {
   chip: string
   detail?: string
+  /** The end of the detail. Below desktop only screen readers get it, so a long answer leaves the question in view. */
+  more?: string
   tone: 'gold' | 'blue' | 'red' | 'neutral' | 'purple'
 }
 
@@ -41,7 +43,8 @@ function baseText(f: FeedbackVM): Text {
     case 'suggested':
       return {
         chip: 'Did you mean?',
-        detail: `${f.text}. Lock in again to use it, or type something else.`,
+        detail: `${f.text}. Lock in again to use it`,
+        more: ', or type something else',
         tone: 'gold',
       }
     case 'vague':
@@ -69,7 +72,7 @@ function spoken(f: FeedbackVM | null): string {
 
 /**
  * Always rendered so the live region exists before the first announcement. On desktop it reserves its height to avoid
- * layout shift; below that there is no room to, so it takes space only when `urgent`.
+ * layout shift; below that there is no room to, so the screen shows it only when `urgent`.
  */
 export function AnswerFeedback({
   feedback,
@@ -97,7 +100,16 @@ export function AnswerFeedback({
             {text.chip}
           </Chip>
           <span className="sr-only">{spoken(feedback)}</span>
-          {text.detail ? <span className={styles.detail}>{text.detail}</span> : null}
+          {text.detail ? (
+            <span className={styles.detail}>
+              {text.detail}
+              {text.more ? (
+                <>
+                  <span className={styles.more}>{text.more}</span>.
+                </>
+              ) : null}
+            </span>
+          ) : null}
         </div>
       ) : null}
     </div>

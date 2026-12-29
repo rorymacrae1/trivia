@@ -315,17 +315,27 @@
     white-space: nowrap;
   }
 
-  /*
-   * A message pushes the buttons down only when there is one. It sits right above Skip and Lock in, so a second tap
-   * where Lock in was lands on the message and not on a help, which can't be undone.
-   */
-  .message {
-    order: 1;
+  .form {
+    position: relative;
   }
 
-  .actions,
-  .endRound {
-    order: 2;
+  /*
+   * Just above the answer box, over the foot of the question card (its hint and More info). Out of the flow, so it
+   * moves nothing when it comes or goes: not the box under a player who is typing, and not Lock in, where a second
+   * tap would land on a help that can't be given back.
+   */
+  .message {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + var(--s-1));
+    left: 0;
+    z-index: 1;
+    min-height: 0;
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    background: var(--charcoal-800);
+    box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.9);
   }
 }
 
