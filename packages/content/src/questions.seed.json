@@ -145625,7 +145625,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "history-most-popular-special-days-uk-2026",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 special days people in the UK like most (YouGov, September 2026).",
@@ -145644,37 +145644,37 @@
       {
         "rank": 1,
         "canonical": "Christmas",
-        "aliases": ["Christmas Day"],
+        "aliases": ["Christmas Day", "Xmas", "Xmas Day"],
         "value": "76%"
       },
       {
         "rank": 2,
         "canonical": "Remembrance Sunday",
-        "aliases": ["Remembrance Day"],
+        "aliases": ["Remembrance Day", "Armistice Day", "Poppy Day"],
         "value": "72%"
       },
       {
         "rank": 3,
         "canonical": "Boxing Day",
-        "aliases": [],
+        "aliases": ["St Stephen's Day"],
         "value": "68%"
       },
       {
         "rank": 4,
         "canonical": "Pancake Day",
-        "aliases": ["Shrove Tuesday", "Fat Tuesday", "Mardi Gras"],
+        "aliases": ["Shrove Tuesday", "Fat Tuesday", "Mardi Gras", "Pancake Tuesday"],
         "value": "65%"
       },
       {
         "rank": 5,
         "canonical": "Easter",
-        "aliases": ["Easter Sunday"],
+        "aliases": ["Easter Sunday", "Easter Day"],
         "value": "63%"
       },
       {
         "rank": 6,
         "canonical": "New Year's Eve",
-        "aliases": ["New Year"]
+        "aliases": ["New Year", "Hogmanay", "NYE", "Old Year's Night"]
       },
       {
         "rank": 7,
@@ -145690,12 +145690,19 @@
       {
         "rank": 9,
         "canonical": "St Patrick's Day",
-        "aliases": ["Saint Patrick's Day"]
+        "aliases": ["Saint Patrick's Day", "St Paddy's Day", "Paddy's Day"]
       },
       {
         "rank": 10,
         "canonical": "Bonfire Night",
-        "aliases": ["Guy Fawkes Night", "Fireworks Night"]
+        "aliases": [
+          "Guy Fawkes Night",
+          "Fireworks Night",
+          "Guy Fawkes Day",
+          "Firework Night",
+          "Fifth of November",
+          "5th of November"
+        ]
       }
     ],
     "extraAnswers": [
@@ -145714,17 +145721,17 @@
       {
         "rank": 13,
         "canonical": "Halloween",
-        "aliases": []
+        "aliases": ["All Hallows' Eve"]
       },
       {
         "rank": 14,
         "canonical": "Trooping the Colour",
-        "aliases": []
+        "aliases": ["King's Birthday Parade"]
       },
       {
         "rank": 15,
         "canonical": "Valentine's Day",
-        "aliases": [],
+        "aliases": ["St Valentine's Day"],
         "value": "39%"
       }
     ],
