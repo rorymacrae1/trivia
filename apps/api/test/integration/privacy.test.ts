@@ -422,6 +422,8 @@ describe.skipIf(templateUrl === null)(
           group,
           at,
         ])
+        // A reported name (ADR-0041), whose flow has its own tests.
+        await owner.query(`insert into name_report values ($1, 'rudename', $2)`, [me.playerId, at])
         // A daily reminder (ADR-0028), whose flow has its own tests.
         for (const [who, id] of [
           [me.playerId, 'me'],

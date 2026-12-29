@@ -19,7 +19,12 @@ export function Terms() {
       <Section title="Playing fair">
         <List>
           <li>Don't use bots or scripts to play, or try to break or overload the game.</li>
-          <li>We may remove scores or close an account that breaks these rules.</li>
+          <li>
+            Don't choose a player name that is rude or unkind, pretends to be someone else, or gives
+            away who you or anyone else is. If another player reports your name, you get a made-up
+            one.
+          </li>
+          <li>We may change a name, remove scores or close an account that breaks these rules.</li>
         </List>
       </Section>
 

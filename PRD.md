@@ -249,7 +249,7 @@ Guest players should be able to:
 - Save scores and round history.
 - Maintain streaks.
 - Earn achievements.
-- Shuffle a made-up username, and choose an avatar.
+- Shuffle a made-up username, and choose an avatar. Signed-in players can type a username (ADR-0041).
 - Participate in friend competition, subject to the social profile requirements.
 
 ## 4.2 Optional registration
@@ -1004,7 +1004,7 @@ The following items still require decisions before or during implementation.
 
 | Area | Decision |
 |---|---|
-| Guest profiles | Usernames made up by the server; a player can shuffle for another but not type one (ADR-0031) |
+| Guest profiles | Usernames made up by the server; a player can shuffle for another (ADR-0031). A signed-in player can type one, within limits (ADR-0041) |
 | Authentication | Email (a six-digit code, ADR-0022), Sign in with Apple and Google, post-MVP; Apple offered wherever Google is (ADR-0009 §5) |
 | Content operations | AI drafts, automated verification, owner reviews and approves in a local review app, immutable publish (ADR-0014) |
 | Hosting (pattern) | Regional container platform + managed PostgreSQL in one EU region, CDN on one hostname; vendor open (ADR-0012) |

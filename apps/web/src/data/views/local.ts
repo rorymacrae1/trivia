@@ -152,6 +152,14 @@ export class LocalViews implements PlayerViews {
     throw new Error('Names need the API')
   }
 
+  async chooseName(): Promise<never> {
+    throw new Error('Names need the API')
+  }
+
+  async reportName(): Promise<never> {
+    throw new Error('Names need the API')
+  }
+
   async reportProblem(): Promise<never> {
     throw new Error('Reporting a problem needs the API')
   }

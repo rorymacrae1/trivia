@@ -6,9 +6,9 @@ import { loadConfig } from '../src/platform/config'
 import { hostCookie, readCookie } from '../src/platform/cookies'
 import { uuidv7 } from '../src/platform/ids'
 import { SESSION_COOKIE } from '../src/modules/identity'
+import { generateUsername } from '../src/modules/identity/namePolicy'
 import {
   generatePlayerCode,
-  generateUsername,
   hashSessionToken,
   isWellFormedToken,
   newSessionToken,

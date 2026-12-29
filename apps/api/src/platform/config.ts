@@ -66,6 +66,7 @@ const ConfigSchema = z
     RATE_LIMIT_DEFAULT_PER_MINUTE: z.coerce.number().int().min(1).default(300),
     RATE_LIMIT_GUEST_CREATE_PER_HOUR: z.coerce.number().int().min(1).default(10),
     RATE_LIMIT_PROFILE_UPDATE_PER_HOUR: z.coerce.number().int().min(1).default(20),
+    RATE_LIMIT_NAME_REPORT_PER_DAY: z.coerce.number().int().min(1).default(3),
     RATE_LIMIT_ROUND_START_PER_MINUTE: z.coerce.number().int().min(1).default(30),
     RATE_LIMIT_ROUND_ACTION_PER_MINUTE: z.coerce.number().int().min(1).default(60),
     RATE_LIMIT_IMPORT_PER_DAY: z.coerce.number().int().min(1).default(5),

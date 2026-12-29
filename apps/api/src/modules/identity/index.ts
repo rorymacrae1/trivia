@@ -1,7 +1,8 @@
 import { ownedBy, type PlayerOwnedTable } from '../../platform/playerData'
-import { account, player, playerProfile, playerSession } from './tables'
+import { account, nameReport, player, playerProfile, playerSession } from './tables'
 
 export { createIdentity, SESSION_COOKIE, type Identity, type SessionContext } from './service'
+export { isMadeUpName } from './namePolicy'
 export { identityRoutes } from './routes'
 export { createAppleSignIn } from './apple'
 export { createEmailCodes } from './emailCode'
@@ -22,4 +23,5 @@ export const identityPlayerData: PlayerOwnedTable[] = [
   ownedBy(playerProfile, playerProfile.playerId),
   ownedBy(playerSession, playerSession.playerId, { omit: ['token_hash'] }),
   ownedBy(account, account.playerId),
+  ownedBy(nameReport, nameReport.playerId),
 ]

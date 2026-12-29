@@ -7,16 +7,44 @@
   font-weight: 700;
 }
 
-.row {
+.actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
   gap: var(--s-3);
 }
 
+/* Narrower, so both buttons fit side by side on most phones. */
+.actions button {
+  padding-inline: var(--s-4);
+}
+
+.form {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.input {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--s-3) var(--s-4);
+  border: 2px solid var(--charcoal-500);
+  border-radius: var(--r-md);
+  background: var(--navy-900);
+  color: var(--text);
+  font: inherit;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--blue-500);
+  box-shadow: 0 0 0 4px rgb(76 155 255 / 0.28);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
 .name {
-  flex: 1 1 12rem;
   font: 700 var(--fs-lg) / 1.2 var(--font-display);
   overflow-wrap: anywhere;
 }

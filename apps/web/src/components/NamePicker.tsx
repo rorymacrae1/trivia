@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { PlayerName } from '@t10/contracts'
+import type { NameChoice } from '../data/views/types'
 import { useAccount } from '../hooks/useAccount'
 import { useApp } from '../hooks/useApp'
 import { prefersInstantReveal } from '../lib/motion'
 import { Button } from './Button'
+import { cx } from './cx'
 import styles from './NamePicker.module.css'
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -16,23 +19,38 @@ const scramble = (name: string, settled: number) =>
     '',
   )
 
-const MESSAGE = {
+const MESSAGE: Record<
+  Extract<NameChoice, { ok: false }>['reason'] | 'format' | 'shuffle' | 'choose',
+  string
+> = {
   busy: "That's a lot of new names. Try again in an hour.",
-  failed: "Couldn't get a new name just now. Try again.",
+  shuffle: "Couldn't get a new name just now. Try again.",
+  choose: "Couldn't save that name just now. Try again.",
+  format: 'Use 3 to 16 letters and numbers, starting with a letter, with 3 numbers at most.',
+  taken: 'Someone already has that name. Try another.',
+  refused: "That name isn't allowed. Try another.",
+  'made-up-only':
+    'Other players reported several of your names, so you can only use made-up ones for now.',
 }
 
+/** Stable, so React calls it once: focus follows the player into the form. */
+const focusOnMount = (el: HTMLElement | null) => el?.focus()
+
 /**
- * The made-up name other players see, and a button for another (ADR-0031). The server picks it and it is saved at
- * once; nothing can be typed.
+ * The name other players see: a made-up one, with a button for another (ADR-0031), or one the player types (ADR-0041).
+ * Either is saved at once. The server checks what is typed.
  */
 export function NamePicker({ label, name }: { label: string; name: string }) {
   const { views } = useApp()
   const { setName } = useAccount()
+  const id = useId()
   const [picked, setPicked] = useState<string | null>(null)
   const [mixing, setMixing] = useState<string | null>(null)
+  const [typed, setTyped] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const timer = useRef<number | undefined>(undefined)
+  const chooseButton = useRef<HTMLDivElement>(null)
   useEffect(() => () => window.clearInterval(timer.current), [])
 
   const settle = (next: string) => {
@@ -48,51 +66,113 @@ export function NamePicker({ label, name }: { label: string; name: string }) {
     }, STEP_MS)
   }
 
-  const shuffle = async () => {
+  const save = async (
+    ask: () => Promise<NameChoice>,
+    failed: string,
+    done: (n: string) => void,
+  ) => {
     // Not `disabled`, which would drop keyboard focus between shuffles.
     if (saving) return
     setSaving(true)
     setError(null)
     try {
-      const result = await views.shuffleName()
+      const result = await ask()
       if (result.ok) {
         setPicked(result.name)
         setName(result.name)
-        settle(result.name)
+        done(result.name)
       } else {
         setError(MESSAGE[result.reason])
       }
     } catch {
-      setError(MESSAGE.failed)
+      setError(failed)
     } finally {
       setSaving(false)
     }
   }
 
+  const shuffle = () => save(() => views.shuffleName(), MESSAGE.shuffle, settle)
+
+  const close = () => {
+    setTyped(null)
+    setError(null)
+    // The form is going and would take the focus with it.
+    window.setTimeout(() => chooseButton.current?.querySelector('button')?.focus())
+  }
+
+  const choose = (e: FormEvent) => {
+    e.preventDefault()
+    const wanted = PlayerName.safeParse(typed)
+    if (!wanted.success) return setError(MESSAGE.format)
+    void save(() => views.chooseName(wanted.data), MESSAGE.choose, close)
+  }
+
   const shown = picked ?? name
+  const message = error ? (
+    <p id={`${id}-error`} className={styles.error} role="alert">
+      {error}
+    </p>
+  ) : null
   return (
     <div className={styles.picker}>
       <p className={styles.label}>{label}</p>
-      <div className={styles.row}>
-        <p className={styles.name}>
-          {mixing !== null ? <span aria-hidden="true">{mixing}</span> : null}
-          <span role="status" className={mixing !== null ? styles.hidden : undefined}>
-            {shown}
-          </span>
-        </p>
-        <Button variant="secondary" onClick={shuffle} aria-disabled={saving}>
-          Shuffle name
-        </Button>
-      </div>
-      <p className={styles.hint}>
-        Others see this in leagues. Each shuffle saves a new name and you can't go back to the old
-        one.
+      <p className={styles.name}>
+        {mixing !== null ? <span aria-hidden="true">{mixing}</span> : null}
+        <span role="status" className={mixing !== null ? styles.hidden : undefined}>
+          {shown}
+        </span>
       </p>
-      {error ? (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      ) : null}
+      {typed === null ? (
+        <>
+          <div className={styles.actions} ref={chooseButton}>
+            <Button variant="secondary" onClick={() => (setTyped(''), setError(null))}>
+              Choose a name
+            </Button>
+            <Button variant="secondary" onClick={shuffle} aria-disabled={saving}>
+              Shuffle name
+            </Button>
+          </div>
+          <p className={styles.hint}>
+            Others see this in leagues. Shuffle gives you a made-up name and saves it straight away.
+          </p>
+          {message}
+        </>
+      ) : (
+        <form className={styles.form} onSubmit={choose} noValidate>
+          <label htmlFor={`${id}-name`} className={styles.label}>
+            New name
+          </label>
+          <input
+            id={`${id}-name`}
+            ref={focusOnMount}
+            className={styles.input}
+            value={typed}
+            maxLength={16}
+            autoComplete="off"
+            autoCapitalize="words"
+            spellCheck={false}
+            onChange={(e) => {
+              setTyped(e.target.value)
+              setError(null)
+            }}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={cx(`${id}-hint`, error && `${id}-error`)}
+          />
+          {message}
+          <p id={`${id}-hint`} className={styles.hint}>
+            3 to 16 letters and numbers. Other players will see it, so keep it friendly. Don't use
+            your full name, age, school or anything else that says who you are.
+          </p>
+          <div className={styles.actions}>
+            <Button type="submit" aria-disabled={saving}>
+              Save name
+            </Button>
+            <Button variant="ghost" onClick={close}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      )}
     </div>
   )
 }

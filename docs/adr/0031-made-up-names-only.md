@@ -1,6 +1,6 @@
 # ADR-0031: Player names are made up, never typed
 
-Status: Accepted · Date: 2026-12-24 · Implements: [PRD](../../PRD.md) §18 "Guest profiles" · Amends: [ADR-0009](0009-guest-identity-and-sessions.md) §1, [ADR-0019](0019-sign-in-and-weekly-leagues.md) §7
+Status: Accepted, amended by [ADR-0041](0041-players-can-type-a-name.md) (signed-in players can type a name) · Date: 2026-12-24 · Implements: [PRD](../../PRD.md) §18 "Guest profiles" · Amends: [ADR-0009](0009-guest-identity-and-sessions.md) §1, [ADR-0019](0019-sign-in-and-weekly-leagues.md) §7
 
 ## Context
 

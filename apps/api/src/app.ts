@@ -331,7 +331,18 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     history,
     minCohort: config.DISTRIBUTION_MIN_COHORT,
   })
-  const leagues = createLeagues({ database, clock, identity, enabled: config.LEAGUES_ENABLED })
+  const leagues = createLeagues({
+    database,
+    clock,
+    identity,
+    enabled: config.LEAGUES_ENABLED,
+    nameReportLimit: createKeyedLimit(
+      app,
+      'name-report',
+      config.RATE_LIMIT_NAME_REPORT_PER_DAY,
+      86_400_000,
+    ),
+  })
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PUBLIC_ORIGIN } = config
   const { APPLE_SERVICES_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY } = config
   const { BREVO_API_KEY, EMAIL_FROM } = config

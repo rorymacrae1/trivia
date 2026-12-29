@@ -95,6 +95,10 @@ export function createApi(client: ApiClient = new ApiClient()) {
     deleteMe: () => client.sendEmpty('DELETE', '/me'),
     /** ADR-0031: the server picks another made-up name. */
     shuffleName: () => client.send('POST', '/me/name', {}, MeResponse),
+    /** ADR-0041: a name the player typed. */
+    chooseName: (username: string) => client.send('PUT', '/me/name', { username }, MeResponse),
+    /** ADR-0041: a typed name in the player's own league. */
+    reportName: (username: string) => client.sendBody('POST', '/league/name-reports', { username }),
     /** ADR-0019: what the server has switched on. */
     features: () => client.get('/features', Features),
     startSignIn: (provider: Exclude<SignInMethod, 'email'>, body: SignInStartRequest) =>
