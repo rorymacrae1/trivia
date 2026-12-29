@@ -10,7 +10,7 @@ import {
   addDays,
   DIFFICULTIES,
   durationFor,
-  formatDailyTotal,
+  formatPoints,
   summarizeDaily,
   type Difficulty,
 } from '@t10/domain'
@@ -163,12 +163,12 @@ export function Home({ source = DATA_SOURCE }: { source?: DataSource }) {
             <>
               <p className={styles.dailyMain}>{done} of 3 rounds done</p>
               <p className={styles.dailyNote}>Next up: {nextUp}</p>
-              <p className={styles.dailyNote}>{formatDailyTotal(total, done)}</p>
+              <p className={styles.dailyNote}>{formatPoints(total)} so far</p>
               <DailyScores daily={daily} />
             </>
           ) : (
             <>
-              <p className={styles.dailyMain}>Today's Daily is done. {total} / 180.</p>
+              <p className={styles.dailyMain}>Today's Daily is done. {formatPoints(total)}.</p>
               <DailyScores daily={daily} />
               <NextDaily className={styles.dailyNote} />
             </>

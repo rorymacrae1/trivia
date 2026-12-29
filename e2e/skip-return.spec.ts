@@ -88,7 +88,7 @@ test.describe('Skip and return', () => {
 
     await expect(page).toHaveURL(/\/results$/)
     expect(expected).toBe(2 + 3 + 4 + 5 + 6 + 7)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${expected} / 60`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${expected} points`)
 
     const [result] = (await storedKey(page, 'history')) as {
       endReason: string
@@ -135,7 +135,7 @@ test.describe('Skip and return', () => {
     expected += await answerStep(page, 7)
 
     await expect(page).toHaveURL(/\/results$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${expected} / 60`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${expected} points`)
   })
 
   test('a skipped dot works from the keyboard', async ({ page }) => {
@@ -185,7 +185,7 @@ test.describe('Skip and return', () => {
 
     await answerStep(page, 7)
     await expect(page).toHaveURL(/\/results$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('22 / 60')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('22 points')
   })
 })
 
@@ -212,7 +212,7 @@ test.describe('End round', () => {
     await page.getByRole('button', { name: 'End round' }).click()
     await dialog.getByRole('button', { name: 'End round' }).click()
     await expect(page).toHaveURL(/\/results$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${expected} / 60`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${expected} points`)
     const [result] = (await storedKey(page, 'history')) as { endReason: string; score: number }[]
     expect(result).toMatchObject({ endReason: 'ended', score: expected })
     expect(await storedKey(page, 'active-round')).toBeNull()
@@ -363,7 +363,7 @@ test.describe('Copy and share', () => {
     await expect(question(page, 1)).toBeVisible()
     await answerStep(page, { wrong: 'not an answer' })
     await expect(page).toHaveURL(/\/results$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('20 / 60')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('20 points')
 
     for (const next of ['Medium', 'Hard']) {
       await page.getByRole('link', { name: `Next round: ${next}` }).click()
@@ -372,7 +372,7 @@ test.describe('Copy and share', () => {
     }
     await page.getByRole('link', { name: 'See Daily summary' }).click()
 
-    await expect(page.getByText('62 / 180', { exact: true })).toBeVisible()
+    await expect(page.getByText('62', { exact: true })).toBeVisible()
     await expect(page.getByText('9:00 on the clock')).toBeVisible()
     const text = (await page.getByLabel('Share text preview').textContent()) ?? ''
     expect(text).toContain('Tengle · Daily · 8 Dec 2026')
@@ -456,7 +456,7 @@ test.describe('Stored v1 data', () => {
       )
 
     await page.goto('/daily')
-    await expect(page.getByText('21 / 60')).toBeVisible()
+    await expect(page.getByText('21 points')).toBeVisible()
     await expect(page.getByRole('link', { name: /^Medium, in progress/ })).toBeVisible()
 
     await page.goto('/play/daily-medium')
@@ -484,7 +484,7 @@ test.describe('Stored v1 data', () => {
     await expect(question(page, 2)).toBeVisible()
     expected += await answerStep(page, 2)
     await expect(page).toHaveURL(/\/play\/daily-medium\/results$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${expected} / 60`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${expected} points`)
     expect(expected).toBe(21)
 
     const history = (await storedKey(page, 'history')) as {

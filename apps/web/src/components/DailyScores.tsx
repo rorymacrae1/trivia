@@ -1,4 +1,4 @@
-import type { DailySummaryData } from '@t10/domain'
+import { formatPoints, type DailySummaryData } from '@t10/domain'
 import { difficultyLabel } from '../lib/roundId'
 import styles from './DailyScores.module.css'
 
@@ -10,7 +10,7 @@ export function DailyScores({ daily, className }: { daily: DailySummaryData; cla
         <li key={difficulty} className={styles.item}>
           <span className={styles.name}>{difficultyLabel(difficulty)}</span>
           {result ? (
-            <span className={styles.score}>{result.score} / 60</span>
+            <span className={styles.score}>{formatPoints(result.score)}</span>
           ) : (
             <span className={styles.none}>Not played</span>
           )}

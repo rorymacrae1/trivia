@@ -50,7 +50,7 @@ describe('Beat (ADR-0036)', () => {
   it('shows the score to beat, starts the first level and remembers the challenge', async () => {
     const saved = open('/beat/2026-12-27/e34h10')
     expect(await title('Can you beat 44?')).toBeInTheDocument()
-    expect(screen.getByText(/44 out of 120 on Easy and Hard/)).toBeInTheDocument()
+    expect(screen.getByText(/A friend scored 44 on Easy and Hard/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Play Easy' })).toHaveAttribute(
       'href',
       '/play/daily-easy/intro',

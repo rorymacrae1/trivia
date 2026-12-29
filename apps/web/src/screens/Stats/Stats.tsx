@@ -124,7 +124,7 @@ export function Stats() {
   const tiles = [
     { label: 'Rounds played', value: String(stats.rounds) },
     { label: 'Average score', value: timedRounds > 0 ? stats.averageScore.toFixed(1) : '–' },
-    { label: 'Best round', value: `${stats.bestScore} / 60` },
+    { label: 'Best round', value: String(stats.bestScore) },
     { label: 'Current streak', value: String(stats.daily.currentStreak) },
     { label: 'Longest streak', value: String(stats.daily.longestStreak) },
     { label: 'Dailies completed', value: String(completedDays) },
@@ -160,8 +160,8 @@ export function Stats() {
             Score by difficulty
           </h2>
           <Card>
-            <Bars rows={byDifficulty} max={60} />
-            <p className={styles.axis}>Average, out of 60</p>
+            <Bars rows={byDifficulty} max={Math.max(1, stats.bestScore)} />
+            <p className={styles.axis}>Average points. A full bar would match your best round.</p>
             <ul className={styles.times} aria-label="Average time by difficulty">
               {DIFFICULTIES.filter((d) => stats.byDifficulty[d].rounds > 0).map((d) => (
                 <li key={d}>

@@ -56,7 +56,7 @@ describe('ScoreCurve (ADR-0017)', () => {
   it('draws one smooth curve through every score, with the player on it', () => {
     const { container } = render(<ScoreCurve distribution={dist()} />)
     const d = screen.getByTestId('score-curve-line').getAttribute('d') ?? ''
-    expect(d.match(/C/g)).toHaveLength(60)
+    expect(d.match(/C/g)).toHaveLength(50)
     const height = / 30 ([\d.]+) C/.exec(d)?.[1]
     const [stem, dot] = screen.getByTestId('score-curve-you').querySelectorAll('path')
     expect(stem).toHaveAttribute('d', `M30 100 V${height}`)
@@ -81,9 +81,24 @@ describe('ScoreCurve (ADR-0017)', () => {
     expect(peaks).toHaveLength(1)
   })
 
+  it('ends a little above the best score, so a good score is not stuck on the left', () => {
+    render(
+      <ScoreCurve
+        distribution={dist({
+          buckets: counts(60, { 8: 4, 20: 9, 28: 7, 32: 1 }),
+          you: { score: 28, beatPercent: 75, topPercent: 25, detail: 'banded' },
+        })}
+      />,
+    )
+    expect(screen.getByRole('img').getAttribute('viewBox')).toBe('0 0 40 100')
+    expect(screen.getByText('You')).toHaveStyle({ left: '70%' })
+    expect(screen.queryByText('60')).toBeNull()
+    expect(screen.getByRole('table')).not.toHaveTextContent('60')
+  })
+
   it('names scores under the curve, and "You" in place of any that would touch it', () => {
     render(<ScoreCurve distribution={dist()} />)
-    expect(screen.getByText('You')).toHaveStyle({ left: '50%' })
+    expect(screen.getByText('You')).toHaveStyle({ left: '60%' })
     const axis = screen.getByText('You').parentElement
     expect([...(axis?.children ?? [])].map((e) => e.textContent)).toEqual([
       '0',
@@ -91,7 +106,6 @@ describe('ScoreCurve (ADR-0017)', () => {
       '20',
       '40',
       '50',
-      '60',
       'You',
     ])
   })

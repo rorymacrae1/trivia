@@ -54,7 +54,7 @@ test.describe('Daily', () => {
     await page.getByRole('link', { name: 'See Daily summary' }).click()
 
     await expect(page).toHaveURL(/\/daily\/2026-12-08\/summary$/)
-    await expect(page.getByText('63 / 180', { exact: true })).toBeVisible()
+    await expect(page.getByText('63', { exact: true })).toBeVisible()
     // Each level's answers are one tap from the summary, and the last round's are not folded.
     await page.getByRole('link', { name: 'Hard answers' }).click()
     await expect(page).toHaveURL(/\/play\/daily-hard\/results$/)
@@ -75,7 +75,7 @@ test.describe('Daily', () => {
     await page.goto('/daily')
     await expect(page.getByText('All three rounds complete. Come back tomorrow.')).toBeVisible()
     await expect(page.getByText(/Next Daily in \d\d:\d\d:\d\d/)).toBeVisible()
-    await expect(page.getByText('21 / 60')).toHaveCount(3)
+    await expect(page.getByText('21 points')).toHaveCount(3)
   })
 
   test('a finished round cannot be replayed, by link, URL or the browser back button', async ({
@@ -86,13 +86,13 @@ test.describe('Daily', () => {
     await playRound(page, LADDER)
 
     await page.goto('/daily')
-    await expect(page.getByText('21 / 60')).toBeVisible()
+    await expect(page.getByText('21 points')).toBeVisible()
     await expect(page.getByRole('link', { name: /^Easy, ready/ })).toHaveCount(0)
 
     for (const path of ['/play/daily-easy/intro', '/play/daily-easy']) {
       await page.goto(path)
       await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible()
-      await expect(page.getByText('Your score was 21 / 60.')).toBeVisible()
+      await expect(page.getByText('Your score was 21 points.')).toBeVisible()
       await expect(page.getByRole('button', { name: /(Start|Resume) round/ })).toHaveCount(0)
     }
     expect(await storedKey(page, 'active-round')).toBeNull()
@@ -409,6 +409,6 @@ test.describe('Corrupt storage', () => {
     await page.getByRole('button', { name: 'Start round' }).click()
     await page.getByRole('button', { name: 'Start round' }).click()
     await playRound(page, LADDER)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${LADDER_SCORE} / 60`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${LADDER_SCORE} points`)
   })
 })

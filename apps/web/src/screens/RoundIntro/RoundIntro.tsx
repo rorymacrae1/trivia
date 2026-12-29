@@ -5,7 +5,7 @@ import { Countdown } from '../../components/Countdown'
 import { EmptyState } from '../../components/EmptyState'
 import { LoadFailed } from '../../components/LoadFailed'
 import { Loading } from '../../components/Loading'
-import { durationFor } from '@t10/domain'
+import { durationFor, formatPoints } from '@t10/domain'
 import { BOT_CHECK_FAILED } from '../../hooks/botCheck'
 import type { StartOutcome } from '../../hooks/rounds/types'
 import { useApp } from '../../hooks/useApp'
@@ -92,7 +92,7 @@ export function RoundIntro() {
         title={inspection.kind === 'played' ? 'Already played' : 'Catch-up closed'}
         body={
           inspection.kind === 'played'
-            ? `Your score was ${inspection.score} / ${inspection.maxScore}. Each past Daily can be played once.`
+            ? `Your score was ${formatPoints(inspection.score)}. Each past Daily can be played once.`
             : 'Only the last 3 Dailies are open for catch-up.'
         }
         action={<LinkButton to="/play-more">Back to Play more</LinkButton>}
@@ -105,7 +105,7 @@ export function RoundIntro() {
     return (
       <EmptyState
         title="Done for today"
-        body={`You've played this round. Your score was ${result.score} / ${result.maxScore}.`}
+        body={`You've played this round. Your score was ${formatPoints(result.score)}.`}
         action={
           <LinkButton to={last ? `/daily/${result.dateKey}/summary` : '/daily'}>
             {last ? 'View summary' : 'Back to Daily'}
