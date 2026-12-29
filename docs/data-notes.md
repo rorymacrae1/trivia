@@ -197,13 +197,12 @@ Six `draft` questions the owner asked for, `sport-top-goalscorers-<country>-men`
 
 ## TV and nostalgia (2026-12-29)
 
-18 `draft` questions on British TV, comedy and childhood, chosen by the owner from a list of topics. Weak spots to check before approval:
+15 `draft` questions on British TV, comedy and childhood, chosen by the owner from a list of topics. Weak spots to check before approval:
 
-- **Order only:** the TV families, One Show, Gold, school dinners, smells, 1990s and two children's book questions have a published order but no figures.
-- **Company surveys:** most of the childhood questions come from surveys run for brands. The 1980s one gives no pollster or sample size, and the school dinners page (SunLife) numbers its list without saying how people voted.
-- **Level scores around 10th place:** sweets, 1980s and game shows. The published order is kept.
+- **Order only:** the TV families, One Show, Gold, school dinners, 1990s and two children's book questions have a published order but no figures.
+- **Company surveys:** most of the childhood questions come from surveys run for brands. The school dinners page (SunLife) numbers its list without saying how people voted.
+- **Level scores around 10th place:** sweets and game shows. The published order is kept.
 - **TV families:** Freeview's own page puts the Goodmans 8th, above two Gogglebox families. Chortle's order is used. Both have the same ten.
 - **Most-watched events:** two near misses come from a different table on the same Wikipedia page. It gives two figures for the 2012 closing ceremony (23.20 and 24.46 million), and the lower one is used.
-- **Soap characters:** Wikipedia's years played, which change every year. Three characters are level on 42 years and three on 40.
 - **Children's books and characters:** the full list of characters was only found on a blog that reprinted the press release. The news report confirms the top three.
 - **BBC pay:** the year to March 2026, to be updated each July. The full list comes from Nation.Cymru.
