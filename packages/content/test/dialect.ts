@@ -224,7 +224,9 @@ export const OTHER_NAMES: Readonly<Record<string, readonly string[]>> = {
   'Travel more': ['Take a holiday', 'Take a vacation'],
   'Pancake Day': ['Shrove Tuesday', 'Fat Tuesday', 'Mardi Gras'],
   "Mother's Day": ['Mothering Sunday'],
-  'Bonfire Night': ['Guy Fawkes Night'],
+  'Bonfire Night': ['Guy Fawkes Night', 'Guy Fawkes Day'],
+  "New Year's Eve": ['Hogmanay'],
+  'Boxing Day': ["St Stephen's Day"],
   // Companies and places
   'Merck & Co.': ['MSD', 'Merck Sharp & Dohme'],
   'Gulf of Mexico': ['Gulf of America'],

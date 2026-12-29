@@ -57,6 +57,31 @@ const countries = asking('Name one of the 10 largest countries.', [
   'Peru',
 ])
 
+const chores = asking('Name one of the 10 household chores people like most.', [
+  'Cooking',
+  'Making the bed',
+  'Washing up',
+  'Ironing',
+  'Tidying up',
+  'Dropping litter',
+  'Spitting',
+  'Snoring',
+  'Flying',
+  'Lucas',
+])
+const sequels = asking('Name one of the 10 biggest films.', [
+  'Toy Story',
+  'Toy Story 2',
+  'Grand Theft Auto V',
+  'The Jungle Book',
+  'Bette Davis Eyes',
+  'Heights',
+  'Thriller',
+  'Mission: Impossible',
+  'The Lion King (1994)',
+  'Fear Street',
+])
+
 const near = (text: string) => ({ kind: 'near', text })
 const vague = { kind: 'vague' }
 
@@ -89,6 +114,43 @@ describe('suggestAnswer', () => {
     ['a title two answers share', 'lion king the', films, near('The Lion King')],
   ])('%s', (_, typed, question, expected) => {
     expect(suggestAnswer(typed, question)).toEqual(expected)
+  })
+
+  it.each([
+    ['spit', 'Spitting'],
+    ['spits', 'Spitting'],
+    ['cook', 'Cooking'],
+    ['iron', 'Ironing'],
+    ['fly', 'Flying'],
+    ['snore', 'Snoring'],
+    ['make the bed', 'Making the bed'],
+    ['wash up', 'Washing up'],
+    ['drop litter', 'Dropping litter'],
+  ])('another ending of the same word: %s', (typed, text) => {
+    expect(suggestAnswer(typed, chores)).toEqual(near(text))
+  })
+
+  it.each([
+    ['toy story two', 'Toy Story 2'],
+    ['toy story ii', 'Toy Story 2'],
+    ['grand theft auto five', 'Grand Theft Auto V'],
+    ['toy story 2 film', 'Toy Story 2'],
+    ['the jungle book film', 'The Jungle Book'],
+    ['fear of heights', 'Heights'],
+    ['thriller by michael jackson', 'Thriller'],
+    ['thejunglebook', 'The Jungle Book'],
+    ['bete eyes', 'Bette Davis Eyes'],
+    ['bete davis', 'Bette Davis Eyes'],
+  ])('numbers, extra words and slips in short words: %s', (typed, text) => {
+    expect(suggestAnswer(typed, sequels)).toEqual(near(text))
+  })
+
+  it.each([
+    ['a sequel that is not on the list', 'mission impossible two', sequels],
+    ['another name, not another ending', 'luca', chores],
+    ['another word that starts the same', 'spot', chores],
+  ])('is not fooled by %s', (_, typed, question) => {
+    expect(suggestAnswer(typed, question)).toBeNull()
   })
 
   it.each([

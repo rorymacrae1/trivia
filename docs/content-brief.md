@@ -129,14 +129,14 @@ Rules:
 
 Layout labels:
 
-- Progress: `Question {n} of 6`
-- Score: `{score} points`
+- Progress: `Question {n} of 6` (below 1024 px the dots show it, and the text is for screen readers only)
+- Score: `{score} points` (the number alone below 375 px)
 - Timer visible text: `00:42`
 - Question prompt: from data, e.g. `Name one of the 10 highest-grossing films of all time worldwide (2024).`
 - Rank hint: `rankHint` from data, shown under the prompt, e.g. `Ranked by worldwide box office, highest first. #10 scores 10.` Always visible. See Question wording.
 - Input label: `Your answer`
 - Input placeholder: `Type an answer`
-- Helper: `Position N scores N points.` Mixed adds `One guess per question.`; each level adds its rule (ADR-0020).
+- Helper: `Position N scores N points.` Mixed adds `One guess per question.`; each level adds its rule (ADR-0020). Below 1024 px these are for screen readers only, except Hard's warning about a miss and `Last one: answer it or end the round.`
 - Buttons: Lock in · Skip
 
 Timer milestones (announced politely, not on every second):

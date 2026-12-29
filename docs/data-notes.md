@@ -29,6 +29,8 @@ The pinned Daily snapshot in `src/test/progress.test.ts` was regenerated because
 - **Retired:** Eurovision semi-finals and old finals, US TV ratings before 1975, EU regions and household or business survey shares, specialist trade and health tables, foreign box office and book polls, surnames and national heroes of smaller countries, and buildings, towns and lakes few people could name.
 - **Kept:** country questions that size, climate or reputation help with, such as the EU countries that spend most on beer or produce the most apples.
 
+Retired later for the same reason: `tech-most-produced-aircraft` (2026-12-29), mostly wartime and light aircraft. Replaced by `tech-most-delivered-boeing-airbus-jets`, which also takes its 2027-02-03 Easy slot.
+
 ## Colleague's review (2026-12-24)
 
 A reviewer went through the bank as it stood on 2026-12-22. Merged into the seed:
@@ -180,3 +182,27 @@ Six `draft` questions the owner asked for, `sport-top-goalscorers-<country>-men`
 ## First ten presidents of the USA (2026-12-28)
 
 `hist-first-ten-presidents-of-the-usa` (`draft`). Also asked for by the owner, so it is a second exception (`DATE_ORDER_ALLOWED`). It brings back the idea behind the retired `hist-first-ten-us-presidents` under a new id, because retired ids are never reused. "Adams" alone counts as John Adams (#2) and "Harrison" alone as William Henry Harrison (#9).
+
+## Everyday life (2026-12-29)
+
+20 `draft` questions on cars, shops, work and home life, chosen by the owner from a list of topics. Weak spots to check before approval:
+
+- **Popularity (YouGov):** five questions use YouGov Ratings for July to September 2026. These change every quarter. Many figures are level once rounded, so YouGov's order is kept and level figures are not shown. For car makes, four are level at 55% around 10th place. Tesco Express is counted under Tesco.
+- **Polls:** couples' arguments, things that make a home and driving habits also have level figures, and the first two have them around 10th place. The drawer, first dance and house name questions only have a published order, with no figures.
+- **Car models on the road:** another site using the same DVLA table gives lower totals for the Mini and Audi A3, which would put the BMW 3 Series 10th instead of the A3.
+- **Stolen cars:** What Car? lists the Mercedes C-Class 14th, but its own figure makes it 11th. The near misses follow the figures. Its text also gives the BMW 3 Series 1,319 in one place and 1,249 in its table, and the table is used.
+- **Street names:** the count is from 2010. A 2024 count only published its top ten and has Green Lane instead of New Road.
+- **Pub names:** the source updates daily. A second count has the same ten in a slightly different order.
+- **Lowest-paid jobs:** provisional ONS figures, to be revised in 2027. Coffee shop workers and playworkers have the least exact figures (ONS error of 12% and 20%). Higher-level teaching assistants would come after receptionists, so the near misses stop there.
+
+## TV and nostalgia (2026-12-29)
+
+15 `draft` questions on British TV, comedy and childhood, chosen by the owner from a list of topics. Weak spots to check before approval:
+
+- **Order only:** the TV families, One Show, Gold, school dinners, 1990s and two children's book questions have a published order but no figures.
+- **Company surveys:** most of the childhood questions come from surveys run for brands. The school dinners page (SunLife) numbers its list without saying how people voted.
+- **Level scores around 10th place:** sweets and game shows. The published order is kept.
+- **TV families:** Freeview's own page puts the Goodmans 8th, above two Gogglebox families. Chortle's order is used. Both have the same ten.
+- **Most-watched events:** two near misses come from a different table on the same Wikipedia page. It gives two figures for the 2012 closing ceremony (23.20 and 24.46 million), and the lower one is used.
+- **Children's books and characters:** the full list of characters was only found on a blog that reprinted the press release. The news report confirms the top three.
+- **BBC pay:** the year to March 2026, to be updated each July. The full list comes from Nation.Cymru.

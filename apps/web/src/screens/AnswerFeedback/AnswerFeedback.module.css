@@ -23,6 +23,36 @@
   font-size: var(--fs-sm);
 }
 
+@media (max-width: 1023.98px) {
+  /* A line of its own instead of a pill, to stay short. */
+  .item {
+    display: grid;
+  }
+
+  .chip {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .detail {
+    line-height: 1.35;
+  }
+
+  .quiet,
+  .more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 @keyframes pop {
   from {
     opacity: 0;

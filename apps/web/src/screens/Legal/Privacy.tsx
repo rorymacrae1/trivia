@@ -50,7 +50,9 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
                 We need this to run the game you asked to play. After a Daily is over, the players
                 who finished it see totals for that day, such as how many people found each answer.
                 Totals never include your name or what you typed. We also use rounds to improve the
-                game, such as how many players come back or run out of time.
+                game, such as how many players come back or run out of time. To find right answers
+                that we marked wrong, we read wrong answers from the last four weeks, without your
+                name or account.
               </li>
               <li>
                 <strong>Signing in, if you choose to.</strong> With Google or Apple, we keep an ID
@@ -111,8 +113,9 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
           {server
             ? 'We run your game and account because you asked us to (our contract with you). '
             : ''}
-          For {server ? 'security, visits and errors' : 'visits and errors'}, we rely on our
-          legitimate interest in keeping the game safe and working and in making it better.
+          For {server ? 'security, visits, errors and improving the game' : 'visits and errors'}, we
+          rely on our legitimate interest in keeping the game safe and working and in making it
+          better.
         </p>
       </Section>
 
@@ -198,8 +201,9 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
 
       <Section title="Your choices and rights">
         <p>
-          <strong>You can object</strong> to how we use your data for security, visits or errors at
-          any time.
+          <strong>You can object</strong> to how we use your data for{' '}
+          {server ? 'security, visits, errors or improving the game' : 'visits or errors'} at any
+          time.
         </p>
         <p>
           To stop {server ? 'visits and what you use' : 'your visits'} being counted in this

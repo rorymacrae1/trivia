@@ -22022,7 +22022,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-best-selling-playstation-4-games",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling PlayStation 4 games.",
@@ -22041,7 +22041,7 @@
       {
         "rank": 1,
         "canonical": "Grand Theft Auto V",
-        "aliases": ["GTA V", "GTA 5", "Grand Theft Auto 5"],
+        "aliases": ["GTA V", "GTA 5", "Grand Theft Auto 5", "GTA"],
         "value": "29.52 million"
       },
       {
@@ -27102,7 +27102,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-best-selling-playstation-5-games",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling PlayStation 5 games.",
@@ -27121,7 +27121,7 @@
       {
         "rank": 1,
         "canonical": "Grand Theft Auto VI",
-        "aliases": ["GTA VI", "GTA 6", "Grand Theft Auto 6"],
+        "aliases": ["GTA VI", "GTA 6", "Grand Theft Auto 6", "GTA"],
         "value": "33.7 million"
       },
       {
@@ -27876,7 +27876,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "film-most-attended-films-in-germany",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most popular films ever at German cinemas, by admissions.",
@@ -27945,7 +27945,8 @@
           "LOTR 1",
           "LOTR Fellowship of the Ring",
           "Lord of the Rings Fellowship of the Ring",
-          "Fellowship"
+          "Fellowship",
+          "LOTR"
         ],
         "value": "11,930,785"
       },
@@ -38313,7 +38314,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "film-highest-grossing-fantasy-films",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 highest-grossing fantasy films worldwide.",
@@ -38409,7 +38410,8 @@
           "Lord of the Rings 3",
           "LOTR 3",
           "LOTR Return of the King",
-          "Lord of the Rings Return of the King"
+          "Lord of the Rings Return of the King",
+          "LOTR"
         ],
         "value": "1,150,779,825"
       }
@@ -38418,7 +38420,7 @@
       {
         "rank": 11,
         "canonical": "Pirates of the Caribbean: Dead Man's Chest",
-        "aliases": ["Dead Man's Chest", "Pirates of the Caribbean 2", "POTC 2"],
+        "aliases": ["Dead Man's Chest", "Pirates of the Caribbean 2", "POTC 2", "POTC"],
         "value": "1,066,179,725"
       },
       {
@@ -40590,7 +40592,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-best-selling-psp-games",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling PlayStation Portable (PSP) games.",
@@ -40609,7 +40611,7 @@
       {
         "rank": 1,
         "canonical": "Grand Theft Auto: Liberty City Stories",
-        "aliases": ["Liberty City Stories", "GTA: Liberty City Stories"],
+        "aliases": ["Liberty City Stories", "GTA: Liberty City Stories", "GTA"],
         "value": "7.5 million"
       },
       {
@@ -54304,7 +54306,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "film-most-attended-films-in-hungary",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 films that sold the most cinema tickets in Hungary.",
@@ -54440,7 +54442,8 @@
           "LOTR 1",
           "LOTR Fellowship of the Ring",
           "Lord of the Rings Fellowship of the Ring",
-          "Fellowship"
+          "Fellowship",
+          "LOTR"
         ],
         "value": "805,085"
       },
@@ -54477,7 +54480,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "film-highest-grossing-films-in-russia",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 highest-grossing films in Russia (in roubles).",
@@ -54554,7 +54557,8 @@
           "Dead Men Tell No Tales",
           "Salazar's Revenge",
           "Pirates of the Caribbean 5",
-          "POTC 5"
+          "POTC 5",
+          "POTC"
         ],
         "value": "2,325,732,329"
       },
@@ -84348,7 +84352,7 @@
     ],
     "explanation": "The Cessna 172 is the most-produced aircraft ever, with over 44,000 built since 1956.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["aviation", "aircraft"],
@@ -138846,7 +138850,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "film-channel-4-greatest-family-films-2005",
     "contentType": "objective",
     "prompt": "Name one of the 10 greatest family films, as voted by Channel 4 viewers in 2005.",
@@ -138880,7 +138884,7 @@
       {
         "rank": 4,
         "canonical": "Pirates of the Caribbean: The Curse of the Black Pearl",
-        "aliases": ["Pirates of the Caribbean", "Curse of the Black Pearl"]
+        "aliases": ["Pirates of the Caribbean", "Curse of the Black Pearl", "POTC"]
       },
       {
         "rank": 5,
@@ -138921,7 +138925,12 @@
       {
         "rank": 11,
         "canonical": "The Lord of the Rings: The Fellowship of the Ring",
-        "aliases": ["Lord of the Rings", "The Fellowship of the Ring", "Fellowship of the Ring"]
+        "aliases": [
+          "Lord of the Rings",
+          "The Fellowship of the Ring",
+          "Fellowship of the Ring",
+          "LOTR"
+        ]
       },
       {
         "rank": 12,
@@ -144261,7 +144270,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "art-most-believed-superstitions-britain-2022",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 superstitions the most British people believe in (2022 poll).",
@@ -144318,7 +144327,13 @@
       {
         "rank": 8,
         "canonical": "Opening an umbrella indoors",
-        "aliases": ["Umbrella indoors", "Umbrella"],
+        "aliases": [
+          "Umbrella indoors",
+          "Umbrella",
+          "Umbrella inside",
+          "Opening an umbrella inside",
+          "Putting up an umbrella indoors"
+        ],
         "value": "26%"
       },
       {
@@ -144391,7 +144406,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "science-most-common-dreams-us-2022",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 things people in the US dream about most (2022 poll).",
@@ -144461,7 +144476,7 @@
       {
         "rank": 10,
         "canonical": "Being late",
-        "aliases": ["Being late for something"]
+        "aliases": ["Being late for something", "Being late for school", "Being late for work"]
       }
     ],
     "extraAnswers": [
@@ -144820,7 +144835,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "science-most-irritating-sounds-us-2022",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 sounds that annoy people in the US most (2022 poll).",
@@ -144845,7 +144860,14 @@
       {
         "rank": 2,
         "canonical": "Chewing with your mouth open",
-        "aliases": ["Loud chewing", "Eating with your mouth open", "Noisy eating"],
+        "aliases": [
+          "Loud chewing",
+          "Eating with your mouth open",
+          "Noisy eating",
+          "Loud eating",
+          "Eating loudly",
+          "Chewing loudly"
+        ],
         "value": "76%"
       },
       {
@@ -145625,7 +145647,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "history-most-popular-special-days-uk-2026",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 special days people in the UK like most (YouGov, September 2026).",
@@ -145644,37 +145666,37 @@
       {
         "rank": 1,
         "canonical": "Christmas",
-        "aliases": ["Christmas Day"],
+        "aliases": ["Christmas Day", "Xmas", "Xmas Day"],
         "value": "76%"
       },
       {
         "rank": 2,
         "canonical": "Remembrance Sunday",
-        "aliases": ["Remembrance Day"],
+        "aliases": ["Remembrance Day", "Armistice Day", "Poppy Day"],
         "value": "72%"
       },
       {
         "rank": 3,
         "canonical": "Boxing Day",
-        "aliases": [],
+        "aliases": ["St Stephen's Day"],
         "value": "68%"
       },
       {
         "rank": 4,
         "canonical": "Pancake Day",
-        "aliases": ["Shrove Tuesday", "Fat Tuesday", "Mardi Gras"],
+        "aliases": ["Shrove Tuesday", "Fat Tuesday", "Mardi Gras", "Pancake Tuesday"],
         "value": "65%"
       },
       {
         "rank": 5,
         "canonical": "Easter",
-        "aliases": ["Easter Sunday"],
+        "aliases": ["Easter Sunday", "Easter Day"],
         "value": "63%"
       },
       {
         "rank": 6,
         "canonical": "New Year's Eve",
-        "aliases": ["New Year"]
+        "aliases": ["New Year", "Hogmanay", "NYE", "Old Year's Night"]
       },
       {
         "rank": 7,
@@ -145690,12 +145712,19 @@
       {
         "rank": 9,
         "canonical": "St Patrick's Day",
-        "aliases": ["Saint Patrick's Day"]
+        "aliases": ["Saint Patrick's Day", "St Paddy's Day", "Paddy's Day"]
       },
       {
         "rank": 10,
         "canonical": "Bonfire Night",
-        "aliases": ["Guy Fawkes Night", "Fireworks Night"]
+        "aliases": [
+          "Guy Fawkes Night",
+          "Fireworks Night",
+          "Guy Fawkes Day",
+          "Firework Night",
+          "Fifth of November",
+          "5th of November"
+        ]
       }
     ],
     "extraAnswers": [
@@ -145714,17 +145743,17 @@
       {
         "rank": 13,
         "canonical": "Halloween",
-        "aliases": []
+        "aliases": ["All Hallows' Eve"]
       },
       {
         "rank": 14,
         "canonical": "Trooping the Colour",
-        "aliases": []
+        "aliases": ["King's Birthday Parade"]
       },
       {
         "rank": 15,
         "canonical": "Valentine's Day",
-        "aliases": [],
+        "aliases": ["St Valentine's Day"],
         "value": "39%"
       }
     ],
@@ -146019,7 +146048,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "film-most-popular-scifi-fantasy-films-uk-2026",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 science fiction or fantasy films people in the UK like most (YouGov, September 2026).",
@@ -146050,7 +146079,7 @@
       {
         "rank": 3,
         "canonical": "Pirates of the Caribbean: The Curse of the Black Pearl",
-        "aliases": ["Pirates of the Caribbean", "Curse of the Black Pearl"]
+        "aliases": ["Pirates of the Caribbean", "Curse of the Black Pearl", "POTC"]
       },
       {
         "rank": 4,
@@ -160774,6 +160803,5371 @@
       "model": "claude-opus-5-6",
       "batchId": "owner-bond-2026-12-28",
       "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tech-most-delivered-boeing-airbus-jets",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 Boeing or Airbus passenger jets that have sold the most.",
+    "rankHint": "Ranked by planes delivered, most first. #10 scores 10.",
+    "explainer": "This counts every plane delivered to a customer, not orders still waiting. All versions of a model count together, so the A319 and A321 are part of the A320.",
+    "categoryId": "technology",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Planes delivered",
+      "unit": "planes",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2026",
+      "methodology": "Planes delivered of each Boeing and Airbus jet airliner family since it entered production, per the totals in Wikipedia's article on competition between Airbus and Boeing, which cites Boeing's report to August 2026 and Airbus's report to September 2026. All versions of a family count together, including freighter, business and military versions. Jets first sold by McDonnell Douglas, such as the MD-80, are left out, apart from the Boeing 717. No ties in the top 11."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Airbus A320",
+        "aliases": [
+          "A320",
+          "320",
+          "A318",
+          "A319",
+          "A321",
+          "A320neo",
+          "A321neo",
+          "Airbus A319",
+          "Airbus A321",
+          "Airbus A318"
+        ],
+        "value": "12,900"
+      },
+      {
+        "rank": 2,
+        "canonical": "Boeing 737",
+        "aliases": ["737", "737 MAX", "Boeing 737 MAX"],
+        "value": "12,696"
+      },
+      {
+        "rank": 3,
+        "canonical": "Boeing 727",
+        "aliases": ["727"],
+        "value": "1,831"
+      },
+      {
+        "rank": 4,
+        "canonical": "Boeing 777",
+        "aliases": ["777", "Triple Seven"],
+        "value": "1,794"
+      },
+      {
+        "rank": 5,
+        "canonical": "Airbus A330",
+        "aliases": ["A330", "330", "A330neo"],
+        "value": "1,674"
+      },
+      {
+        "rank": 6,
+        "canonical": "Boeing 747",
+        "aliases": ["747", "Jumbo jet", "Jumbo"],
+        "value": "1,573"
+      },
+      {
+        "rank": 7,
+        "canonical": "Boeing 767",
+        "aliases": ["767"],
+        "value": "1,373"
+      },
+      {
+        "rank": 8,
+        "canonical": "Boeing 787 Dreamliner",
+        "aliases": ["787", "Boeing 787", "Dreamliner", "Boeing Dreamliner"],
+        "value": "1,303"
+      },
+      {
+        "rank": 9,
+        "canonical": "Boeing 757",
+        "aliases": ["757"],
+        "value": "1,049"
+      },
+      {
+        "rank": 10,
+        "canonical": "Boeing 707",
+        "aliases": ["707"],
+        "value": "1,010"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Airbus A350",
+        "aliases": ["A350", "350"],
+        "value": "737"
+      },
+      {
+        "rank": 12,
+        "canonical": "Airbus A300",
+        "aliases": ["A300", "300"],
+        "value": "561"
+      },
+      {
+        "rank": 13,
+        "canonical": "Airbus A220",
+        "aliases": ["A220", "220"],
+        "value": "550"
+      },
+      {
+        "rank": 14,
+        "canonical": "Airbus A340",
+        "aliases": ["A340", "340"],
+        "value": "377"
+      },
+      {
+        "rank": 15,
+        "canonical": "Airbus A310",
+        "aliases": ["A310", "310"],
+        "value": "255"
+      },
+      {
+        "rank": 16,
+        "canonical": "Airbus A380",
+        "aliases": ["A380", "380", "Superjumbo"],
+        "value": "251"
+      },
+      {
+        "rank": 17,
+        "canonical": "Boeing 717",
+        "aliases": ["717"],
+        "value": "155"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Competition between Airbus and Boeing (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Airbus_and_Boeing",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "The Airbus A320 overtook the Boeing 737 as the most-delivered jet airliner in October 2025.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["aviation", "aircraft"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-planes-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tech-most-common-car-models-britain-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most common car models on the road in Britain (2026).",
+    "rankHint": "Ranked by cars on the road, most first. #10 scores 10.",
+    "explainer": "This counts every car licensed for the road in Great Britain at the end of June 2026, new and old. It asks for the model, such as a Ford Focus, not just the make.",
+    "categoryId": "technology",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Cars on the road",
+      "unit": "cars",
+      "order": "desc",
+      "rankingEffectiveDate": "June 2026",
+      "methodology": "Cars on the road, meaning licensed cars in Great Britain at the end of June 2026, from Department for Transport and DVLA figures as added up by 73 Auto. All versions of a model count together. Mini means the Mini hatchback only."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Ford Fiesta",
+        "aliases": ["Fiesta"],
+        "value": "1,234,335"
+      },
+      {
+        "rank": 2,
+        "canonical": "Volkswagen Golf",
+        "aliases": ["Golf", "VW Golf"],
+        "value": "899,678",
+        "fuzzy": "off"
+      },
+      {
+        "rank": 3,
+        "canonical": "Vauxhall Corsa",
+        "aliases": ["Corsa"],
+        "value": "894,502"
+      },
+      {
+        "rank": 4,
+        "canonical": "Ford Focus",
+        "aliases": ["Focus"],
+        "value": "842,798"
+      },
+      {
+        "rank": 5,
+        "canonical": "Nissan Qashqai",
+        "aliases": ["Qashqai"],
+        "value": "685,884"
+      },
+      {
+        "rank": 6,
+        "canonical": "Volkswagen Polo",
+        "aliases": ["Polo", "VW Polo"],
+        "value": "664,223",
+        "fuzzy": "off"
+      },
+      {
+        "rank": 7,
+        "canonical": "Mini",
+        "aliases": ["Mini Cooper", "Mini Hatch", "Mini One", "BMW Mini"],
+        "value": "631,835"
+      },
+      {
+        "rank": 8,
+        "canonical": "Toyota Yaris",
+        "aliases": ["Yaris"],
+        "value": "575,213"
+      },
+      {
+        "rank": 9,
+        "canonical": "Vauxhall Astra",
+        "aliases": ["Astra"],
+        "value": "513,324"
+      },
+      {
+        "rank": 10,
+        "canonical": "Audi A3",
+        "aliases": ["A3"],
+        "value": "469,235"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "BMW 3 Series",
+        "aliases": ["3 Series"],
+        "value": "457,570"
+      },
+      {
+        "rank": 12,
+        "canonical": "BMW 1 Series",
+        "aliases": ["1 Series"],
+        "value": "427,661"
+      },
+      {
+        "rank": 13,
+        "canonical": "Kia Sportage",
+        "aliases": ["Sportage"],
+        "value": "423,429"
+      },
+      {
+        "rank": 14,
+        "canonical": "Fiat 500",
+        "aliases": ["500"],
+        "value": "421,235"
+      },
+      {
+        "rank": 15,
+        "canonical": "Nissan Juke",
+        "aliases": ["Juke"],
+        "value": "408,337"
+      },
+      {
+        "rank": 16,
+        "canonical": "Mercedes A-Class",
+        "aliases": ["A Class", "Mercedes-Benz A-Class"],
+        "value": "379,276"
+      },
+      {
+        "rank": 17,
+        "canonical": "Ford Kuga",
+        "aliases": ["Kuga"],
+        "value": "368,344"
+      },
+      {
+        "rank": 18,
+        "canonical": "Honda Jazz",
+        "aliases": ["Jazz"],
+        "value": "343,688"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Car statistics from DfT and DVLA table VEH0120 (73 Auto)",
+        "url": "https://73auto.com/car-statistics",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "Total number of cars on British roads, end of 2025, SMMT figures (Car Sales Statistics)",
+        "url": "https://www.best-selling-cars.com/britain-uk/2025-britain-total-number-of-cars-motorparc-on-british-roads/",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Ford stopped making the Fiesta in 2023, but it is still the most common car on the road.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cars", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tech-most-common-car-makes-britain-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most common makes of car on the road in Britain (2026).",
+    "rankHint": "Ranked by cars on the road, most first. #10 scores 10.",
+    "explainer": "This counts every car licensed for the road in Great Britain at the end of June 2026, new and old. It asks for the make, such as Honda, not the model.",
+    "categoryId": "technology",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Cars on the road",
+      "unit": "cars",
+      "order": "desc",
+      "rankingEffectiveDate": "June 2026",
+      "methodology": "Cars on the road, meaning licensed cars in Great Britain at the end of June 2026, from Department for Transport and DVLA figures as added up by 73 Auto. Each make counts on its own, even when one company owns several."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Ford",
+        "aliases": [],
+        "value": "3,615,010"
+      },
+      {
+        "rank": 2,
+        "canonical": "Volkswagen",
+        "aliases": ["VW"],
+        "value": "2,937,243"
+      },
+      {
+        "rank": 3,
+        "canonical": "Vauxhall",
+        "aliases": [],
+        "value": "2,487,525"
+      },
+      {
+        "rank": 4,
+        "canonical": "BMW",
+        "aliases": [],
+        "value": "2,067,127"
+      },
+      {
+        "rank": 5,
+        "canonical": "Audi",
+        "aliases": [],
+        "value": "1,995,404"
+      },
+      {
+        "rank": 6,
+        "canonical": "Toyota",
+        "aliases": [],
+        "value": "1,793,092"
+      },
+      {
+        "rank": 7,
+        "canonical": "Mercedes-Benz",
+        "aliases": ["Mercedes", "Merc"],
+        "value": "1,747,692"
+      },
+      {
+        "rank": 8,
+        "canonical": "Nissan",
+        "aliases": [],
+        "value": "1,707,953"
+      },
+      {
+        "rank": 9,
+        "canonical": "Kia",
+        "aliases": [],
+        "value": "1,297,947"
+      },
+      {
+        "rank": 10,
+        "canonical": "Peugeot",
+        "aliases": [],
+        "value": "1,227,184"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Hyundai",
+        "aliases": [],
+        "value": "1,162,138"
+      },
+      {
+        "rank": 12,
+        "canonical": "Skoda",
+        "aliases": [],
+        "value": "1,005,752"
+      },
+      {
+        "rank": 13,
+        "canonical": "Land Rover",
+        "aliases": ["Range Rover"],
+        "value": "933,150"
+      },
+      {
+        "rank": 14,
+        "canonical": "Mini",
+        "aliases": [],
+        "value": "904,018"
+      },
+      {
+        "rank": 15,
+        "canonical": "Honda",
+        "aliases": [],
+        "value": "900,084"
+      },
+      {
+        "rank": 16,
+        "canonical": "Renault",
+        "aliases": [],
+        "value": "890,268"
+      },
+      {
+        "rank": 17,
+        "canonical": "Citroën",
+        "aliases": [],
+        "value": "781,664"
+      },
+      {
+        "rank": 18,
+        "canonical": "Volvo",
+        "aliases": [],
+        "value": "761,964"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Car statistics from DfT and DVLA table VEH0120 (73 Auto)",
+        "url": "https://73auto.com/car-statistics",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "There are more Fords than Kias, Peugeots and Hondas put together.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cars", "britain"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tech-most-stolen-cars-uk-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 car models stolen most often in the UK (2025).",
+    "rankHint": "Ranked by cars stolen, most first. #10 scores 10.",
+    "explainer": "DVLA keeps a record of every car reported stolen. This asks for the 10 models with the most thefts in 2025. It asks for the model, not just the make.",
+    "categoryId": "technology",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Cars stolen",
+      "unit": "cars",
+      "order": "desc",
+      "rankingEffectiveDate": "2025",
+      "methodology": "Cars stolen in the UK in 2025, by model, from DVLA figures published by What Car?. What Car? puts the Mercedes C-Class 14th, but its figure of 826 makes it 11th."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Ford Fiesta",
+        "aliases": ["Fiesta"],
+        "value": "3,511"
+      },
+      {
+        "rank": 2,
+        "canonical": "Volkswagen Golf",
+        "aliases": ["Golf", "VW Golf"],
+        "value": "1,625"
+      },
+      {
+        "rank": 3,
+        "canonical": "Ford Focus",
+        "aliases": ["Focus"],
+        "value": "1,474"
+      },
+      {
+        "rank": 4,
+        "canonical": "Toyota RAV4",
+        "aliases": ["RAV4", "Rav 4"],
+        "value": "1,319"
+      },
+      {
+        "rank": 5,
+        "canonical": "BMW 3 Series",
+        "aliases": ["3 Series"],
+        "value": "1,249"
+      },
+      {
+        "rank": 6,
+        "canonical": "Nissan Juke",
+        "aliases": ["Juke"],
+        "value": "1,200"
+      },
+      {
+        "rank": 7,
+        "canonical": "Toyota C-HR",
+        "aliases": ["C-HR", "CHR"],
+        "value": "967"
+      },
+      {
+        "rank": 8,
+        "canonical": "Lexus NX",
+        "aliases": ["NX"],
+        "value": "951"
+      },
+      {
+        "rank": 9,
+        "canonical": "Range Rover Evoque",
+        "aliases": ["Evoque", "Land Rover Evoque", "Land Rover Range Rover Evoque"],
+        "value": "895"
+      },
+      {
+        "rank": 10,
+        "canonical": "Vauxhall Corsa",
+        "aliases": ["Corsa"],
+        "value": "874"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Mercedes C-Class",
+        "aliases": ["C Class", "Mercedes-Benz C-Class"],
+        "value": "826"
+      },
+      {
+        "rank": 12,
+        "canonical": "Land Rover Discovery Sport",
+        "aliases": ["Discovery Sport", "Discovery"],
+        "value": "813"
+      },
+      {
+        "rank": 13,
+        "canonical": "Ford Kuga",
+        "aliases": ["Kuga"],
+        "value": "799"
+      },
+      {
+        "rank": 14,
+        "canonical": "Vauxhall Astra",
+        "aliases": ["Astra"],
+        "value": "758"
+      },
+      {
+        "rank": 15,
+        "canonical": "BMW 1 Series",
+        "aliases": ["1 Series"],
+        "value": "754"
+      },
+      {
+        "rank": 16,
+        "canonical": "Range Rover Sport",
+        "aliases": ["Land Rover Range Rover Sport"],
+        "value": "700"
+      },
+      {
+        "rank": 17,
+        "canonical": "Nissan Qashqai",
+        "aliases": ["Qashqai"],
+        "value": "695"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most stolen cars in the UK (What Car?)",
+        "url": "https://www.whatcar.com/news/the-most-stolen-cars-in-the-uk",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "Ford Fiesta named Britain's most stolen car (Car Dealer)",
+        "url": "https://cardealermagazine.co.uk/ford-fiesta-named-britains-most-stolen-car-as-thieves-take-almost-55000-vehicles-in-2025/322260",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "More than twice as many Fiestas were stolen as any other model.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cars", "crime"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tech-most-common-mot-failures-britain-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 parts of a car that most often make it fail its MOT (2025-26).",
+    "rankHint": "Ranked by share of MOT tests failed on it, highest first. #10 scores 10.",
+    "explainer": "An MOT is the yearly safety check for cars in Britain. The testers sort every fault into a group, such as the tyres. This asks for the 10 groups that fail the most cars.",
+    "categoryId": "technology",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of MOT tests failed",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "March 2026",
+      "methodology": "Share of MOT tests failed for each group of faults, for cars and other class 3 and 4 vehicles in Great Britain from April 2025 to March 2026, from DVSA. A car can fail on several groups. The last two near misses are both about 0.01% or less and are in alphabetical order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Lights and electrics",
+        "aliases": [
+          "Lights",
+          "Headlights",
+          "Bulbs",
+          "Brake lights",
+          "Lamps",
+          "Electrics",
+          "Indicators",
+          "Battery",
+          "Lamps, reflectors and electrical equipment"
+        ],
+        "value": "10.44%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Suspension",
+        "aliases": ["Springs", "Shock absorbers"],
+        "value": "8.90%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Tyres",
+        "aliases": ["Tyre", "Tires", "Tire", "Tyre tread"],
+        "value": "6.23%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Brakes",
+        "aliases": ["Brake", "Brake pads", "Brake discs", "Handbrake"],
+        "value": "6.10%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Windscreen and visibility",
+        "aliases": [
+          "Windscreen",
+          "Wipers",
+          "Windscreen wipers",
+          "Visibility",
+          "Mirrors",
+          "Washer fluid",
+          "Screenwash"
+        ],
+        "value": "4.28%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Bodywork and chassis",
+        "aliases": ["Bodywork", "Rust", "Body", "Chassis", "Doors", "Body, chassis and structure"],
+        "value": "3.23%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Exhaust, emissions and leaks",
+        "aliases": [
+          "Exhaust",
+          "Emissions",
+          "Oil leak",
+          "Leaks",
+          "Noise",
+          "Noise, emissions and leaks"
+        ],
+        "value": "3.08%"
+      },
+      {
+        "rank": 8,
+        "canonical": "Steering",
+        "aliases": ["Steering wheel", "Power steering"],
+        "value": "1.94%"
+      },
+      {
+        "rank": 9,
+        "canonical": "Seat belts and airbags",
+        "aliases": ["Seat belts", "Seatbelt", "Airbags"],
+        "value": "0.95%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Wheels",
+        "aliases": ["Road wheels", "Alloy wheels", "Alloys"],
+        "value": "0.38%"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Number plates and identity",
+        "aliases": ["Number plate", "Registration plate", "Licence plate", "VIN"],
+        "value": "0.33%"
+      },
+      {
+        "rank": 12,
+        "canonical": "Extra fitted seat belts",
+        "aliases": ["Seat belt installation check"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Speedometer",
+        "aliases": ["Speedo", "Speed limiter"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "MOT initial failures by defect category, class 3 and 4 vehicles (DVSA)",
+        "url": "https://assets.publishing.service.gov.uk/media/6b1969c4984d0a9fa8f8b292/dvsa-mot-03-mot-class-3-and-4-vehicles-initial-failures-by-defect-category.csv",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "About one car in 10 fails on its lights, which can be as simple as a blown bulb.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cars", "mot"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tech-most-annoying-driving-habits-uk-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 things other drivers do that annoy UK drivers most (2025 poll).",
+    "rankHint": "Ranked by share of drivers who picked it, highest first. #10 scores 10.",
+    "explainer": "Drivers were given a list of bad habits on the road and picked the three that annoy them most. This asks for the 10 habits picked most often.",
+    "categoryId": "technology",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of drivers",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "August 2025",
+      "methodology": "Share of drivers who put the habit in their three most annoying, in a survey of 1,136 Which? members who drive, August 2025. Ranks follow the published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Tailgating",
+        "aliases": ["Driving too close", "Too close behind"],
+        "value": "56%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Using a phone at the wheel",
+        "aliases": ["Phone", "Mobile phone", "Using a phone", "Texting", "On their phone"],
+        "value": "43%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Not indicating",
+        "aliases": ["Late indicating", "No indicators", "Not signalling", "Indicating"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Hogging the middle lane",
+        "aliases": ["Middle lane hogging", "Middle lane", "Lane hogging"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Dazzling headlights",
+        "aliases": ["Headlights", "Full beam", "Bright lights", "Lights too bright"],
+        "value": "25%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Speeding",
+        "aliases": ["Driving too fast", "Going too fast"],
+        "value": "24%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Jumping red lights",
+        "aliases": ["Driving through red lights", "Red lights", "Running red lights"],
+        "value": "19%"
+      },
+      {
+        "rank": 8,
+        "canonical": "Driving too slowly",
+        "aliases": ["Slow drivers", "Going too slow", "Slow driving", "Too slow"],
+        "value": "18%"
+      },
+      {
+        "rank": 9,
+        "canonical": "Undertaking",
+        "aliases": ["Overtaking on the inside", "Undertaking on motorways"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Not merging in turn",
+        "aliases": ["Merge in turn", "Zip merging", "Merging"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Not giving way",
+        "aliases": ["Failing to give way", "Give way"],
+        "value": "9%"
+      },
+      {
+        "rank": 12,
+        "canonical": "Not stopping for pedestrians",
+        "aliases": ["Pedestrians", "Zebra crossings"],
+        "value": "7%"
+      },
+      {
+        "rank": 13,
+        "canonical": "Beeping the horn",
+        "aliases": ["Horn", "Honking", "Beeping", "Unnecessary horn use"],
+        "value": "2%"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Tailgating tops survey of the most annoying driving habits (Which?)",
+        "url": "https://www.which.co.uk/news/article/driving-standards-in-decline-tailgating-tops-survey-of-the-most-annoying-driving-habits-aLuz48y4cBjI",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Speeding is the habit drivers see most often, but it only came sixth for being annoying.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cars", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tech-most-popular-car-makes-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 makes of car people in the UK like most (YouGov, September 2026).",
+    "rankHint": "Ranked by the share of people who like each one, highest first. #10 scores 10.",
+    "explainer": "YouGov asks people across the UK which makes of car they like. You can like one without owning it, so dream cars do well. This asks for the top 10.",
+    "categoryId": "technology",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Popularity",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2026",
+      "methodology": "Popularity, the share of UK adults with a positive opinion, in YouGov Ratings for July to September 2026. Ranks follow YouGov's published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Volkswagen",
+        "aliases": ["VW"],
+        "value": "71%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Aston Martin",
+        "aliases": [],
+        "value": "67%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Ferrari",
+        "aliases": [],
+        "value": "63%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Ford",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Mercedes-Benz",
+        "aliases": ["Mercedes", "Merc"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Toyota",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Land Rover",
+        "aliases": ["Range Rover"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Rolls-Royce",
+        "aliases": ["Rolls Royce", "Rolls"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Volvo",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "Porsche",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Lamborghini",
+        "aliases": ["Lambo"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Mini",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Jaguar",
+        "aliases": ["Jag"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Bentley",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Audi",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Honda",
+        "aliases": [],
+        "value": "52%"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most popular car brands in the UK (YouGov Ratings)",
+        "url": "https://yougov.com/en-gb/ratings/car-brands",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "BMW is one of the most common cars on the road, but it only came 18th for popularity.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["cars", "brands"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "econ-most-popular-home-stores-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 department or home stores people in the UK like most (YouGov, September 2026).",
+    "rankHint": "Ranked by the share of people who like each one, highest first. #10 scores 10.",
+    "explainer": "YouGov asks people across the UK which shops they like. This list has department stores and shops that sell things for the home, including DIY. Some have closed their high street shops. It asks for the top 10.",
+    "categoryId": "business-economics",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Popularity",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2026",
+      "methodology": "Popularity, the share of UK adults with a positive opinion, in YouGov Ratings for department and home stores, July to September 2026. Ranks follow YouGov's published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Marks & Spencer",
+        "aliases": ["M&S", "Marks and Spencers", "Marks and Sparks"],
+        "value": "82%"
+      },
+      {
+        "rank": 2,
+        "canonical": "B&Q",
+        "aliases": ["B and Q"],
+        "value": "76%"
+      },
+      {
+        "rank": 3,
+        "canonical": "IKEA",
+        "aliases": [],
+        "value": "73%"
+      },
+      {
+        "rank": 4,
+        "canonical": "John Lewis",
+        "aliases": ["John Lewis & Partners"],
+        "value": "72%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Screwfix",
+        "aliases": [],
+        "value": "71%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Dunelm",
+        "aliases": ["Dunelm Mill"],
+        "value": "64%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Wilko",
+        "aliases": ["Wilkinson", "Wilkinsons"],
+        "value": "62%"
+      },
+      {
+        "rank": 8,
+        "canonical": "Wickes",
+        "aliases": [],
+        "value": "59%"
+      },
+      {
+        "rank": 9,
+        "canonical": "Debenhams",
+        "aliases": [],
+        "value": "51%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Homebase",
+        "aliases": [],
+        "value": "49%"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "House of Fraser",
+        "aliases": ["Frasers"]
+      },
+      {
+        "rank": 12,
+        "canonical": "AO.com",
+        "aliases": ["AO", "AO World"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Dreams",
+        "aliases": [],
+        "value": "38%"
+      },
+      {
+        "rank": 14,
+        "canonical": "Furniture Village",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Bensons for Beds",
+        "aliases": ["Bensons"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most popular department and home stores in the UK (YouGov Ratings)",
+        "url": "https://yougov.com/en-gb/ratings/department-home-stores",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Wilko, Debenhams and Homebase all made the top 10, even though all three chains collapsed.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["shops", "brands"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "econ-most-popular-clothing-brands-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 clothes or shoe brands people in the UK like most (YouGov, September 2026).",
+    "rankHint": "Ranked by the share of people who like each one, highest first. #10 scores 10.",
+    "explainer": "YouGov asks people across the UK which clothes and shoe brands they like. The list has both shops and labels. This asks for the top 10.",
+    "categoryId": "business-economics",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Popularity",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2026",
+      "methodology": "Popularity, the share of UK adults with a positive opinion, in YouGov Ratings for fashion and clothing brands, July to September 2026. Marks & Spencer is not in this list because YouGov counts it as a department store. Ranks follow YouGov's published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Levi's",
+        "aliases": ["Levis", "Levi"],
+        "value": "66%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Clarks",
+        "aliases": ["Clarks shoes"],
+        "value": "63%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Next",
+        "aliases": []
+      },
+      {
+        "rank": 4,
+        "canonical": "TK Maxx",
+        "aliases": ["TKMaxx", "TJ Maxx"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Adidas",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Nike",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Primark",
+        "aliases": ["Primarni"]
+      },
+      {
+        "rank": 8,
+        "canonical": "The North Face",
+        "aliases": ["North Face"],
+        "value": "55%"
+      },
+      {
+        "rank": 9,
+        "canonical": "Mountain Warehouse",
+        "aliases": [],
+        "value": "54%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Tu",
+        "aliases": ["Tu Clothing", "Sainsbury's Tu"],
+        "value": "53%"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "H&M",
+        "aliases": ["H and M"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Puma",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Dr. Martens",
+        "aliases": ["Doc Martens", "Dr Martens", "DMs"],
+        "value": "51%"
+      },
+      {
+        "rank": 14,
+        "canonical": "Ray-Ban",
+        "aliases": ["Rayban", "Ray Bans"]
+      },
+      {
+        "rank": 15,
+        "canonical": "George",
+        "aliases": ["George at Asda", "Asda George"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most popular fashion and clothing brands in the UK (YouGov Ratings)",
+        "url": "https://yougov.com/en-gb/ratings/fashion-clothing-brands",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "The supermarket brand Tu, sold at Sainsbury's, beat H&M to 10th place.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["shops", "clothes"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-most-popular-supermarkets-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 supermarkets people in the UK like most (YouGov, September 2026).",
+    "rankHint": "Ranked by the share of people who like each one, highest first. #10 scores 10.",
+    "explainer": "YouGov asks people across the UK which supermarkets they like. This is about how much people like them, not how big they are. It asks for the top 10.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Popularity",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2026",
+      "methodology": "Popularity, the share of UK adults with a positive opinion, in YouGov Ratings for supermarket chains, July to September 2026. Tesco Express, which YouGov lists on its own, is counted under Tesco. Ranks follow YouGov's published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "M&S Food",
+        "aliases": ["M&S", "Marks & Spencer", "Marks and Spencers", "M&S Foodhall"],
+        "value": "84%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Tesco",
+        "aliases": ["Tesco Express", "Tescos"],
+        "value": "77%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Sainsbury's",
+        "aliases": ["Sainsburys"],
+        "value": "75%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Aldi",
+        "aliases": [],
+        "value": "74%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Lidl",
+        "aliases": [],
+        "value": "73%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Co-op",
+        "aliases": ["The Co-operative", "The Co-operative Food", "Coop"],
+        "value": "65%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Morrisons",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "Iceland",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Waitrose",
+        "aliases": ["Waitrose & Partners"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Asda",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Costco",
+        "aliases": [],
+        "value": "52%"
+      },
+      {
+        "rank": 12,
+        "canonical": "Spar",
+        "aliases": [],
+        "value": "46%"
+      },
+      {
+        "rank": 13,
+        "canonical": "Farmfoods",
+        "aliases": [],
+        "value": "41%"
+      },
+      {
+        "rank": 14,
+        "canonical": "Ocado",
+        "aliases": [],
+        "value": "40%"
+      },
+      {
+        "rank": 15,
+        "canonical": "Costcutter",
+        "aliases": [],
+        "value": "31%"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most popular supermarket chains in the UK (YouGov Ratings)",
+        "url": "https://yougov.com/en-gb/ratings/supermarket-chains",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Tesco sells more than anyone, but M&S Food is the one most people like.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["shops", "supermarkets"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-most-popular-places-to-eat-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 restaurant, café or takeaway chains people in the UK like most (YouGov, September 2026).",
+    "rankHint": "Ranked by the share of people who like each one, highest first. #10 scores 10.",
+    "explainer": "YouGov asks people across the UK which places to eat they like. Bakeries, pubs, coffee shops and takeaways all count. This asks for the top 10.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Popularity",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2026",
+      "methodology": "Popularity, the share of UK adults with a positive opinion, in YouGov Ratings for dining brands, July to September 2026. Ranks follow YouGov's published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Greggs",
+        "aliases": [],
+        "value": "69%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Wetherspoons",
+        "aliases": ["J D Wetherspoon", "Wetherspoon", "Spoons"],
+        "value": "55%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Domino's",
+        "aliases": ["Dominos", "Domino's Pizza"],
+        "value": "54%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Subway",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Costa Coffee",
+        "aliases": ["Costa"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Burger King",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "PizzaExpress",
+        "aliases": ["Pizza Express"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Pizza Hut",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "McDonald's",
+        "aliases": ["McDonalds", "Maccies", "Maccy D's"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Nando's",
+        "aliases": ["Nandos"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "KFC",
+        "aliases": ["Kentucky Fried Chicken"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Krispy Kreme",
+        "aliases": [],
+        "value": "45%"
+      },
+      {
+        "rank": 13,
+        "canonical": "Wagamama",
+        "aliases": ["Wagamamas"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Caffè Nero",
+        "aliases": ["Cafe Nero", "Nero"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Toby Carvery",
+        "aliases": ["Toby"],
+        "value": "42%"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most popular dining brands in the UK (YouGov Ratings)",
+        "url": "https://yougov.com/en-gb/ratings/dining-brands",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Greggs won by a mile. KFC just missed out in 11th.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["fast food", "brands"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "econ-most-trusted-jobs-britain-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 kinds of people Britons trust most to tell the truth (2026 poll).",
+    "rankHint": "Ranked by share who trust them to tell the truth, highest first. #10 scores 10.",
+    "explainer": "Every year a polling company asks people in Britain who they trust to tell the truth. Most of the list is jobs, but one answer is not a job at all. This asks for the top 10.",
+    "categoryId": "business-economics",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share who trust them",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "November 2026",
+      "methodology": "Share who trust them to tell the truth, in the Ipsos Veracity Index 2026, a phone survey of 1,044 British adults from 4 to 10 November 2026. Near misses with matching figures keep the published order and those figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Nurses",
+        "aliases": ["Nurse"],
+        "value": "92%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Midwives",
+        "aliases": ["Midwife"],
+        "value": "91%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Librarians",
+        "aliases": ["Librarian"],
+        "value": "89%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Engineers",
+        "aliases": ["Engineer"],
+        "value": "88%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Doctors",
+        "aliases": ["Doctor", "GP", "GPs"],
+        "value": "85%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Professors",
+        "aliases": ["Professor", "Lecturers", "University lecturers"],
+        "value": "82%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Teachers",
+        "aliases": ["Teacher"],
+        "value": "81%"
+      },
+      {
+        "rank": 8,
+        "canonical": "Scientists",
+        "aliases": ["Scientist"],
+        "value": "79%"
+      },
+      {
+        "rank": 9,
+        "canonical": "Judges",
+        "aliases": ["Judge"],
+        "value": "77%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Ordinary people in the street",
+        "aliases": [
+          "Ordinary people",
+          "The ordinary person",
+          "Man in the street",
+          "Strangers",
+          "The public",
+          "General public"
+        ],
+        "value": "59%"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Priests",
+        "aliases": ["Priest", "Vicars", "Vicar", "Clergy"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Police",
+        "aliases": ["Police officers", "Policeman"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Civil servants",
+        "aliases": ["Civil servant"],
+        "value": "53%"
+      },
+      {
+        "rank": 14,
+        "canonical": "Newsreaders",
+        "aliases": ["Newsreader", "TV news readers"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Trade union officials",
+        "aliases": ["Trade unions"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Charity bosses",
+        "aliases": ["Charity chief executives"]
+      },
+      {
+        "rank": 17,
+        "canonical": "Bankers",
+        "aliases": ["Banker"],
+        "value": "44%"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Ipsos Veracity Index 2026 (charts)",
+        "url": "https://www.ipsos.com/sites/default/files/ct/news/documents/2026-12/Veracity%20index%202026_V1_PUBLIC.pdf",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Politicians got 14%. Only social media influencers did worse, with 7%.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["jobs", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "econ-most-underpaid-jobs-britain-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 jobs the most Britons say are paid too little (2025 poll).",
+    "rankHint": "Ranked by share who say they are paid too little, highest first. #10 scores 10.",
+    "explainer": "People in Britain were asked about 30 jobs and whether each one is paid too much, too little or about right. This asks for the 10 with the most people saying too little.",
+    "categoryId": "business-economics",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share who say paid too little",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "August 2025",
+      "methodology": "Share who say paid too little, of 30 jobs in a YouGov poll of 2,254 British adults on 10 and 11 August 2025. Each job was put to about a third of them."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Care workers",
+        "aliases": ["Care worker", "Carers", "Carer"],
+        "value": "83%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Cleaners",
+        "aliases": ["Cleaner"],
+        "value": "78%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Nurses",
+        "aliases": ["Nurse"],
+        "value": "74%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Shop assistants",
+        "aliases": [
+          "Shop assistant",
+          "Shop workers",
+          "Shop worker",
+          "Retail workers",
+          "Supermarket workers"
+        ],
+        "value": "72%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Ambulance staff",
+        "aliases": ["Paramedics", "Paramedic", "Ambulance drivers", "Ambulance workers"],
+        "value": "66%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Farmers",
+        "aliases": ["Farmer"],
+        "value": "61%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Factory workers",
+        "aliases": ["Factory worker"],
+        "value": "55%"
+      },
+      {
+        "rank": 8,
+        "canonical": "Firefighters",
+        "aliases": ["Firefighter", "Firemen", "Fireman"],
+        "value": "51%"
+      },
+      {
+        "rank": 9,
+        "canonical": "Teachers",
+        "aliases": ["Teacher"],
+        "value": "48%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Resident doctors",
+        "aliases": ["Junior doctors", "Junior doctor", "Doctors", "Doctor"],
+        "value": "46%"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Police officers",
+        "aliases": ["Police officer", "Police", "Policeman"],
+        "value": "42%"
+      },
+      {
+        "rank": 12,
+        "canonical": "Female professional footballers",
+        "aliases": ["Women footballers", "Female footballers"],
+        "value": "35%"
+      },
+      {
+        "rank": 13,
+        "canonical": "Postal workers",
+        "aliases": ["Postman", "Postmen", "Postie", "Postal worker"],
+        "value": "27%"
+      },
+      {
+        "rank": 14,
+        "canonical": "Bus drivers",
+        "aliases": ["Bus driver"],
+        "value": "25%"
+      },
+      {
+        "rank": 15,
+        "canonical": "Olympic athletes",
+        "aliases": ["Athletes", "Olympians"],
+        "value": "20%"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Who do Britons think are overpaid and underpaid? (YouGov)",
+        "url": "https://yougov.com/en-gb/articles/52818-who-do-britons-think-are-overpaid-and-underpaid",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "Full results, August 2025 (YouGov)",
+        "url": "https://ygo-assets-websites-editorial-emea.yougov.net/documents/Internal_Professions_250811.pdf",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "At the other end, 93% said male footballers are paid too much. Hardly anyone said they were paid too little.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["jobs", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "econ-lowest-paid-full-time-jobs-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 lowest-paid full-time jobs in the UK (2026).",
+    "rankHint": "Ranked by typical yearly pay, lowest first. #10 scores 10.",
+    "explainer": "This uses official figures for people who work full time and have been in the job for over a year. Typical pay means the middle person: half earn more and half earn less.",
+    "categoryId": "business-economics",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Typical yearly pay",
+      "unit": "£",
+      "order": "asc",
+      "rankingEffectiveDate": "April 2026",
+      "methodology": "Typical yearly pay, meaning median gross annual pay of full-time employees in the tax year to April 2026, from ONS Annual Survey of Hours and Earnings table 14.7a, provisional. Jobs with too little data for ONS to publish a figure, and self-employed people, are left out. The figures for coffee shop workers and playworkers are less exact than the rest."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Coffee shop worker",
+        "aliases": ["Barista", "Baristas", "Coffee shop staff", "Café worker"],
+        "value": "£21,376"
+      },
+      {
+        "rank": 2,
+        "canonical": "Teaching assistant",
+        "aliases": ["Teaching assistants", "TA", "Classroom assistant"],
+        "value": "£22,018"
+      },
+      {
+        "rank": 3,
+        "canonical": "School support assistant",
+        "aliases": [
+          "Educational support assistant",
+          "Learning support assistant",
+          "Special needs assistant"
+        ],
+        "value": "£22,699"
+      },
+      {
+        "rank": 4,
+        "canonical": "Playworker",
+        "aliases": ["Playworkers", "Play worker", "Playgroup worker", "After-school club worker"],
+        "value": "£23,118"
+      },
+      {
+        "rank": 5,
+        "canonical": "Bar staff",
+        "aliases": ["Barman", "Barmaid", "Bartender", "Bar worker", "Bar person"],
+        "value": "£23,676"
+      },
+      {
+        "rank": 6,
+        "canonical": "Waiter or waitress",
+        "aliases": ["Waiter", "Waitress", "Waiters", "Waiting staff", "Server"],
+        "value": "£24,647"
+      },
+      {
+        "rank": 7,
+        "canonical": "Kitchen assistant",
+        "aliases": [
+          "Catering assistant",
+          "Kitchen porter",
+          "Dinner lady",
+          "Dishwasher",
+          "Kitchen staff",
+          "Fast food worker"
+        ],
+        "value": "£24,950"
+      },
+      {
+        "rank": 8,
+        "canonical": "Checkout operator",
+        "aliases": [
+          "Cashier",
+          "Checkout assistant",
+          "Retail cashier",
+          "Till worker",
+          "Supermarket cashier"
+        ],
+        "value": "£25,013"
+      },
+      {
+        "rank": 9,
+        "canonical": "Nursery worker",
+        "aliases": [
+          "Nursery nurse",
+          "Childcare worker",
+          "Early years practitioner",
+          "Nursery teacher"
+        ],
+        "value": "£25,060"
+      },
+      {
+        "rank": 10,
+        "canonical": "Pharmacy assistant",
+        "aliases": ["Optical assistant", "Dispensing assistant", "Chemist assistant"],
+        "value": "£25,380"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Sewing machinist",
+        "aliases": ["Seamstress", "Machinist"],
+        "value": "£25,442"
+      },
+      {
+        "rank": 12,
+        "canonical": "Hairdresser",
+        "aliases": ["Hairdressers", "Barber", "Hair stylist"],
+        "value": "£25,491"
+      },
+      {
+        "rank": 13,
+        "canonical": "Childcare assistant",
+        "aliases": ["Nursery assistant", "Childminder's assistant"],
+        "value": "£25,558"
+      },
+      {
+        "rank": 14,
+        "canonical": "Cleaner",
+        "aliases": ["Cleaners", "Domestic cleaner"],
+        "value": "£25,732"
+      },
+      {
+        "rank": 15,
+        "canonical": "Laundry worker",
+        "aliases": ["Launderer", "Dry cleaner", "Launderers"],
+        "value": "£25,835"
+      },
+      {
+        "rank": 16,
+        "canonical": "Receptionist",
+        "aliases": ["Receptionists"],
+        "value": "£25,865"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Earnings by occupation, ASHE Table 14, 2026 provisional (ONS)",
+        "url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/occupation4digitsoc2010ashetable14",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Hairdressers and cleaners just miss out. The typical full-time worker earned £40,911.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["jobs", "pay"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geography-most-common-street-names-uk-2010",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most common street names in the UK (2010 count).",
+    "rankHint": "Ranked by number of streets, most first. #10 scores 10.",
+    "explainer": "A property website counted how many streets in the UK share each name. This asks for the 10 names used most. Give the whole name, including Road, Street or Lane.",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Streets with the name",
+      "unit": "streets",
+      "order": "desc",
+      "rankingEffectiveDate": "June 2010",
+      "methodology": "Streets with the name exactly, counted by Zoopla for the UK in June 2010. A 2024 Zoopla count has nine of the same ten, with Green Lane in place of New Road, but only its top ten was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "High Street",
+        "aliases": ["The High Street"],
+        "value": "2,431"
+      },
+      {
+        "rank": 2,
+        "canonical": "Station Road",
+        "aliases": [],
+        "value": "1,929"
+      },
+      {
+        "rank": 3,
+        "canonical": "Church Lane",
+        "aliases": [],
+        "value": "1,547"
+      },
+      {
+        "rank": 4,
+        "canonical": "Church Street",
+        "aliases": [],
+        "value": "1,404"
+      },
+      {
+        "rank": 5,
+        "canonical": "Main Street",
+        "aliases": [],
+        "value": "1,231"
+      },
+      {
+        "rank": 6,
+        "canonical": "Church Road",
+        "aliases": [],
+        "value": "1,116"
+      },
+      {
+        "rank": 7,
+        "canonical": "The Green",
+        "aliases": [],
+        "value": "1,066"
+      },
+      {
+        "rank": 8,
+        "canonical": "Mill Lane",
+        "aliases": [],
+        "value": "989"
+      },
+      {
+        "rank": 9,
+        "canonical": "School Lane",
+        "aliases": [],
+        "value": "770"
+      },
+      {
+        "rank": 10,
+        "canonical": "New Road",
+        "aliases": [],
+        "value": "709"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Park Road",
+        "aliases": [],
+        "value": "698"
+      },
+      {
+        "rank": 12,
+        "canonical": "Green Lane",
+        "aliases": [],
+        "value": "670"
+      },
+      {
+        "rank": 13,
+        "canonical": "The Crescent",
+        "aliases": [],
+        "value": "627"
+      },
+      {
+        "rank": 14,
+        "canonical": "The Street",
+        "aliases": [],
+        "value": "621"
+      },
+      {
+        "rank": 15,
+        "canonical": "Main Road",
+        "aliases": [],
+        "value": "608"
+      },
+      {
+        "rank": 16,
+        "canonical": "Chapel Lane",
+        "aliases": [],
+        "value": "598"
+      },
+      {
+        "rank": 17,
+        "canonical": "Orchard Close",
+        "aliases": [],
+        "value": "535"
+      },
+      {
+        "rank": 18,
+        "canonical": "Manor Road",
+        "aliases": [],
+        "value": "516"
+      },
+      {
+        "rank": 19,
+        "canonical": "Chapel Street",
+        "aliases": [],
+        "value": "507"
+      },
+      {
+        "rank": 20,
+        "canonical": "Victoria Road",
+        "aliases": [],
+        "value": "500"
+      }
+    ],
+    "sources": [
+      {
+        "title": "What's in a street name? (Zoopla, 2010)",
+        "url": "https://www.zoopla.co.uk/press/releases/whats-in-a-street-name-the-secret-to-house-prices-perhaps",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "The UK's most common street names (Property Reporter, 2024)",
+        "url": "https://www.propertyreporter.co.uk/revealed-the-uks-most-common-street-names.html",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Three of the top six are named after the local church.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["streets", "names"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "art-most-common-house-names-uk-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most popular house names in the UK (2024).",
+    "rankHint": "Ranked by how many homes use the name, most first. #10 scores 10.",
+    "explainer": "Some homes have a name as well as, or instead of, a number. An insurance company looked at the names its customers use. This asks for the 10 most popular.",
+    "categoryId": "art",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Homes using the name",
+      "order": "desc",
+      "rankingEffectiveDate": "August 2024",
+      "methodology": "Homes using the name, from Admiral home insurance data reported in August 2024. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Cottage",
+        "aliases": ["Cottage"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Rose Cottage",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "The Bungalow",
+        "aliases": ["Bungalow"]
+      },
+      {
+        "rank": 4,
+        "canonical": "The Coach House",
+        "aliases": ["Coach House"]
+      },
+      {
+        "rank": 5,
+        "canonical": "The Lodge",
+        "aliases": ["Lodge"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Orchard House",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "The Stables",
+        "aliases": ["Stables"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Ivy Cottage",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "School House",
+        "aliases": ["The School House", "The Old School House"]
+      },
+      {
+        "rank": 10,
+        "canonical": "The Barn",
+        "aliases": ["Barn"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Granary",
+        "aliases": ["Granary"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Garden Cottage",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Woodlands",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Sunnyside",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Orchard Cottage",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "The Willows",
+        "aliases": ["Willows"]
+      },
+      {
+        "rank": 17,
+        "canonical": "Hillside",
+        "aliases": []
+      },
+      {
+        "rank": 18,
+        "canonical": "Meadow View",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Hillcrest",
+        "aliases": []
+      },
+      {
+        "rank": 20,
+        "canonical": "Yew Tree Cottage",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Britain's 20 most popular house names (Yahoo Life UK)",
+        "url": "https://uk.style.yahoo.com/revealed-britains-20-most-popular-073500731.html",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Six of the top 20 have the word Cottage in them.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["homes", "names"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "art-most-common-drawer-items-uk-2021",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 things most often found in the messy \"bits and bobs\" drawer in UK homes (2021 poll).",
+    "rankHint": "Ranked by how many people have it in the drawer, most first. #10 scores 10.",
+    "explainer": "Lots of homes have one drawer where odds and ends get thrown. A battery company asked 2,000 grown-ups in the UK what is in theirs. This asks for the top 10.",
+    "categoryId": "art",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "People with the item",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2021",
+      "methodology": "People with the item in their drawer, in a OnePoll survey of 2,000 UK adults for the battery maker Energizer, reported in September 2021. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Pens and pencils",
+        "aliases": ["Pens", "Pen", "Pencils", "Pencil", "Biro"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Batteries",
+        "aliases": ["Battery"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Sticky tape",
+        "aliases": ["Sellotape", "Tape", "Scotch tape"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Tape measure",
+        "aliases": ["Measuring tape"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Scissors",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Blu Tack",
+        "aliases": ["Blutack", "Blue tack"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Superglue",
+        "aliases": ["Glue", "Super glue"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Paper clips",
+        "aliases": ["Paper clip", "Paperclips"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Screwdriver",
+        "aliases": ["Screwdrivers"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Torch",
+        "aliases": ["Torches", "Flashlight"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Phone chargers",
+        "aliases": ["Phone charger", "Charger", "Chargers"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Cables and wires",
+        "aliases": ["Cables", "Wires", "Leads"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Safety pins",
+        "aliases": ["Safety pin"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Spare keys",
+        "aliases": ["Keys", "Key"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Envelopes",
+        "aliases": ["Envelope"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Instruction manuals",
+        "aliases": ["Instructions", "Manuals"]
+      },
+      {
+        "rank": 17,
+        "canonical": "Adaptors",
+        "aliases": ["Adaptor", "Plug adaptor"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Old keys",
+        "aliases": ["Mystery keys"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Lighters",
+        "aliases": ["Lighter"]
+      },
+      {
+        "rank": 20,
+        "canonical": "Takeaway menus",
+        "aliases": ["Menus", "Takeaway menu"]
+      },
+      {
+        "rank": 21,
+        "canonical": "Matches",
+        "aliases": []
+      },
+      {
+        "rank": 22,
+        "canonical": "Cable ties",
+        "aliases": []
+      },
+      {
+        "rank": 23,
+        "canonical": "Coins",
+        "aliases": ["Money", "Loose change"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Household 'bits and bobs' drawer contents exposed (Sunderland Echo)",
+        "url": "https://www.pressreader.com/uk/sunderland-echo/20210906/282003265536707",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "Top 30 items in Brits' bits and bobs drawers (Daily Mirror on inkl)",
+        "url": "https://www.inkl.com/news/top-30-items-in-brits-bits-and-bobs-drawers-include-random-cables-and-mystery-keys",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Takeaway menus only came 20th. Keys to locks people no longer have came 18th.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["homes", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-most-popular-first-dance-songs-uk-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most popular songs for a couple's first dance at their wedding (2024 survey).",
+    "rankHint": "Ranked by couples choosing the song, most first. #10 scores 10.",
+    "explainer": "A UK wedding website asked more than 3,500 engaged couples which song they would dance to first at their wedding. This asks for the 10 songs picked most.",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Couples choosing the song",
+      "order": "desc",
+      "rankingEffectiveDate": "2024",
+      "methodology": "Couples choosing the song, in a Bridebook survey of more than 3,500 engaged couples planning 2024 weddings. Only the order was published. Songs count under their title, whoever sings them."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Can't Help Falling in Love",
+        "aliases": ["Can't Help Falling in Love with You"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Perfect",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "Stand by Me",
+        "aliases": []
+      },
+      {
+        "rank": 4,
+        "canonical": "The One",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Lover",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Baby I'm Yours",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "All of Me",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "Say You Won't Let Go",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Beautiful Crazy",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "At Last",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Amazed",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "You're Still the One",
+        "aliases": ["Still the One"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Pointless",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Can You Feel the Love Tonight",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Better Together",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Thinking Out Loud",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "From This Moment",
+        "aliases": ["From This Moment On"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Space",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "The Best",
+        "aliases": ["Simply the Best"]
+      },
+      {
+        "rank": 20,
+        "canonical": "Everlong",
+        "aliases": []
+      },
+      {
+        "rank": 21,
+        "canonical": "Dancing in the Moonlight",
+        "aliases": []
+      },
+      {
+        "rank": 22,
+        "canonical": "Your Song",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "The Top First Dance Songs of 2024 (Bridebook)",
+        "url": "https://app.bridebook.com/uk/article/the-top-first-dance-songs-of-2024",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Elvis beat Ed Sheeran to first place. Ed's other wedding favourite, Thinking Out Loud, only came 16th.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["weddings", "songs"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "art-things-that-make-a-house-a-home-uk-2023",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 things people in the UK say make a house feel like a home (2023 poll).",
+    "rankHint": "Ranked by share of people who picked it, highest first. #10 scores 10.",
+    "explainer": "An insurance company asked 2,005 people in the UK which things around the house make it feel like home. This asks for the 10 picked most often.",
+    "categoryId": "art",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of people",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "July 2023",
+      "methodology": "Share of people who picked it, in a Censuswide survey of 2,005 UK people aged 16 and over for the insurer Aviva, 27 to 31 July 2023. Ranks follow the published order; matching rounded figures are not shown, including those around 10th place."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Family photos",
+        "aliases": ["Photos", "Photographs", "Pictures of family", "Photo frames"],
+        "value": "39%"
+      },
+      {
+        "rank": 2,
+        "canonical": "A full fridge",
+        "aliases": ["Fridge full of food", "Food in the fridge", "Fridge", "Food"],
+        "value": "30%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Clean bed sheets",
+        "aliases": [
+          "Fresh bed sheets",
+          "Fresh bedding",
+          "Clean sheets",
+          "Clean bedding",
+          "Bed sheets",
+          "Bed"
+        ]
+      },
+      {
+        "rank": 4,
+        "canonical": "A big TV",
+        "aliases": ["TV", "Television", "Large TV"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Plants",
+        "aliases": ["House plants", "Houseplants"],
+        "value": "20%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Blankets and throws",
+        "aliases": ["Blankets", "Blanket", "Throws", "Throw"],
+        "value": "19%"
+      },
+      {
+        "rank": 7,
+        "canonical": "A fireplace",
+        "aliases": ["Fire", "Fireplace", "Log fire", "Open fire"]
+      },
+      {
+        "rank": 8,
+        "canonical": "A full bookshelf",
+        "aliases": ["Books", "Bookshelf", "Bookcase", "Book shelf"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Candles",
+        "aliases": ["Candle", "Scented candles"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Fresh towels",
+        "aliases": ["Towels", "Clean towels"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Flowers in vases",
+        "aliases": ["Flowers", "Vase of flowers", "Fresh flowers"]
+      },
+      {
+        "rank": 12,
+        "canonical": "A dining table",
+        "aliases": ["Dining table", "Kitchen table"]
+      },
+      {
+        "rank": 13,
+        "canonical": "A bedroom TV",
+        "aliases": ["TV in the bedroom"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Artwork",
+        "aliases": ["Art", "Paintings", "Pictures on the wall"],
+        "value": "12%"
+      },
+      {
+        "rank": 15,
+        "canonical": "Fridge magnets",
+        "aliases": ["Fridge magnet", "Magnets"],
+        "value": "11%"
+      },
+      {
+        "rank": 16,
+        "canonical": "Children's toys",
+        "aliases": ["Toys", "Kids' toys"],
+        "value": "9%"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top ten items that make a house feel like a home (Aviva)",
+        "url": "https://www.aviva.com/newsroom/news-releases/2023/10/new-survey-reveals-top-ten-items-that-make-a-house-feel-like-a-home/",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "A fridge full of food beat a big TV.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["homes", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "art-things-couples-argue-about-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 things UK couples argue about most at home (2026 poll).",
+    "rankHint": "Ranked by share of people who picked it, highest first. #10 scores 10.",
+    "explainer": "An energy company asked 2,000 people who live with a partner what they argue about around the house. Most of the answers are small everyday habits. This asks for the 10 picked most often.",
+    "categoryId": "art",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of people",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "February 2026",
+      "methodology": "Share of people who picked it, in a OnePoll survey of 2,000 UK adults living with a partner, for the energy company Utilita, published in February 2026. Ranks follow the published order; matching rounded figures are not shown, including those around 10th place."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Leaving the lights on",
+        "aliases": ["Lights", "Lights left on", "Leaving lights on", "Turning lights off"],
+        "value": "23%"
+      },
+      {
+        "rank": 2,
+        "canonical": "How warm to have the heating",
+        "aliases": [
+          "Heating",
+          "The thermostat",
+          "Thermostat",
+          "Temperature",
+          "Heating temperature"
+        ],
+        "value": "19%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Not doing a fair share of chores",
+        "aliases": ["Chores", "Housework", "Cleaning", "Not doing enough housework"],
+        "value": "18%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Leaving shoes on the floor",
+        "aliases": ["Shoes", "Shoes in the doorway"],
+        "value": "17%"
+      },
+      {
+        "rank": 5,
+        "canonical": "How loud the TV is",
+        "aliases": ["TV volume", "TV too loud", "Volume", "Volume of the TV"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Squeezing rubbish into a full bin",
+        "aliases": ["Bins", "Bin", "Full bin", "Overfilling the bin", "Rubbish"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Not taking things upstairs",
+        "aliases": ["Things left on the stairs", "Stairs", "Items on the stairs"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Using up the last of something",
+        "aliases": [
+          "Finishing the milk",
+          "Using the last of the milk",
+          "Not saying something has run out"
+        ]
+      },
+      {
+        "rank": 9,
+        "canonical": "Not replacing the toilet roll",
+        "aliases": ["Toilet roll", "Toilet paper", "Empty toilet roll", "Loo roll"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Leaving dirty washing on the floor",
+        "aliases": [
+          "Dirty washing",
+          "Dirty clothes",
+          "Clothes on the floor",
+          "Dirty laundry",
+          "Laundry"
+        ]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "When to put the heating on",
+        "aliases": ["When the heating comes on"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Leaving dirty plates by the dishwasher",
+        "aliases": ["Dirty plates", "Dirty dishes"]
+      },
+      {
+        "rank": 13,
+        "canonical": "How to load the dishwasher",
+        "aliases": ["Dishwasher", "Stacking the dishwasher", "Loading the dishwasher"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Leaving empty toilet roll tubes lying around",
+        "aliases": ["Toilet roll tubes"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Leaving dishes to soak",
+        "aliases": ["Washing up", "Soaking dishes"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Toilet seat up or down",
+        "aliases": ["Toilet seat", "Leaving the toilet seat up"]
+      },
+      {
+        "rank": 17,
+        "canonical": "What to have for dinner",
+        "aliases": ["Dinner", "What to eat", "Food"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Using a phone at dinner",
+        "aliases": ["Phone", "Phones", "Phone at the table", "Phone use"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Slamming doors",
+        "aliases": ["Doors"]
+      },
+      {
+        "rank": 20,
+        "canonical": "The TV remote",
+        "aliases": ["What to watch", "What to watch on TV", "Remote control"]
+      },
+      {
+        "rank": 21,
+        "canonical": "Wet towels on the floor",
+        "aliases": ["Towels", "Wet towels"]
+      },
+      {
+        "rank": 22,
+        "canonical": "Hogging the bathroom",
+        "aliases": ["Bathroom"]
+      },
+      {
+        "rank": 23,
+        "canonical": "Who takes the bins out",
+        "aliases": ["Taking the bins out"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Heating temperature is among top arguments couples have (72Point)",
+        "url": "https://talkingpoints.72point.com/2026/02/disagreeing-on-the-temperature-for-the-heating-is-among-top-arguments-couples-have/",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "Bins, heating and switching off lights (The Independent on AOL)",
+        "url": "https://www.aol.com/news/bins-heating-switching-off-lights-152137174.html",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Arguing about whose turn it is to take the bins out only came 30th.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["homes", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-most-common-pub-names-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most common pub names in the UK (2026).",
+    "rankHint": "Ranked by number of pubs, most first. #10 scores 10.",
+    "explainer": "Lots of pubs in the UK share a name. This counts how many pubs use each one and asks for the 10 most common. \"The\" and \"Inn\" don't matter.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Pubs with the name",
+      "unit": "pubs",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Pubs with the name in Thruddle's list of UK pubs, read on 29 December 2026, with spelling variants counted together. A separate count from Pubs Galore, published by Bionic in October 2026, has the same ten names in a slightly different order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Red Lion",
+        "aliases": ["The Red Lion Inn"],
+        "value": "465"
+      },
+      {
+        "rank": 2,
+        "canonical": "Crown",
+        "aliases": ["The Crown Inn"],
+        "value": "414"
+      },
+      {
+        "rank": 3,
+        "canonical": "Royal Oak",
+        "aliases": ["The Royal Oak Inn"],
+        "value": "366"
+      },
+      {
+        "rank": 4,
+        "canonical": "White Hart",
+        "aliases": ["The White Hart Inn"],
+        "value": "275"
+      },
+      {
+        "rank": 5,
+        "canonical": "White Horse",
+        "aliases": ["The White Horse Inn"],
+        "value": "251"
+      },
+      {
+        "rank": 6,
+        "canonical": "Swan",
+        "aliases": ["The Swan Inn"],
+        "value": "249"
+      },
+      {
+        "rank": 7,
+        "canonical": "Plough",
+        "aliases": ["The Plough Inn"],
+        "value": "245"
+      },
+      {
+        "rank": 8,
+        "canonical": "Railway",
+        "aliases": ["The Railway Inn", "Railway Tavern", "Railway Hotel"],
+        "value": "243"
+      },
+      {
+        "rank": 9,
+        "canonical": "Ship",
+        "aliases": ["The Ship Inn"],
+        "value": "217"
+      },
+      {
+        "rank": 10,
+        "canonical": "Kings Arms",
+        "aliases": ["King's Arms"],
+        "value": "208"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "George",
+        "aliases": ["The George Inn"],
+        "value": "204"
+      },
+      {
+        "rank": 12,
+        "canonical": "Rose and Crown",
+        "aliases": ["Rose & Crown"],
+        "value": "197"
+      },
+      {
+        "rank": 13,
+        "canonical": "Bell",
+        "aliases": ["The Bell Inn"],
+        "value": "189"
+      },
+      {
+        "rank": 14,
+        "canonical": "Kings Head",
+        "aliases": ["King's Head"]
+      },
+      {
+        "rank": 15,
+        "canonical": "New Inn",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Queens Head",
+        "aliases": ["Queen's Head"]
+      },
+      {
+        "rank": 17,
+        "canonical": "Wheatsheaf",
+        "aliases": []
+      },
+      {
+        "rank": 18,
+        "canonical": "Black Horse",
+        "aliases": [],
+        "value": "149"
+      },
+      {
+        "rank": 19,
+        "canonical": "Castle",
+        "aliases": ["The Castle Inn"],
+        "value": "138"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The UK's most popular pub names (Thruddle)",
+        "url": "https://thruddle.com/stats/pub-names",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "The UK's most popular pub names (Bionic)",
+        "url": "https://bionic.co.uk/business-essentials/guides/the-uks-most-popular-pub-names/",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "The Red Lion comes first in both counts of pub names we checked.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["pubs", "names"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "everyday-life-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-most-watched-events-uk",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most-watched events ever shown on British TV (up to 2026).",
+    "rankHint": "Ranked by average TV audience, largest first. #10 scores 10.",
+    "explainer": "This asks for the 10 one-off events that the most people in the UK watched on TV. They include sport, royal events, big announcements and one famous documentary, but not episodes of normal programmes.",
+    "categoryId": "television",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Average TV audience",
+      "unit": "viewers",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Average TV audience in millions for special events, from the British Film Institute and Barb figures on Wikipedia, up to 2026. Audiences are for one channel unless noted. The Torvill and Dean and England v Argentina near misses come from the same page's year-by-year list."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "1966 World Cup final",
+        "aliases": [
+          "World Cup final",
+          "England winning the World Cup",
+          "England v West Germany",
+          "1966 World Cup"
+        ],
+        "value": "32.30 million"
+      },
+      {
+        "rank": 2,
+        "canonical": "Funeral of Princess Diana",
+        "aliases": [
+          "Princess Diana's funeral",
+          "Diana's funeral",
+          "Funeral of Diana, Princess of Wales"
+        ],
+        "value": "32.10 million"
+      },
+      {
+        "rank": 3,
+        "canonical": "Royal Family documentary",
+        "aliases": ["Royal Family", "The Royal Family film", "Royal Family (1969)"],
+        "value": "30.69 million"
+      },
+      {
+        "rank": 4,
+        "canonical": "Euro 2020 final",
+        "aliases": ["Euros final", "Italy v England", "England v Italy", "Euro 2021 final"],
+        "value": "29.85 million"
+      },
+      {
+        "rank": 5,
+        "canonical": "Apollo 13 splashdown",
+        "aliases": ["Apollo 13", "Apollo 13 landing", "Apollo 13 returning to Earth"],
+        "value": "28.60 million"
+      },
+      {
+        "rank": 6,
+        "canonical": "1970 FA Cup final replay",
+        "aliases": ["FA Cup final", "Chelsea v Leeds", "1970 FA Cup final"],
+        "value": "28.49 million"
+      },
+      {
+        "rank": 7,
+        "canonical": "Wedding of Charles and Diana",
+        "aliases": [
+          "Charles and Diana's wedding",
+          "Wedding of Prince Charles and Lady Diana Spencer",
+          "Royal wedding 1981",
+          "Princess Diana's wedding"
+        ],
+        "value": "28.40 million"
+      },
+      {
+        "rank": 8,
+        "canonical": "Wedding of Princess Anne",
+        "aliases": ["Princess Anne's wedding", "Wedding of Princess Anne and Mark Phillips"],
+        "value": "27.60 million"
+      },
+      {
+        "rank": 9,
+        "canonical": "Boris Johnson's lockdown speech",
+        "aliases": [
+          "Lockdown announcement",
+          "Covid announcement",
+          "Boris Johnson's lockdown announcement",
+          "Lockdown"
+        ],
+        "value": "27.10 million"
+      },
+      {
+        "rank": 10,
+        "canonical": "Funeral of Queen Elizabeth II",
+        "aliases": ["The Queen's funeral", "Queen's funeral", "Queen Elizabeth's funeral"],
+        "value": "26.20 million"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Queen's Covid speech",
+        "aliases": ["Queen's Covid address", "We will meet again speech"],
+        "value": "24.50 million"
+      },
+      {
+        "rank": 12,
+        "canonical": "Torvill and Dean at the 1994 Olympics",
+        "aliases": ["Torvill and Dean", "1994 Winter Olympics"],
+        "value": "23.95 million"
+      },
+      {
+        "rank": 13,
+        "canonical": "England v Argentina, 1998 World Cup",
+        "aliases": ["England v Argentina", "1998 World Cup"],
+        "value": "23.78 million"
+      },
+      {
+        "rank": 14,
+        "canonical": "London 2012 closing ceremony",
+        "aliases": ["Olympics closing ceremony", "2012 Olympics"],
+        "value": "23.20 million"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of most watched television broadcasts in the United Kingdom (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_most_watched_television_broadcasts_in_the_United_Kingdom",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "The 1966 World Cup final beat the funeral of Diana, Princess of Wales, by only about 200,000 viewers.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "history"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-favourite-catchphrases-uk-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 favourite TV catchphrases in the UK, or the show it comes from (2024 poll).",
+    "rankHint": "Ranked by share of people who picked it, highest first. #10 scores 10.",
+    "explainer": "Some lines from TV shows get repeated by everybody. This asks for the 10 that people in the UK like most. You can give the line or the name of the show.",
+    "categoryId": "television",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Share of people",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2024",
+      "methodology": "Share of people who picked it, in a survey for Sky TV published in December 2024. Ranks follow the published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Lovely jubbly",
+        "aliases": ["Only Fools and Horses", "Del Boy"],
+        "value": "37%"
+      },
+      {
+        "rank": 2,
+        "canonical": "D'oh",
+        "aliases": ["The Simpsons", "Homer Simpson"],
+        "value": "25%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Here's one I made earlier",
+        "aliases": ["Blue Peter"],
+        "value": "24%"
+      },
+      {
+        "rank": 4,
+        "canonical": "How you doin'?",
+        "aliases": ["Friends", "Joey", "How you doing"],
+        "value": "22%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Gladiators, ready!",
+        "aliases": ["Gladiators"],
+        "value": "19%"
+      },
+      {
+        "rank": 6,
+        "canonical": "I am a Faithful",
+        "aliases": ["The Traitors", "Faithful", "I'm a Faithful"],
+        "value": "15%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Get outta my pub!",
+        "aliases": ["EastEnders", "Get out of my pub", "Peggy Mitchell"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Sent from my iPhone",
+        "aliases": ["Baby Reindeer", "Sent from iPhon"]
+      },
+      {
+        "rank": 9,
+        "canonical": "You're fired!",
+        "aliases": ["The Apprentice", "Alan Sugar"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Give over!",
+        "aliases": ["Brassic"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Be honest",
+        "aliases": ["Beckham", "David Beckham"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Live long and prosper",
+        "aliases": ["Star Trek", "Spock"],
+        "value": "11%"
+      },
+      {
+        "rank": 13,
+        "canonical": "Winter is coming",
+        "aliases": ["Game of Thrones"]
+      },
+      {
+        "rank": 14,
+        "canonical": "I think I love you",
+        "aliases": ["Love Is Blind"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Yes, chef!",
+        "aliases": ["The Bear"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Soggy bottom",
+        "aliases": ["The Great British Bake Off", "Bake Off"]
+      },
+      {
+        "rank": 17,
+        "canonical": "I've got a text!",
+        "aliases": ["Love Island"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Survey: Lovely Jubbly tops Britain's favourite TV phrases (Advanced Television)",
+        "url": "https://advanced-television.com/2024/12/05/survey-lovely-jubbly-tops-britains-favourite-tv-phrases/",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Del Boy's \"Lovely jubbly\" won easily, with 37% to 25% for Homer Simpson's \"D'oh\".",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-favourite-tv-families-uk-2020",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the UK's 10 favourite TV families (2020 poll).",
+    "rankHint": "Ranked by how many people picked them, most first. #10 scores 10.",
+    "explainer": "This asks for the 10 families from TV shows that people in the UK like most. Some are made up and some are real people. You can give the family name or the show.",
+    "categoryId": "television",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "People picking the family",
+      "order": "desc",
+      "rankingEffectiveDate": "July 2020",
+      "methodology": "People picking the family, in a survey by Freeview published in July 2020. The order is the one reported by Chortle. Only the order was published. Freeview's own page puts the Goodmans 8th, and has the same ten."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Simpsons",
+        "aliases": ["Simpson", "Homer, Marge, Bart, Lisa and Maggie"]
+      },
+      {
+        "rank": 2,
+        "canonical": "The Trotters",
+        "aliases": ["Only Fools and Horses", "Trotter", "Del Boy and Rodney"]
+      },
+      {
+        "rank": 3,
+        "canonical": "The Royle Family",
+        "aliases": ["The Royles", "Royle"]
+      },
+      {
+        "rank": 4,
+        "canonical": "The Addams Family",
+        "aliases": ["Addams"]
+      },
+      {
+        "rank": 5,
+        "canonical": "The Flintstones",
+        "aliases": ["Flintstone"]
+      },
+      {
+        "rank": 6,
+        "canonical": "The Griffins",
+        "aliases": ["Family Guy", "Griffin"]
+      },
+      {
+        "rank": 7,
+        "canonical": "The Shipmans",
+        "aliases": ["Gavin and Stacey", "Shipman"]
+      },
+      {
+        "rank": 8,
+        "canonical": "The Moffatts",
+        "aliases": ["Gogglebox", "The Moffats"]
+      },
+      {
+        "rank": 9,
+        "canonical": "The Malones",
+        "aliases": ["Malone", "Gogglebox Malones"]
+      },
+      {
+        "rank": 10,
+        "canonical": "The Goodmans",
+        "aliases": ["Friday Night Dinner", "Goodman"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Starks",
+        "aliases": ["Game of Thrones", "Stark"]
+      },
+      {
+        "rank": 12,
+        "canonical": "The Siddiquis",
+        "aliases": ["Siddiqui"]
+      },
+      {
+        "rank": 13,
+        "canonical": "The Khans",
+        "aliases": ["Citizen Khan", "Khan"]
+      },
+      {
+        "rank": 14,
+        "canonical": "The Wests",
+        "aliases": ["West"]
+      },
+      {
+        "rank": 15,
+        "canonical": "The Kardashians",
+        "aliases": ["Kardashian", "Keeping Up with the Kardashians"]
+      },
+      {
+        "rank": 16,
+        "canonical": "The Osbournes",
+        "aliases": ["Osbourne"]
+      },
+      {
+        "rank": 17,
+        "canonical": "The Warners",
+        "aliases": ["Warner"]
+      },
+      {
+        "rank": 18,
+        "canonical": "The Goldbergs",
+        "aliases": ["Goldberg"]
+      },
+      {
+        "rank": 19,
+        "canonical": "The Platts",
+        "aliases": ["Platt"]
+      },
+      {
+        "rank": 20,
+        "canonical": "The Harpers",
+        "aliases": ["My Family", "Harper"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The Simpsons named Britain's favourite TV family (Chortle)",
+        "url": "https://chortle.co.uk/punching-ups/2020/07/09/46471/the_simpsons_named_britains_favourite_tv_family",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "Ay caramba! UK's favourite TV family revealed (Freeview)",
+        "url": "https://www.freeview.co.uk/blogs/ay-caramba-uks-favourite-tv-family-revealed",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "The Simpsons won with about a third of the vote.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-best-bbc-shows-one-show-2022",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 best BBC shows ever, as voted by viewers of The One Show (2022).",
+    "rankHint": "Ranked by number of votes, most first. #10 scores 10.",
+    "explainer": "The BBC turned 100 in 2022. A panel picked a list of 50 famous BBC shows, and viewers of The One Show voted for the best. This asks for the top 10.",
+    "categoryId": "television",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Votes",
+      "order": "desc",
+      "rankingEffectiveDate": "January 2022",
+      "methodology": "Votes from viewers of The One Show, from a list of 50 BBC shows picked by a panel, as reported in January 2022. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Only Fools and Horses",
+        "aliases": ["Only Fools"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Doctor Who",
+        "aliases": ["Dr Who"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Strictly Come Dancing",
+        "aliases": ["Strictly"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Line of Duty",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Call the Midwife",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Gavin and Stacey",
+        "aliases": ["Gavin & Stacey"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Fawlty Towers",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "Blackadder",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "The Morecambe and Wise Show",
+        "aliases": ["Morecambe and Wise", "Morecambe & Wise"]
+      },
+      {
+        "rank": 10,
+        "canonical": "The Vicar of Dibley",
+        "aliases": ["Vicar of Dibley"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Dad's Army",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Planet Earth",
+        "aliases": ["Planet Earth II"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Killing Eve",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Dinnerladies",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Yes Minister",
+        "aliases": ["Yes, Prime Minister"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Sherlock",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "The Good Life",
+        "aliases": ["Good Neighbors"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Top of the Pops",
+        "aliases": ["TOTP"]
+      },
+      {
+        "rank": 19,
+        "canonical": "The Royle Family",
+        "aliases": []
+      },
+      {
+        "rank": 20,
+        "canonical": "Blue Peter",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Only Fools And Horses is Britain's favourite ever BBC show (Chortle)",
+        "url": "https://chortle.co.uk/news/2022/01/29/50069/only-fools-and-horses-is-britains-favourite-ever-bbc-show",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Half of the top 20 were comedies.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-most-googled-game-shows-uk-2022",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 TV game shows searched for most on Google in the UK (2022).",
+    "rankHint": "Ranked by Google searches a year, most first. #10 scores 10.",
+    "explainer": "A study looked at how often people in the UK search for more than 60 TV game shows and quizzes. This asks for the 10 with the most searches. Some are new and some are old favourites.",
+    "categoryId": "television",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Google searches a year",
+      "unit": "searches",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2022",
+      "methodology": "Google searches a year in the UK, on average, for more than 60 game shows, in a study for Mahjong Challenge published in September 2022. Shows with the same total keep the published order, and those figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Countdown",
+        "aliases": [],
+        "value": "996,000"
+      },
+      {
+        "rank": 2,
+        "canonical": "The Chase",
+        "aliases": [],
+        "value": "840,000"
+      },
+      {
+        "rank": 3,
+        "canonical": "Who Wants to Be a Millionaire?",
+        "aliases": ["Millionaire"],
+        "value": "456,000"
+      },
+      {
+        "rank": 4,
+        "canonical": "Catchphrase",
+        "aliases": [],
+        "value": "360,000"
+      },
+      {
+        "rank": 5,
+        "canonical": "Tenable",
+        "aliases": [],
+        "value": "336,000"
+      },
+      {
+        "rank": 6,
+        "canonical": "Mastermind",
+        "aliases": [],
+        "value": "312,000"
+      },
+      {
+        "rank": 7,
+        "canonical": "Blankety Blank",
+        "aliases": [],
+        "value": "300,000"
+      },
+      {
+        "rank": 8,
+        "canonical": "Tipping Point",
+        "aliases": [],
+        "value": "264,000"
+      },
+      {
+        "rank": 9,
+        "canonical": "The Crystal Maze",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "A Question of Sport",
+        "aliases": ["Question of Sport"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "8 Out of 10 Cats",
+        "aliases": ["Eight Out of Ten Cats", "8 Out of 10 Cats Does Countdown"],
+        "value": "228,000"
+      },
+      {
+        "rank": 12,
+        "canonical": "Family Fortunes",
+        "aliases": [],
+        "value": "204,000"
+      },
+      {
+        "rank": 13,
+        "canonical": "The Cube",
+        "aliases": [],
+        "value": "192,000"
+      },
+      {
+        "rank": 14,
+        "canonical": "Hole in the Wall",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "The Hit List",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Come Dine with Me",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Wheel of Fortune",
+        "aliases": []
+      },
+      {
+        "rank": 18,
+        "canonical": "University Challenge",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Deal or No Deal",
+        "aliases": []
+      },
+      {
+        "rank": 20,
+        "canonical": "Eggheads",
+        "aliases": [],
+        "value": "144,000"
+      },
+      {
+        "rank": 21,
+        "canonical": "The Weakest Link",
+        "aliases": ["Weakest Link"],
+        "value": "78,000"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The UK's favourite game shows (The Table Read)",
+        "url": "https://thetablereadmagazine.co.uk/these-are-the-uks-favourite-game-shows-does-your-favourite-make-the-list",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Countdown got more than twice as many searches as Who Wants to Be a Millionaire?",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "game shows"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-highest-paid-bbc-stars-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-paid BBC presenters (2025-26).",
+    "rankHint": "Ranked by BBC pay for the year, highest first. #10 scores 10.",
+    "explainer": "Every year the BBC says how much it paid its best-known presenters. This asks for the 10 who were paid most for TV and radio work. People paid through other companies are left off the BBC list.",
+    "categoryId": "television",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "BBC pay",
+      "unit": "£",
+      "order": "desc",
+      "rankingEffectiveDate": "March 2026",
+      "methodology": "BBC pay for the year to March 2026, from the BBC annual report. The BBC gives pay in bands of £5,000. Vernon Kay and Laura Kuenssberg are in the same band and keep the published order. Pay through BBC Studios or independent companies is not included."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Scott Mills",
+        "aliases": [],
+        "value": "£745,000 to £749,999"
+      },
+      {
+        "rank": 2,
+        "canonical": "Greg James",
+        "aliases": [],
+        "value": "£440,000 to £444,999"
+      },
+      {
+        "rank": 3,
+        "canonical": "Stephen Nolan",
+        "aliases": [],
+        "value": "£425,000 to £429,999"
+      },
+      {
+        "rank": 4,
+        "canonical": "Vernon Kay",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Laura Kuenssberg",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Alan Shearer",
+        "aliases": [],
+        "value": "£390,000 to £394,999"
+      },
+      {
+        "rank": 7,
+        "canonical": "Justin Webb",
+        "aliases": [],
+        "value": "£375,000 to £379,999"
+      },
+      {
+        "rank": 8,
+        "canonical": "Naga Munchetty",
+        "aliases": [],
+        "value": "£360,000 to £364,999"
+      },
+      {
+        "rank": 9,
+        "canonical": "Fiona Bruce",
+        "aliases": [],
+        "value": "£345,000 to £349,999"
+      },
+      {
+        "rank": 10,
+        "canonical": "Sophie Raworth",
+        "aliases": [],
+        "value": "£340,000 to £344,999"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Mark Chapman",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Nick Grimshaw",
+        "aliases": ["Grimmy"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Trevor Nelson",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Nick Robinson",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Reeta Chakrabarti",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Gary Lineker",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Sara Cox",
+        "aliases": []
+      },
+      {
+        "rank": 18,
+        "canonical": "Clive Myrie",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Amol Rajan",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "BBC's highest earners 2025-26, full list (Nation.Cymru)",
+        "url": "https://nation.cymru/news/jason-mohammad-and-owain-wyn-evans-among-bbcs-highest-earners/",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "Scott Mills was BBC's highest earner until he was sacked (ITV News)",
+        "url": "https://www.itv.com/news/2026-07-14/scott-mills-was-bbcs-highest-earner-until-he-was-sacked",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Gary Lineker had topped the list with £1.35 million the year before. He left in May 2025 and came joint 15th.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "pay"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-greatest-comedy-characters-gold-2020",
+    "contentType": "data-dependent",
+    "prompt": "Name one of Britain's 10 greatest comedy characters, as picked by a panel for the TV channel Gold (2020).",
+    "rankHint": "Ranked by the place given by the panel, highest first. #10 scores 10.",
+    "explainer": "The public voted for a list of funny characters from British TV. Then a panel of comedians, actors, writers and critics put them in order. This asks for their top 10.",
+    "categoryId": "television",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Panel ranking",
+      "order": "desc",
+      "rankingEffectiveDate": "2020",
+      "methodology": "Panel ranking in Britain's Greatest Comedy Character, shown on Gold in 2020. The public voted for the shortlist and a panel chose the order. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Alan Partridge",
+        "aliases": ["Partridge", "Steve Coogan"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Del Boy",
+        "aliases": ["Derek Trotter", "Del Trotter", "David Jason"]
+      },
+      {
+        "rank": 3,
+        "canonical": "David Brent",
+        "aliases": ["Brent", "Ricky Gervais"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Blackadder",
+        "aliases": ["Edmund Blackadder", "Rowan Atkinson"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Basil Fawlty",
+        "aliases": ["Basil", "John Cleese"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Fleabag",
+        "aliases": ["Phoebe Waller-Bridge"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Rick from The Young Ones",
+        "aliases": ["Rick", "Rik Mayall"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Fletcher from Porridge",
+        "aliases": ["Fletcher", "Fletch", "Norman Stanley Fletcher", "Ronnie Barker"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Victor Meldrew",
+        "aliases": ["Meldrew", "Richard Wilson"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Frank Spencer",
+        "aliases": ["Michael Crawford"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Captain Mainwaring",
+        "aliases": ["Mainwaring", "Arthur Lowe"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Hyacinth Bucket",
+        "aliases": ["Hyacinth", "Mrs Bucket", "Patricia Routledge"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Arkwright",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Rigsby",
+        "aliases": ["Leonard Rossiter"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Mrs Merton",
+        "aliases": ["Caroline Aherne"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Malcolm Tucker",
+        "aliases": ["Peter Capaldi"]
+      },
+      {
+        "rank": 17,
+        "canonical": "Margo Leadbetter",
+        "aliases": ["Margo", "Penelope Keith"]
+      },
+      {
+        "rank": 18,
+        "canonical": "The Vicar of Dibley",
+        "aliases": ["Geraldine Granger", "Dawn French"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Sir Humphrey Appleby",
+        "aliases": ["Sir Humphrey"]
+      },
+      {
+        "rank": 20,
+        "canonical": "Hancock",
+        "aliases": ["Tony Hancock"]
+      },
+      {
+        "rank": 21,
+        "canonical": "Mr Bean",
+        "aliases": []
+      },
+      {
+        "rank": 22,
+        "canonical": "Miranda",
+        "aliases": ["Miranda Hart"]
+      },
+      {
+        "rank": 23,
+        "canonical": "Ali G",
+        "aliases": ["Sacha Baron Cohen"]
+      },
+      {
+        "rank": 24,
+        "canonical": "Father Ted",
+        "aliases": ["Ted Crilly"]
+      },
+      {
+        "rank": 25,
+        "canonical": "Nessa from Gavin and Stacey",
+        "aliases": ["Nessa", "Nessa Jenkins", "Ruth Jones"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Britain's Greatest Comedy Character (British Comedy Guide)",
+        "url": "https://comedy.co.uk/tv/britains_greatest_comedy_character",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Fleabag is the only woman in the top 10. Mr Bean only came 21st.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "comedy"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-most-popular-comedians-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 comedians people in the UK like most (YouGov, September 2026).",
+    "rankHint": "Ranked by the share of people who like each one, highest first. #10 scores 10.",
+    "explainer": "YouGov asks people across the UK which comedians they like. The list has stars from today and from the past, and one comedy group. This asks for the top 10.",
+    "categoryId": "television",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Popularity",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2026",
+      "methodology": "Popularity, the share of UK adults with a positive opinion, in YouGov Ratings for comedians, July to September 2026. Ranks follow YouGov's published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Billy Connolly",
+        "aliases": ["The Big Yin"],
+        "value": "64%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Ronnie Barker",
+        "aliases": [],
+        "value": "63%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Monty Python",
+        "aliases": [],
+        "value": "61%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Ronnie Corbett",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Peter Kay",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Greg Davies",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Romesh Ranganathan",
+        "aliases": ["Romesh"]
+      },
+      {
+        "rank": 8,
+        "canonical": "David Mitchell",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Ricky Gervais",
+        "aliases": [],
+        "value": "57%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Michael McIntyre",
+        "aliases": [],
+        "value": "56%"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Dawn French",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Jimmy Carr",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Harry Hill",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Dara Ó Briain",
+        "aliases": ["Dara O'Briain"]
+      },
+      {
+        "rank": 15,
+        "canonical": "John Bishop",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Miranda Hart",
+        "aliases": [],
+        "value": "53%"
+      },
+      {
+        "rank": 17,
+        "canonical": "Alan Carr",
+        "aliases": [],
+        "value": "52%"
+      },
+      {
+        "rank": 18,
+        "canonical": "Jo Brand",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Kenneth Williams",
+        "aliases": []
+      },
+      {
+        "rank": 20,
+        "canonical": "Bill Bailey",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most popular comedians in the UK (YouGov Ratings)",
+        "url": "https://yougov.com/en-gb/ratings/comedians",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Both of the Two Ronnies are in the top four.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["comedy", "people"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-favourite-sweets-uk-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the UK's 10 favourite sweets (2024 poll).",
+    "rankHint": "Ranked by the share of people who like each one, highest first. #10 scores 10.",
+    "explainer": "This asks for the 10 sweets that the most people in the UK say they like. It is about sweets, not chocolate bars. Lots of them have been in the shops since your grandparents were young.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of people",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "February 2024",
+      "methodology": "Share of people who like each sweet, in a Perspectus Global survey of 2,000 UK adults published in February 2024. Ranks follow the published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Jelly Babies",
+        "aliases": ["Jelly baby"],
+        "value": "65%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Fruit Pastilles",
+        "aliases": ["Rowntree's Fruit Pastilles", "Pastilles"],
+        "value": "62%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Wine Gums",
+        "aliases": ["Maynards Wine Gums"],
+        "value": "60%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Cola Bottles",
+        "aliases": ["Fizzy cola bottles", "Coke bottles"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Werther's Originals",
+        "aliases": ["Werther's", "Werthers Original"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Skittles",
+        "aliases": [],
+        "value": "58%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Starburst",
+        "aliases": ["Opal Fruits"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Liquorice Allsorts",
+        "aliases": ["Bassett's Liquorice Allsorts", "Allsorts", "Liquorice"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Haribo Tangfastics",
+        "aliases": ["Tangfastics", "Haribo"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Rhubarb and Custards",
+        "aliases": ["Rhubarb and Custard"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Jelly Tots",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Fruit Gums",
+        "aliases": ["Rowntree's Fruit Gums"],
+        "value": "55%"
+      },
+      {
+        "rank": 13,
+        "canonical": "Love Hearts",
+        "aliases": [],
+        "value": "54%"
+      },
+      {
+        "rank": 14,
+        "canonical": "Dolly Mix",
+        "aliases": ["Dolly Mixture"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Sherbet Lemons",
+        "aliases": ["Lemon sherbets"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Pear Drops",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Turkish Delight",
+        "aliases": []
+      },
+      {
+        "rank": 18,
+        "canonical": "Maoam Stripes",
+        "aliases": ["Maoam"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Kola Kubes",
+        "aliases": ["Cola cubes"]
+      },
+      {
+        "rank": 20,
+        "canonical": "Daim bars",
+        "aliases": ["Daim", "Dime bar"]
+      },
+      {
+        "rank": 21,
+        "canonical": "Black Jacks",
+        "aliases": []
+      },
+      {
+        "rank": 22,
+        "canonical": "Toffee Bonbons",
+        "aliases": ["Bonbons"]
+      },
+      {
+        "rank": 23,
+        "canonical": "Tunnock's Snowballs",
+        "aliases": ["Snowballs"]
+      },
+      {
+        "rank": 24,
+        "canonical": "Drumstick Squashies",
+        "aliases": ["Squashies"]
+      },
+      {
+        "rank": 25,
+        "canonical": "Drumstick Lollies",
+        "aliases": ["Drumsticks"]
+      },
+      {
+        "rank": 26,
+        "canonical": "Polos",
+        "aliases": ["Polo mints"]
+      },
+      {
+        "rank": 27,
+        "canonical": "Fruit-tella",
+        "aliases": ["Fruitella"]
+      },
+      {
+        "rank": 28,
+        "canonical": "Tic Tacs",
+        "aliases": ["Tic Tac"]
+      },
+      {
+        "rank": 29,
+        "canonical": "Flying Saucers",
+        "aliases": [],
+        "value": "49%"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The nation's favourite sweet revealed (ITV News)",
+        "url": "https://itv.com/news/2024-02-21/small-chewy-and-fruit-flavoured-the-nations-favourite-sweet-revealed",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "It was very close. Only nine points separate Jelly Babies in first from Rhubarb and Custards in 10th.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["sweets", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-most-nostalgic-foods-uk-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 foods that most remind Britons of being a child (2024 poll).",
+    "rankHint": "Ranked by share of people who picked it, highest first. #10 scores 10.",
+    "explainer": "People in Britain were asked which foods take them back to when they were young. The list has puddings, snacks, sweets and teatime favourites. This asks for the 10 picked most.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of people",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "August 2024",
+      "methodology": "Share of people who picked it, in a survey of 2,000 British adults for Back Market, published in August 2024. Ranks follow the published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Angel Delight",
+        "aliases": [],
+        "value": "36%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Mr Whippy ice cream",
+        "aliases": ["Mr Whippy", "Ice cream", "99 Flake", "Whippy"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Jelly and ice cream",
+        "aliases": ["Jelly"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Fish and chips",
+        "aliases": ["Chip shop fish and chips", "Chips"],
+        "value": "29%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Fish fingers",
+        "aliases": ["Fish finger", "Fish sticks"],
+        "value": "28%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Boiled egg and soldiers",
+        "aliases": ["Egg and soldiers", "Dippy eggs", "Boiled eggs", "Soft boiled egg"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Salt and shake crisps",
+        "aliases": ["Crisps", "Salt 'n' Shake", "Salt and Shake"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Wagon Wheels",
+        "aliases": ["Wagon Wheel"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Cola bottles",
+        "aliases": ["Cola bottle sweets"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Rice pudding",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Flying saucers",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Arctic roll",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Custard",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Curly Wurly",
+        "aliases": ["Curly Wurlys"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Beans on toast",
+        "aliases": ["Baked beans"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Viennetta",
+        "aliases": [],
+        "value": "23%"
+      },
+      {
+        "rank": 17,
+        "canonical": "Fairy cakes",
+        "aliases": ["Cupcakes"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Nesquik",
+        "aliases": ["Milkshake"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Chocolate cornflake cakes",
+        "aliases": ["Cornflake cakes"]
+      },
+      {
+        "rank": 20,
+        "canonical": "Jam roly-poly",
+        "aliases": ["Roly-poly"]
+      },
+      {
+        "rank": 21,
+        "canonical": "Sherbet lemons",
+        "aliases": []
+      },
+      {
+        "rank": 22,
+        "canonical": "Swiss roll",
+        "aliases": []
+      },
+      {
+        "rank": 23,
+        "canonical": "Rhubarb and custard sweets",
+        "aliases": ["Rhubarb and custards"]
+      },
+      {
+        "rank": 24,
+        "canonical": "Candyfloss",
+        "aliases": []
+      },
+      {
+        "rank": 25,
+        "canonical": "Sausage and mash",
+        "aliases": []
+      },
+      {
+        "rank": 26,
+        "canonical": "Dolly Mix",
+        "aliases": []
+      },
+      {
+        "rank": 27,
+        "canonical": "Toffee apples",
+        "aliases": []
+      },
+      {
+        "rank": 28,
+        "canonical": "Sponge pudding and custard",
+        "aliases": ["Sponge pudding"]
+      },
+      {
+        "rank": 29,
+        "canonical": "Pear drops",
+        "aliases": []
+      },
+      {
+        "rank": 30,
+        "canonical": "Alphabetti Spaghetti",
+        "aliases": ["Alphabet spaghetti"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Britain's most nostalgic childhood foods (Public Sector Catering)",
+        "url": "https://www.publicsectorcatering.co.uk/news/study-reveals-britains-most-nostalgic-childhood-foods",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Angel Delight won by six points.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["food", "childhood"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-most-missed-school-dinners-uk-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 school dinners and puddings the over-50s in the UK miss most (2025 list).",
+    "rankHint": "Ranked by how much people say they miss them, most first. #10 scores 10.",
+    "explainer": "An insurance company asked people over 50 which meals they miss from their school days. This asks for the first 10 on the list. Most of them are puddings.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "School meals people miss",
+      "order": "desc",
+      "rankingEffectiveDate": "January 2025",
+      "methodology": "School meals people miss, in a survey of over-50s by SunLife, on a page last reviewed in January 2025. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Jam roly-poly",
+        "aliases": ["Roly-poly", "Jam roly poly pudding"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Treacle tart",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "Spotted dick",
+        "aliases": []
+      },
+      {
+        "rank": 4,
+        "canonical": "Rice pudding",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Angel Delight",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Custard",
+        "aliases": ["Yellow custard"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Lemon meringue pie",
+        "aliases": ["Lemon meringue"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Pink custard",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Toad in the hole",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "Bubble and squeak",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Steak and kidney pie",
+        "aliases": ["Meat pie"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Liver and onions",
+        "aliases": ["Liver"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Mince and potatoes",
+        "aliases": ["Mince"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Scoops of mashed potato",
+        "aliases": ["Mash", "Mashed potato", "Ice cream scoop mash"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Spam fritters",
+        "aliases": ["Spam"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Lemon curd pie",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Blancmange",
+        "aliases": []
+      },
+      {
+        "rank": 18,
+        "canonical": "Tapioca",
+        "aliases": ["Frogspawn"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Corned beef",
+        "aliases": []
+      },
+      {
+        "rank": 20,
+        "canonical": "Cauliflower cheese",
+        "aliases": []
+      },
+      {
+        "rank": 21,
+        "canonical": "Braised steak",
+        "aliases": []
+      },
+      {
+        "rank": 22,
+        "canonical": "Lancashire hotpot",
+        "aliases": ["Hotpot"]
+      },
+      {
+        "rank": 23,
+        "canonical": "Tinned peas",
+        "aliases": ["Peas"]
+      },
+      {
+        "rank": 24,
+        "canonical": "Scouse",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Do you remember these school dinners? (SunLife)",
+        "url": "https://www.sunlife.co.uk/articles-guides/your-life/over-50-remember-these-school-dinners/",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "The first eight on the list are all sweet. Toad in the hole is the first savoury one.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["food", "school"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "art-most-played-party-games-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 games played most at children's parties in the UK (2026 survey).",
+    "rankHint": "Ranked by share of children who have played it, highest first. #10 scores 10.",
+    "explainer": "Children aged 6 to 11 and their parents were asked about games at birthday parties. This asks for the 10 games played most. Most of them have been around for a very long time.",
+    "categoryId": "art",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of children",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "June 2026",
+      "methodology": "Share of children who have played it, in a survey of 1,000 UK children aged 6 to 11 and their parents for Capri-Sun, published in June 2026. Only the top three figures and the order were published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Hide and seek",
+        "aliases": [],
+        "value": "73%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Pass the parcel",
+        "aliases": [],
+        "value": "66%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Musical chairs",
+        "aliases": [],
+        "value": "64%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Musical statues",
+        "aliases": ["Statues"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Simon Says",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Duck, duck, goose",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Dancing competitions",
+        "aliases": ["Dancing", "Dance competition", "Best dancer"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Pin the tail on the donkey",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Balloon popping",
+        "aliases": ["Popping balloons", "Sitting on balloons"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Musical bumps",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Sleeping lions",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Limbo",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Blind man's buff",
+        "aliases": ["Blind man's bluff"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Musical corners",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Wink murder",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Classic children's party games dying out as kids call them cringe (Brit Brief)",
+        "url": "https://britbrief.co.uk/education/behaviour/classic-party-games-dying-out-as-kids-say-theyre-cringe.html",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Three of the top 10 are musical: chairs, statues and bumps.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["games", "childhood"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "hist-best-things-about-the-1990s-uk-2021",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 best things about the 1990s, according to UK adults (2021 poll).",
+    "rankHint": "Ranked by how many people picked it, most first. #10 scores 10.",
+    "explainer": "People in the UK were asked what they love most about the 1990s. The list mixes TV shows, pop groups, films and gadgets. This asks for the 10 picked most.",
+    "categoryId": "history",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "People picking it",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2021",
+      "methodology": "People picking it, in a OnePoll survey of 2,000 UK adults for Myprotein, published in September 2021. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Friends",
+        "aliases": []
+      },
+      {
+        "rank": 2,
+        "canonical": "The Simpsons",
+        "aliases": ["Simpsons"]
+      },
+      {
+        "rank": 3,
+        "canonical": "The Crystal Maze",
+        "aliases": ["Crystal Maze"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Spice Girls",
+        "aliases": ["The Spice Girls"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Video tapes",
+        "aliases": ["VHS", "VHS tapes", "Videos"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Titanic",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Take That",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "Video rental shops",
+        "aliases": ["Blockbuster", "Video shops", "Blockbuster Video"]
+      },
+      {
+        "rank": 9,
+        "canonical": "CD Walkman",
+        "aliases": ["Walkman", "Portable CD player", "Discman", "CD player"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Nokia 3210",
+        "aliases": ["Nokia", "Nokia phones", "Nokia 3310"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Harry Potter",
+        "aliases": ["Harry Potter fever"]
+      },
+      {
+        "rank": 12,
+        "canonical": "The Fresh Prince of Bel-Air",
+        "aliases": ["Fresh Prince"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Snake on your phone",
+        "aliases": ["Snake"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Buffy the Vampire Slayer",
+        "aliases": ["Buffy"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Absolutely Fabulous",
+        "aliases": ["Ab Fab"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Art Attack",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Sabrina the Teenage Witch",
+        "aliases": ["Sabrina"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Westlife",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Britney Spears",
+        "aliases": ["Britney"]
+      },
+      {
+        "rank": 20,
+        "canonical": "Sex and the City",
+        "aliases": []
+      },
+      {
+        "rank": 21,
+        "canonical": "Boyzone",
+        "aliases": []
+      },
+      {
+        "rank": 22,
+        "canonical": "Saved by the Bell",
+        "aliases": []
+      },
+      {
+        "rank": 23,
+        "canonical": "Britpop",
+        "aliases": ["Oasis", "Blur"]
+      },
+      {
+        "rank": 24,
+        "canonical": "Baywatch",
+        "aliases": []
+      },
+      {
+        "rank": 25,
+        "canonical": "Game Boy",
+        "aliases": ["Game Boys", "Nintendo Game Boy"]
+      },
+      {
+        "rank": 26,
+        "canonical": "MSN Messenger",
+        "aliases": ["MSN", "AOL"]
+      },
+      {
+        "rank": 27,
+        "canonical": "Byker Grove",
+        "aliases": []
+      },
+      {
+        "rank": 28,
+        "canonical": "Backstreet Boys",
+        "aliases": []
+      },
+      {
+        "rank": 29,
+        "canonical": "Live & Kicking",
+        "aliases": []
+      },
+      {
+        "rank": 30,
+        "canonical": "SMTV Live",
+        "aliases": ["SMTV"]
+      },
+      {
+        "rank": 31,
+        "canonical": "Tamagotchi",
+        "aliases": ["Tamagotchis"]
+      },
+      {
+        "rank": 32,
+        "canonical": "The Macarena",
+        "aliases": ["Macarena"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The best things to come out of the 90s (inkl)",
+        "url": "https://www.inkl.com/news/friends-tamagotchis-and-double-denim-the-best-things-to-come-out-of-the-90s",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "What were the best things about the 90s? (Myprotein, September 2021)",
+        "url": "https://myprotein.com/thezone/motivation/what-were-the-best-things-about-the-90s-our-survey-reveals-all",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "About a quarter of people picked Friends.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["1990s", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "lit-most-loved-childrens-books-uk-2022",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the UK's 10 favourite children's books (2022 poll).",
+    "rankHint": "Ranked by how many people picked it, most first. #10 scores 10.",
+    "explainer": "Adults in the UK were asked for the best children's books ever. This asks for the 10 picked most. Some are single books and some are a whole series.",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "People picking the book",
+      "order": "desc",
+      "rankingEffectiveDate": "March 2022",
+      "methodology": "People picking the book, in a survey of 2,000 UK adults for Camden Market, published in March 2022. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Famous Five",
+        "aliases": ["Famous Five", "Five on a Treasure Island"]
+      },
+      {
+        "rank": 2,
+        "canonical": "The Lion, the Witch and the Wardrobe",
+        "aliases": ["Narnia", "The Chronicles of Narnia"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Charlie and the Chocolate Factory",
+        "aliases": ["Charlie & the Chocolate Factory"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Winnie-the-Pooh",
+        "aliases": ["Winnie the Pooh", "Pooh Bear"]
+      },
+      {
+        "rank": 5,
+        "canonical": "The Wind in the Willows",
+        "aliases": ["Wind in the Willows"]
+      },
+      {
+        "rank": 6,
+        "canonical": "The Very Hungry Caterpillar",
+        "aliases": ["The Hungry Caterpillar"]
+      },
+      {
+        "rank": 7,
+        "canonical": "The Jungle Book",
+        "aliases": ["Jungle Book"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Mr. Men and Little Miss",
+        "aliases": ["Mr Men", "Little Miss"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Alice's Adventures in Wonderland",
+        "aliases": ["Alice in Wonderland"]
+      },
+      {
+        "rank": 10,
+        "canonical": "The Railway Children",
+        "aliases": ["Railway Children"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Tale of Peter Rabbit",
+        "aliases": ["Peter Rabbit"]
+      },
+      {
+        "rank": 12,
+        "canonical": "The Secret Garden",
+        "aliases": ["Secret Garden"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Black Beauty",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "The BFG",
+        "aliases": ["Big Friendly Giant"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Peter Pan",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Treasure Island",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Harry Potter and the Philosopher's Stone",
+        "aliases": ["Harry Potter", "Philosopher's Stone", "Harry Potter and the Sorcerer's Stone"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Matilda",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Harry Potter and the Chamber of Secrets",
+        "aliases": ["Chamber of Secrets"]
+      },
+      {
+        "rank": 20,
+        "canonical": "A Bear Called Paddington",
+        "aliases": ["Paddington", "Paddington Bear"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Best children's books of all time revealed (The Daily Brit)",
+        "url": "https://thedailybrit.co.uk/?p=53463",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "The Famous Five are Britain's best-loved children's books (Lisa and her World)",
+        "url": "https://lisaandherworld-lisah.blogspot.com/2022/03/the-famous-five-are-britains-best-loved.html",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Harry Potter missed the top 10. His first book came 17th.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["books", "childhood"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "lit-favourite-childrens-book-characters-uk-2022",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the UK's 10 favourite characters from children's books (2022 poll).",
+    "rankHint": "Ranked by how many people picked them, most first. #10 scores 10.",
+    "explainer": "Adults in the UK were asked for their favourite characters from children's stories. This asks for the 10 picked most. They can be people, animals or something else.",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "People picking the character",
+      "order": "desc",
+      "rankingEffectiveDate": "March 2022",
+      "methodology": "People picking the character, in a survey of 2,000 UK adults for Camden Market, published in March 2022. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Paddington Bear",
+        "aliases": ["Paddington"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Peter Rabbit",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "Winnie-the-Pooh",
+        "aliases": ["Winnie the Pooh", "Pooh Bear", "Pooh"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Harry Potter",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Willy Wonka",
+        "aliases": ["Wonka"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Thomas the Tank Engine",
+        "aliases": ["Thomas"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Matilda",
+        "aliases": ["Matilda Wormwood"]
+      },
+      {
+        "rank": 8,
+        "canonical": "The Gruffalo",
+        "aliases": ["Gruffalo"]
+      },
+      {
+        "rank": 9,
+        "canonical": "The Very Hungry Caterpillar",
+        "aliases": ["The Hungry Caterpillar"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Alice from Alice in Wonderland",
+        "aliases": ["Alice", "Alice in Wonderland"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The BFG",
+        "aliases": ["Big Friendly Giant"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Peter Pan",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Dennis the Menace",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Charlie Bucket",
+        "aliases": ["Charlie"]
+      },
+      {
+        "rank": 15,
+        "canonical": "The Tiger Who Came to Tea",
+        "aliases": ["The Tiger"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Spot the Dog",
+        "aliases": ["Spot"]
+      },
+      {
+        "rank": 17,
+        "canonical": "The Cat in the Hat",
+        "aliases": ["Cat in the Hat"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Mr. Toad",
+        "aliases": ["Toad", "Toad of Toad Hall"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Dorothy from The Wizard of Oz",
+        "aliases": ["Dorothy"]
+      },
+      {
+        "rank": 20,
+        "canonical": "Horrid Henry",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "The Famous Five are Britain's best-loved children's books (Lisa and her World)",
+        "url": "https://lisaandherworld-lisah.blogspot.com/2022/03/the-famous-five-are-britains-best-loved.html",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "Best children's books of all time revealed (The Daily Brit)",
+        "url": "https://thedailybrit.co.uk/?p=53463",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Two bears made the top three: Paddington and Winnie-the-Pooh.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["books", "childhood"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
     }
   }
 ]
