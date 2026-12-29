@@ -182,3 +182,15 @@ Six `draft` questions the owner asked for, `sport-top-goalscorers-<country>-men`
 ## First ten presidents of the USA (2026-12-28)
 
 `hist-first-ten-presidents-of-the-usa` (`draft`). Also asked for by the owner, so it is a second exception (`DATE_ORDER_ALLOWED`). It brings back the idea behind the retired `hist-first-ten-us-presidents` under a new id, because retired ids are never reused. "Adams" alone counts as John Adams (#2) and "Harrison" alone as William Henry Harrison (#9).
+
+## Everyday life (2026-12-29)
+
+20 `draft` questions on cars, shops, work and home life, chosen by the owner from a list of topics. Weak spots to check before approval:
+
+- **Popularity (YouGov):** five questions use YouGov Ratings for July to September 2026. These change every quarter. Many figures are level once rounded, so YouGov's order is kept and level figures are not shown. For car makes, four are level at 55% around 10th place. Tesco Express is counted under Tesco.
+- **Polls:** couples' arguments, things that make a home and driving habits also have level figures, and the first two have them around 10th place. The drawer, first dance and house name questions only have a published order, with no figures.
+- **Car models on the road:** another site using the same DVLA table gives lower totals for the Mini and Audi A3, which would put the BMW 3 Series 10th instead of the A3.
+- **Stolen cars:** What Car? lists the Mercedes C-Class 14th, but its own figure makes it 11th. The near misses follow the figures. Its text also gives the BMW 3 Series 1,319 in one place and 1,249 in its table, and the table is used.
+- **Street names:** the count is from 2010. A 2024 count only published its top ten and has Green Lane instead of New Road.
+- **Pub names:** the source updates daily. A second count has the same ten in a slightly different order.
+- **Lowest-paid jobs:** provisional ONS figures, to be revised in 2027. Coffee shop workers and playworkers have the least exact figures (ONS error of 12% and 20%). Higher-level teaching assistants would come after receptionists, so the near misses stop there.
