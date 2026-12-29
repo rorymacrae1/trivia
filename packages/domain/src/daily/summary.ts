@@ -6,8 +6,8 @@ export const DAILY_MAX_SCORE = 180
 export interface ScoredRound {
   score: number
   maxScore: number
-  /** One per question, in order: the hit pattern. */
-  records: readonly { points: number }[]
+  /** One per question, in order: what it won, or what a miss on Hard cost (ADR-0035). */
+  records: readonly { points: number; lost?: number }[]
 }
 
 export interface DailyRoundSummary {

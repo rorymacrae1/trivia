@@ -95,13 +95,27 @@ describe('buildShareText', () => {
 
   it('daily round', () => {
     expect(buildShareText({ kind: 'daily-round', result: daily, url })).toBe(
-      ['Tengle · Daily · Medium · 8 Dec 2026', '15 / 60 · Finished', '▮▯▯▮▯▮', '', url].join('\n'),
+      [
+        'Tengle · Daily · Medium · 8 Dec 2026',
+        '15 · Finished',
+        '+5 · 0 · 0 · +5 · 0 · +5',
+        '',
+        url,
+      ].join('\n'),
+    )
+  })
+
+  it('shows what a miss cost on Hard, so the points add up to the score (ADR-0035)', () => {
+    const r = makeResult(['hit', 'none', 'hit'], { difficulty: 'hard', mode: 'daily' })
+    r.records = r.records.map((rec, i) => (i === 1 ? { ...rec, lost: 5 } : rec))
+    expect(buildShareText({ kind: 'daily-round', result: r, url }).split('\n')[2]).toBe(
+      '+5 · −5 · +5',
     )
   })
 
   it('adds "Top N%" (ADR-0017) to a Daily round and a Daily summary, and nothing else about other players', () => {
     const round = buildShareText({ kind: 'daily-round', result: daily, url, topPercent: 12 })
-    expect(round.split('\n')[1]).toBe('15 / 60 · Finished · Top 12%')
+    expect(round.split('\n')[1]).toBe('15 · Finished · Top 12%')
     const summary = buildShareText({
       kind: 'daily-summary',
       dateKey: '2026-12-08',
@@ -110,7 +124,7 @@ describe('buildShareText', () => {
       url,
       topPercent: 44,
     })
-    expect(summary).toContain('Total 0 / 180 · 0 of 3 played · Top 44% · 5-day streak')
+    expect(summary).toContain('Total 0 · Top 44% · 5-day streak')
   })
 
   it.each([null, undefined, 0, 101, 12.5, Number.NaN, -3])(
@@ -118,7 +132,7 @@ describe('buildShareText', () => {
     (topPercent) => {
       const round = buildShareText({ kind: 'daily-round', result: daily, url, topPercent })
       expect(round).not.toMatch(/Top \d+%/)
-      expect(round.split('\n')[1]).toBe('15 / 60 · Finished')
+      expect(round.split('\n')[1]).toBe('15 · Finished')
     },
   )
 
@@ -136,7 +150,7 @@ describe('buildShareText', () => {
       finishedAt: Date.UTC(2026, 5, 30, 23, 30),
     })
     expect(buildShareText({ kind: 'unlimited-round', result: r, url })).toBe(
-      ['Tengle · Unlimited · Mixed · 1 Jul 2026', "5 / 60 · Time's up", '▮▯', '', url].join('\n'),
+      ['Tengle · Unlimited · Mixed · 1 Jul 2026', "5 · Time's up", '+5 · 0', '', url].join('\n'),
     )
   })
 
@@ -164,11 +178,13 @@ describe('buildShareText', () => {
     expect(text).toBe(
       [
         'Tengle · Daily · 8 Dec 2026',
-        'Total 15 / 180 · 2 of 3 played',
+        'Total 15',
         '',
-        'Easy    15 / 60   ▮▯▯▮▯▮',
-        'Medium  Not played',
-        'Hard     0 / 60   ▯▯▯▯▯▯',
+        'Easy 15',
+        '+5 · 0 · 0 · +5 · 0 · +5',
+        'Medium Not played',
+        'Hard 0',
+        '0 · 0 · 0 · 0 · 0 · 0',
         '',
         url,
       ].join('\n'),
@@ -183,7 +199,7 @@ describe('buildShareText', () => {
       streak: 5,
       url,
     })
-    expect(text).toContain('Total 0 / 180 · 0 of 3 played · 5-day streak')
+    expect(text).toContain('Total 0 · 5-day streak')
   })
 
   it('never contains prompts, answers or ranks', () => {

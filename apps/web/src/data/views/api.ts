@@ -138,7 +138,7 @@ export function roundResultOf(r: RoundResults): RoundResult {
 const scoredOf = (r: RoundResults): ScoredRound => ({
   score: r.score,
   maxScore: r.questions.length * 10,
-  records: r.questions.map((q) => ({ points: q.player.points })),
+  records: r.questions.map((q) => ({ points: q.player.points, ...lostOf(q.player.feedback) })),
 })
 
 /** The /api/v1 backend (plan M5f). Finished results never change, so they are cached for the session. */

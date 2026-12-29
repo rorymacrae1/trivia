@@ -1,6 +1,5 @@
 import { dailyKeyFromInstant } from './dateKey'
 import type { DailySummaryData, ScoredRound } from './daily/summary'
-import { formatDailyTotal } from './daily/summary'
 import type { RoundResult } from './round/types'
 
 export const SHARE_BRAND = 'Tengle'
@@ -31,7 +30,13 @@ export function formatShareDate(dateKey: string): string {
   return month ? `${Number(d)} ${month} ${y}` : dateKey
 }
 
-const hitPattern = (r: ScoredRound) => r.records.map((rec) => (rec.points > 0 ? '▮' : '▯')).join('')
+/** What one question did to the score: "+7", "−4" for a miss that cost points on Hard, or "0". */
+export function questionPoints({ points, lost }: ScoredRound['records'][number]): string {
+  if (points > 0) return `+${points}`
+  return lost ? `−${lost}` : '0'
+}
+
+const pointsLine = (r: ScoredRound) => r.records.map(questionPoints).join(' · ')
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 function completion(r: RoundResult): string {
@@ -57,21 +62,21 @@ function topLine(topPercent: number | null | undefined): string {
     : ''
 }
 
-/** Spoiler-free: scores and hit pattern only. Never prompts, answers, ranks or categories. */
+/** Spoiler-free: scores and points by question only. Never prompts, answers, ranks or categories. */
 export function buildShareText(input: ShareInput): string {
   if (input.kind === 'daily-summary') {
-    const { rounds, total, played } = input.daily
+    const { rounds, total } = input.daily
     const streak = input.streak >= 1 ? ` · ${input.streak}-day streak` : ''
     return [
       `${SHARE_BRAND} · Daily · ${formatShareDate(input.dateKey)}`,
-      `Total ${formatDailyTotal(total, played)}${topLine(input.topPercent)}${streak}`,
+      `Total ${total}${topLine(input.topPercent)}${streak}`,
       '',
-      ...rounds.map(({ difficulty, result }) => {
-        const name = cap(difficulty).padEnd(8)
-        return result
-          ? `${name}${String(result.score).padStart(2)} / ${result.maxScore}   ${hitPattern(result)}`
-          : `${name}Not played`
-      }),
+      // The points go on their own line: beside the score they would wrap in a chat bubble.
+      ...rounds.flatMap(({ difficulty, result }) =>
+        result
+          ? [`${cap(difficulty)} ${result.score}`, pointsLine(result)]
+          : [`${cap(difficulty)} Not played`],
+      ),
       '',
       input.url,
     ].join('\n')
@@ -85,8 +90,8 @@ export function buildShareText(input: ShareInput): string {
   head.push(date)
   return [
     head.join(' · '),
-    `${r.score} / ${r.maxScore} · ${completion(r)}${input.kind === 'daily-round' ? topLine(input.topPercent) : ''}`,
-    hitPattern(r),
+    `${r.score} · ${completion(r)}${input.kind === 'daily-round' ? topLine(input.topPercent) : ''}`,
+    pointsLine(r),
     '',
     input.url,
   ].join('\n')

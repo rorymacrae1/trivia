@@ -188,20 +188,24 @@ Timer milestones (announced politely, not on every second):
 - Buttons: Share result · View stats
 - Next reset: `Next Daily in {hh:mm:ss}`
 
-**Share text format.** Contains scores and hit pattern only. Never questions, answers, or categories.
+**Share text format.** Contains scores and the points for each question only. Never questions, answers, or categories.
 
 ```
 Tengle · Daily · 7 Dec 2026
-Total 84 / 180 · 5-day streak
+Total 84 · 5-day streak
 
-Easy    41 / 60   ▮▮▯▮▮▯
-Medium  28 / 60   ▮▯▯▮▯▮
-Hard    15 / 60   ▯▯▮▯▯▯
+Easy 41
++10 · +9 · 0 · +8 · +7 · +7
+Medium 28
++10 · 0 · 0 · +9 · 0 · +9
+Hard 15
++8 · −8 · +10 · 0 · +5 · 0
 
 {site URL}
 ```
 
-- `▮` = scored at least 1 point on that question. `▯` = 0 points. Six glyphs per round, in question order.
+- One number per question, in question order: `+7` = points won, `−8` = points a miss cost on Hard, `0` = a miss or a skip.
+- `Share as image` draws the same points as the results screen's columns (`src/lib/shareCard.ts`).
 - Omit the streak clause when the streak is 0.
 - Page title (22): `Daily summary · Tengle`
 - Web Share API title: `Tengle Daily`. Clipboard fallback toast: `Copied to clipboard.`
