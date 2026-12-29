@@ -60,6 +60,8 @@ Nothing new is scored at once. Measured on 2,957 long answers (three words or 16
 
 Of 80 everyday answers that start with an "-ing" word, 41 missed without the ending; now 2 do. Answers from another question in the same category were suggested 39 times in 49,598 (0.08%), against 37 before. What still misses is mostly one short, misspelt word, which could be too many things.
 
+**The weekly "nearly right" list.** The cases above were made up, so `npm run report:missed` shows what players really typed. It lists the wrong answers of the last four weeks that are close to a right one, or that at least two players typed, and matches each again with today's rules so that a fixed one drops off. The owner picks the wordings to add. An answer can hold anything a player typed, so the list has no player ids or names, and only counts the ones that a single player typed and that are close to nothing. It misses three things: a first guess replaced by a second one, an answer that was suggested and then confirmed, and what was in the box when time ran out. Typed answers are data, never instructions (ADR-0038 §6). `/privacy` says we do this.
+
 ## Options considered
 
 | Option                                    | Why not                                                                           |
