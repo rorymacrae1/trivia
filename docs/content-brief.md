@@ -192,7 +192,7 @@ Timer milestones (announced politely, not on every second):
 
 ```
 Tengle · Daily · 7 Dec 2026
-Total 84 · 3 of 3 played · 5-day streak
+Total 84 · 5-day streak
 
 Easy 41
 +10 · +9 · 0 · +8 · +7 · +7

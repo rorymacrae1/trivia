@@ -376,7 +376,7 @@ test.describe('Copy and share', () => {
     await expect(page.getByText('9:00 on the clock')).toBeVisible()
     const text = (await page.getByLabel('Share text preview').textContent()) ?? ''
     expect(text).toContain('Tengle · Daily · 8 Dec 2026')
-    expect(text).toContain('Total 62 · 3 of 3 played · 1-day streak')
+    expect(text).toContain('Total 62 · 1-day streak')
     expect(text).toMatch(/Easy 20\n0( · \+\d+){5}\n/)
     expect(text).toMatch(/Medium 21\n\+\d+( · \+\d+){5}\n/)
     expect(text).toMatch(/Hard 21\n\+\d+( · \+\d+){5}\n/)

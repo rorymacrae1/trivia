@@ -29,7 +29,7 @@ export function shareCardModel(
   return {
     title: `${SHARE_BRAND} · Daily`,
     date: formatShareDate(dateKey),
-    total: `${daily.total} · ${daily.played} of 3 played`,
+    total: `${daily.total}`,
     note: notes.join(' · '),
     rows: daily.rounds.map(({ difficulty, result }) => ({
       level: difficultyLabel(difficulty),
@@ -42,7 +42,7 @@ export function shareCardModel(
 }
 
 const WIDTH = 1080
-const HEIGHT = 1300
+const HEIGHT = 1245
 const RUNGS = 10
 
 /** The design tokens the card is drawn with, read from the page so the image matches the app. */
@@ -64,7 +64,7 @@ function tokens() {
   }
 }
 
-/** Draws the card as a 1080 × 1300 px PNG. Null when the browser can't draw one. */
+/** Draws the card as a 1080 × 1245 px PNG. Null when the browser can't draw one. */
 export async function drawShareCard(model: ShareCardModel): Promise<Blob | null> {
   const canvas = document.createElement('canvas')
   canvas.width = WIDTH
@@ -100,14 +100,13 @@ export async function drawShareCard(model: ShareCardModel): Promise<Blob | null>
 
   g.fillStyle = t.gold
   g.font = font(900, 170)
-  g.fillText(model.total.split(' ')[0] ?? model.total, left, 360)
+  g.fillText(model.total, left, 360)
   g.fillStyle = t.muted
   g.font = font(700, 40)
-  g.fillText(model.total.split(' ').slice(1).join(' ').replace(/^· /, ''), left, 420)
-  if (model.note) g.fillText(model.note, left, 475)
+  if (model.note) g.fillText(model.note, left, 420)
 
   // One panel per level: its score, then the results screen's columns (`ScoreStacks`), one per question.
-  const panel = { left: 72, top: 510, height: 236, gap: 20 }
+  const panel = { left: 72, top: 455, height: 236, gap: 20 }
   const right = WIDTH - panel.left
   const column = { left: 372, width: 88, gap: 14, step: 11, stepGap: 5 }
   model.rows.forEach((row, i) => {

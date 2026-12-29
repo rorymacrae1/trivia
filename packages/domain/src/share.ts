@@ -65,11 +65,11 @@ function topLine(topPercent: number | null | undefined): string {
 /** Spoiler-free: scores and points by question only. Never prompts, answers, ranks or categories. */
 export function buildShareText(input: ShareInput): string {
   if (input.kind === 'daily-summary') {
-    const { rounds, total, played } = input.daily
+    const { rounds, total } = input.daily
     const streak = input.streak >= 1 ? ` · ${input.streak}-day streak` : ''
     return [
       `${SHARE_BRAND} · Daily · ${formatShareDate(input.dateKey)}`,
-      `Total ${total} · ${played} of 3 played${topLine(input.topPercent)}${streak}`,
+      `Total ${total}${topLine(input.topPercent)}${streak}`,
       '',
       // The points go on their own line: beside the score they would wrap in a chat bubble.
       ...rounds.flatMap(({ difficulty, result }) =>

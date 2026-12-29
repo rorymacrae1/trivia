@@ -124,7 +124,7 @@ describe('buildShareText', () => {
       url,
       topPercent: 44,
     })
-    expect(summary).toContain('Total 0 · 0 of 3 played · Top 44% · 5-day streak')
+    expect(summary).toContain('Total 0 · Top 44% · 5-day streak')
   })
 
   it.each([null, undefined, 0, 101, 12.5, Number.NaN, -3])(
@@ -178,7 +178,7 @@ describe('buildShareText', () => {
     expect(text).toBe(
       [
         'Tengle · Daily · 8 Dec 2026',
-        'Total 15 · 2 of 3 played',
+        'Total 15',
         '',
         'Easy 15',
         '+5 · 0 · 0 · +5 · 0 · +5',
@@ -199,7 +199,7 @@ describe('buildShareText', () => {
       streak: 5,
       url,
     })
-    expect(text).toContain('Total 0 · 0 of 3 played · 5-day streak')
+    expect(text).toContain('Total 0 · 5-day streak')
   })
 
   it('never contains prompts, answers or ranks', () => {
