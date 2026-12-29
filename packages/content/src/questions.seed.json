@@ -163824,5 +163824,2350 @@
       "batchId": "everyday-life-2026-12-29",
       "generatedOn": "2026-12-29"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-most-watched-events-uk",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most-watched events ever shown on British TV (up to 2026).",
+    "rankHint": "Ranked by average TV audience, largest first. #10 scores 10.",
+    "explainer": "This asks for the 10 one-off events that the most people in the UK watched on TV. They include sport, royal events, big announcements and one famous documentary, but not episodes of normal programmes.",
+    "categoryId": "television",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Average TV audience",
+      "unit": "viewers",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Average TV audience in millions for special events, from the British Film Institute and Barb figures on Wikipedia, up to 2026. Audiences are for one channel unless noted. The Torvill and Dean and England v Argentina near misses come from the same page's year-by-year list."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "1966 World Cup final",
+        "aliases": [
+          "World Cup final",
+          "England winning the World Cup",
+          "England v West Germany",
+          "1966 World Cup"
+        ],
+        "value": "32.30 million"
+      },
+      {
+        "rank": 2,
+        "canonical": "Funeral of Princess Diana",
+        "aliases": [
+          "Princess Diana's funeral",
+          "Diana's funeral",
+          "Funeral of Diana, Princess of Wales"
+        ],
+        "value": "32.10 million"
+      },
+      {
+        "rank": 3,
+        "canonical": "Royal Family documentary",
+        "aliases": ["Royal Family", "The Royal Family film", "Royal Family (1969)"],
+        "value": "30.69 million"
+      },
+      {
+        "rank": 4,
+        "canonical": "Euro 2020 final",
+        "aliases": ["Euros final", "Italy v England", "England v Italy", "Euro 2021 final"],
+        "value": "29.85 million"
+      },
+      {
+        "rank": 5,
+        "canonical": "Apollo 13 splashdown",
+        "aliases": ["Apollo 13", "Apollo 13 landing", "Apollo 13 returning to Earth"],
+        "value": "28.60 million"
+      },
+      {
+        "rank": 6,
+        "canonical": "1970 FA Cup final replay",
+        "aliases": ["FA Cup final", "Chelsea v Leeds", "1970 FA Cup final"],
+        "value": "28.49 million"
+      },
+      {
+        "rank": 7,
+        "canonical": "Wedding of Charles and Diana",
+        "aliases": [
+          "Charles and Diana's wedding",
+          "Wedding of Prince Charles and Lady Diana Spencer",
+          "Royal wedding 1981",
+          "Princess Diana's wedding"
+        ],
+        "value": "28.40 million"
+      },
+      {
+        "rank": 8,
+        "canonical": "Wedding of Princess Anne",
+        "aliases": ["Princess Anne's wedding", "Wedding of Princess Anne and Mark Phillips"],
+        "value": "27.60 million"
+      },
+      {
+        "rank": 9,
+        "canonical": "Boris Johnson's lockdown speech",
+        "aliases": [
+          "Lockdown announcement",
+          "Covid announcement",
+          "Boris Johnson's lockdown announcement",
+          "Lockdown"
+        ],
+        "value": "27.10 million"
+      },
+      {
+        "rank": 10,
+        "canonical": "Funeral of Queen Elizabeth II",
+        "aliases": ["The Queen's funeral", "Queen's funeral", "Queen Elizabeth's funeral"],
+        "value": "26.20 million"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Queen's Covid speech",
+        "aliases": ["Queen's Covid address", "We will meet again speech"],
+        "value": "24.50 million"
+      },
+      {
+        "rank": 12,
+        "canonical": "Torvill and Dean at the 1994 Olympics",
+        "aliases": ["Torvill and Dean", "1994 Winter Olympics"],
+        "value": "23.95 million"
+      },
+      {
+        "rank": 13,
+        "canonical": "England v Argentina, 1998 World Cup",
+        "aliases": ["England v Argentina", "1998 World Cup"],
+        "value": "23.78 million"
+      },
+      {
+        "rank": 14,
+        "canonical": "London 2012 closing ceremony",
+        "aliases": ["Olympics closing ceremony", "2012 Olympics"],
+        "value": "23.20 million"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of most watched television broadcasts in the United Kingdom (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_most_watched_television_broadcasts_in_the_United_Kingdom",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "The 1966 World Cup final beat the funeral of Diana, Princess of Wales, by only about 200,000 viewers.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "history"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-favourite-catchphrases-uk-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 favourite TV catchphrases in the UK, or the show it comes from (2024 poll).",
+    "rankHint": "Ranked by share of people who picked it, highest first. #10 scores 10.",
+    "explainer": "Some lines from TV shows get repeated by everybody. This asks for the 10 that people in the UK like most. You can give the line or the name of the show.",
+    "categoryId": "television",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Share of people",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2024",
+      "methodology": "Share of people who picked it, in a survey for Sky TV published in December 2024. Ranks follow the published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Lovely jubbly",
+        "aliases": ["Only Fools and Horses", "Del Boy"],
+        "value": "37%"
+      },
+      {
+        "rank": 2,
+        "canonical": "D'oh",
+        "aliases": ["The Simpsons", "Homer Simpson"],
+        "value": "25%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Here's one I made earlier",
+        "aliases": ["Blue Peter"],
+        "value": "24%"
+      },
+      {
+        "rank": 4,
+        "canonical": "How you doin'?",
+        "aliases": ["Friends", "Joey", "How you doing"],
+        "value": "22%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Gladiators, ready!",
+        "aliases": ["Gladiators"],
+        "value": "19%"
+      },
+      {
+        "rank": 6,
+        "canonical": "I am a Faithful",
+        "aliases": ["The Traitors", "Faithful", "I'm a Faithful"],
+        "value": "15%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Get outta my pub!",
+        "aliases": ["EastEnders", "Get out of my pub", "Peggy Mitchell"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Sent from my iPhone",
+        "aliases": ["Baby Reindeer", "Sent from iPhon"]
+      },
+      {
+        "rank": 9,
+        "canonical": "You're fired!",
+        "aliases": ["The Apprentice", "Alan Sugar"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Give over!",
+        "aliases": ["Brassic"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Be honest",
+        "aliases": ["Beckham", "David Beckham"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Live long and prosper",
+        "aliases": ["Star Trek", "Spock"],
+        "value": "11%"
+      },
+      {
+        "rank": 13,
+        "canonical": "Winter is coming",
+        "aliases": ["Game of Thrones"]
+      },
+      {
+        "rank": 14,
+        "canonical": "I think I love you",
+        "aliases": ["Love Is Blind"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Yes, chef!",
+        "aliases": ["The Bear"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Soggy bottom",
+        "aliases": ["The Great British Bake Off", "Bake Off"]
+      },
+      {
+        "rank": 17,
+        "canonical": "I've got a text!",
+        "aliases": ["Love Island"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Survey: Lovely Jubbly tops Britain's favourite TV phrases (Advanced Television)",
+        "url": "https://advanced-television.com/2024/12/05/survey-lovely-jubbly-tops-britains-favourite-tv-phrases/",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Del Boy's \"Lovely jubbly\" won easily, with 37% to 25% for Homer Simpson's \"D'oh\".",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-favourite-tv-families-uk-2020",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the UK's 10 favourite TV families (2020 poll).",
+    "rankHint": "Ranked by how many people picked them, most first. #10 scores 10.",
+    "explainer": "This asks for the 10 families from TV shows that people in the UK like most. Some are made up and some are real people. You can give the family name or the show.",
+    "categoryId": "television",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "People picking the family",
+      "order": "desc",
+      "rankingEffectiveDate": "July 2020",
+      "methodology": "People picking the family, in a survey by Freeview published in July 2020. The order is the one reported by Chortle. Only the order was published. Freeview's own page puts the Goodmans 8th, and has the same ten."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Simpsons",
+        "aliases": ["Simpson", "Homer, Marge, Bart, Lisa and Maggie"]
+      },
+      {
+        "rank": 2,
+        "canonical": "The Trotters",
+        "aliases": ["Only Fools and Horses", "Trotter", "Del Boy and Rodney"]
+      },
+      {
+        "rank": 3,
+        "canonical": "The Royle Family",
+        "aliases": ["The Royles", "Royle"]
+      },
+      {
+        "rank": 4,
+        "canonical": "The Addams Family",
+        "aliases": ["Addams"]
+      },
+      {
+        "rank": 5,
+        "canonical": "The Flintstones",
+        "aliases": ["Flintstone"]
+      },
+      {
+        "rank": 6,
+        "canonical": "The Griffins",
+        "aliases": ["Family Guy", "Griffin"]
+      },
+      {
+        "rank": 7,
+        "canonical": "The Shipmans",
+        "aliases": ["Gavin and Stacey", "Shipman"]
+      },
+      {
+        "rank": 8,
+        "canonical": "The Moffatts",
+        "aliases": ["Gogglebox", "The Moffats"]
+      },
+      {
+        "rank": 9,
+        "canonical": "The Malones",
+        "aliases": ["Malone", "Gogglebox Malones"]
+      },
+      {
+        "rank": 10,
+        "canonical": "The Goodmans",
+        "aliases": ["Friday Night Dinner", "Goodman"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Starks",
+        "aliases": ["Game of Thrones", "Stark"]
+      },
+      {
+        "rank": 12,
+        "canonical": "The Siddiquis",
+        "aliases": ["Siddiqui"]
+      },
+      {
+        "rank": 13,
+        "canonical": "The Khans",
+        "aliases": ["Citizen Khan", "Khan"]
+      },
+      {
+        "rank": 14,
+        "canonical": "The Wests",
+        "aliases": ["West"]
+      },
+      {
+        "rank": 15,
+        "canonical": "The Kardashians",
+        "aliases": ["Kardashian", "Keeping Up with the Kardashians"]
+      },
+      {
+        "rank": 16,
+        "canonical": "The Osbournes",
+        "aliases": ["Osbourne"]
+      },
+      {
+        "rank": 17,
+        "canonical": "The Warners",
+        "aliases": ["Warner"]
+      },
+      {
+        "rank": 18,
+        "canonical": "The Goldbergs",
+        "aliases": ["Goldberg"]
+      },
+      {
+        "rank": 19,
+        "canonical": "The Platts",
+        "aliases": ["Platt"]
+      },
+      {
+        "rank": 20,
+        "canonical": "The Harpers",
+        "aliases": ["My Family", "Harper"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The Simpsons named Britain's favourite TV family (Chortle)",
+        "url": "https://chortle.co.uk/punching-ups/2020/07/09/46471/the_simpsons_named_britains_favourite_tv_family",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "Ay caramba! UK's favourite TV family revealed (Freeview)",
+        "url": "https://www.freeview.co.uk/blogs/ay-caramba-uks-favourite-tv-family-revealed",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "The Simpsons won with about a third of the vote.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-best-bbc-shows-one-show-2022",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 best BBC shows ever, as voted by viewers of The One Show (2022).",
+    "rankHint": "Ranked by number of votes, most first. #10 scores 10.",
+    "explainer": "The BBC turned 100 in 2022. A panel picked a list of 50 famous BBC shows, and viewers of The One Show voted for the best. This asks for the top 10.",
+    "categoryId": "television",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Votes",
+      "order": "desc",
+      "rankingEffectiveDate": "January 2022",
+      "methodology": "Votes from viewers of The One Show, from a list of 50 BBC shows picked by a panel, as reported in January 2022. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Only Fools and Horses",
+        "aliases": ["Only Fools"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Doctor Who",
+        "aliases": ["Dr Who"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Strictly Come Dancing",
+        "aliases": ["Strictly"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Line of Duty",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Call the Midwife",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Gavin and Stacey",
+        "aliases": ["Gavin & Stacey"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Fawlty Towers",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "Blackadder",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "The Morecambe and Wise Show",
+        "aliases": ["Morecambe and Wise", "Morecambe & Wise"]
+      },
+      {
+        "rank": 10,
+        "canonical": "The Vicar of Dibley",
+        "aliases": ["Vicar of Dibley"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Dad's Army",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Planet Earth",
+        "aliases": ["Planet Earth II"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Killing Eve",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Dinnerladies",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Yes Minister",
+        "aliases": ["Yes, Prime Minister"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Sherlock",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "The Good Life",
+        "aliases": ["Good Neighbors"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Top of the Pops",
+        "aliases": ["TOTP"]
+      },
+      {
+        "rank": 19,
+        "canonical": "The Royle Family",
+        "aliases": []
+      },
+      {
+        "rank": 20,
+        "canonical": "Blue Peter",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Only Fools And Horses is Britain's favourite ever BBC show (Chortle)",
+        "url": "https://chortle.co.uk/news/2022/01/29/50069/only-fools-and-horses-is-britains-favourite-ever-bbc-show",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Half of the top 20 were comedies.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-most-googled-game-shows-uk-2022",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 TV game shows searched for most on Google in the UK (2022).",
+    "rankHint": "Ranked by Google searches a year, most first. #10 scores 10.",
+    "explainer": "A study looked at how often people in the UK search for more than 60 TV game shows and quizzes. This asks for the 10 with the most searches. Some are new and some are old favourites.",
+    "categoryId": "television",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Google searches a year",
+      "unit": "searches",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2022",
+      "methodology": "Google searches a year in the UK, on average, for more than 60 game shows, in a study for Mahjong Challenge published in September 2022. Shows with the same total keep the published order, and those figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Countdown",
+        "aliases": [],
+        "value": "996,000"
+      },
+      {
+        "rank": 2,
+        "canonical": "The Chase",
+        "aliases": [],
+        "value": "840,000"
+      },
+      {
+        "rank": 3,
+        "canonical": "Who Wants to Be a Millionaire?",
+        "aliases": ["Millionaire"],
+        "value": "456,000"
+      },
+      {
+        "rank": 4,
+        "canonical": "Catchphrase",
+        "aliases": [],
+        "value": "360,000"
+      },
+      {
+        "rank": 5,
+        "canonical": "Tenable",
+        "aliases": [],
+        "value": "336,000"
+      },
+      {
+        "rank": 6,
+        "canonical": "Mastermind",
+        "aliases": [],
+        "value": "312,000"
+      },
+      {
+        "rank": 7,
+        "canonical": "Blankety Blank",
+        "aliases": [],
+        "value": "300,000"
+      },
+      {
+        "rank": 8,
+        "canonical": "Tipping Point",
+        "aliases": [],
+        "value": "264,000"
+      },
+      {
+        "rank": 9,
+        "canonical": "The Crystal Maze",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "A Question of Sport",
+        "aliases": ["Question of Sport"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "8 Out of 10 Cats",
+        "aliases": ["Eight Out of Ten Cats", "8 Out of 10 Cats Does Countdown"],
+        "value": "228,000"
+      },
+      {
+        "rank": 12,
+        "canonical": "Family Fortunes",
+        "aliases": [],
+        "value": "204,000"
+      },
+      {
+        "rank": 13,
+        "canonical": "The Cube",
+        "aliases": [],
+        "value": "192,000"
+      },
+      {
+        "rank": 14,
+        "canonical": "Hole in the Wall",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "The Hit List",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Come Dine with Me",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Wheel of Fortune",
+        "aliases": []
+      },
+      {
+        "rank": 18,
+        "canonical": "University Challenge",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Deal or No Deal",
+        "aliases": []
+      },
+      {
+        "rank": 20,
+        "canonical": "Eggheads",
+        "aliases": [],
+        "value": "144,000"
+      },
+      {
+        "rank": 21,
+        "canonical": "The Weakest Link",
+        "aliases": ["Weakest Link"],
+        "value": "78,000"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The UK's favourite game shows (The Table Read)",
+        "url": "https://thetablereadmagazine.co.uk/these-are-the-uks-favourite-game-shows-does-your-favourite-make-the-list",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Countdown got more than twice as many searches as Who Wants to Be a Millionaire?",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "game shows"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-highest-paid-bbc-stars-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 highest-paid BBC presenters (2025-26).",
+    "rankHint": "Ranked by BBC pay for the year, highest first. #10 scores 10.",
+    "explainer": "Every year the BBC says how much it paid its best-known presenters. This asks for the 10 who were paid most for TV and radio work. People paid through other companies are left off the BBC list.",
+    "categoryId": "television",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "BBC pay",
+      "unit": "£",
+      "order": "desc",
+      "rankingEffectiveDate": "March 2026",
+      "methodology": "BBC pay for the year to March 2026, from the BBC annual report. The BBC gives pay in bands of £5,000. Vernon Kay and Laura Kuenssberg are in the same band and keep the published order. Pay through BBC Studios or independent companies is not included."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Scott Mills",
+        "aliases": [],
+        "value": "£745,000 to £749,999"
+      },
+      {
+        "rank": 2,
+        "canonical": "Greg James",
+        "aliases": [],
+        "value": "£440,000 to £444,999"
+      },
+      {
+        "rank": 3,
+        "canonical": "Stephen Nolan",
+        "aliases": [],
+        "value": "£425,000 to £429,999"
+      },
+      {
+        "rank": 4,
+        "canonical": "Vernon Kay",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Laura Kuenssberg",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Alan Shearer",
+        "aliases": [],
+        "value": "£390,000 to £394,999"
+      },
+      {
+        "rank": 7,
+        "canonical": "Justin Webb",
+        "aliases": [],
+        "value": "£375,000 to £379,999"
+      },
+      {
+        "rank": 8,
+        "canonical": "Naga Munchetty",
+        "aliases": [],
+        "value": "£360,000 to £364,999"
+      },
+      {
+        "rank": 9,
+        "canonical": "Fiona Bruce",
+        "aliases": [],
+        "value": "£345,000 to £349,999"
+      },
+      {
+        "rank": 10,
+        "canonical": "Sophie Raworth",
+        "aliases": [],
+        "value": "£340,000 to £344,999"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Mark Chapman",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Nick Grimshaw",
+        "aliases": ["Grimmy"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Trevor Nelson",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Nick Robinson",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Reeta Chakrabarti",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Gary Lineker",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Sara Cox",
+        "aliases": []
+      },
+      {
+        "rank": 18,
+        "canonical": "Clive Myrie",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Amol Rajan",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "BBC's highest earners 2025-26, full list (Nation.Cymru)",
+        "url": "https://nation.cymru/news/jason-mohammad-and-owain-wyn-evans-among-bbcs-highest-earners/",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "Scott Mills was BBC's highest earner until he was sacked (ITV News)",
+        "url": "https://www.itv.com/news/2026-07-14/scott-mills-was-bbcs-highest-earner-until-he-was-sacked",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Gary Lineker had topped the list with £1.35 million the year before. He left in May 2025 and came joint 15th.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "pay"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-greatest-comedy-characters-gold-2020",
+    "contentType": "data-dependent",
+    "prompt": "Name one of Britain's 10 greatest comedy characters, as picked by a panel for the TV channel Gold (2020).",
+    "rankHint": "Ranked by the place given by the panel, highest first. #10 scores 10.",
+    "explainer": "The public voted for a list of funny characters from British TV. Then a panel of comedians, actors, writers and critics put them in order. This asks for their top 10.",
+    "categoryId": "television",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Panel ranking",
+      "order": "desc",
+      "rankingEffectiveDate": "2020",
+      "methodology": "Panel ranking in Britain's Greatest Comedy Character, shown on Gold in 2020. The public voted for the shortlist and a panel chose the order. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Alan Partridge",
+        "aliases": ["Partridge", "Steve Coogan"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Del Boy",
+        "aliases": ["Derek Trotter", "Del Trotter", "David Jason"]
+      },
+      {
+        "rank": 3,
+        "canonical": "David Brent",
+        "aliases": ["Brent", "Ricky Gervais"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Blackadder",
+        "aliases": ["Edmund Blackadder", "Rowan Atkinson"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Basil Fawlty",
+        "aliases": ["Basil", "John Cleese"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Fleabag",
+        "aliases": ["Phoebe Waller-Bridge"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Rick from The Young Ones",
+        "aliases": ["Rick", "Rik Mayall"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Fletcher from Porridge",
+        "aliases": ["Fletcher", "Fletch", "Norman Stanley Fletcher", "Ronnie Barker"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Victor Meldrew",
+        "aliases": ["Meldrew", "Richard Wilson"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Frank Spencer",
+        "aliases": ["Michael Crawford"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Captain Mainwaring",
+        "aliases": ["Mainwaring", "Arthur Lowe"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Hyacinth Bucket",
+        "aliases": ["Hyacinth", "Mrs Bucket", "Patricia Routledge"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Arkwright",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Rigsby",
+        "aliases": ["Leonard Rossiter"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Mrs Merton",
+        "aliases": ["Caroline Aherne"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Malcolm Tucker",
+        "aliases": ["Peter Capaldi"]
+      },
+      {
+        "rank": 17,
+        "canonical": "Margo Leadbetter",
+        "aliases": ["Margo", "Penelope Keith"]
+      },
+      {
+        "rank": 18,
+        "canonical": "The Vicar of Dibley",
+        "aliases": ["Geraldine Granger", "Dawn French"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Sir Humphrey Appleby",
+        "aliases": ["Sir Humphrey"]
+      },
+      {
+        "rank": 20,
+        "canonical": "Hancock",
+        "aliases": ["Tony Hancock"]
+      },
+      {
+        "rank": 21,
+        "canonical": "Mr Bean",
+        "aliases": []
+      },
+      {
+        "rank": 22,
+        "canonical": "Miranda",
+        "aliases": ["Miranda Hart"]
+      },
+      {
+        "rank": 23,
+        "canonical": "Ali G",
+        "aliases": ["Sacha Baron Cohen"]
+      },
+      {
+        "rank": 24,
+        "canonical": "Father Ted",
+        "aliases": ["Ted Crilly"]
+      },
+      {
+        "rank": 25,
+        "canonical": "Nessa from Gavin and Stacey",
+        "aliases": ["Nessa", "Nessa Jenkins", "Ruth Jones"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Britain's Greatest Comedy Character (British Comedy Guide)",
+        "url": "https://comedy.co.uk/tv/britains_greatest_comedy_character",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Fleabag is the only woman in the top 10. Mr Bean only came 21st.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tv", "comedy"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tv-most-popular-comedians-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 comedians people in the UK like most (YouGov, September 2026).",
+    "rankHint": "Ranked by the share of people who like each one, highest first. #10 scores 10.",
+    "explainer": "YouGov asks people across the UK which comedians they like. The list has stars from today and from the past, and one comedy group. This asks for the top 10.",
+    "categoryId": "television",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Popularity",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2026",
+      "methodology": "Popularity, the share of UK adults with a positive opinion, in YouGov Ratings for comedians, July to September 2026. Ranks follow YouGov's published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Billy Connolly",
+        "aliases": ["The Big Yin"],
+        "value": "64%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Ronnie Barker",
+        "aliases": [],
+        "value": "63%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Monty Python",
+        "aliases": [],
+        "value": "61%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Ronnie Corbett",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Peter Kay",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Greg Davies",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Romesh Ranganathan",
+        "aliases": ["Romesh"]
+      },
+      {
+        "rank": 8,
+        "canonical": "David Mitchell",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Ricky Gervais",
+        "aliases": [],
+        "value": "57%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Michael McIntyre",
+        "aliases": [],
+        "value": "56%"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Dawn French",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Jimmy Carr",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Harry Hill",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Dara Ó Briain",
+        "aliases": ["Dara O'Briain"]
+      },
+      {
+        "rank": 15,
+        "canonical": "John Bishop",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Miranda Hart",
+        "aliases": [],
+        "value": "53%"
+      },
+      {
+        "rank": 17,
+        "canonical": "Alan Carr",
+        "aliases": [],
+        "value": "52%"
+      },
+      {
+        "rank": 18,
+        "canonical": "Jo Brand",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Kenneth Williams",
+        "aliases": []
+      },
+      {
+        "rank": 20,
+        "canonical": "Bill Bailey",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "The most popular comedians in the UK (YouGov Ratings)",
+        "url": "https://yougov.com/en-gb/ratings/comedians",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Both of the Two Ronnies are in the top four.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["comedy", "people"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-favourite-sweets-uk-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the UK's 10 favourite sweets (2024 poll).",
+    "rankHint": "Ranked by the share of people who like each one, highest first. #10 scores 10.",
+    "explainer": "This asks for the 10 sweets that the most people in the UK say they like. It is about sweets, not chocolate bars. Lots of them have been in the shops since your grandparents were young.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of people",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "February 2024",
+      "methodology": "Share of people who like each sweet, in a Perspectus Global survey of 2,000 UK adults published in February 2024. Ranks follow the published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Jelly Babies",
+        "aliases": ["Jelly baby"],
+        "value": "65%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Fruit Pastilles",
+        "aliases": ["Rowntree's Fruit Pastilles", "Pastilles"],
+        "value": "62%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Wine Gums",
+        "aliases": ["Maynards Wine Gums"],
+        "value": "60%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Cola Bottles",
+        "aliases": ["Fizzy cola bottles", "Coke bottles"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Werther's Originals",
+        "aliases": ["Werther's", "Werthers Original"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Skittles",
+        "aliases": [],
+        "value": "58%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Starburst",
+        "aliases": ["Opal Fruits"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Liquorice Allsorts",
+        "aliases": ["Bassett's Liquorice Allsorts", "Allsorts", "Liquorice"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Haribo Tangfastics",
+        "aliases": ["Tangfastics", "Haribo"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Rhubarb and Custards",
+        "aliases": ["Rhubarb and Custard"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Jelly Tots",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Fruit Gums",
+        "aliases": ["Rowntree's Fruit Gums"],
+        "value": "55%"
+      },
+      {
+        "rank": 13,
+        "canonical": "Love Hearts",
+        "aliases": [],
+        "value": "54%"
+      },
+      {
+        "rank": 14,
+        "canonical": "Dolly Mix",
+        "aliases": ["Dolly Mixture"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Sherbet Lemons",
+        "aliases": ["Lemon sherbets"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Pear Drops",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Turkish Delight",
+        "aliases": []
+      },
+      {
+        "rank": 18,
+        "canonical": "Maoam Stripes",
+        "aliases": ["Maoam"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Kola Kubes",
+        "aliases": ["Cola cubes"]
+      },
+      {
+        "rank": 20,
+        "canonical": "Daim bars",
+        "aliases": ["Daim", "Dime bar"]
+      },
+      {
+        "rank": 21,
+        "canonical": "Black Jacks",
+        "aliases": []
+      },
+      {
+        "rank": 22,
+        "canonical": "Toffee Bonbons",
+        "aliases": ["Bonbons"]
+      },
+      {
+        "rank": 23,
+        "canonical": "Tunnock's Snowballs",
+        "aliases": ["Snowballs"]
+      },
+      {
+        "rank": 24,
+        "canonical": "Drumstick Squashies",
+        "aliases": ["Squashies"]
+      },
+      {
+        "rank": 25,
+        "canonical": "Drumstick Lollies",
+        "aliases": ["Drumsticks"]
+      },
+      {
+        "rank": 26,
+        "canonical": "Polos",
+        "aliases": ["Polo mints"]
+      },
+      {
+        "rank": 27,
+        "canonical": "Fruit-tella",
+        "aliases": ["Fruitella"]
+      },
+      {
+        "rank": 28,
+        "canonical": "Tic Tacs",
+        "aliases": ["Tic Tac"]
+      },
+      {
+        "rank": 29,
+        "canonical": "Flying Saucers",
+        "aliases": [],
+        "value": "49%"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The nation's favourite sweet revealed (ITV News)",
+        "url": "https://itv.com/news/2024-02-21/small-chewy-and-fruit-flavoured-the-nations-favourite-sweet-revealed",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "It was very close. Only nine points separate Jelly Babies in first from Rhubarb and Custards in 10th.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["sweets", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-most-nostalgic-foods-uk-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 foods that most remind Britons of being a child (2024 poll).",
+    "rankHint": "Ranked by share of people who picked it, highest first. #10 scores 10.",
+    "explainer": "People in Britain were asked which foods take them back to when they were young. The list has puddings, snacks, sweets and teatime favourites. This asks for the 10 picked most.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of people",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "August 2024",
+      "methodology": "Share of people who picked it, in a survey of 2,000 British adults for Back Market, published in August 2024. Ranks follow the published order; matching rounded figures are not shown."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Angel Delight",
+        "aliases": [],
+        "value": "36%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Mr Whippy ice cream",
+        "aliases": ["Mr Whippy", "Ice cream", "99 Flake", "Whippy"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Jelly and ice cream",
+        "aliases": ["Jelly"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Fish and chips",
+        "aliases": ["Chip shop fish and chips", "Chips"],
+        "value": "29%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Fish fingers",
+        "aliases": ["Fish finger", "Fish sticks"],
+        "value": "28%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Boiled egg and soldiers",
+        "aliases": ["Egg and soldiers", "Dippy eggs", "Boiled eggs", "Soft boiled egg"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Salt and shake crisps",
+        "aliases": ["Crisps", "Salt 'n' Shake", "Salt and Shake"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Wagon Wheels",
+        "aliases": ["Wagon Wheel"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Cola bottles",
+        "aliases": ["Cola bottle sweets"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Rice pudding",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Flying saucers",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Arctic roll",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Custard",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Curly Wurly",
+        "aliases": ["Curly Wurlys"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Beans on toast",
+        "aliases": ["Baked beans"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Viennetta",
+        "aliases": [],
+        "value": "23%"
+      },
+      {
+        "rank": 17,
+        "canonical": "Fairy cakes",
+        "aliases": ["Cupcakes"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Nesquik",
+        "aliases": ["Milkshake"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Chocolate cornflake cakes",
+        "aliases": ["Cornflake cakes"]
+      },
+      {
+        "rank": 20,
+        "canonical": "Jam roly-poly",
+        "aliases": ["Roly-poly"]
+      },
+      {
+        "rank": 21,
+        "canonical": "Sherbet lemons",
+        "aliases": []
+      },
+      {
+        "rank": 22,
+        "canonical": "Swiss roll",
+        "aliases": []
+      },
+      {
+        "rank": 23,
+        "canonical": "Rhubarb and custard sweets",
+        "aliases": ["Rhubarb and custards"]
+      },
+      {
+        "rank": 24,
+        "canonical": "Candyfloss",
+        "aliases": []
+      },
+      {
+        "rank": 25,
+        "canonical": "Sausage and mash",
+        "aliases": []
+      },
+      {
+        "rank": 26,
+        "canonical": "Dolly Mix",
+        "aliases": []
+      },
+      {
+        "rank": 27,
+        "canonical": "Toffee apples",
+        "aliases": []
+      },
+      {
+        "rank": 28,
+        "canonical": "Sponge pudding and custard",
+        "aliases": ["Sponge pudding"]
+      },
+      {
+        "rank": 29,
+        "canonical": "Pear drops",
+        "aliases": []
+      },
+      {
+        "rank": 30,
+        "canonical": "Alphabetti Spaghetti",
+        "aliases": ["Alphabet spaghetti"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Britain's most nostalgic childhood foods (Public Sector Catering)",
+        "url": "https://www.publicsectorcatering.co.uk/news/study-reveals-britains-most-nostalgic-childhood-foods",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Angel Delight won by six points.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["food", "childhood"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-most-missed-school-dinners-uk-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 school dinners and puddings the over-50s in the UK miss most (2025 list).",
+    "rankHint": "Ranked by how much people say they miss them, most first. #10 scores 10.",
+    "explainer": "An insurance company asked people over 50 which meals they miss from their school days. This asks for the first 10 on the list. Most of them are puddings.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "School meals people miss",
+      "order": "desc",
+      "rankingEffectiveDate": "January 2025",
+      "methodology": "School meals people miss, in a survey of over-50s by SunLife, on a page last reviewed in January 2025. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Jam roly-poly",
+        "aliases": ["Roly-poly", "Jam roly poly pudding"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Treacle tart",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "Spotted dick",
+        "aliases": []
+      },
+      {
+        "rank": 4,
+        "canonical": "Rice pudding",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Angel Delight",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Custard",
+        "aliases": ["Yellow custard"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Lemon meringue pie",
+        "aliases": ["Lemon meringue"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Pink custard",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Toad in the hole",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "Bubble and squeak",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Steak and kidney pie",
+        "aliases": ["Meat pie"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Liver and onions",
+        "aliases": ["Liver"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Mince and potatoes",
+        "aliases": ["Mince"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Scoops of mashed potato",
+        "aliases": ["Mash", "Mashed potato", "Ice cream scoop mash"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Spam fritters",
+        "aliases": ["Spam"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Lemon curd pie",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Blancmange",
+        "aliases": []
+      },
+      {
+        "rank": 18,
+        "canonical": "Tapioca",
+        "aliases": ["Frogspawn"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Corned beef",
+        "aliases": []
+      },
+      {
+        "rank": 20,
+        "canonical": "Cauliflower cheese",
+        "aliases": []
+      },
+      {
+        "rank": 21,
+        "canonical": "Braised steak",
+        "aliases": []
+      },
+      {
+        "rank": 22,
+        "canonical": "Lancashire hotpot",
+        "aliases": ["Hotpot"]
+      },
+      {
+        "rank": 23,
+        "canonical": "Tinned peas",
+        "aliases": ["Peas"]
+      },
+      {
+        "rank": 24,
+        "canonical": "Scouse",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Do you remember these school dinners? (SunLife)",
+        "url": "https://www.sunlife.co.uk/articles-guides/your-life/over-50-remember-these-school-dinners/",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "The first eight on the list are all sweet. Toad in the hole is the first savoury one.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["food", "school"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "art-most-played-party-games-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 games played most at children's parties in the UK (2026 survey).",
+    "rankHint": "Ranked by share of children who have played it, highest first. #10 scores 10.",
+    "explainer": "Children aged 6 to 11 and their parents were asked about games at birthday parties. This asks for the 10 games played most. Most of them have been around for a very long time.",
+    "categoryId": "art",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of children",
+      "unit": "%",
+      "order": "desc",
+      "rankingEffectiveDate": "June 2026",
+      "methodology": "Share of children who have played it, in a survey of 1,000 UK children aged 6 to 11 and their parents for Capri-Sun, published in June 2026. Only the top three figures and the order were published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Hide and seek",
+        "aliases": [],
+        "value": "73%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Pass the parcel",
+        "aliases": [],
+        "value": "66%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Musical chairs",
+        "aliases": [],
+        "value": "64%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Musical statues",
+        "aliases": ["Statues"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Simon Says",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Duck, duck, goose",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Dancing competitions",
+        "aliases": ["Dancing", "Dance competition", "Best dancer"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Pin the tail on the donkey",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Balloon popping",
+        "aliases": ["Popping balloons", "Sitting on balloons"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Musical bumps",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Sleeping lions",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Limbo",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Blind man's buff",
+        "aliases": ["Blind man's bluff"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Musical corners",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Wink murder",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Classic children's party games dying out as kids call them cringe (Brit Brief)",
+        "url": "https://britbrief.co.uk/education/behaviour/classic-party-games-dying-out-as-kids-say-theyre-cringe.html",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Three of the top 10 are musical: chairs, statues and bumps.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["games", "childhood"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "hist-best-things-about-the-1990s-uk-2021",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 best things about the 1990s, according to UK adults (2021 poll).",
+    "rankHint": "Ranked by how many people picked it, most first. #10 scores 10.",
+    "explainer": "People in the UK were asked what they love most about the 1990s. The list mixes TV shows, pop groups, films and gadgets. This asks for the 10 picked most.",
+    "categoryId": "history",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "People picking it",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2021",
+      "methodology": "People picking it, in a OnePoll survey of 2,000 UK adults for Myprotein, published in September 2021. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Friends",
+        "aliases": []
+      },
+      {
+        "rank": 2,
+        "canonical": "The Simpsons",
+        "aliases": ["Simpsons"]
+      },
+      {
+        "rank": 3,
+        "canonical": "The Crystal Maze",
+        "aliases": ["Crystal Maze"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Spice Girls",
+        "aliases": ["The Spice Girls"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Video tapes",
+        "aliases": ["VHS", "VHS tapes", "Videos"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Titanic",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Take That",
+        "aliases": []
+      },
+      {
+        "rank": 8,
+        "canonical": "Video rental shops",
+        "aliases": ["Blockbuster", "Video shops", "Blockbuster Video"]
+      },
+      {
+        "rank": 9,
+        "canonical": "CD Walkman",
+        "aliases": ["Walkman", "Portable CD player", "Discman", "CD player"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Nokia 3210",
+        "aliases": ["Nokia", "Nokia phones", "Nokia 3310"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Harry Potter",
+        "aliases": ["Harry Potter fever"]
+      },
+      {
+        "rank": 12,
+        "canonical": "The Fresh Prince of Bel-Air",
+        "aliases": ["Fresh Prince"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Snake on your phone",
+        "aliases": ["Snake"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Buffy the Vampire Slayer",
+        "aliases": ["Buffy"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Absolutely Fabulous",
+        "aliases": ["Ab Fab"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Art Attack",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Sabrina the Teenage Witch",
+        "aliases": ["Sabrina"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Westlife",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Britney Spears",
+        "aliases": ["Britney"]
+      },
+      {
+        "rank": 20,
+        "canonical": "Sex and the City",
+        "aliases": []
+      },
+      {
+        "rank": 21,
+        "canonical": "Boyzone",
+        "aliases": []
+      },
+      {
+        "rank": 22,
+        "canonical": "Saved by the Bell",
+        "aliases": []
+      },
+      {
+        "rank": 23,
+        "canonical": "Britpop",
+        "aliases": ["Oasis", "Blur"]
+      },
+      {
+        "rank": 24,
+        "canonical": "Baywatch",
+        "aliases": []
+      },
+      {
+        "rank": 25,
+        "canonical": "Game Boy",
+        "aliases": ["Game Boys", "Nintendo Game Boy"]
+      },
+      {
+        "rank": 26,
+        "canonical": "MSN Messenger",
+        "aliases": ["MSN", "AOL"]
+      },
+      {
+        "rank": 27,
+        "canonical": "Byker Grove",
+        "aliases": []
+      },
+      {
+        "rank": 28,
+        "canonical": "Backstreet Boys",
+        "aliases": []
+      },
+      {
+        "rank": 29,
+        "canonical": "Live & Kicking",
+        "aliases": []
+      },
+      {
+        "rank": 30,
+        "canonical": "SMTV Live",
+        "aliases": ["SMTV"]
+      },
+      {
+        "rank": 31,
+        "canonical": "Tamagotchi",
+        "aliases": ["Tamagotchis"]
+      },
+      {
+        "rank": 32,
+        "canonical": "The Macarena",
+        "aliases": ["Macarena"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The best things to come out of the 90s (inkl)",
+        "url": "https://www.inkl.com/news/friends-tamagotchis-and-double-denim-the-best-things-to-come-out-of-the-90s",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "What were the best things about the 90s? (Myprotein, September 2021)",
+        "url": "https://myprotein.com/thezone/motivation/what-were-the-best-things-about-the-90s-our-survey-reveals-all",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "About a quarter of people picked Friends.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["1990s", "poll"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "lit-most-loved-childrens-books-uk-2022",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the UK's 10 favourite children's books (2022 poll).",
+    "rankHint": "Ranked by how many people picked it, most first. #10 scores 10.",
+    "explainer": "Adults in the UK were asked for the best children's books ever. This asks for the 10 picked most. Some are single books and some are a whole series.",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "People picking the book",
+      "order": "desc",
+      "rankingEffectiveDate": "March 2022",
+      "methodology": "People picking the book, in a survey of 2,000 UK adults for Camden Market, published in March 2022. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Famous Five",
+        "aliases": ["Famous Five", "Five on a Treasure Island"]
+      },
+      {
+        "rank": 2,
+        "canonical": "The Lion, the Witch and the Wardrobe",
+        "aliases": ["Narnia", "The Chronicles of Narnia"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Charlie and the Chocolate Factory",
+        "aliases": ["Charlie & the Chocolate Factory"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Winnie-the-Pooh",
+        "aliases": ["Winnie the Pooh", "Pooh Bear"]
+      },
+      {
+        "rank": 5,
+        "canonical": "The Wind in the Willows",
+        "aliases": ["Wind in the Willows"]
+      },
+      {
+        "rank": 6,
+        "canonical": "The Very Hungry Caterpillar",
+        "aliases": ["The Hungry Caterpillar"]
+      },
+      {
+        "rank": 7,
+        "canonical": "The Jungle Book",
+        "aliases": ["Jungle Book"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Mr. Men and Little Miss",
+        "aliases": ["Mr Men", "Little Miss"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Alice's Adventures in Wonderland",
+        "aliases": ["Alice in Wonderland"]
+      },
+      {
+        "rank": 10,
+        "canonical": "The Railway Children",
+        "aliases": ["Railway Children"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The Tale of Peter Rabbit",
+        "aliases": ["Peter Rabbit"]
+      },
+      {
+        "rank": 12,
+        "canonical": "The Secret Garden",
+        "aliases": ["Secret Garden"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Black Beauty",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "The BFG",
+        "aliases": ["Big Friendly Giant"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Peter Pan",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Treasure Island",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "Harry Potter and the Philosopher's Stone",
+        "aliases": ["Harry Potter", "Philosopher's Stone", "Harry Potter and the Sorcerer's Stone"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Matilda",
+        "aliases": []
+      },
+      {
+        "rank": 19,
+        "canonical": "Harry Potter and the Chamber of Secrets",
+        "aliases": ["Chamber of Secrets"]
+      },
+      {
+        "rank": 20,
+        "canonical": "A Bear Called Paddington",
+        "aliases": ["Paddington", "Paddington Bear"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Best children's books of all time revealed (The Daily Brit)",
+        "url": "https://thedailybrit.co.uk/?p=53463",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "The Famous Five are Britain's best-loved children's books (Lisa and her World)",
+        "url": "https://lisaandherworld-lisah.blogspot.com/2022/03/the-famous-five-are-britains-best-loved.html",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Harry Potter missed the top 10. His first book came 17th.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["books", "childhood"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "lit-favourite-childrens-book-characters-uk-2022",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the UK's 10 favourite characters from children's books (2022 poll).",
+    "rankHint": "Ranked by how many people picked them, most first. #10 scores 10.",
+    "explainer": "Adults in the UK were asked for their favourite characters from children's stories. This asks for the 10 picked most. They can be people, animals or something else.",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "People picking the character",
+      "order": "desc",
+      "rankingEffectiveDate": "March 2022",
+      "methodology": "People picking the character, in a survey of 2,000 UK adults for Camden Market, published in March 2022. Only the order was published."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Paddington Bear",
+        "aliases": ["Paddington"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Peter Rabbit",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "Winnie-the-Pooh",
+        "aliases": ["Winnie the Pooh", "Pooh Bear", "Pooh"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Harry Potter",
+        "aliases": []
+      },
+      {
+        "rank": 5,
+        "canonical": "Willy Wonka",
+        "aliases": ["Wonka"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Thomas the Tank Engine",
+        "aliases": ["Thomas"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Matilda",
+        "aliases": ["Matilda Wormwood"]
+      },
+      {
+        "rank": 8,
+        "canonical": "The Gruffalo",
+        "aliases": ["Gruffalo"]
+      },
+      {
+        "rank": 9,
+        "canonical": "The Very Hungry Caterpillar",
+        "aliases": ["The Hungry Caterpillar"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Alice from Alice in Wonderland",
+        "aliases": ["Alice", "Alice in Wonderland"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "The BFG",
+        "aliases": ["Big Friendly Giant"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Peter Pan",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Dennis the Menace",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Charlie Bucket",
+        "aliases": ["Charlie"]
+      },
+      {
+        "rank": 15,
+        "canonical": "The Tiger Who Came to Tea",
+        "aliases": ["The Tiger"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Spot the Dog",
+        "aliases": ["Spot"]
+      },
+      {
+        "rank": 17,
+        "canonical": "The Cat in the Hat",
+        "aliases": ["Cat in the Hat"]
+      },
+      {
+        "rank": 18,
+        "canonical": "Mr. Toad",
+        "aliases": ["Toad", "Toad of Toad Hall"]
+      },
+      {
+        "rank": 19,
+        "canonical": "Dorothy from The Wizard of Oz",
+        "aliases": ["Dorothy"]
+      },
+      {
+        "rank": 20,
+        "canonical": "Horrid Henry",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "The Famous Five are Britain's best-loved children's books (Lisa and her World)",
+        "url": "https://lisaandherworld-lisah.blogspot.com/2022/03/the-famous-five-are-britains-best-loved.html",
+        "sourceRetrievedOn": "2026-12-29"
+      },
+      {
+        "title": "Best children's books of all time revealed (The Daily Brit)",
+        "url": "https://thedailybrit.co.uk/?p=53463",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "Two bears made the top three: Paddington and Winnie-the-Pooh.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["books", "childhood"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "tv-nostalgia-2026-12-29",
+      "generatedOn": "2026-12-29"
+    }
   }
 ]
