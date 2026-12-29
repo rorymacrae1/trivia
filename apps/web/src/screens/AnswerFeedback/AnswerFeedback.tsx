@@ -1,4 +1,5 @@
 import { Chip } from '../../components/Chip'
+import { cx } from '../../components/cx'
 import type { FeedbackVM } from '../../lib/feedback'
 import styles from './AnswerFeedback.module.css'
 
@@ -66,18 +67,30 @@ function spoken(f: FeedbackVM | null): string {
   return ''
 }
 
-/** Always rendered so the live region exists before the first announcement. Reserves its height to avoid layout shift. */
+/**
+ * Always rendered so the live region exists before the first announcement. On desktop it reserves its height to avoid
+ * layout shift; below that there is no room to, so it takes space only when `urgent`.
+ */
 export function AnswerFeedback({
   feedback,
   token = 0,
+  urgent = false,
+  className,
 }: {
   feedback: FeedbackVM | null
   /** Changes on every answer so repeated identical feedback is announced again. */
   token?: number
+  /** The player has to act on it. Below desktop, anything else is for screen readers only. */
+  urgent?: boolean
+  className?: string
 }) {
   const text = feedback ? feedbackText(feedback) : null
   return (
-    <div className={styles.slot} role="status" aria-live="polite">
+    <div
+      className={cx(styles.slot, !urgent && styles.quiet, className)}
+      role="status"
+      aria-live="polite"
+    >
       {text ? (
         <div className={styles.item} key={`${token}-${feedback?.kind}-${text.chip}`}>
           <Chip tone={text.tone} className={styles.chip} aria-hidden={feedback?.kind === 'hit'}>

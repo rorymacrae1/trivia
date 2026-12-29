@@ -1,11 +1,22 @@
-import type { Page } from '@playwright/test'
-import { expect, expectNoHorizontalOverflow, input, startUnlimited, test } from './fixtures'
+import type { Locator, Page } from '@playwright/test'
+import {
+  DAY1,
+  answerStep,
+  expect,
+  expectNoHorizontalOverflow,
+  input,
+  openAt,
+  startDaily,
+  startUnlimited,
+  test,
+} from './fixtures'
 
-const SMALL_PHONE = { width: 320, height: 568 }
+/** A small phone with its keyboard open, so the page still scrolls. */
+const SMALL_PHONE = { width: 320, height: 330 }
 
 const timer = (page: Page) => page.getByRole('timer')
-/** The ring around the time; `data-compact` says which form it is in. */
-const ring = (page: Page) => page.locator('[data-compact]')
+/** The timer's box; `data-docked` says if scrolling has carried it away from its place. */
+const ring = (page: Page) => page.locator('[data-docked]')
 const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo(0, top), y)
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY)
 
@@ -23,24 +34,24 @@ async function slideVisiblePart(page: Page, offsetTop: number, scale = 1) {
   )
 }
 
-test.describe('small timer while scrolled', () => {
+test.describe('timer on a phone', () => {
   test.use({ viewport: SMALL_PHONE })
 
-  test('shrinks on the way down and is back in its place at the top', async ({ page }) => {
+  test('stays in view on the way down and is back in its place at the top', async ({ page }) => {
     await startUnlimited(page)
     await scrollTo(page, 0)
-    await expect(ring(page)).toHaveAttribute('data-compact', 'false')
+    await expect(ring(page)).toHaveAttribute('data-docked', 'false')
     const home = await ring(page).boundingBox()
 
     await scrollTo(page, 200)
-    await expect(ring(page)).toHaveAttribute('data-compact', 'true')
+    await expect(ring(page)).toHaveAttribute('data-docked', 'true')
     await expect(timer(page)).toBeInViewport({ ratio: 1 })
     await expect(timer(page)).toHaveCount(1)
     await expect(input(page)).toBeFocused()
     await expectNoHorizontalOverflow(page)
 
     await scrollTo(page, 0)
-    await expect(ring(page)).toHaveAttribute('data-compact', 'false')
+    await expect(ring(page)).toHaveAttribute('data-docked', 'false')
     expect(await ring(page).boundingBox()).toEqual(home)
   })
 
@@ -48,28 +59,28 @@ test.describe('small timer while scrolled', () => {
     await startUnlimited(page)
     await scrollTo(page, 0)
     const top = (await ring(page).boundingBox())?.y ?? 0
-    // Carried 20px past its place: between the two thresholds, so it keeps the form it had.
+    // Carried 20px past its place: between the two thresholds, so it counts as wherever it was.
     const line = top - 8 + 20
     await scrollTo(page, line)
-    await expect(ring(page)).toHaveAttribute('data-compact', 'false')
+    await expect(ring(page)).toHaveAttribute('data-docked', 'false')
     await scrollTo(page, line + 40)
-    await expect(ring(page)).toHaveAttribute('data-compact', 'true')
+    await expect(ring(page)).toHaveAttribute('data-docked', 'true')
     await scrollTo(page, line)
     await expect.poll(() => scrollY(page)).toBe(line)
-    await expect(ring(page)).toHaveAttribute('data-compact', 'true')
+    await expect(ring(page)).toHaveAttribute('data-docked', 'true')
   })
 
   test('stays in view above the keyboard, and ignores pinch-zoom', async ({ page }) => {
     await startUnlimited(page)
     await scrollTo(page, 0)
     await slideVisiblePart(page, 180)
-    await expect(ring(page)).toHaveAttribute('data-compact', 'true')
+    await expect(ring(page)).toHaveAttribute('data-docked', 'true')
     // 8px below the top of the part the player can see.
     await expect.poll(async () => (await ring(page).boundingBox())?.y).toBe(188)
     await slideVisiblePart(page, 0)
-    await expect(ring(page)).toHaveAttribute('data-compact', 'false')
+    await expect(ring(page)).toHaveAttribute('data-docked', 'false')
     await slideVisiblePart(page, 180, 2)
-    await expect(ring(page)).toHaveAttribute('data-compact', 'false')
+    await expect(ring(page)).toHaveAttribute('data-docked', 'false')
   })
 
   test('a tap on it never presses Lock in underneath', async ({ page }) => {
@@ -80,8 +91,8 @@ test.describe('small timer while scrolled', () => {
     const lockIn = page.getByRole('button', { name: 'Lock in' })
     const y = await lockIn.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
     await scrollTo(page, y - 8)
-    await expect(ring(page)).toHaveAttribute('data-compact', 'true')
-    // The time slides up into the pill. Measured before it gets there, the tap lands below the pill, on Lock in.
+    await expect(ring(page)).toHaveAttribute('data-docked', 'true')
+    // Wait for any movement to end, so the tap lands on the timer.
     await expect
       .poll(() => ring(page).evaluate((el) => el.getAnimations({ subtree: true }).length))
       .toBe(0)
@@ -108,7 +119,7 @@ test.describe('small timer while scrolled', () => {
     const skip = page.getByRole('button', { name: 'Skip reveal' })
     await expect(skip).toBeVisible()
     await skip.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
-    await expect(ring(page)).toHaveAttribute('data-compact', 'true')
+    await expect(ring(page)).toHaveAttribute('data-docked', 'true')
     await expect(ring(page)).toBeHidden()
     await skip.click()
     await page.getByRole('button', { name: 'Continue' }).click()
@@ -120,7 +131,7 @@ test.describe('small timer while scrolled', () => {
   }) => {
     await startUnlimited(page)
     await scrollTo(page, 200)
-    await expect(ring(page)).toHaveAttribute('data-compact', 'true')
+    await expect(ring(page)).toHaveAttribute('data-docked', 'true')
     const before = await ring(page).boundingBox()
     await page.getByRole('button', { name: 'End round' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
@@ -128,15 +139,61 @@ test.describe('small timer while scrolled', () => {
     await page.getByRole('button', { name: 'Keep playing' }).click()
     await expect(page.getByRole('dialog')).toBeHidden()
     await expect.poll(() => ring(page).boundingBox()).toEqual(before)
-    await expect(ring(page)).toHaveAttribute('data-compact', 'true')
+    await expect(ring(page)).toHaveAttribute('data-docked', 'true')
   })
 })
 
-test('desktop keeps the full timer in its side panel', async ({ page }) => {
+test('a phone shows the round in one screen, with the question clear of the timer', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 690 })
+  await openAt(page, DAY1, '/')
+  await startDaily(page, 'Easy')
+  const box = async (l: Locator) => {
+    const b = await l.boundingBox()
+    if (!b) throw new Error('not on screen')
+    return b
+  }
+  const time = await box(page.getByRole('button', { name: 'Add 30 seconds' }))
+  const clue = await box(page.getByRole('button', { name: 'Show a clue' }))
+  expect(clue.y).toBe(time.y)
+  expect(clue.x).toBeGreaterThan(time.x + time.width)
+  await expect(page.getByRole('button', { name: 'End round' })).toBeInViewport({ ratio: 1 })
+
+  // Straight after the question, unless there is something to say.
+  const card = await box(page.getByRole('heading', { level: 1 }).locator('..'))
+  expect((await box(input(page))).y - (card.y + card.height)).toBeLessThan(24)
+
+  // A message moves Lock in down. What takes its old place must not be a button that spends the help.
+  const lockIn = page.getByRole('button', { name: 'Lock in' })
+  const before = await box(lockIn)
+  await lockIn.click()
+  await expect(page.getByText('Nothing entered')).toBeVisible()
+  expect((await box(lockIn)).y).toBeGreaterThan(before.y)
+  await page.mouse.click(before.x + before.width / 2, before.y + before.height / 2)
+  await expect(page.getByRole('button', { name: 'Show a clue' })).toBeVisible()
+  await expect(page.getByRole('timer')).toHaveText('03:00')
+})
+
+for (const width of [320, 360, 375]) {
+  test(`the top row fits at ${width}px with a two-digit score`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 })
+    await openAt(page, DAY1, '/')
+    await startDaily(page, 'Easy')
+    await answerStep(page, 10)
+    const score = await page.getByText(/^10 points$/).boundingBox()
+    const clock = await ring(page).boundingBox()
+    if (!score || !clock) throw new Error('not on screen')
+    expect(score.x + score.width).toBeLessThanOrEqual(clock.x)
+    await expectNoHorizontalOverflow(page)
+  })
+}
+
+test('desktop keeps the timer in its side panel', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 })
   await startUnlimited(page)
   await scrollTo(page, 150)
   await expect.poll(() => scrollY(page)).toBe(150)
-  await expect(ring(page)).toHaveAttribute('data-compact', 'false')
+  await expect(ring(page)).toHaveAttribute('data-docked', 'false')
   await expect(timer(page)).toBeInViewport({ ratio: 1 })
 })

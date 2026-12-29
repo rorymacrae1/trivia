@@ -141,3 +141,23 @@ test.describe('Level rules', () => {
     await expectNoHorizontalOverflow(page)
   })
 })
+
+test('Phones leave the rules out of the round, except what a player needs there and then', async ({
+  page,
+  isMobile,
+}) => {
+  await openAt(page, DAY1, '/')
+  await startDaily(page, 'Easy')
+  const rules = [page.getByText(/Position N scores N/), page.getByText(/^Miss a question and/)]
+  for (const rule of rules) {
+    const box = await rule.last().boundingBox()
+    if (isMobile) expect(box?.height).toBeLessThanOrEqual(1)
+    else expect(box?.height).toBeGreaterThan(10)
+  }
+  await expect(input(page)).toHaveAccessibleDescription(/Position N scores N points/)
+
+  for (let i = 0; i < 5; i++) await answerStep(page, 1)
+  const last = page.locator('#answer-help')
+  await expect(last).toContainText('Last one: answer it or end the round.')
+  expect((await last.boundingBox())?.height).toBeGreaterThan(10)
+})
