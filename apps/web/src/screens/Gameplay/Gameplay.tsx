@@ -415,7 +415,7 @@ function Round({ session }: { session: RoundSession }) {
       <aside className={styles.rail}>
         <div className={styles.railTop}>
           <div className={styles.status} ref={statusRef}>
-            <p className={styles.qn}>
+            <p className={cx(styles.qn, styles.desktopOnly)}>
               Question {shownNumber} of {TOTAL}
             </p>
             <ProgressDots
@@ -425,7 +425,7 @@ function Round({ session }: { session: RoundSession }) {
             />
             <p className={styles.score}>
               <span className={styles.scoreNum}>{reveal ? reveal.previousScore : score}</span>{' '}
-              points
+              <span className={styles.points}>points</span>
             </p>
           </div>
           {relaxed ? (
@@ -433,17 +433,17 @@ function Round({ session }: { session: RoundSession }) {
               No clock
             </Chip>
           ) : (
-            // Swallows taps, so one that lands on the small timer can't press Lock in underneath it.
+            // Swallows taps, so one that lands on the timer can't press Lock in underneath it.
             <div
               className={cx(styles.clock, docked && revealing && styles.clockAway)}
               ref={clockRef}
               role="presentation"
               onMouseDown={keepFocus}
+              data-docked={docked}
             >
               <TimerRing
                 remainingMs={(reveal ? reveal.frozenRemaining : playing ? remaining : 0) ?? 0}
                 totalMs={duration ?? 0}
-                compact={docked}
               />
             </div>
           )}
@@ -577,11 +577,16 @@ function Round({ session }: { session: RoundSession }) {
           <form className={styles.form} onSubmit={lockIn} noValidate>
             {/* The box stays while the answer is checked: taking it away would close a phone's keyboard. */}
             {reveal ? (
-              <p className={styles.checkingLine} role="status">
+              <p className={cx(styles.checkingLine, styles.message)} role="status">
                 <Chip tone="blue">Checking…</Chip>
               </p>
             ) : (
-              <AnswerFeedback feedback={feedback} token={noticeSeq + index} />
+              <AnswerFeedback
+                feedback={feedback}
+                token={noticeSeq + index}
+                urgent={notice !== null}
+                className={notice ? styles.message : undefined}
+              />
             )}
             <AnswerInput
               value={reveal ? reveal.typed : state.draft}
@@ -594,11 +599,19 @@ function Round({ session }: { session: RoundSession }) {
               describedBy="answer-help"
               inputRef={inputRef}
             />
-            <p className={styles.helper} id="answer-help">
-              {resets || helps.length > 0 ? '' : 'One guess per question. '}Position N scores N
-              points. {mayUseSkip ? 'Skipped questions come back.' : lastOne}
+            {/* On phones the rules are read out but not shown: the page before the round has just given them. */}
+            <p className={cx(styles.helper, mayUseSkip && styles.desktopOnly)} id="answer-help">
+              <span className={styles.desktopOnly}>
+                {resets || helps.length > 0 ? '' : 'One guess per question. '}Position N scores N
+                points. {mayUseSkip ? 'Skipped questions come back.' : ''}
+              </span>
+              {mayUseSkip ? '' : lastOne}
             </p>
-            {helpLine ? <p className={resets ? styles.danger : styles.helper}>{helpLine}</p> : null}
+            {helpLine ? (
+              <p className={resets ? styles.danger : cx(styles.helper, styles.desktopOnly)}>
+                {helpLine}
+              </p>
+            ) : null}
             {canTime || canClue ? (
               <div className={styles.helps} role="group" aria-label="Use your help">
                 {canTime ? (

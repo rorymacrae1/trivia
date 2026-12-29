@@ -42,7 +42,7 @@ function Ask() {
       </p>
       <p className={styles.body}>
         <strong>Under 13?</strong> Ask a parent or guardian to choose. You can change this in
-        Settings. <Link to="/privacy">Read more</Link>
+        Settings. <Link to="/privacy">How adverts work here</Link>
       </p>
       <div className={styles.actions}>
         <Button variant="secondary" onClick={() => adChoice.set('no')}>

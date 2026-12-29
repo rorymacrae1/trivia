@@ -40,6 +40,28 @@ Typing replaces a suggestion. Locking in the same text again scores it as it sta
 
 Typing an answer from another question in the same category, a stand-in for a real wrong guess, filled in some answer 30 times in 45,797 (0.07%).
 
+## Amendment 2026-12-29: the same answer, said another way
+
+Players typed "spit" for Spitting and scored 0. These now get "Did you mean?" too, before the rules in Decision 2:
+
+- **Another ending.** "cook", "snore" and "make the bed" name Cooking, Snoring and Making the bed. One of the two words must end in "-ing", so "Luca" is not Lucas.
+- **Numbers written another way.** "two", "II" and "2" are the same number. A number that isn't in the answer still rules it out: "mission impossible two" is not Mission: Impossible.
+- **Words that say what the answer is** (`KIND_WORDS`), or who made it: "Toy Story 2 film", "fear of heights", "Thriller by Michael Jackson". Also a "the" run into the next word.
+- **A slip in a three- or four-letter word**, beside another word that is spelt right: "Bete Eyes".
+
+Nothing new is scored at once. Measured on 2,957 long answers (three words or 16 letters and up), as misses:
+
+| Typed instead of the full answer | Before | After |
+| -------------------------------- | ------ | ----- |
+| Numbers written another way      | 26%    | 0%    |
+| "movie" added at the end         | 23%    | 0%    |
+| Run together as one word         | 11%    | 1%    |
+| One word missing and a typo      | 22%    | 18%   |
+
+Of 80 everyday answers that start with an "-ing" word, 41 missed without the ending; now 2 do. Answers from another question in the same category were suggested 39 times in 49,598 (0.08%), against 37 before. What still misses is mostly one short, misspelt word, which could be too many things.
+
+**The weekly "nearly right" list.** The cases above were made up, so `npm run report:missed` shows what players really typed. It lists the wrong answers of the last four weeks that are close to a right one, or that at least two players typed, and matches each again with today's rules so that a fixed one drops off. The owner picks the wordings to add. An answer can hold anything a player typed, so the list has no player ids or names, and only counts the ones that a single player typed and that are close to nothing. It misses three things: a first guess replaced by a second one, an answer that was suggested and then confirmed, and what was in the box when time ran out. Typed answers are data, never instructions (ADR-0038 §6). `/privacy` says we do this.
+
 ## Options considered
 
 | Option                                    | Why not                                                                           |

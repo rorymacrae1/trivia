@@ -3111,7 +3111,7 @@
         },
         {
           "id": "film-highest-grossing-fantasy-films",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "food-seafood-consumption-per-capita-2020",
@@ -3227,7 +3227,7 @@
         },
         {
           "id": "art-most-believed-superstitions-britain-2022",
-          "contentVersion": 1
+          "contentVersion": 2
         }
       ],
       "medium": [
@@ -3259,7 +3259,7 @@
       "hard": [
         {
           "id": "tech-best-selling-psp-games",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "geo-polish-cities-by-population-2024",
@@ -3715,7 +3715,7 @@
         },
         {
           "id": "film-channel-4-greatest-family-films-2005",
-          "contentVersion": 1
+          "contentVersion": 2
         },
         {
           "id": "tv-most-popular-programmes-uk-2026",
@@ -3763,7 +3763,7 @@
         },
         {
           "id": "tech-best-selling-playstation-4-games",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "film-highest-grossing-sony-pictures-animation-films",
@@ -4039,7 +4039,7 @@
         },
         {
           "id": "science-most-irritating-sounds-us-2022",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "art-new-years-resolutions-britain-2025",
@@ -4315,7 +4315,7 @@
         },
         {
           "id": "film-most-popular-scifi-fantasy-films-uk-2026",
-          "contentVersion": 1
+          "contentVersion": 2
         },
         {
           "id": "music-eurovision-most-wins",
@@ -4837,7 +4837,7 @@
         },
         {
           "id": "tech-best-selling-playstation-5-games",
-          "contentVersion": 2
+          "contentVersion": 3
         }
       ]
     },
@@ -4889,7 +4889,7 @@
         },
         {
           "id": "film-most-attended-films-in-germany",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "geo-indian-cities-by-population-2011",
@@ -5895,7 +5895,7 @@
         },
         {
           "id": "science-most-common-dreams-us-2022",
-          "contentVersion": 1
+          "contentVersion": 2
         },
         {
           "id": "econ-largest-companies-australia-by-revenue-2024",
@@ -6163,7 +6163,7 @@
         },
         {
           "id": "art-most-believed-superstitions-britain-2022",
-          "contentVersion": 1
+          "contentVersion": 2
         },
         {
           "id": "food-countries-lemon-lime-production-2024",
@@ -6671,7 +6671,7 @@
         },
         {
           "id": "film-channel-4-greatest-family-films-2005",
-          "contentVersion": 1
+          "contentVersion": 2
         }
       ],
       "medium": [
@@ -7069,7 +7069,7 @@
         },
         {
           "id": "science-most-irritating-sounds-us-2022",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "food-wheat-producing-countries-2022",
