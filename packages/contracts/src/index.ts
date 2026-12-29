@@ -240,7 +240,7 @@ export const RoundActionRequest = z
 export type RoundActionRequest = z.infer<typeof RoundActionRequest>
 
 const RevealAnswer = z.object({
-  rank: z.number().int().min(1).max(20),
+  rank: z.number().int().min(1),
   canonical: z.string(),
   value: z.string().optional(),
 })
