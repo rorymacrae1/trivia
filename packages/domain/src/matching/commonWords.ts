@@ -38,3 +38,8 @@ export const COMMON_WORDS = words(`
   ryan samuel sara sarah scott sean simon sophie stephen steve steven stewart stuart susan taylor terry thomas tim
   tom tony victor victoria vincent walter wayne will william
 `)
+
+/** What an answer is, not which one: a player adds them to be clear. "Toy Story 2 film", "fear of heights". */
+export const KIND_WORDS = words(`
+  movie movies film films song album book novel show series tv programme game videogame band musical fear
+`)
