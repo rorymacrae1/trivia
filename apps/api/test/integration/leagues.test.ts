@@ -1209,5 +1209,44 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         type: 'too_many_leagues',
       })
     })
+
+    it('reports a typed name only on a board the reporter shares, and the player gets a made-up one', async () => {
+      const app = await make()
+      const [ann, bob, cat] = [
+        await player(app, 'ann'),
+        await player(app, 'bob'),
+        await player(app, 'cat'),
+      ]
+      const made = await create(app, ann.token)
+      await joinWith(app, bob.token, codeOf(made))
+      await owner.query(`update player_profile set username = 'Bobby' where player_id = $1`, [
+        bob.playerId,
+      ])
+      await owner.query(`update player_profile set username = 'Catty' where player_id = $1`, [
+        cat.playerId,
+      ])
+      const seenBy = await open(app, ann.token, made.id)
+      expect(seenBy.reportableNames).toEqual(['Bobby'])
+      // Cat shares no league with Ann: nothing happens.
+      const other = await post(app, `${URL_}/name-reports`, { username: 'Catty' }, ann.token)
+      expect(other.statusCode).toBe(204)
+      expect(
+        await one('select username from player_profile where player_id = $1', [cat.playerId]),
+      ).toEqual({
+        username: 'Catty',
+      })
+      const report = await post(app, `${URL_}/name-reports`, { username: 'Bobby' }, ann.token)
+      expect(report.statusCode).toBe(204)
+      const after = await one<{ username: string }>(
+        'select username from player_profile where player_id = $1',
+        [bob.playerId],
+      )
+      expect(after?.username).not.toBe('Bobby')
+      expect((await open(app, ann.token, made.id)).reportableNames).toEqual([])
+      const g = await guest(app)
+      expect(
+        (await post(app, `${URL_}/name-reports`, { username: 'Bobby' }, g.token)).statusCode,
+      ).toBe(403)
+    })
   })
 })
