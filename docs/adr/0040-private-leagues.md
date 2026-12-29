@@ -41,3 +41,7 @@ Players want to compete with people they know. The main league puts them with st
 ## Amendment (2026-12-29): organisers can type a league name
 
 Rory chose this on a decision card, against the earlier children's-rules advice to avoid typed league names. A league name is now letters, digits and single spaces, 3 to 24 characters, and passes the same `isNameDisallowed` check as a typed player name (ADR-0041). The organiser types it at start and when renaming; a blank name at start still gives a made-up one. Any member can press "Report league name", which gives the league a made-up name at once, rate limited with the other name reports. The league name is shown to members only and never in an address. Routes: `POST /api/v1/private-leagues` (optional `name`), `POST /:leagueId/name` (required `name`), `POST /:leagueId/report-name`.
+
+## Amendment 2026-12-29: opened signed out
+
+An invite can open in a browser that doesn't have the player's sign-in: iPhones don't open links in the Home Screen app, and some apps open them in a browser of their own. The sign-in page for an invite therefore also shows its code, to enter under Private leagues wherever the player is signed in.

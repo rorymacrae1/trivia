@@ -48,6 +48,10 @@
   align-self: start;
 }
 
+.signIn {
+  align-self: start;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -98,6 +102,10 @@
     align-items: center;
     gap: var(--s-9);
     padding-top: var(--s-7);
+  }
+
+  .signIn {
+    grid-row: 2;
   }
 
   .actions {

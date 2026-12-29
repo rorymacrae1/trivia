@@ -9,6 +9,7 @@ describe('returnPath (ADR-0019 §2, amendment 2026-12-22)', () => {
     ['league', '/league'],
     ['stats', '/stats'],
     [undefined, '/'],
+    ['challenge', '/beat'],
   ] as const)('%s → %s', (returnTo, path) => {
     expect(returnPath(returnTo)).toBe(path)
   })

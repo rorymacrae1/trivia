@@ -31,3 +31,7 @@ A player could share a score, but the link only opened Home. A friend had nothin
 - The sender isn't told how the friend did, unless the friend sends a challenge back.
 - Every challenge link previews with the same picture in a chat: the scores are in the message, not the picture.
 - Links live on in chats, so the format may be added to but not changed.
+
+## Amendment 2026-12-29: opened signed out
+
+A link can open in a browser that doesn't have the player's sign-in: iPhones don't open links in the Home Screen app, and some apps open them in a browser of their own. A round played there as a guest isn't added to an existing account (ADR-0019 §2). So while there is something left to play, the page offers a signed-out player sign-in first. Signing in returns to `/beat?signin=…`, which goes on to the challenge this browser remembers (§4), or Home; the server still never receives the challenge.

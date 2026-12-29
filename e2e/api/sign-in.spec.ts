@@ -108,3 +108,20 @@ test('a guest keeps their round with a code by email, adds Apple, and signs in w
     await other.close()
   }
 })
+
+test('a player who opens a challenge signed out signs in and comes back to it (ADR-0036)', async ({
+  page,
+  request,
+}) => {
+  await setClock(page, request)
+  await playProvider(page, 'https://accounts.google.com/**', `google-${randomUUID()}`)
+  await page.goto('/beat/2026-12-22/e34')
+  await expect(page.getByRole('heading', { level: 1, name: 'Can you beat 34?' })).toBeVisible()
+  const offer = page.getByRole('region', { name: 'Already play Tengle?' })
+  await expect(offer).toBeVisible()
+  await axe(page)
+  await offer.getByRole('button', { name: 'Continue with Google' }).click()
+  await expect(page).toHaveURL('/beat/2026-12-22/e34?signin=linked')
+  await expect(page.getByRole('link', { name: 'Play Easy' })).toBeVisible()
+  await expect(offer).toHaveCount(0)
+})
