@@ -1,8 +1,10 @@
 import { Link } from 'react-router'
 import { OPERATOR } from '../../app/operator'
+import { AdChoices } from '../../components/AdChoices'
 import { DATA_SOURCE, type DataSource } from '../../data/source'
 import { UsageSwitch } from '../../components/UsageSwitch'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { adUnit } from '../../lib/ads'
 import { Contact, LegalPage, List, Section } from './LegalPage'
 
 /**
@@ -12,6 +14,7 @@ import { Contact, LegalPage, List, Section } from './LegalPage'
 export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
   useDocumentTitle('Privacy · Tengle')
   const server = source === 'api'
+  const advertising = adUnit() !== null
   return (
     <LegalPage title="Privacy notice">
       <Section title="The short version">
@@ -22,7 +25,11 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
               ? 'We keep your answers, scores and streak so the game works, and to see how to improve it.'
               : 'Your answers, scores and streak stay in this browser. We never receive them.'}
           </li>
-          <li>We don't show adverts, sell your data or follow you around other websites.</li>
+          <li>
+            {advertising
+              ? "We show adverts from Google after some rounds, only if you agree to ad cookies. We don't give Google your answers, scores or name."
+              : "We don't show adverts, sell your data or follow you around other websites."}
+          </li>
         </List>
       </Section>
 
@@ -106,6 +113,15 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
             the page it happened on, your browser and device type, and the country you were in. We
             remove anything that points to you or your round.
           </li>
+          {advertising ? (
+            <li>
+              <strong>Adverts, if you agree.</strong> Google and the advertising companies it works
+              with use cookies, your IP address, the page you're on and details of your browser and
+              device. They use them to pick adverts, count views and stop fraud, and may use what
+              they know from other websites. Google's message lists the companies and lets you
+              choose. If you say no, you won't see adverts and the game works the same.
+            </li>
+          ) : null}
         </List>
         <p>
           {server
@@ -113,6 +129,7 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
             : ''}
           For {server ? 'security, visits and errors' : 'visits and errors'}, we rely on our
           legitimate interest in keeping the game safe and working and in making it better.
+          {advertising ? ' For adverts, we rely on your consent.' : ''}
         </p>
       </Section>
 
@@ -125,6 +142,12 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
           That copy holds nothing about you. Clearing your browser data removes all of this
           {server ? ', and if you play as a guest you will lose your rounds and streak.' : '.'}
         </p>
+        {advertising ? (
+          <p>
+            Google's advertising script loads on pages that can show an advert. It asks before it
+            uses cookies for adverts, and keeps your answer in this browser.
+          </p>
+        ) : null}
       </Section>
 
       <Section title="Who helps us run the game">
@@ -150,6 +173,15 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
             <li>
               <strong>Cloudflare</strong> checks that players aren't bots, when they first play,
               sign in or report a problem.
+            </li>
+          ) : null}
+          {advertising ? (
+            <li>
+              <strong>Google</strong> provides the adverts. Read{' '}
+              <a href="https://policies.google.com/technologies/partner-sites">
+                how Google uses information from sites that use its services
+              </a>
+              .
             </li>
           ) : null}
           {server ? (
@@ -207,6 +239,12 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
           the same.
         </p>
         <UsageSwitch />
+        {advertising ? (
+          <>
+            <p>You can change your mind about ad cookies at any time, here or in Settings.</p>
+            <AdChoices />
+          </>
+        ) : null}
         <p>
           You can also ask for a copy of your data, or ask us to correct it, delete it, limit how we
           use it or send it to someone else. Email <Contact />. It's free, and we'll answer within

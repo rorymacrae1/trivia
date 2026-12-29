@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { SignInMethod } from '@t10/contracts'
 import { OPERATOR } from '../../app/operator'
+import { AdChoices } from '../../components/AdChoices'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { CheckRow } from '../../components/CheckRow'
@@ -95,6 +96,7 @@ export function Settings() {
             Daily totals that help us improve the game. They don't say who you are.
           </p>
         </Card>
+        <AdChoices />
         <ul className={styles.links}>
           <li>
             <Link to="/privacy">Privacy notice</Link>

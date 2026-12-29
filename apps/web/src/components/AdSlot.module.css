@@ -1,0 +1,23 @@
+.slot {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-7);
+}
+
+.label {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+/* One fixed size that fits a phone, held from the start so the page doesn't move when the advert loads. */
+.unit {
+  display: block;
+  width: 300px;
+  height: 250px;
+}
+
+/* Google had no advert to show. */
+.slot:has([data-ad-status='unfilled']) {
+  display: none;
+}

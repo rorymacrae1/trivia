@@ -74,6 +74,7 @@ export default defineConfig([
   {
     files: [
       '**/*.config.{ts,js}',
+      'apps/web/middleware{,.test}.ts',
       'scripts/**/*.{js,mjs,ts}',
       'packages/*/scripts/**/*.{js,mjs,ts}',
       'e2e/**/*.ts',

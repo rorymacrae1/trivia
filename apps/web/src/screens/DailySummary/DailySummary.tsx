@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router'
+import { AdSlot } from '../../components/AdSlot'
 import { LinkButton } from '../../components/Button'
 import { Loading } from '../../components/Loading'
 import { SaveProgressCard } from '../../components/SaveProgressCard'
@@ -186,6 +187,7 @@ export function DailySummary() {
         <ReminderCard />
         <InstallCard />
         <NextDaily className={styles.reset} />
+        <AdSlot />
       </div>
     </div>
   )
