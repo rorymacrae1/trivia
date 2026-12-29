@@ -17,6 +17,28 @@
   height: 250px;
 }
 
+/* Nothing here is brighter than the rest of the page: the player is free to ignore it. */
+.ask {
+  margin-top: var(--s-7);
+}
+
+.title {
+  font: 800 var(--fs-lg) / 1.2 var(--font-display);
+}
+
+.body {
+  margin-top: var(--s-2);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+
 /* Google had no advert to show. */
 .slot:has([data-ad-status='unfilled']) {
   display: none;

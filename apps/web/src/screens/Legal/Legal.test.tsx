@@ -57,7 +57,7 @@ describe('Privacy (ADR-0023 §5)', () => {
   it('describes adverts only while they are switched on (ADR-0039)', () => {
     show(<Privacy source="api" />)
     expect(screen.getByRole('article')).toHaveTextContent("We don't show adverts")
-    expect(screen.queryByRole('button', { name: /ad cookie/ })).toBeNull()
+    expect(screen.queryByRole('checkbox', { name: /Show adverts/ })).toBeNull()
     cleanup()
     document.head.innerHTML =
       '<meta name="google-adsense-account" content="ca-pub-1"><meta name="tengle-ad-slot" content="1234567890">'
@@ -65,7 +65,8 @@ describe('Privacy (ADR-0023 §5)', () => {
     const text = screen.getByRole('article').textContent ?? ''
     expect(text).not.toContain("We don't show adverts")
     expect(text).toContain('For adverts, we rely on your consent')
-    expect(screen.getByRole('button', { name: 'Change ad cookie choices' })).toBeVisible()
+    expect(text).toContain('treat everyone as a child')
+    expect(screen.getByRole('checkbox', { name: /Show adverts/ })).not.toBeChecked()
     document.head.innerHTML = ''
   })
 

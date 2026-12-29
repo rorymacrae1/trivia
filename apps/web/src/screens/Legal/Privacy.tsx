@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { OPERATOR } from '../../app/operator'
-import { AdChoices } from '../../components/AdChoices'
+import { AdSwitch } from '../../components/AdSwitch'
 import { DATA_SOURCE, type DataSource } from '../../data/source'
 import { UsageSwitch } from '../../components/UsageSwitch'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -27,7 +27,7 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
           </li>
           <li>
             {advertising
-              ? "We show adverts from Google after some rounds, only if you agree to ad cookies. We don't give Google your answers, scores or name."
+              ? "We show adverts from Google after some rounds, only if you say yes. They aren't chosen using what you do online, and we don't give Google your answers, scores or name."
               : "We don't show adverts, sell your data or follow you around other websites."}
           </li>
         </List>
@@ -115,11 +115,11 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
           </li>
           {advertising ? (
             <li>
-              <strong>Adverts, if you agree.</strong> Google and the advertising companies it works
-              with use cookies, your IP address, the page you're on and details of your browser and
-              device. They use them to pick adverts, count views and stop fraud, and may use what
-              they know from other websites. Google's message lists the companies and lets you
-              choose. If you say no, you won't see adverts and the game works the same.
+              <strong>Adverts, if you say yes.</strong> Google receives your IP address, the page
+              you're on and details of your browser and device, and uses cookies to count adverts
+              and stop fraud. We don't know how old you are, so we ask Google to treat everyone as a
+              child. That means no adverts based on what you do online. If you say no, nothing is
+              sent to Google for adverts and the game works the same.
             </li>
           ) : null}
         </List>
@@ -144,8 +144,8 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
         </p>
         {advertising ? (
           <p>
-            Google's advertising script loads on pages that can show an advert. It asks before it
-            uses cookies for adverts, and keeps your answer in this browser.
+            Google's advertising script loads, and sets cookies, only after you say yes to adverts.
+            We keep your answer in this browser.
           </p>
         ) : null}
       </Section>
@@ -241,8 +241,11 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
         <UsageSwitch />
         {advertising ? (
           <>
-            <p>You can change your mind about ad cookies at any time, here or in Settings.</p>
-            <AdChoices />
+            <p>
+              You can change your mind about adverts at any time, here or in Settings. If you're
+              under 13, ask a parent or guardian to choose.
+            </p>
+            <AdSwitch />
           </>
         ) : null}
         <p>

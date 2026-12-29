@@ -1,20 +1,15 @@
+import { z } from 'zod'
+import { readKey, writeKey } from '../storage'
+
 /**
  * Google AdSense (ADR-0039). Off unless the page carries a slot number, which `middleware.ts` adds when `ADSENSE_SLOT`
- * is set. Google's own message asks the player about cookies. No advert is requested until they have said yes, or
- * Google says the message doesn't apply where they are; without an answer, or with no message, there are none.
+ * is set. Children are likely to play and we don't know anyone's age, so every player gets the settings for a child:
+ * nothing from Google loads until the player says yes, and every advert is asked for as one for a child.
  */
-
-interface TcData {
-  gdprApplies?: boolean
-  eventStatus?: string
-  purpose?: { consents?: Record<string, boolean> }
-}
 
 declare global {
   interface Window {
-    adsbygoogle?: object[]
-    googlefc?: { callbackQueue?: object[]; showRevocationMessage?: () => void }
-    __tcfapi?: (command: string, version: number, done: (data: TcData, ok: boolean) => void) => void
+    adsbygoogle?: object[] & { requestNonPersonalizedAds?: 0 | 1 }
   }
 }
 
@@ -28,35 +23,39 @@ export function adUnit(): { client: string; slot: string } | null {
   return client && slot ? { client, slot } : null
 }
 
-let allowed = false
-let loading = false
+/** What the player said, kept in this browser. Null until they have chosen. */
+type Choice = 'yes' | 'no' | null
+const KEY = 'ads'
+const read = (): Choice => readKey(KEY, z.enum(['yes', 'no']).nullable(), null)
+
 const listeners = new Set<() => void>()
 
-function set(next: boolean) {
-  if (next === allowed) return
-  allowed = next
-  for (const tell of listeners) tell()
+/** Google's cookies on this site's own address. The browser gives us no way to remove those on Google's. */
+function forgetCookies() {
+  for (const name of ['__gads', '__gpi', '__eoi'])
+    for (const domain of ['', `; domain=.${window.location.hostname}`])
+      document.cookie = `${name}=; max-age=0; path=/${domain}`
 }
 
-/** Purpose 1 is storing cookies on the device; Google says not to ask for adverts without it. */
-function heard(data: TcData, ok: boolean) {
-  if (!ok) return
-  if (data.gdprApplies === false) return set(true)
-  if (data.eventStatus === 'tcloaded' || data.eventStatus === 'useractioncomplete')
-    set(data.purpose?.consents?.['1'] === true)
+export const adChoice = {
+  get: read,
+  set(next: 'yes' | 'no') {
+    writeKey(KEY, next)
+    if (next === 'no') forgetCookies()
+    for (const tell of listeners) tell()
+  },
+  subscribe(tell: () => void) {
+    listeners.add(tell)
+    return () => void listeners.delete(tell)
+  },
 }
 
-const queue = (callback: object) => {
-  window.googlefc ??= {}
-  window.googlefc.callbackQueue ??= []
-  window.googlefc.callbackQueue.push(callback)
-}
+let loading = false
 
-/** Loads Google's script, once. It shows its cookie message by itself. */
+/** Loads Google's script, once. */
 function load(client: string) {
   if (loading) return
   loading = true
-  queue({ CONSENT_API_READY: () => window.__tcfapi?.('addEventListener', 2, heard) })
   const script = document.createElement('script')
   script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`
   script.async = true
@@ -69,24 +68,10 @@ function load(client: string) {
   document.head.append(script)
 }
 
-export const ads = {
-  allowed: () => allowed,
-  subscribe(tell: () => void) {
-    listeners.add(tell)
-    return () => void listeners.delete(tell)
-  },
-  /** Gets Google's script, and with it the cookie message. Call only where an advert is about to be shown. */
-  prepare() {
-    const unit = adUnit()
-    if (unit) load(unit.client)
-  },
-  /** Fills the advert that was just added to the page. */
-  fill() {
-    ;(window.adsbygoogle ??= []).push({})
-  },
-  /** Shows the cookie message again, so the player can change their answer. */
-  askAgain() {
-    ads.prepare()
-    queue({ CONSENT_API_READY: () => window.googlefc?.showRevocationMessage?.() })
-  },
+/** Fills the advert that was just added to the page. Only for a player who said yes. */
+export function fillAd(client: string) {
+  const queue = (window.adsbygoogle ??= [])
+  queue.requestNonPersonalizedAds = 1
+  queue.push({})
+  load(client)
 }
