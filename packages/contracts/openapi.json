@@ -819,7 +819,7 @@
                       "rank": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 20
+                        "maximum": 9007199254740991
                       },
                       "canonical": {
                         "type": "string"
@@ -842,7 +842,7 @@
                       "rank": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 20
+                        "maximum": 9007199254740991
                       },
                       "canonical": {
                         "type": "string"
@@ -4163,7 +4163,7 @@
                       "rank": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 20
+                        "maximum": 9007199254740991
                       },
                       "canonical": {
                         "type": "string"
@@ -4187,7 +4187,7 @@
                       "rank": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 20
+                        "maximum": 9007199254740991
                       },
                       "canonical": {
                         "type": "string"
