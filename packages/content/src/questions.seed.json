@@ -84348,7 +84348,7 @@
     ],
     "explanation": "The Cessna 172 is the most-produced aircraft ever, with over 44,000 built since 1956.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["aviation", "aircraft"],
@@ -160781,6 +160781,160 @@
       "model": "claude-opus-5-6",
       "batchId": "owner-bond-2026-12-28",
       "generatedOn": "2026-12-28"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tech-most-delivered-boeing-airbus-jets",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 Boeing or Airbus passenger jets that have sold the most.",
+    "rankHint": "Ranked by planes delivered, most first. #10 scores 10.",
+    "explainer": "This counts every plane delivered to a customer, not orders still waiting. All versions of a model count together, so the A319 and A321 are part of the A320.",
+    "categoryId": "technology",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Planes delivered",
+      "unit": "planes",
+      "order": "desc",
+      "rankingEffectiveDate": "September 2026",
+      "methodology": "Planes delivered of each Boeing and Airbus jet airliner family since it entered production, per the totals in Wikipedia's article on competition between Airbus and Boeing, which cites Boeing's report to August 2026 and Airbus's report to September 2026. All versions of a family count together, including freighter, business and military versions. Jets first sold by McDonnell Douglas, such as the MD-80, are left out, apart from the Boeing 717. No ties in the top 11."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Airbus A320",
+        "aliases": [
+          "A320",
+          "320",
+          "A318",
+          "A319",
+          "A321",
+          "A320neo",
+          "A321neo",
+          "Airbus A319",
+          "Airbus A321",
+          "Airbus A318"
+        ],
+        "value": "12,900"
+      },
+      {
+        "rank": 2,
+        "canonical": "Boeing 737",
+        "aliases": ["737", "737 MAX", "Boeing 737 MAX"],
+        "value": "12,696"
+      },
+      {
+        "rank": 3,
+        "canonical": "Boeing 727",
+        "aliases": ["727"],
+        "value": "1,831"
+      },
+      {
+        "rank": 4,
+        "canonical": "Boeing 777",
+        "aliases": ["777", "Triple Seven"],
+        "value": "1,794"
+      },
+      {
+        "rank": 5,
+        "canonical": "Airbus A330",
+        "aliases": ["A330", "330", "A330neo"],
+        "value": "1,674"
+      },
+      {
+        "rank": 6,
+        "canonical": "Boeing 747",
+        "aliases": ["747", "Jumbo jet", "Jumbo"],
+        "value": "1,573"
+      },
+      {
+        "rank": 7,
+        "canonical": "Boeing 767",
+        "aliases": ["767"],
+        "value": "1,373"
+      },
+      {
+        "rank": 8,
+        "canonical": "Boeing 787 Dreamliner",
+        "aliases": ["787", "Boeing 787", "Dreamliner", "Boeing Dreamliner"],
+        "value": "1,303"
+      },
+      {
+        "rank": 9,
+        "canonical": "Boeing 757",
+        "aliases": ["757"],
+        "value": "1,049"
+      },
+      {
+        "rank": 10,
+        "canonical": "Boeing 707",
+        "aliases": ["707"],
+        "value": "1,010"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Airbus A350",
+        "aliases": ["A350", "350"],
+        "value": "737"
+      },
+      {
+        "rank": 12,
+        "canonical": "Airbus A300",
+        "aliases": ["A300", "300"],
+        "value": "561"
+      },
+      {
+        "rank": 13,
+        "canonical": "Airbus A220",
+        "aliases": ["A220", "220"],
+        "value": "550"
+      },
+      {
+        "rank": 14,
+        "canonical": "Airbus A340",
+        "aliases": ["A340", "340"],
+        "value": "377"
+      },
+      {
+        "rank": 15,
+        "canonical": "Airbus A310",
+        "aliases": ["A310", "310"],
+        "value": "255"
+      },
+      {
+        "rank": 16,
+        "canonical": "Airbus A380",
+        "aliases": ["A380", "380", "Superjumbo"],
+        "value": "251"
+      },
+      {
+        "rank": 17,
+        "canonical": "Boeing 717",
+        "aliases": ["717"],
+        "value": "155"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Competition between Airbus and Boeing (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Airbus_and_Boeing",
+        "sourceRetrievedOn": "2026-12-29"
+      }
+    ],
+    "explanation": "The Airbus A320 overtook the Boeing 737 as the most-delivered jet airliner in October 2025.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["aviation", "aircraft"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-planes-2026-12-29",
+      "generatedOn": "2026-12-29"
     }
   }
 ]
