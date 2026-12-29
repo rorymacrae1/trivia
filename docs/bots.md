@@ -20,7 +20,7 @@ If the site breaks, remove `ORIGIN_SECRET` from Render. To change the secret, re
 ## 2. Turn on the bot check (about 5 minutes)
 
 1. Make a free account at [dash.cloudflare.com](https://dash.cloudflare.com). The site doesn't have to move there.
-2. **Turnstile** → Add widget. Hostname `trivia-staging-one.vercel.app`, mode **Managed**. Add the real domain at launch.
+2. **Turnstile** → Add widget. Hostnames `trivia-staging-one.vercel.app` and `tengle.app`, mode **Managed**.
 3. **Render** → `trivia-api-staging` → Environment: add `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` together. Saving redeploys.
 
 **Check it works:** open the site in a private window and start a round. It should start as usual. The first `rounds` request in the browser's network tab is refused with 403 and the next one succeeds.

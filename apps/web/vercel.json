@@ -14,6 +14,20 @@
           "env": ["ORIGIN_SECRET"]
         }
       ]
+    },
+    {
+      "src": "^/api/(.*)$",
+      "has": [{ "type": "host", "value": "tengle.app" }],
+      "dest": "https://trivia-api-staging-ru5l.onrender.com/api/$1",
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": { "key": "x-origin-secret" },
+          "args": "$ORIGIN_SECRET",
+          "env": ["ORIGIN_SECRET"]
+        }
+      ]
     }
   ],
   "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }],
