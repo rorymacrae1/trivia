@@ -205,9 +205,9 @@ test.describe('Daily share', () => {
     await finishAll(page)
     const text = (await page.getByLabel('Share text preview').textContent()) ?? ''
     expect(text).toContain('Tengle · Daily · 8 Dec 2026')
-    expect(text).toContain('Total 24 / 180 · 3 of 3 played · 1-day streak')
-    expect(text).toMatch(/Easy 21 \/ 60\n\+\d+( · \+\d+){5}\n/)
-    expect(text).toMatch(/Hard 0 \/ 60\n0 · 0 · 0 · 0 · 0 · 0\n/)
+    expect(text).toContain('Total 24 · 3 of 3 played · 1-day streak')
+    expect(text).toMatch(/Easy 21\n\+\d+( · \+\d+){5}\n/)
+    expect(text).toMatch(/Hard 0\n0 · 0 · 0 · 0 · 0 · 0\n/)
 
     const lower = text.toLowerCase()
     const words = new Set<string>()

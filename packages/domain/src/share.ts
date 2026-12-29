@@ -1,6 +1,5 @@
 import { dailyKeyFromInstant } from './dateKey'
 import type { DailySummaryData, ScoredRound } from './daily/summary'
-import { formatDailyTotal } from './daily/summary'
 import type { RoundResult } from './round/types'
 
 export const SHARE_BRAND = 'Tengle'
@@ -70,12 +69,12 @@ export function buildShareText(input: ShareInput): string {
     const streak = input.streak >= 1 ? ` · ${input.streak}-day streak` : ''
     return [
       `${SHARE_BRAND} · Daily · ${formatShareDate(input.dateKey)}`,
-      `Total ${formatDailyTotal(total, played)}${topLine(input.topPercent)}${streak}`,
+      `Total ${total} · ${played} of 3 played${topLine(input.topPercent)}${streak}`,
       '',
       // The points go on their own line: beside the score they would wrap in a chat bubble.
       ...rounds.flatMap(({ difficulty, result }) =>
         result
-          ? [`${cap(difficulty)} ${result.score} / ${result.maxScore}`, pointsLine(result)]
+          ? [`${cap(difficulty)} ${result.score}`, pointsLine(result)]
           : [`${cap(difficulty)} Not played`],
       ),
       '',
@@ -91,7 +90,7 @@ export function buildShareText(input: ShareInput): string {
   head.push(date)
   return [
     head.join(' · '),
-    `${r.score} / ${r.maxScore} · ${completion(r)}${input.kind === 'daily-round' ? topLine(input.topPercent) : ''}`,
+    `${r.score} · ${completion(r)}${input.kind === 'daily-round' ? topLine(input.topPercent) : ''}`,
     pointsLine(r),
     '',
     input.url,

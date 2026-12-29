@@ -17,7 +17,7 @@ describe('shareCardModel', () => {
     expect(m.rows).toEqual([
       {
         level: 'Easy',
-        score: `${easy.score} / 60`,
+        score: `${easy.score}`,
         questions: [
           { points: 5, label: '+5' },
           { points: 0, label: '0' },

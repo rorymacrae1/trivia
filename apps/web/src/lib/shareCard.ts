@@ -1,10 +1,4 @@
-import {
-  formatDailyTotal,
-  formatShareDate,
-  questionPoints,
-  SHARE_BRAND,
-  type DailySummaryData,
-} from '@t10/domain'
+import { formatShareDate, questionPoints, SHARE_BRAND, type DailySummaryData } from '@t10/domain'
 import { difficultyLabel } from './roundId'
 
 /** What the share image shows. Scores and points by question only: never an answer, so it spoils nothing. */
@@ -35,11 +29,11 @@ export function shareCardModel(
   return {
     title: `${SHARE_BRAND} · Daily`,
     date: formatShareDate(dateKey),
-    total: formatDailyTotal(daily.total, daily.played),
+    total: `${daily.total} · ${daily.played} of 3 played`,
     note: notes.join(' · '),
     rows: daily.rounds.map(({ difficulty, result }) => ({
       level: difficultyLabel(difficulty),
-      score: result ? `${result.score} / ${result.maxScore}` : null,
+      score: result ? `${result.score}` : null,
       questions: result
         ? result.records.map((r) => ({ points: r.points, label: questionPoints(r) }))
         : [],
@@ -156,9 +150,6 @@ export async function drawShareCard(model: ShareCardModel): Promise<Blob | null>
   })
 
   g.textAlign = 'left'
-  g.fillStyle = t.muted
-  g.font = font(700, 32)
-  g.fillText(window.location.host, left, HEIGHT - 44)
 
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'))
 }
