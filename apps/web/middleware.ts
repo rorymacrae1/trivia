@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Vercel runs this before it serves a page (ADR-0039 §3). With adverts off, which is the default, it does nothing. With
  * `ADSENSE_SLOT` set, it adds that number to the page, which is what switches adverts on in the app, and replaces the
