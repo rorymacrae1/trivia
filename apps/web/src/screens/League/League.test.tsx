@@ -5,8 +5,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { LeagueStanding, LeagueView } from '@t10/contracts'
 import { AccountContext } from '../../hooks/useAccount'
 import { AppContext, defaultServices } from '../../hooks/useApp'
-import { ordinal } from '../../lib/leagueTarget'
-import { lastWeekText, League, timeLeft } from './League'
+import { ordinal, timeLeft } from '../../lib/leagueTarget'
+import { lastWeekText, League } from './League'
 
 const NOW = Date.UTC(2026, 11, 23, 12)
 const week = {

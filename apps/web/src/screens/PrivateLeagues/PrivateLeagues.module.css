@@ -1,0 +1,104 @@
+.page {
+  display: grid;
+  gap: var(--s-5);
+  width: 100%;
+  max-width: 44rem;
+  margin-inline: auto;
+  padding-top: var(--s-3);
+}
+
+.title {
+  font-size: var(--fs-display);
+  letter-spacing: -0.035em;
+}
+
+.h2 {
+  font-size: var(--fs-xl);
+}
+
+.panel {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.rules {
+  display: grid;
+  gap: var(--s-2);
+  padding-left: var(--s-5);
+  list-style: disc;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.leagues {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.league {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.league:hover {
+  border-color: var(--blue-500);
+}
+
+.name {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.field {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.label {
+  font-weight: 700;
+}
+
+.row {
+  display: flex;
+  gap: var(--s-3);
+}
+
+.input {
+  /* A percentage, so the box's own preferred width can't widen the page on a phone. */
+  width: 100%;
+  min-width: 0;
+  max-width: 16rem;
+  min-height: 3rem;
+  padding: var(--s-3) var(--s-4);
+  border: 2px solid var(--charcoal-500);
+  border-radius: var(--r-md);
+  background: var(--navy-900);
+  color: var(--text);
+  font: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--blue-500);
+  box-shadow: 0 0 0 4px rgb(76 155 255 / 0.28);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.error {
+  color: var(--danger-text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}

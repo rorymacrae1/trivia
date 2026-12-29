@@ -124,6 +124,16 @@ function boardOf(rows: readonly Row[], level: Level, you: string) {
   }))
 }
 
+/** Leaves out a season that a person decided didn't count (ADR-0024 §3). For a query that reads daily_progress. */
+export const notVoided = sql`not exists (
+  select 1 from league_member void
+  where void.player_id = ${dailyProgress.playerId}
+    and ${dailyProgress.dailyDate} between void.week_start and
+      case when extract(day from void.week_start) = 1
+        then (void.week_start + interval '1 month - 1 day')::date
+        else void.week_start + 6 end
+    and void.review_status = 'upheld')`
+
 /**
  * The same members over every Daily since they joined, and today's alone (ADR-0037). A season a person decided didn't
  * count (ADR-0024 §3) adds no points here either.
@@ -150,14 +160,7 @@ async function recordsOf(db: Reader, groupId: string, today: string) {
       and(
         eq(dailyProgress.playerId, leagueMember.playerId),
         sql`${dailyProgress.dailyDate} between ${leaguePlayer.joinedDate} and ${today}::date`,
-        sql`not exists (
-          select 1 from league_member void
-          where void.player_id = ${dailyProgress.playerId}
-            and ${dailyProgress.dailyDate} between void.week_start and
-              case when extract(day from void.week_start) = 1
-                then (void.week_start + interval '1 month - 1 day')::date
-                else void.week_start + 6 end
-            and void.review_status = 'upheld')`,
+        notVoided,
       ),
     )
     .where(eq(leagueMember.groupId, groupId))

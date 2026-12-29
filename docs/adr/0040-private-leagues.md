@@ -1,0 +1,39 @@
+# ADR-0040: Private leagues
+
+Status: Proposed · Date: 2026-12-29 · Builds on: [ADR-0019](0019-sign-in-and-weekly-leagues.md), [ADR-0031](0031-made-up-names-only.md), [ADR-0037](0037-league-views.md)
+
+## Context
+
+Players want to compete with people they know. The main league puts them with strangers and moves them between Bronze and Diamond. Children are likely to play, so a private league must not become a way for strangers to find or talk to them.
+
+## Decision
+
+### The league
+
+- One table of up to 30 players. No tiers, nobody moves up or down, and no separate Easy, Medium and Hard boards.
+- The views of ADR-0037: Today, This season (the calendar month), All time and Average per day. Points are Daily points **from the day each player joined**, read from `daily_progress`. A season a review upheld (ADR-0024 §3) adds nothing.
+- A player can be in 10 at once, with or without the main league. They need an account, as there.
+
+### Getting in and out
+
+- **By invite only.** No list, search or suggestion of private leagues exists. An invite says the league's name and how many play, and names nobody.
+- The code has 8 characters from 25 (about 150 billion), without vowels, so it never spells a word. Links carry it after the `#`, and the API takes it in the body, so it reaches no server log, visit count or error report.
+- **Only the organiser sees the code.** They can replace it, which stops the old one, and remove a player, which replaces it too.
+- Anyone can leave at any time. The organiser is whoever has been in the league longest. It is worked out, not stored, so it passes on when they leave or delete their account. The last player out deletes the league; a daily job deletes one emptied by deleted accounts.
+
+### What players see of each other
+
+- Name, points and days played, as in the main league. No player id is sent; the organiser removes by an id of the place in that league.
+- No chat, messages or reactions. The league's name is made up by the server and can be shuffled, so nothing in a league is typed.
+
+## Considered
+
+- **Names typed by the organiser.** Needs a filter and a way to report them, and falls closer to user content under the Online Safety Act. Can be added later if players' own names bring those.
+- **Every member can invite.** Easier to grow, but then nobody decides who comes in.
+- **Counting the whole month for someone who joins late.** Kinder to them, but it shows the others days from before they agreed to share. Today and Average per day give them something to lead.
+
+## Consequences
+
+- Migrations `0038` and `0039` add `private_league` and `private_league_member`.
+- A guest with an invite signs in first. The code waits in their browser and opens again from the league page.
+- An invite posted in public lets strangers in until the organiser replaces it.

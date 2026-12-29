@@ -91,4 +91,7 @@ export interface ProgressRepository {
   saveLeaguePlace(place: LeaguePlace): Promise<void>
   /** On signing out, so the player's name doesn't stay behind on a shared device. */
   clearLeaguePlace(): Promise<void>
+  /** ADR-0040: the private league invite a player opened before signing in, or null. */
+  getLeagueInvite(): Promise<string | null>
+  saveLeagueInvite(code: string | null): Promise<void>
 }

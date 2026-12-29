@@ -166,6 +166,41 @@ export class LocalViews implements PlayerViews {
 
   async leaveLeague() {}
 
+  // ADR-0040: private leagues need the server, and nothing links to them without it.
+  async privateLeagues() {
+    return { status: 'off' as const }
+  }
+
+  async privateLeague() {
+    return null
+  }
+
+  async createPrivateLeague(): Promise<never> {
+    throw new Error('Leagues need the API')
+  }
+
+  async privateLeagueInvite() {
+    return { status: 'gone' as const }
+  }
+
+  async joinPrivateLeague(): Promise<never> {
+    throw new Error('Leagues need the API')
+  }
+
+  async leavePrivateLeague() {}
+
+  async removePrivateLeagueMember(): Promise<never> {
+    throw new Error('Leagues need the API')
+  }
+
+  async newPrivateLeagueInvite(): Promise<never> {
+    throw new Error('Leagues need the API')
+  }
+
+  async renamePrivateLeague(): Promise<never> {
+    throw new Error('Leagues need the API')
+  }
+
   // ADR-0028: reminders need the server (features().reminderKey is null here), so these are never reached.
   async saveReminder() {}
 

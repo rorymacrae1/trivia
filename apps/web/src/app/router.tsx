@@ -30,6 +30,15 @@ const DailySummary = async () => ({
 })
 const Stats = async () => ({ Component: (await import('../screens/Stats/Stats')).Stats })
 const League = async () => ({ Component: (await import('../screens/League/League')).League })
+const PrivateLeagues = async () => ({
+  Component: (await import('../screens/PrivateLeagues/PrivateLeagues')).PrivateLeagues,
+})
+const PrivateLeague = async () => ({
+  Component: (await import('../screens/PrivateLeague/PrivateLeague')).PrivateLeague,
+})
+const LeagueInvite = async () => ({
+  Component: (await import('../screens/LeagueInvite/LeagueInvite')).LeagueInvite,
+})
 const HowToPlay = async () => ({
   Component: (await import('../screens/HowToPlay/HowToPlay')).HowToPlay,
 })
@@ -88,6 +97,9 @@ export const appRoutes: RouteObject[] = [
               { path: 'beat/:date/:scores', lazy: Beat },
               { path: 'stats', lazy: Stats },
               { path: 'league', lazy: League },
+              { path: 'league/private', lazy: PrivateLeagues },
+              { path: 'league/private/:leagueId', lazy: PrivateLeague },
+              { path: 'league/invite', lazy: LeagueInvite },
               { path: 'how-to-play', lazy: HowToPlay },
               { path: 'settings', lazy: Settings },
               { path: 'faqs', lazy: Faqs },

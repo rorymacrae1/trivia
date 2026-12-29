@@ -831,6 +831,66 @@ export const LeagueView = z
   .meta({ id: 'LeagueView' })
 export type LeagueView = z.infer<typeof LeagueView>
 
+/** The code of an invite, in its stored form (`parseInviteCode` in `@t10/domain`). */
+const InviteCode = z.string().regex(/^[2-9B-Z]{8}$/)
+
+/** GET /api/v1/private-leagues (ADR-0040): the ones the player is in. */
+export const PrivateLeagueList = z
+  .discriminatedUnion('status', [
+    z.object({ status: z.literal('off') }),
+    z.object({ status: z.literal('sign-in') }),
+    z.object({
+      status: z.literal('ready'),
+      leagues: z.array(
+        z.object({
+          id: z.uuid(),
+          name: z.string(),
+          players: z.number().int().min(1),
+          /** The player's place this season. */
+          rank: z.number().int().min(1),
+        }),
+      ),
+    }),
+  ])
+  .meta({ id: 'PrivateLeagueList' })
+export type PrivateLeagueList = z.infer<typeof PrivateLeagueList>
+
+/** One private league, to a player in it. Every view ranks the same players; none of them moves anyone. */
+export const PrivateLeague = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    /** The season, as in the main league: a calendar month. */
+    week: LeagueWeek,
+    boards: LeagueRecords.extend({ season: z.array(LeagueRecordStanding) }),
+    /** Only to the organiser: the player who has been in it longest. */
+    organiser: z
+      .object({
+        code: InviteCode,
+        /** The others. `memberId` names a place in this league, not a player. */
+        members: z.array(z.object({ memberId: z.uuid(), username: z.string() })),
+      })
+      .nullable(),
+  })
+  .meta({ id: 'PrivateLeague' })
+export type PrivateLeague = z.infer<typeof PrivateLeague>
+
+/** POST /api/v1/private-leagues/invite and /join. In the body, so a code is never in an address or a log. */
+export const PrivateLeagueInviteRequest = z.strictObject({ code: InviteCode })
+export type PrivateLeagueInviteRequest = z.infer<typeof PrivateLeagueInviteRequest>
+
+/** What an invite is to, before joining. Nobody's name: those are for players in the league. */
+export const PrivateLeagueInvite = z
+  .object({
+    name: z.string(),
+    players: z.number().int().min(1),
+    full: z.boolean(),
+    /** The league, when the player is already in it. */
+    joinedId: z.uuid().nullable(),
+  })
+  .meta({ id: 'PrivateLeagueInvite' })
+export type PrivateLeagueInvite = z.infer<typeof PrivateLeagueInvite>
+
 /** How a visit started, and whether this browser has played before (ADR-0034). */
 export const VisitKind = z.enum([
   'new_share',

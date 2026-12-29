@@ -13,6 +13,9 @@ import {
   MeResponse,
   PercentileHistory,
   PlayerStats,
+  PrivateLeague,
+  PrivateLeagueInvite,
+  PrivateLeagueList,
   RoundResults,
   RoundView,
   ScoreDistribution,
@@ -110,6 +113,28 @@ export function createApi(client: ApiClient = new ApiClient()) {
     league: () => client.get('/league', LeagueView),
     joinLeague: () => client.send('POST', '/league/join', {}, LeagueView),
     leaveLeague: () => client.sendEmpty('DELETE', '/league'),
+    /** ADR-0040. An invite code goes in the body, never in an address. */
+    privateLeagues: () => client.get('/private-leagues', PrivateLeagueList),
+    privateLeague: (leagueId: string) =>
+      client.get(`/private-leagues/${id(leagueId)}`, PrivateLeague),
+    createPrivateLeague: () => client.send('POST', '/private-leagues', {}, PrivateLeague),
+    privateLeagueInvite: (code: string) =>
+      client.send('POST', '/private-leagues/invite', { code }, PrivateLeagueInvite),
+    joinPrivateLeague: (code: string) =>
+      client.send('POST', '/private-leagues/join', { code }, PrivateLeague),
+    leavePrivateLeague: (leagueId: string) =>
+      client.sendEmpty('DELETE', `/private-leagues/${id(leagueId)}/membership`),
+    removePrivateLeagueMember: (leagueId: string, memberId: string) =>
+      client.send(
+        'DELETE',
+        `/private-leagues/${id(leagueId)}/members/${id(memberId)}`,
+        {},
+        PrivateLeague,
+      ),
+    newPrivateLeagueInvite: (leagueId: string) =>
+      client.send('POST', `/private-leagues/${id(leagueId)}/invite`, {}, PrivateLeague),
+    renamePrivateLeague: (leagueId: string) =>
+      client.send('POST', `/private-leagues/${id(leagueId)}/name`, {}, PrivateLeague),
     /** ADR-0038 */
     reportProblem: (body: ProblemReportRequest) =>
       client.sendBody('POST', '/problem-reports', body),

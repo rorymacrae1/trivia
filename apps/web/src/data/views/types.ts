@@ -3,6 +3,8 @@ import type {
   Features,
   LeagueView,
   PercentileHistory,
+  PrivateLeague,
+  PrivateLeagueList,
   ProblemReportRequest,
   ScoreDistribution,
   SignInMethod,
@@ -19,6 +21,18 @@ import type {
   Stats,
 } from '@t10/domain'
 import type { UnlimitedFilter } from '../repositories/types'
+
+/** Why a player couldn't get into a private league (ADR-0040). `gone`: a wrong code, or one that was replaced. */
+export type PrivateLeagueRefusal = 'gone' | 'full' | 'too-many' | 'sign-in'
+
+export type InviteView =
+  | { status: 'open' | 'full'; name: string; players: number }
+  | { status: 'joined'; id: string }
+  | { status: 'gone' }
+  | { status: 'sign-in' }
+
+export type EnterPrivateLeague =
+  { ok: true; id: string } | { ok: false; reason: PrivateLeagueRefusal }
 
 /**
  * What the screens read (plan M5f step 2): one shape per screen, filled from localStorage and the bundled
@@ -176,6 +190,18 @@ export interface PlayerViews {
   league(): Promise<LeagueView>
   joinLeague(): Promise<LeagueView>
   leaveLeague(): Promise<void>
+  /** Private leagues (ADR-0040). Local: off. */
+  privateLeagues(): Promise<PrivateLeagueList>
+  /** Null when the player isn't in it, or it doesn't exist. */
+  privateLeague(id: string): Promise<PrivateLeague | null>
+  createPrivateLeague(): Promise<EnterPrivateLeague>
+  privateLeagueInvite(code: string): Promise<InviteView>
+  joinPrivateLeague(code: string): Promise<EnterPrivateLeague>
+  leavePrivateLeague(id: string): Promise<void>
+  /** Organiser only, like the two below. Replaces the invite code as well. */
+  removePrivateLeagueMember(id: string, memberId: string): Promise<PrivateLeague>
+  newPrivateLeagueInvite(id: string): Promise<PrivateLeague>
+  renamePrivateLeague(id: string): Promise<PrivateLeague>
   /** Local: clears history, daily progress and seen ids. API: deletes the guest player and its data. */
   resetProgress(): Promise<void>
 }

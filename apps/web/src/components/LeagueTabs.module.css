@@ -1,0 +1,24 @@
+.tabs {
+  display: flex;
+  gap: var(--s-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  display: grid;
+  align-items: center;
+  min-height: 3rem;
+  border-bottom: 3px solid transparent;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab[aria-current='page'] {
+  border-bottom-color: var(--points);
+  color: var(--text);
+}

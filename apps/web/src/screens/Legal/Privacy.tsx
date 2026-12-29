@@ -65,6 +65,12 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
                 them before anything happens.
               </li>
               <li>
+                <strong>Private leagues, if you start or join one.</strong> Only players with the
+                invite can join, and only players in the league see who's in it: your name, points
+                and days played since you joined. We don't list private leagues anywhere. You can
+                leave at any time, and the player who runs the league can remove you.
+              </li>
+              <li>
                 <strong>Reminders, if you turn them on.</strong> We keep the address your browser
                 gives us for notifications and the hour you picked. Turning reminders off deletes
                 it. We send no more than one reminder a day, and only if you haven't finished the

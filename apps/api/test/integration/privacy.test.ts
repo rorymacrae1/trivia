@@ -422,6 +422,16 @@ describe.skipIf(templateUrl === null)(
           group,
           at,
         ])
+        // A private league (ADR-0040).
+        const privateId = randomUUID()
+        await owner.query(
+          `insert into private_league values ($1, 'Happy Otters', '22223333', $2)`,
+          [privateId, at],
+        )
+        await owner.query(
+          `insert into private_league_member (id, league_id, player_id, joined_date) values ($1, $2, $3, $4)`,
+          [randomUUID(), privateId, me.playerId, week],
+        )
         // A daily reminder (ADR-0028), whose flow has its own tests.
         for (const [who, id] of [
           [me.playerId, 'me'],
