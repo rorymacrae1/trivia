@@ -2,7 +2,16 @@ import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
-import { LeagueView, MeResponse, PlayerExport, RoundView } from '@t10/contracts'
+import {
+  LeagueView,
+  MeResponse,
+  PlayerExport,
+  PrivateLeague,
+  PrivateLeagueInvite,
+  PrivateLeagueList,
+  RoundView,
+} from '@t10/contracts'
+import { PRIVATE_LEAGUES_PER_PLAYER, PRIVATE_LEAGUE_SIZE } from '@t10/domain'
 import { buildApp } from '../../src/app'
 import { loadConfig } from '../../src/platform/config'
 import { createDatabase, type Database } from '../../src/platform/db'
@@ -73,7 +82,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
   afterEach(async () => {
     await Promise.all(apps.splice(0).map((a) => a.close()))
     await owner.query(
-      'truncate player, league_week, league_group, job, job_schedule, daily_score_bucket cascade',
+      'truncate player, league_week, league_group, private_league, job, job_schedule, daily_score_bucket cascade',
     )
     now = T0
     claims = {}
@@ -983,6 +992,261 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       expect((await del('/api/v1/me', b.token)).statusCode).toBe(204)
       expect(await one('select count(*)::int as n from league_member')).toEqual({ n: 0 })
       expect(await one('select count(*)::int as n from account')).toEqual({ n: 1 })
+    })
+  })
+
+  describe('private leagues (ADR-0040)', () => {
+    const URL_ = '/api/v1/private-leagues'
+    const player = async (app: FastifyInstance, name: string) => {
+      const { token = '' } = await signIn(app, name)
+      const { playerId, profile } = await me(app, token)
+      return { token, playerId, name: profile.username }
+    }
+    const create = async (app: FastifyInstance, token: string) => {
+      const res = await post(app, URL_, {}, token)
+      expect(res.statusCode).toBe(200)
+      return PrivateLeague.parse(res.json())
+    }
+    const joinWith = (app: FastifyInstance, token: string, code: string) =>
+      post(app, `${URL_}/join`, { code }, token)
+    const open = async (app: FastifyInstance, token: string, id: string) =>
+      PrivateLeague.parse((await get(app, `${URL_}/${id}`, token)).json())
+    const list = async (app: FastifyInstance, token?: string) =>
+      PrivateLeagueList.parse((await get(app, URL_, token)).json())
+    const del = (app: FastifyInstance, url: string, token: string) =>
+      app.inject({
+        method: 'DELETE',
+        url,
+        headers: { 'sec-fetch-site': 'same-origin' },
+        ...cookies(token),
+      })
+    const codeOf = (l: PrivateLeague) => l.organiser?.code ?? ''
+    const seen = (rows: PrivateLeague['boards']['season']) =>
+      rows.map((r) => [r.username, r.value, r.daysPlayed])
+
+    it('needs an account, and a read never creates a player', async () => {
+      const app = await make()
+      expect(await list(app)).toEqual({ status: 'sign-in' })
+      expect(await one('select count(*)::int as n from player')).toEqual({ n: 0 })
+      const g = await guest(app)
+      expect(await list(app, g.token)).toEqual({ status: 'sign-in' })
+      for (const res of [
+        await post(app, URL_, {}, g.token),
+        await joinWith(app, g.token, '22223333'),
+      ])
+        expect(res.statusCode).toBe(403)
+      const off = await make({ LEAGUES_ENABLED: 'false' })
+      expect(await list(off)).toEqual({ status: 'off' })
+      expect((await post(off, URL_, {}, g.token)).statusCode).toBe(404)
+    })
+
+    it('friends join with the invite and share one table, without joining the main league', async () => {
+      const app = await make()
+      const [ann, bob, eve] = [
+        await player(app, 'ann'),
+        await player(app, 'bob'),
+        await player(app, 'eve'),
+      ]
+      const made = await create(app, ann.token)
+      expect(made.name).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/)
+      const ask = (code: string, token = bob.token) => post(app, `${URL_}/invite`, { code }, token)
+      const invite = await ask(codeOf(made))
+      expect(PrivateLeagueInvite.parse(invite.json())).toEqual({
+        name: made.name,
+        players: 1,
+        full: false,
+        joinedId: null,
+      })
+      // Who is in it is for the players in it.
+      expect(invite.body).not.toContain(ann.name)
+      expect((await get(app, `${URL_}/${made.id}`, eve.token)).statusCode).toBe(404)
+      expect((await ask('22223333')).json()).toMatchObject({ type: 'invite_not_found' })
+      expect((await ask('AAAA')).statusCode).toBe(400)
+
+      const joined = PrivateLeague.parse((await joinWith(app, bob.token, codeOf(made))).json())
+      expect(joined).toMatchObject({ id: made.id, organiser: null })
+      expect((await joinWith(app, bob.token, codeOf(made))).statusCode).toBe(200)
+      expect((await ask(codeOf(made))).json()).toMatchObject({ joinedId: made.id, players: 2 })
+
+      await playDaily(app, ann.token, 5)
+      await playDaily(app, bob.token, 9)
+      now = T0 + DAY
+      await playDaily(app, ann.token, 8)
+      const { boards } = await open(app, bob.token, made.id)
+      expect(seen(boards.season)).toEqual([
+        [ann.name, 13, 2],
+        [bob.name, 9, 1],
+      ])
+      expect(seen(boards.today)).toEqual([
+        [ann.name, 8, 1],
+        [bob.name, 0, 0],
+      ])
+      expect(seen(boards.allTime)).toEqual(seen(boards.season))
+      expect(seen(boards.average)).toEqual([
+        [bob.name, 9, 1],
+        [ann.name, 6.5, 2],
+      ])
+      expect(boards.season.map((r) => r.you)).toEqual([false, true])
+      expect(await list(app, bob.token)).toEqual({
+        status: 'ready',
+        leagues: [{ id: made.id, name: made.name, players: 2, rank: 2 }],
+      })
+      // No place in the main league, and no player id in anything sent.
+      expect((await league(app, ann.token)).status).toBe('not-joined')
+      const body = (await get(app, `${URL_}/${made.id}`, ann.token)).body
+      for (const p of [ann, bob]) expect(body).not.toContain(p.playerId)
+    })
+
+    it('starts again each month, and keeps all time; days before joining never count', async () => {
+      const app = await make()
+      const [ann, bob] = [await player(app, 'ann'), await player(app, 'bob')]
+      const made = await create(app, ann.token)
+      await playDaily(app, ann.token, 5)
+      await playDaily(app, bob.token, 9)
+      now = Date.parse(`${NEXT_SEASON}T10:00:00Z`)
+      await joinWith(app, bob.token, codeOf(made))
+      await playDaily(app, bob.token, 3)
+      const { boards, week } = await open(app, ann.token, made.id)
+      expect(week).toMatchObject({ firstDate: NEXT_SEASON, lastDate: '2027-01-31' })
+      expect(seen(boards.season)).toEqual([
+        [bob.name, 3, 1],
+        [ann.name, 0, 0],
+      ])
+      expect(seen(boards.allTime)).toEqual([
+        [ann.name, 5, 1],
+        [bob.name, 3, 1],
+      ])
+    })
+
+    it('only the organiser gets the code and can remove a player, who needs a new invite to return', async () => {
+      const app = await make()
+      const [ann, bob, cat] = [
+        await player(app, 'ann'),
+        await player(app, 'bob'),
+        await player(app, 'cat'),
+      ]
+      const made = await create(app, ann.token)
+      for (const p of [bob, cat]) await joinWith(app, p.token, codeOf(made))
+      const { organiser } = await open(app, ann.token, made.id)
+      expect(organiser?.members.map((m) => m.username)).toEqual([bob.name, cat.name])
+      const bobs = `${URL_}/${made.id}/members/${organiser?.members[0]?.memberId}`
+      for (const res of [
+        await del(app, bobs, cat.token),
+        await post(app, `${URL_}/${made.id}/invite`, {}, cat.token),
+        await post(app, `${URL_}/${made.id}/name`, {}, cat.token),
+      ])
+        expect(res.json()).toMatchObject({ status: 403, type: 'not_organiser' })
+
+      const after = PrivateLeague.parse((await del(app, bobs, ann.token)).json())
+      expect(after.organiser?.members.map((m) => m.username)).toEqual([cat.name])
+      expect(codeOf(after)).not.toBe(codeOf(made))
+      expect((await get(app, `${URL_}/${made.id}`, bob.token)).statusCode).toBe(404)
+      expect((await joinWith(app, bob.token, codeOf(made))).statusCode).toBe(404)
+      expect((await joinWith(app, bob.token, codeOf(after))).statusCode).toBe(200)
+
+      const fresh = PrivateLeague.parse(
+        (await post(app, `${URL_}/${made.id}/invite`, {}, ann.token)).json(),
+      )
+      expect(codeOf(fresh)).not.toBe(codeOf(after))
+      expect((await post(app, `${URL_}/${made.id}/name`, {}, ann.token)).statusCode).toBe(200)
+    })
+
+    it('passes to the longest member when the organiser goes, and goes with the last player', async () => {
+      const app = await make()
+      const [ann, bob, cat] = [
+        await player(app, 'ann'),
+        await player(app, 'bob'),
+        await player(app, 'cat'),
+      ]
+      const made = await create(app, ann.token)
+      for (const p of [bob, cat]) await joinWith(app, p.token, codeOf(made))
+      const mine = `${URL_}/${made.id}/membership`
+      expect((await del(app, mine, ann.token)).statusCode).toBe(204)
+      expect((await del(app, mine, ann.token)).statusCode).toBe(204)
+      expect((await open(app, bob.token, made.id)).organiser).not.toBeNull()
+      // Deleting the account does the same.
+      expect((await del(app, '/api/v1/me', bob.token)).statusCode).toBe(204)
+      expect((await open(app, cat.token, made.id)).organiser?.members).toEqual([])
+      await del(app, mine, cat.token)
+      expect(await one('select count(*)::int as n from private_league')).toEqual({ n: 0 })
+
+      const left = await create(app, cat.token)
+      await del(app, '/api/v1/me', cat.token)
+      expect((await joinWith(app, ann.token, codeOf(left))).statusCode).toBe(404)
+      await runJobs(app)
+      expect(await one('select count(*)::int as n from private_league')).toEqual({ n: 0 })
+    })
+
+    it('holds a set number of players, also when two race for the last place, and a player only so many leagues', async () => {
+      const app = await make()
+      const [ann, bob, cat] = [
+        await player(app, 'ann'),
+        await player(app, 'bob'),
+        await player(app, 'cat'),
+      ]
+      const made = await create(app, ann.token)
+      for (let i = 0; i < PRIVATE_LEAGUE_SIZE - 2; i++) {
+        const id = randomUUID()
+        const code = id.replaceAll('-', '').slice(0, 8).toUpperCase()
+        await owner.query(`insert into player values ($1, 'registered', null, $2, $2)`, [
+          id,
+          new Date(T0),
+        ])
+        await owner.query(
+          'insert into player_profile (player_id, username, player_code, updated_at) values ($1, $2, $3, $4)',
+          [id, `Extra${i}`, code, new Date(T0)],
+        )
+        await owner.query(
+          'insert into private_league_member (id, league_id, player_id, joined_date) values ($1, $2, $3, $4)',
+          [randomUUID(), made.id, id, FIRST_DAY],
+        )
+      }
+      const raced = await Promise.all([bob, cat].map((p) => joinWith(app, p.token, codeOf(made))))
+      expect(raced.map((r) => r.statusCode).sort()).toEqual([200, 409])
+      for (let i = 1; i < PRIVATE_LEAGUES_PER_PLAYER; i++) await create(app, ann.token)
+      expect((await post(app, URL_, {}, ann.token)).json()).toMatchObject({
+        status: 409,
+        type: 'too_many_leagues',
+      })
+    })
+
+    it('reports a typed name only on a board the reporter shares, and the player gets a made-up one', async () => {
+      const app = await make()
+      const [ann, bob, cat] = [
+        await player(app, 'ann'),
+        await player(app, 'bob'),
+        await player(app, 'cat'),
+      ]
+      const made = await create(app, ann.token)
+      await joinWith(app, bob.token, codeOf(made))
+      await owner.query(`update player_profile set username = 'Bobby' where player_id = $1`, [
+        bob.playerId,
+      ])
+      await owner.query(`update player_profile set username = 'Catty' where player_id = $1`, [
+        cat.playerId,
+      ])
+      const seenBy = await open(app, ann.token, made.id)
+      expect(seenBy.reportableNames).toEqual(['Bobby'])
+      // Cat shares no league with Ann: nothing happens.
+      const other = await post(app, `${URL_}/name-reports`, { username: 'Catty' }, ann.token)
+      expect(other.statusCode).toBe(204)
+      expect(
+        await one('select username from player_profile where player_id = $1', [cat.playerId]),
+      ).toEqual({
+        username: 'Catty',
+      })
+      const report = await post(app, `${URL_}/name-reports`, { username: 'Bobby' }, ann.token)
+      expect(report.statusCode).toBe(204)
+      const after = await one<{ username: string }>(
+        'select username from player_profile where player_id = $1',
+        [bob.playerId],
+      )
+      expect(after?.username).not.toBe('Bobby')
+      expect((await open(app, ann.token, made.id)).reportableNames).toEqual([])
+      const g = await guest(app)
+      expect(
+        (await post(app, `${URL_}/name-reports`, { username: 'Bobby' }, g.token)).statusCode,
+      ).toBe(403)
     })
   })
 })

@@ -9,8 +9,8 @@ interface Props {
   revealOnFailure?: boolean
   variant?: 'gold' | 'secondary'
   label?: string
-  /** What the share is counted as (ADR-0034). */
-  kind?: ShareKind
+  /** What the share is counted as (ADR-0034). Null: not a score, so not counted. */
+  kind?: ShareKind | null
 }
 
 export function ShareAction({

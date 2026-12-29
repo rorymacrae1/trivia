@@ -57,3 +57,15 @@ export async function leagueLine(
     return null
   }
 }
+
+const HOUR = 3_600_000
+
+/** "3 days left", then hours on the last day. */
+export function timeLeft(endsAt: string, now: number): string {
+  const ms = Date.parse(endsAt) - now
+  if (ms <= 0) return 'This season has ended'
+  const days = Math.floor(ms / (24 * HOUR))
+  if (days >= 1) return `${days} ${days === 1 ? 'day' : 'days'} left`
+  const hours = Math.floor(ms / HOUR)
+  return hours >= 1 ? `${hours} ${hours === 1 ? 'hour' : 'hours'} left` : 'Under an hour left'
+}

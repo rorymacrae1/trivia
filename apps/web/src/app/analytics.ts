@@ -10,6 +10,7 @@ export function analyticsUrl(url: string): string {
   const parsed = new URL(url, 'https://example.invalid')
   const path = parsed.pathname
     .replace(/^\/play\/[^/]+/, '/play/:id')
+    .replace(/^\/league\/private\/[^/]+/, '/league/private/:id')
     .replace(/^\/beat\/.*/, '/beat/:challenge')
     .replace(/^(\/play\/:id\/results)\/[^/]+$/, '$1/:startedAt')
   // The origin is kept as given, so the dashboard still tells the sites apart.

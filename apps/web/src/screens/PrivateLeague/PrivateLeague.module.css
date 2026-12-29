@@ -1,0 +1,77 @@
+.page {
+  display: grid;
+  gap: var(--s-5);
+  width: 100%;
+  max-width: 44rem;
+  margin-inline: auto;
+  padding-top: var(--s-3);
+}
+
+.back {
+  justify-self: start;
+}
+
+.title {
+  font-size: var(--fs-2xl);
+}
+
+.h2 {
+  font-size: var(--fs-xl);
+}
+
+.panel {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.code {
+  font-size: var(--fs-xl);
+  letter-spacing: 0.08em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--s-3);
+}
+
+.members {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.dialogBody {
+  margin-top: var(--s-3);
+  color: var(--text-muted);
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}

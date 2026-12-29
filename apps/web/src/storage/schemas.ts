@@ -131,3 +131,6 @@ export const flameLitSchema = z.string().nullable()
 export const leaguePlaceSchema = z
   .object({ week: z.string(), tier: z.string(), username: z.string(), rank: z.number().int() })
   .nullable()
+
+/** The code of a private league invite opened before signing in. */
+export const leagueInviteSchema = z.string().nullable()

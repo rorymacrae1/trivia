@@ -30,10 +30,13 @@ import type {
   CatchUpDay,
   DailyView,
   EmailCodeProblem,
+  EnterPrivateLeague,
   HistoryRow,
+  InviteView,
   NameChoice,
   NameShuffle,
   PlayerViews,
+  PrivateLeagueRefusal,
   RoundReveal,
   ReportOutcome,
 } from './types'
@@ -61,6 +64,27 @@ export const routeIdOf = (r: { mode: RoundMode; dateKey: string | null; difficul
     : `${r.mode === 'daily' ? 'daily' : 'unl'}-${r.difficulty}`
 
 const notFound = (error: unknown) => error instanceof ApiError && error.status === 404
+
+const REFUSALS = new Map<string, PrivateLeagueRefusal>([
+  ['invite_not_found', 'gone'],
+  ['league_full', 'full'],
+  ['too_many_leagues', 'too-many'],
+  ['registration_required', 'sign-in'],
+])
+const privateLeagueRefusal = (error: unknown) =>
+  error instanceof ApiError ? REFUSALS.get(error.type) : undefined
+
+async function enterPrivateLeague(
+  enter: () => Promise<{ id: string }>,
+): Promise<EnterPrivateLeague> {
+  try {
+    return { ok: true, id: (await enter()).id }
+  } catch (e) {
+    const reason = privateLeagueRefusal(e)
+    if (reason) return { ok: false, reason }
+    throw e
+  }
+}
 
 export function historyRowOfItem(item: HistoryItem): HistoryRow {
   return {
@@ -438,8 +462,16 @@ export class ApiViews implements PlayerViews {
   }
 
   async reportName(name: string): Promise<boolean> {
+    return this.reported(() => this.api.reportName(name))
+  }
+
+  async reportPrivateName(name: string): Promise<boolean> {
+    return this.reported(() => this.api.reportPrivateName(name))
+  }
+
+  private async reported(send: () => Promise<void>): Promise<boolean> {
     try {
-      await this.api.reportName(name)
+      await send()
       return true
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) return false
@@ -467,6 +499,57 @@ export class ApiViews implements PlayerViews {
 
   leaveLeague() {
     return this.api.leaveLeague()
+  }
+
+  privateLeagues() {
+    return this.api.privateLeagues()
+  }
+
+  async privateLeague(id: string) {
+    try {
+      return await this.api.privateLeague(id)
+    } catch (e) {
+      // 400: the address isn't a league's. 403: signed out since.
+      if (e instanceof ApiError && [400, 403, 404].includes(e.status)) return null
+      throw e
+    }
+  }
+
+  createPrivateLeague() {
+    return enterPrivateLeague(() => this.api.createPrivateLeague())
+  }
+
+  async privateLeagueInvite(code: string): Promise<InviteView> {
+    try {
+      const { name, players, full, joinedId } = await this.api.privateLeagueInvite(code)
+      return joinedId === null
+        ? { status: full ? 'full' : 'open', name, players }
+        : { status: 'joined', id: joinedId }
+    } catch (e) {
+      const reason = privateLeagueRefusal(e)
+      if (reason === 'gone' || reason === 'sign-in') return { status: reason }
+      throw e
+    }
+  }
+
+  joinPrivateLeague(code: string) {
+    return enterPrivateLeague(() => this.api.joinPrivateLeague(code))
+  }
+
+  leavePrivateLeague(id: string) {
+    return this.api.leavePrivateLeague(id)
+  }
+
+  removePrivateLeagueMember(id: string, memberId: string) {
+    return this.api.removePrivateLeagueMember(id, memberId)
+  }
+
+  newPrivateLeagueInvite(id: string) {
+    return this.api.newPrivateLeagueInvite(id)
+  }
+
+  renamePrivateLeague(id: string) {
+    return this.api.renamePrivateLeague(id)
   }
 
   async resetProgress() {

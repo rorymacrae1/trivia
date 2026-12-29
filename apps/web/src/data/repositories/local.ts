@@ -161,6 +161,16 @@ export class LocalProgressRepository implements ProgressRepository {
     removeKey('league-place')
   }
 
+  async getLeagueInvite() {
+    const { leagueInviteSchema } = await loadSchemas()
+    return readKey('league-invite', leagueInviteSchema, null)
+  }
+
+  async saveLeagueInvite(code: string | null) {
+    if (code === null) removeKey('league-invite')
+    else writeKey('league-invite', code)
+  }
+
   async resetProgress() {
     removeKey('history')
     removeKey('daily')

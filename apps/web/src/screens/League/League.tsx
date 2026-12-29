@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { LastLeagueWeek, LeagueRecords, LeagueView } from '@t10/contracts'
 import { Button, LinkButton } from '../../components/Button'
@@ -7,16 +7,22 @@ import { ChoiceChip } from '../../components/ChoiceChip'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { LeagueTable, type TableRow } from '../../components/LeagueTable'
+import { LeagueTabs } from '../../components/LeagueTabs'
 import { Loading } from '../../components/Loading'
 import { NamePicker } from '../../components/NamePicker'
+import { PeriodPicker } from '../../components/PeriodPicker'
+import { RECORD_NOTE, type PeriodId, type RecordId } from '../../components/leaguePeriods'
+import { RecordTable } from '../../components/RecordTable'
+import { ReportName } from '../../components/ReportName'
 import { SignInOptions } from '../../components/SignInOptions'
 import { useAccount } from '../../hooks/useAccount'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useLeagueClimb } from '../../hooks/useLeagueClimb'
+import { usePendingInvite } from '../../hooks/usePendingInvite'
 import { useToday } from '../../hooks/useToday'
-import { leagueTargetText, ordinal, TIER } from '../../lib/leagueTarget'
+import { leagueTargetText, ordinal, TIER, timeLeft } from '../../lib/leagueTarget'
 import styles from './League.module.css'
 
 /** The server gives a place a few seconds after the Daily finishes. */
@@ -25,18 +31,6 @@ const PLACING_RETRY_MS = 4_000
 const PLACING_RETRY_MAX_MS = 60_000
 /** After this many retries the page stops promising "a moment" and says when the place arrives. */
 const PLACING_SLOW_AFTER = 4
-
-const HOUR = 3_600_000
-
-/** "3 days left", then hours on the last day. */
-export function timeLeft(endsAt: string, now: number): string {
-  const ms = Date.parse(endsAt) - now
-  if (ms <= 0) return 'This season has ended'
-  const days = Math.floor(ms / (24 * HOUR))
-  if (days >= 1) return `${days} ${days === 1 ? 'day' : 'days'} left`
-  const hours = Math.floor(ms / HOUR)
-  return hours >= 1 ? `${hours} ${hours === 1 ? 'hour' : 'hours'} left` : 'Under an hour left'
-}
 
 export function lastWeekText({ tier, rank, points, outcome, review }: LastLeagueWeek): string {
   const place = `Last season you came ${ordinal(rank)} in ${TIER[tier]} with ${points} points`
@@ -50,6 +44,7 @@ export function lastWeekText({ tier, rank, points, outcome, review }: LastLeague
 
 export function League() {
   useDocumentTitle('League · Tengle')
+  usePendingInvite()
   const { views, clock } = useApp()
   const today = useToday()
   const loaded = useAsync(() => views.league(), today)
@@ -105,6 +100,7 @@ export function League() {
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>League</h1>
+      <LeagueTabs />
       {body}
     </div>
   )
@@ -179,7 +175,7 @@ function Content({
             />
           )}
           {league.status === 'active' && league.reportableNames?.length ? (
-            <ReportName names={league.reportableNames} onReported={onChange} />
+            <ReportName names={league.reportableNames} kind="main" onReported={onChange} />
           ) : null}
           <Leave onLeft={onChange} />
         </>
@@ -195,45 +191,6 @@ const BOARDS: { id: BoardId; label: string }[] = [
   { id: 'hard', label: 'Hard' },
 ]
 
-type RecordId = keyof LeagueRecords
-type PeriodId = 'season' | RecordId
-/** The season is a calendar month and the only view that moves anyone (ADR-0037). */
-const PERIODS: { id: PeriodId; label: string }[] = [
-  { id: 'today', label: 'Today' },
-  { id: 'season', label: 'This season' },
-  { id: 'allTime', label: 'All time' },
-  { id: 'average', label: 'Average per day' },
-]
-
-const RECORD_TEXT: Record<
-  RecordId,
-  {
-    caption: string
-    unit: string
-    note: string
-    shown?: (value: number) => string
-    detail?: (daysPlayed: number) => string
-  }
-> = {
-  today: {
-    caption: "Players in your league, highest points in today's Daily first",
-    unit: 'Points today',
-    note: "Points from today's Daily. Level on points? Whoever finished first.",
-    detail: (n) => (n === 0 ? 'Not played yet' : 'Played today'),
-  },
-  allTime: {
-    caption: 'Players in your league, highest points of all time first',
-    unit: 'Points of all time',
-    note: 'Every Daily point since each player joined leagues.',
-  },
-  average: {
-    caption: 'Players in your league, highest average points per day first',
-    unit: 'Average points per day',
-    note: "Daily points per day played since joining leagues. Days off don't count against you.",
-    shown: (v) => v.toFixed(1),
-  },
-}
-
 /** What it takes this season (Overall only: it alone decides who moves). */
 function Target({ rows }: { rows: Parameters<typeof leagueTargetText>[0] }) {
   const text = leagueTargetText(rows)
@@ -248,21 +205,7 @@ function Standings({ league }: { league: ActiveLeague }) {
   const { records } = league
   return (
     <>
-      {records ? (
-        <div className={styles.periods} role="radiogroup" aria-label="Rank players by">
-          {PERIODS.map((p) => (
-            <label key={p.id} className={styles.period}>
-              <input
-                type="radio"
-                name="league-period"
-                checked={period === p.id}
-                onChange={() => setPeriod(p.id)}
-              />
-              <span>{p.label}</span>
-            </label>
-          ))}
-        </div>
-      ) : null}
+      {records ? <PeriodPicker period={period} onChange={setPeriod} /> : null}
       {records && period !== 'season' ? (
         <RecordBoard rows={records[period]} view={period} />
       ) : (
@@ -274,20 +217,12 @@ function Standings({ league }: { league: ActiveLeague }) {
 
 /** For looking at only: nobody moves because of it. */
 function RecordBoard({ rows, view }: { rows: LeagueRecords[RecordId]; view: RecordId }) {
-  const { caption, unit, note, shown, detail } = RECORD_TEXT[view]
   return (
     <>
-      <LeagueTable
-        caption={caption}
-        unit={unit}
-        standings={rows.map(({ value, ...row }) => ({
-          ...row,
-          points: value,
-          ...(shown && { shown: shown(value) }),
-          ...(detail && { detail: detail(row.daysPlayed) }),
-        }))}
-      />
-      <p className={styles.muted}>{note} Who moves up or down is decided on This season.</p>
+      <RecordTable rows={rows} view={view} />
+      <p className={styles.muted}>
+        {RECORD_NOTE[view]} Who moves up or down is decided on This season.
+      </p>
     </>
   )
 }
@@ -404,73 +339,6 @@ function Join({ username, onJoined }: { username: string; onJoined: () => void }
 }
 
 /** For a typed name that shouldn't be there (ADR-0041). Its player gets a made-up one at once. */
-function ReportName({ names, onReported }: { names: readonly string[]; onReported: () => void }) {
-  const { views } = useApp()
-  const id = useId()
-  const [open, setOpen] = useState(false)
-  const [name, setName] = useState('')
-  const [state, setState] = useState<'idle' | 'sending' | 'busy' | 'failed'>('idle')
-  const show = () => {
-    setName('')
-    setState('idle')
-    setOpen(true)
-  }
-  const report = async () => {
-    if (state === 'sending') return
-    setState('sending')
-    try {
-      if (!(await views.reportName(name))) return setState('busy')
-      setOpen(false)
-      onReported()
-    } catch {
-      setState('failed')
-    }
-  }
-  return (
-    <div className={styles.leave}>
-      <Button variant="ghost" onClick={show}>
-        Report a name
-      </Button>
-      <Dialog open={open} onClose={() => setOpen(false)} titleId={`${id}-title`}>
-        <h2 id={`${id}-title`} className={styles.h2}>
-          Report a name
-        </h2>
-        <p className={styles.dialogBody}>
-          Report a name that's rude, unkind or gives away who someone is. That player gets a made-up
-          name straight away. We don't tell them who reported it.
-        </p>
-        <label htmlFor={`${id}-name`} className={styles.label}>
-          Which name?
-        </label>
-        <select
-          id={`${id}-name`}
-          className={styles.select}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        >
-          <option value="">Pick a name</option>
-          {names.map((n) => (
-            <option key={n}>{n}</option>
-          ))}
-        </select>
-        {state === 'busy' ? (
-          <p role="alert">You've reported a few names today. Try again tomorrow.</p>
-        ) : state === 'failed' ? (
-          <p role="alert">Couldn't send that just now. Try again.</p>
-        ) : null}
-        <div className={styles.dialogActions}>
-          <Button variant="secondary" onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
-          <Button onClick={report} disabled={name === ''} aria-disabled={state === 'sending'}>
-            Report
-          </Button>
-        </div>
-      </Dialog>
-    </div>
-  )
-}
-
 function Leave({ onLeft }: { onLeft: () => void }) {
   const { views, progress } = useApp()
   const [asking, setAsking] = useState(false)

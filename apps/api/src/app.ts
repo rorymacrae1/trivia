@@ -38,7 +38,15 @@ import {
   type Identity,
   type RetentionPolicy,
 } from './modules/identity'
-import { createLeagues, leagueRoutes, placeAfterRound, settleLeagues } from './modules/leagues'
+import {
+  createLeagues,
+  createPrivateLeagues,
+  deleteEmptyPrivateLeagues,
+  leagueRoutes,
+  placeAfterRound,
+  privateLeagueRoutes,
+  settleLeagues,
+} from './modules/leagues'
 import { createJobs, purgeFailedJobs, type Jobs } from './modules/jobs'
 import {
   createProgress,
@@ -244,6 +252,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
           })
         return settled
       },
+      'retention.private_leagues': (_j, { db }) => deleteEmptyPrivateLeagues(db),
       'jobs.purge_failed': purgeFailedJobs,
       'reminders.send': (_j, { db, now }) =>
         pushSend
@@ -263,6 +272,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       { name: 'retention.guests', every: 'month' },
       { name: 'retention.email_codes', every: 'hour' },
       { name: 'retention.problem_reports', every: 'day' },
+      { name: 'retention.private_leagues', every: 'day' },
       { name: 'round_action.partitions', every: 'week' },
       { name: 'progress.reconcile_buckets', every: 'day' },
       { name: 'jobs.purge_failed', every: 'day' },
@@ -331,17 +341,19 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     history,
     minCohort: config.DISTRIBUTION_MIN_COHORT,
   })
+  // ADR-0041: one allowance per player for reports, across both kinds of league.
+  const nameReportLimit = createKeyedLimit(
+    app,
+    'name-report',
+    config.RATE_LIMIT_NAME_REPORT_PER_DAY,
+    86_400_000,
+  )
   const leagues = createLeagues({
     database,
     clock,
     identity,
     enabled: config.LEAGUES_ENABLED,
-    nameReportLimit: createKeyedLimit(
-      app,
-      'name-report',
-      config.RATE_LIMIT_NAME_REPORT_PER_DAY,
-      86_400_000,
-    ),
+    nameReportLimit,
   })
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PUBLIC_ORIGIN } = config
   const { APPLE_SERVICES_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY } = config
@@ -435,6 +447,17 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   await app.register(roundHistoryRoutes(history))
   await app.register(progressRoutes(progress))
   await app.register(leagueRoutes(leagues))
+  await app.register(
+    privateLeagueRoutes(
+      createPrivateLeagues({
+        database,
+        clock,
+        identity,
+        enabled: config.LEAGUES_ENABLED,
+        nameReportLimit,
+      }),
+    ),
+  )
   await app.register(
     reminderRoutes(createReminders({ database, clock, identity, enabled: vapid !== null })),
   )

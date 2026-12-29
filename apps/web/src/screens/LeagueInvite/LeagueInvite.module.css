@@ -1,0 +1,21 @@
+.panel {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 44rem;
+  margin: var(--s-3) auto 0;
+}
+
+.title {
+  font-size: var(--fs-2xl);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}

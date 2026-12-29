@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  bigint,
   check,
   date,
   index,
@@ -8,6 +9,7 @@ import {
   smallint,
   text,
   timestamp,
+  unique,
   uuid,
 } from 'drizzle-orm/pg-core'
 import { player } from '../identity'
@@ -112,5 +114,36 @@ export const leagueMember = pgTable(
     index('league_member_held_idx')
       .on(t.weekStart)
       .where(sql`${t.reviewStatus} = 'held'`),
+  ],
+)
+
+/** ADR-0040. Holds no player: the organiser is whoever has been a member longest, so it passes on by itself. */
+export const privateLeague = pgTable('private_league', {
+  id: uuid('id').primaryKey(),
+  // Made up by the server, never typed.
+  name: text('name').notNull(),
+  inviteCode: text('invite_code').notNull().unique(),
+  createdAt: timestamptz('created_at').notNull(),
+})
+
+export const privateLeagueMember = pgTable(
+  'private_league_member',
+  {
+    // Names the place to the organiser, who never sees a player id.
+    id: uuid('id').primaryKey(),
+    leagueId: uuid('league_id')
+      .notNull()
+      .references(() => privateLeague.id, { onDelete: 'cascade' }),
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => player.id, { onDelete: 'cascade' }),
+    // The order of joining, also between two who join in the same millisecond.
+    joinedOrder: bigint('joined_order', { mode: 'number' }).notNull().generatedAlwaysAsIdentity(),
+    // London date. Dailies before it don't count, as in the main league.
+    joinedDate: day('joined_date').notNull(),
+  },
+  (t) => [
+    unique('private_league_member_once').on(t.leagueId, t.playerId),
+    index('private_league_member_player_id_idx').on(t.playerId),
   ],
 )
