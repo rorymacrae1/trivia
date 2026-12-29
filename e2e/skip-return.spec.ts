@@ -377,9 +377,9 @@ test.describe('Copy and share', () => {
     const text = (await page.getByLabel('Share text preview').textContent()) ?? ''
     expect(text).toContain('Tengle · Daily · 8 Dec 2026')
     expect(text).toContain('Total 62 / 180 · 3 of 3 played · 1-day streak')
-    expect(text).toMatch(/Easy\s+20 \/ 60\s+▯▮▮▮▮▮/)
-    expect(text).toMatch(/Medium\s+21 \/ 60\s+▮▮▮▮▮▮/)
-    expect(text).toMatch(/Hard\s+21 \/ 60\s+▮▮▮▮▮▮/)
+    expect(text).toMatch(/Easy 20 \/ 60\n0( · \+\d+){5}\n/)
+    expect(text).toMatch(/Medium 21 \/ 60\n\+\d+( · \+\d+){5}\n/)
+    expect(text).toMatch(/Hard 21 \/ 60\n\+\d+( · \+\d+){5}\n/)
     expect(text.toLowerCase()).not.toContain('skip')
   })
 })

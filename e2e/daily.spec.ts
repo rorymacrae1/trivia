@@ -70,6 +70,7 @@ test.describe('Daily', () => {
     const png = readFileSync(await file.path())
     expect(png.subarray(1, 4).toString()).toBe('PNG')
     expect(png.readUInt32BE(16)).toBe(1080)
+    expect(png.readUInt32BE(20)).toBe(1350)
     await expect(page.getByText('1-day streak').first()).toBeVisible()
 
     await page.goto('/daily')
@@ -205,8 +206,8 @@ test.describe('Daily share', () => {
     const text = (await page.getByLabel('Share text preview').textContent()) ?? ''
     expect(text).toContain('Tengle · Daily · 8 Dec 2026')
     expect(text).toContain('Total 24 / 180 · 3 of 3 played · 1-day streak')
-    expect(text).toMatch(/Easy\s+21 \/ 60\s+▮▮▮▮▮▮/)
-    expect(text).toMatch(/Hard\s+0 \/ 60\s+▯▯▯▯▯▯/)
+    expect(text).toMatch(/Easy 21 \/ 60\n\+\d+( · \+\d+){5}\n/)
+    expect(text).toMatch(/Hard 0 \/ 60\n0 · 0 · 0 · 0 · 0 · 0\n/)
 
     const lower = text.toLowerCase()
     const words = new Set<string>()

@@ -158,7 +158,9 @@ describe('roundResultOf', () => {
       elapsedMs: 60_000,
       untimed: false,
     })
-    expect(buildShareText({ kind: 'daily-round', result: r, url: 'https://x' })).toContain('▮▯▯▯▯▮')
+    expect(buildShareText({ kind: 'daily-round', result: r, url: 'https://x' })).toContain(
+      '+10 · 0 · 0 · 0 · 0 · +7',
+    )
   })
 
   it('names unlimited rounds by mode and difficulty, and leaves out dateKey and a zero rest', () => {
@@ -193,7 +195,7 @@ describe('roundResultOf on Hard (ADR-0035)', () => {
 })
 
 describe('ApiViews', () => {
-  it('daily today: scores and hit patterns of finished rounds, rounds in progress, the server streak', async () => {
+  it('daily today: scores and points by question of finished rounds, rounds in progress, the server streak', async () => {
     const { views: v } = views({
       '/daily/today': dailyToday,
       [`/rounds/${EASY}/results`]: results(),
@@ -205,6 +207,22 @@ describe('ApiViews', () => {
     expect(day.summary).toMatchObject({ total: 17, played: 1 })
     expect(day.summary.rounds[0]?.result?.records.map((r) => r.points)).toEqual([10, 0, 0, 0, 0, 7])
     expect(day.summary.rounds[1]?.result).toBeNull()
+  })
+
+  it('daily today: keeps what a miss on Hard cost', async () => {
+    const base = results()
+    const questions = base.questions.map((q, i) =>
+      i === 2
+        ? { ...q, player: { ...q.player, feedback: { kind: 'none', points: 0, lost: 5 } } }
+        : q,
+    )
+    const { views: v } = views({
+      '/daily/today': dailyToday,
+      [`/rounds/${EASY}/results`]: { ...base, questions },
+    })
+    const day = await v.daily(TODAY)
+    expect(day.summary.rounds[0]?.result?.records[2]).toEqual({ points: 0, lost: 5 })
+    expect(day.summary.rounds[0]?.result?.records[1]).toEqual({ points: 0 })
   })
 
   it('distribution: the server placement, and null (never an error) when it cannot be read', async () => {
