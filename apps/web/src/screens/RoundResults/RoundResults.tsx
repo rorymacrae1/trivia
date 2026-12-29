@@ -1,3 +1,4 @@
+import { AdSlot } from '../../components/AdSlot'
 import { LinkButton } from '../../components/Button'
 import { CategoryBadge } from '../../components/CategoryIcon'
 import { Card } from '../../components/Card'
@@ -16,7 +17,7 @@ import { DailyScores } from '../../components/DailyScores'
 import { ProgressDots } from '../../components/ProgressDots'
 import type { RevealQuestion } from '../../data/views/types'
 import type { AnswerRecord, RoundResult } from '@t10/domain'
-import { buildShareText, DIFFICULTIES } from '@t10/domain'
+import { buildShareText, DIFFICULTIES, formatPoints, isTopVerdict, roundVerdict } from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -33,20 +34,10 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import styles from './RoundResults.module.css'
 
-function headline(score: number): string {
-  if (score === 0) return 'A clean sheet. Next round is yours.'
-  if (score < 20) return 'Room to climb.'
-  if (score < 40) return 'Solid round.'
-  if (score < 55) return 'Sharp.'
-  return 'Near perfect.'
-}
-
-const pointsText = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`
-
 function outcome(rec: AnswerRecord): { short: string; long: string } {
   const r = rec.result
   const missed = rec.lost ? `Missed, −${rec.lost}` : 'Missed'
-  const cost = rec.lost ? `. Cost you ${pointsText(rec.lost)}` : ''
+  const cost = rec.lost ? `. Cost you ${formatPoints(rec.lost)}` : ''
   switch (r.kind) {
     case 'ranked':
       return {
@@ -89,8 +80,6 @@ function answerLabel(rec: AnswerRecord): string {
   return rec.result.kind === 'skipped' ? 'Skipped' : 'No answer'
 }
 
-/** From "Sharp." up. */
-const CELEBRATE_FROM = 40
 const CONFETTI = 220
 
 /**
@@ -99,10 +88,12 @@ const CONFETTI = 220
  */
 function Score({
   result,
+  verdict,
   play,
   heading,
 }: {
   result: RoundResult
+  verdict: string
   play: boolean
   heading: RefObject<HTMLHeadingElement | null>
 }) {
@@ -120,7 +111,7 @@ function Score({
     else playCue(wiped ? { type: 'miss' } : { type: 'finish' })
   }, [play, done, total, wiped])
   const confetti = useRef<HTMLCanvasElement>(null)
-  const celebrate = play && done && result.score >= CELEBRATE_FROM
+  const celebrate = play && done && isTopVerdict(result.difficulty, result.score)
   useEffect(
     () => (celebrate && confetti.current ? throwConfetti(confetti.current, CONFETTI) : undefined),
     [celebrate],
@@ -130,23 +121,22 @@ function Score({
       <canvas className={styles.confetti} ref={confetti} aria-hidden="true" />
       <h1 className={styles.score} ref={heading} tabIndex={-1}>
         {done ? (
-          `${result.score} / ${result.maxScore}`
+          <>
+            {result.score}
+            <span className="sr-only"> {result.score === 1 ? 'point' : 'points'}</span>
+          </>
         ) : (
           <>
-            <span className="sr-only">
-              {result.score} / {result.maxScore}
-            </span>
-            <span aria-hidden="true">
-              {total} / {result.maxScore}
-            </span>
+            <span className="sr-only">{formatPoints(result.score)}</span>
+            <span aria-hidden="true">{total}</span>
           </>
         )}
       </h1>
       <p className={cx(styles.sub, play && (done ? styles.verdict : styles.waiting))}>
         {wiped
           ? "One miss wiped the round. You don't have to answer every question: skip when you're not sure."
-          : headline(result.score)}
-        {lost > 0 ? ` Misses cost you ${pointsText(lost)}.` : ''}
+          : verdict}
+        {lost > 0 ? ` Misses cost you ${formatPoints(lost)}.` : ''}
       </p>
       <ScoreStacks
         records={result.records}
@@ -239,7 +229,18 @@ export function RoundResults() {
     <div className={styles.page}>
       <header className={styles.summary}>
         <p className={styles.eyebrow}>{meta.eyebrow}</p>
-        <Score key={result.roundId} result={result} play={play} heading={heading} />
+        <Score
+          key={result.roundId}
+          result={result}
+          verdict={roundVerdict({
+            difficulty: result.difficulty,
+            score: result.score,
+            beatPercent: placed?.you?.beatPercent ?? null,
+            isToday: result.dateKey === today,
+          })}
+          play={play}
+          heading={heading}
+        />
         {dated ? <ChallengeLine {...dated} className={styles.challenge} /> : null}
         {day ? (
           <div className={styles.run}>
@@ -410,102 +411,106 @@ export function RoundResults() {
           </ol>
         </details>
       ) : (
-        <ol className={styles.rows}>
-          {result.records.map((rec, i) => {
-            const q = byId.get(rec.questionId)
-            if (!q) return null
-            const out = outcome(rec)
-            const mineRank =
-              rec.result.kind === 'ranked' || rec.result.kind === 'extra' ? rec.result.rank : null
-            const unit = q.ranking.unit
-            return (
-              <li key={rec.questionId}>
-                <Card as="details" className={styles.row} open={i === 0 || undefined}>
-                  <summary className={styles.rowHead}>
-                    <CategoryBadge id={q.categoryId} />
-                    <span className={styles.rowTitle}>
-                      Q{i + 1} · {q.prompt}
-                    </span>
-                    <span className={rec.points > 0 ? styles.hit : styles.miss}>{out.short}</span>
-                  </summary>
-                  <div className={styles.rowBody}>
-                    <p className={styles.meta}>{q.rankHint}</p>
-                    <p>
-                      <span className={styles.label}>Your answer:</span> {answerLabel(rec)}
-                    </p>
-                    <p>
-                      <span className={styles.label}>Result:</span> {out.long}
-                    </p>
-                    <h2 className={styles.reveal}>The Top 10</h2>
-                    <ol className={styles.top10} aria-label="Top 10 rankings">
-                      {q.answers
-                        .toSorted((a, b) => a.rank - b.rank)
-                        .map((a) => {
-                          const mine = mineRank === a.rank
-                          return (
-                            <li key={a.rank} className={mine ? styles.mine : undefined}>
-                              <RankBadge rank={a.rank} highlight={mine} />
-                              <span className={styles.name}>{a.canonical}</span>
-                              <span className={styles.value}>
-                                {a.value ?? ''}
-                                {a.value && unit && !a.value.includes(unit) ? ` ${unit}` : ''}
-                              </span>
-                            </li>
-                          )
-                        })}
-                    </ol>
-                    {q.extraAnswers.length > 0 ? (
-                      <>
-                        <h3 className={styles.reveal}>Just missed the Top 10</h3>
-                        <ol className={styles.reserve} aria-label="Reserve answers">
-                          {q.extraAnswers
-                            .toSorted((a, b) => a.rank - b.rank)
-                            .map((a) => {
-                              const mine = rec.result.kind === 'extra' && mineRank === a.rank
-                              return (
-                                <li key={a.rank} className={mine ? styles.mine : undefined}>
-                                  <RankBadge rank={a.rank} highlight={mine} />
-                                  <span className={styles.name}>{a.canonical}</span>
-                                  <span className={styles.value}>
-                                    {a.value ?? ''}
-                                    {a.value && unit && !a.value.includes(unit) ? ` ${unit}` : ''}
-                                  </span>
-                                </li>
-                              )
-                            })}
-                        </ol>
-                      </>
-                    ) : null}
-                    {q.explanation ? (
-                      <>
-                        <h3 className={styles.reveal}>Worth knowing</h3>
-                        <p className={styles.explain}>{q.explanation}</p>
-                      </>
-                    ) : null}
-                    <p className={styles.meta}>
-                      {q.ranking.metric}, as of {q.ranking.rankingEffectiveDate}.{' '}
-                      {q.ranking.methodology}
-                    </p>
-                    {q.sources.length > 0 ? (
-                      <p className={styles.meta}>
-                        Sources:{' '}
-                        {q.sources.map((s, n) => (
-                          <span key={s.url}>
-                            {n > 0 ? ', ' : ''}
-                            <a href={s.url} target="_blank" rel="noreferrer">
-                              {s.title}
-                            </a>
-                          </span>
-                        ))}
+        <div>
+          <ol className={styles.rows}>
+            {result.records.map((rec, i) => {
+              const q = byId.get(rec.questionId)
+              if (!q) return null
+              const out = outcome(rec)
+              const mineRank =
+                rec.result.kind === 'ranked' || rec.result.kind === 'extra' ? rec.result.rank : null
+              const unit = q.ranking.unit
+              return (
+                <li key={rec.questionId}>
+                  <Card as="details" className={styles.row} open={i === 0 || undefined}>
+                    <summary className={styles.rowHead}>
+                      <CategoryBadge id={q.categoryId} />
+                      <span className={styles.rowTitle}>
+                        Q{i + 1} · {q.prompt}
+                      </span>
+                      <span className={rec.points > 0 ? styles.hit : styles.miss}>{out.short}</span>
+                    </summary>
+                    <div className={styles.rowBody}>
+                      <p className={styles.meta}>{q.rankHint}</p>
+                      <p>
+                        <span className={styles.label}>Your answer:</span> {answerLabel(rec)}
                       </p>
-                    ) : null}
-                    <QuestionFlag questionId={q.id} />
-                  </div>
-                </Card>
-              </li>
-            )
-          })}
-        </ol>
+                      <p>
+                        <span className={styles.label}>Result:</span> {out.long}
+                      </p>
+                      <h2 className={styles.reveal}>The Top 10</h2>
+                      <ol className={styles.top10} aria-label="Top 10 rankings">
+                        {q.answers
+                          .toSorted((a, b) => a.rank - b.rank)
+                          .map((a) => {
+                            const mine = mineRank === a.rank
+                            return (
+                              <li key={a.rank} className={mine ? styles.mine : undefined}>
+                                <RankBadge rank={a.rank} highlight={mine} />
+                                <span className={styles.name}>{a.canonical}</span>
+                                <span className={styles.value}>
+                                  {a.value ?? ''}
+                                  {a.value && unit && !a.value.includes(unit) ? ` ${unit}` : ''}
+                                </span>
+                              </li>
+                            )
+                          })}
+                      </ol>
+                      {q.extraAnswers.length > 0 ? (
+                        <>
+                          <h3 className={styles.reveal}>Just missed the Top 10</h3>
+                          <ol className={styles.reserve} aria-label="Reserve answers">
+                            {q.extraAnswers
+                              .toSorted((a, b) => a.rank - b.rank)
+                              .map((a) => {
+                                const mine = rec.result.kind === 'extra' && mineRank === a.rank
+                                return (
+                                  <li key={a.rank} className={mine ? styles.mine : undefined}>
+                                    <RankBadge rank={a.rank} highlight={mine} />
+                                    <span className={styles.name}>{a.canonical}</span>
+                                    <span className={styles.value}>
+                                      {a.value ?? ''}
+                                      {a.value && unit && !a.value.includes(unit) ? ` ${unit}` : ''}
+                                    </span>
+                                  </li>
+                                )
+                              })}
+                          </ol>
+                        </>
+                      ) : null}
+                      {q.explanation ? (
+                        <>
+                          <h3 className={styles.reveal}>Worth knowing</h3>
+                          <p className={styles.explain}>{q.explanation}</p>
+                        </>
+                      ) : null}
+                      <p className={styles.meta}>
+                        {q.ranking.metric}, as of {q.ranking.rankingEffectiveDate}.{' '}
+                        {q.ranking.methodology}
+                      </p>
+                      {q.sources.length > 0 ? (
+                        <p className={styles.meta}>
+                          Sources:{' '}
+                          {q.sources.map((s, n) => (
+                            <span key={s.url}>
+                              {n > 0 ? ', ' : ''}
+                              <a href={s.url} target="_blank" rel="noreferrer">
+                                {s.title}
+                              </a>
+                            </span>
+                          ))}
+                        </p>
+                      ) : null}
+                      <QuestionFlag questionId={q.id} />
+                    </div>
+                  </Card>
+                </li>
+              )
+            })}
+          </ol>
+          {/* Not between levels of today's Daily, where it would sit next to "Next round" (ADR-0039). */}
+          <AdSlot key={result.roundId} />
+        </div>
       )}
     </div>
   )

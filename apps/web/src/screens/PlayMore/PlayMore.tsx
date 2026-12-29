@@ -1,4 +1,4 @@
-import { DIFFICULTIES } from '@t10/domain'
+import { DIFFICULTIES, formatPoints } from '@t10/domain'
 import { LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import type { CatchUpLevel } from '../../data/views/types'
@@ -17,7 +17,7 @@ function Level({ date, level }: { date: string; level: CatchUpLevel }) {
     return (
       <div className={styles.level}>
         <span>{label}</span>
-        <span className={styles.score}>{level.score} / 60</span>
+        <span className={styles.score}>{formatPoints(level.score ?? 0)}</span>
       </div>
     )
   }

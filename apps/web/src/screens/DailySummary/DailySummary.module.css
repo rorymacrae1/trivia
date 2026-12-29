@@ -103,21 +103,6 @@
   background: repeating-linear-gradient(135deg, transparent 0 3px, var(--marker) 3px 4px);
 }
 
-.bar {
-  grid-column: 1 / -1;
-  height: 0.5rem;
-  border-radius: var(--r-pill);
-  background: var(--charcoal-600);
-  overflow: hidden;
-}
-
-.bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--purple-500), var(--blue-500));
-}
-
 .side {
   display: grid;
   gap: var(--s-4);
@@ -161,6 +146,8 @@
     grid-template-areas:
       'head side'
       'rounds side';
+    /* The side column is the taller one: its extra height goes below the rounds, not above them. */
+    grid-template-rows: auto 1fr;
     column-gap: var(--s-9);
     row-gap: var(--s-7);
     align-items: start;
@@ -186,19 +173,17 @@
   }
 
   .round {
-    grid-template-columns: 8rem 1fr auto auto;
+    grid-template-columns: 10rem 1fr auto;
     padding: var(--s-5) var(--s-6);
-  }
-
-  .bar {
-    grid-column: auto;
-    order: 3;
-    width: 8rem;
   }
 
   .pattern {
     grid-column: auto;
     order: 4;
+  }
+
+  .round .answers {
+    order: 5;
   }
 
   .pts {

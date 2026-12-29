@@ -95,7 +95,7 @@ export function smoothBuckets(bars: readonly number[], bandwidth: number): numbe
     const count = bars[i] ?? 0
     if (count === 0) continue
     // Weights over the bars this one reaches, renormalised so a bar near an edge keeps all its players.
-    const reach = Math.ceil(sigma * 3)
+    const reach = Math.ceil(sigma * 4)
     const lo = Math.max(0, i - reach)
     const hi = Math.min(n - 1, i + reach)
     let total = 0
@@ -109,4 +109,37 @@ export function smoothBuckets(bars: readonly number[], bandwidth: number): numbe
       out[j] = (out[j] ?? 0) + (count * (weights[j - lo] ?? 0)) / total
   }
   return out
+}
+
+/** The curve ends on a multiple of this, and never before `MIN_END`. */
+const END_STEP = 5
+const MIN_END = 20
+
+/**
+ * The score the curve is drawn up to: a little above the best one that day, not the maximum. Almost nobody gets near
+ * the maximum, so a curve drawn that far leaves a good score in its left half.
+ */
+export function curveEnd(buckets: readonly number[], yourScore: number): number {
+  const best = Math.max(
+    yourScore,
+    buckets.findLastIndex((n) => n > 0),
+  )
+  const end = Math.ceil((best * 11) / (10 * END_STEP)) * END_STEP
+  return Math.min(buckets.length - 1, Math.max(MIN_END, end))
+}
+
+/** The curve is never spread by less than this share of the score range, so tied scores make a hump, not a spike. */
+const MIN_SPREAD = 0.09
+
+/**
+ * How widely to spread each score when drawing the curve, in points (Terrell's maximal smoothing rule). The fewer the
+ * players, the wider the spread, so a handful of scores gives one broad hump rather than a bump for each player.
+ */
+export function curveSpread(buckets: readonly number[]): number {
+  const floor = Math.max(0, buckets.length - 1) * MIN_SPREAD
+  const n = cohortSize(buckets)
+  if (n === 0) return floor
+  const mean = buckets.reduce((sum, count, score) => sum + count * score, 0) / n
+  const variance = buckets.reduce((sum, count, score) => sum + count * (score - mean) ** 2, 0) / n
+  return Math.max(floor, 1.144 * Math.sqrt(variance) * n ** -0.2)
 }

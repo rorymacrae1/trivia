@@ -1,18 +1,21 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { NameShuffle } from '../data/views/types'
+import type { NameChoice, NameShuffle } from '../data/views/types'
 import { AccountContext } from '../hooks/useAccount'
 import { AppContext, defaultServices } from '../hooks/useApp'
 import { NamePicker } from './NamePicker'
 
 afterEach(cleanup)
 
-function open(shuffleName: () => Promise<NameShuffle>) {
+function open(
+  shuffleName: () => Promise<NameShuffle>,
+  chooseName: (name: string) => Promise<NameChoice> = async () => ({ ok: false, reason: 'busy' }),
+) {
   const setName = vi.fn()
   const views = Object.assign(
     Object.create(defaultServices.views) as typeof defaultServices.views,
-    { shuffleName },
+    { shuffleName, chooseName },
   )
   render(
     <AppContext.Provider value={{ ...defaultServices, views }}>
@@ -58,6 +61,48 @@ describe('NamePicker', () => {
     await press()
     expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't get a new name")
     expect(screen.getByRole('status')).toHaveTextContent('BraveOtter42')
+    expect(setName).not.toHaveBeenCalled()
+  })
+
+  const shuffled = async (): Promise<NameShuffle> => ({ ok: true, name: 'LuckyYak77' })
+  const typeName = async (name: string) => {
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a name' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'New name' }), name)
+    await userEvent.click(screen.getByRole('button', { name: 'Save name' }))
+  }
+
+  it('saves a typed name and goes back to the buttons', async () => {
+    const chooseName = vi.fn(async (name: string): Promise<NameChoice> => ({ ok: true, name }))
+    const setName = open(shuffled, chooseName)
+    await typeName(' QuizFox7')
+    expect(chooseName).toHaveBeenCalledWith('QuizFox7')
+    expect(setName).toHaveBeenCalledWith('QuizFox7')
+    expect(screen.getByRole('status')).toHaveTextContent('QuizFox7')
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Choose a name' })).toHaveFocus(),
+    )
+  })
+
+  it('says what fits before asking the server', async () => {
+    const chooseName = vi.fn<(name: string) => Promise<NameChoice>>()
+    open(shuffled, chooseName)
+    await typeName('Emma2014')
+    expect(screen.getByRole('alert')).toHaveTextContent('3 numbers at most')
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription(/3 numbers at most/)
+    expect(chooseName).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['taken', 'already has that name'],
+    ['refused', "isn't allowed"],
+    ['made-up-only', 'only use made-up ones'],
+    ['busy', 'Try again in an hour'],
+  ] as const)('keeps what was typed when the name is %s', async (reason, message) => {
+    const setName = open(shuffled, async () => ({ ok: false, reason }))
+    await typeName('QuizFox7')
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    expect(screen.getByRole('textbox')).toHaveValue('QuizFox7')
     expect(setName).not.toHaveBeenCalled()
   })
 })

@@ -101,7 +101,7 @@ test.describe('API mode', () => {
     await expect(page).toHaveURL(/\/play\/[0-9a-f-]{36}$/)
     expect(await playRound(page, LADDER)).toBe(21)
     await expect(page).toHaveURL(/\/play\/[0-9a-f-]{36}\/results$/)
-    await expect(page.getByRole('heading', { level: 1, name: '21 / 60' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: '21 points' })).toBeVisible()
     await expect(page.getByText('Daily · Easy')).toBeVisible()
     // The reveal comes from the server once the round is over, folded away between levels.
     await page.getByText("This round's answers").click()
@@ -115,11 +115,11 @@ test.describe('API mode', () => {
     await expect(page.getByText('1-day streak')).toBeVisible()
 
     await page.goto('/daily')
-    await expect(page.getByText('21 / 60')).toBeVisible()
+    await expect(page.getByText('21 points')).toBeVisible()
     await expect(page.getByRole('link', { name: /^Easy/ })).toHaveCount(0)
 
     await page.goto('/daily/2026-12-20/summary')
-    await expect(page.getByText('21 / 180', { exact: true })).toBeVisible()
+    await expect(page.getByText('21', { exact: true })).toBeVisible()
     await expect(page.getByRole('img', { name: '6 of 6 questions scored' })).toBeVisible()
 
     // One attempt per Daily: the intro says so instead of starting another.
@@ -231,7 +231,9 @@ test.describe('API mode', () => {
       await openAt(page, request, '/')
       await startDaily(page, 'Easy')
       expect(await playRound(page, LADDER)).toBe(21)
-      await expect(page.getByRole('heading', { level: 1, name: '21 / 60' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: '21 points' })).toBeVisible()
+      // Too few players to compare with: the verdict stands alone.
+      await expect(page.getByText('Good score.', { exact: true })).toBeVisible()
       const curve = page.getByRole('region', { name: 'How you compare' })
       await expect(curve).toBeVisible()
       await expect(curve.getByText(/appears once 50 players have finished/i)).toBeVisible()
@@ -240,10 +242,12 @@ test.describe('API mode', () => {
       await withDb(`insert into daily_score_bucket values ('2026-12-20', 'easy', 0, 79)
         on conflict (daily_date, difficulty, score) do update set players = daily_score_bucket.players + 79`)
       await page.reload()
+      await expect(
+        page.getByText('Good score, better than 95% of players today.', { exact: true }),
+      ).toBeVisible()
       await expect(curve.getByText(/better than about \d+% of players/i).first()).toBeVisible()
-      await expect(curve.getByRole('img', { name: /histogram of scores/i })).toBeVisible()
-      // 80 finishers: a smooth curve is drawn over the bars, and it adds nothing for assistive technology.
-      await expect(curve.getByTestId('score-curve-line')).toHaveAttribute('aria-hidden', 'true')
+      await expect(curve.getByRole('img', { name: /curve of everyone's scores/i })).toBeVisible()
+      await expect(curve.getByTestId('score-curve-you')).toBeVisible()
       await curve.getByText('Show the numbers').click()
       await expect(curve.getByRole('row', { name: /\(you\)/ })).toBeVisible()
     } finally {
@@ -262,7 +266,7 @@ test.describe('API mode', () => {
     expect(await playRound(page, LADDER)).toBe(21)
     await expect(page.getByText('Catch-up · Easy · 19 Dec 2026')).toBeVisible()
     await page.getByRole('link', { name: 'Back to Play more' }).click()
-    await expect(page.getByText('21 / 60')).toBeVisible()
+    await expect(page.getByText('21 points')).toBeVisible()
     await page.goto('/')
     await expect(page.getByText('Finish a Daily to start a streak.')).toBeVisible()
   })
@@ -371,7 +375,7 @@ test.describe('API mode', () => {
     await advance(page, request, 181_000)
     await expect(page.getByRole('heading', { name: "Time's up." })).toBeVisible()
     await page.getByRole('link', { name: 'See results' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: '2 / 60' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: '2 points' })).toBeVisible()
   })
 
   test('Unlimited: categories come from the server, a round is played and lands in Stats', async ({
@@ -384,7 +388,7 @@ test.describe('API mode', () => {
     // A trailing skip ends the round (see playRound).
     const steps: Step[] = [1, { wrong: 'definitely not an answer' }, 3, 4, 5, 'skip']
     await playRound(page, steps)
-    await expect(page.getByRole('heading', { level: 1, name: '13 / 60' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: '13 points' })).toBeVisible()
 
     await page.goto('/stats')
     await expect(
@@ -393,10 +397,10 @@ test.describe('API mode', () => {
     const history = page.getByRole('list', { name: 'Round history' })
     await expect(history.getByRole('listitem')).toHaveCount(1)
     await expect(history).toContainText('Unlimited · Mixed')
-    await expect(history).toContainText('13 / 60')
+    await expect(history).toContainText('13 points')
     await history.getByRole('link').click()
     await expect(page).toHaveURL(/\/play\/[0-9a-f-]{36}\/results$/)
-    await expect(page.getByRole('heading', { level: 1, name: '13 / 60' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: '13 points' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Play again' })).toHaveAttribute(
       'href',
       '/play/unl-mixed/intro',
@@ -451,7 +455,7 @@ test.describe('API mode', () => {
     await page.goto('/stats')
     const history = page.getByRole('list', { name: 'Round history' })
     await expect(history).toContainText('Unlimited · Easy')
-    await expect(history).toContainText('9 / 60')
+    await expect(history).toContainText('9 points')
     // Imported rounds never make a streak.
     await expect(page.getByText('Current streak').locator('..')).toContainText('0')
 

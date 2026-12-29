@@ -38,8 +38,29 @@ export const AvatarId = z.enum(['default'])
 export type AvatarId = z.infer<typeof AvatarId>
 
 /**
- * PATCH /api/v1/me/profile (ADR-0009 §1). Responds with MeResponse. No username: the server makes names up, and
- * POST /api/v1/me/name asks for another (ADR-0031).
+ * A name a player types (ADR-0041): 3 to 16 plain letters and digits, starting with a letter, with 3 digits at most. So
+ * no spaces, links, email addresses, phone numbers or birth years, and no letters that only look like others.
+ */
+export const PlayerName = z
+  .string()
+  .trim()
+  .min(3)
+  .max(16)
+  .regex(/^[A-Za-z][A-Za-z0-9]*$/)
+  .refine((name) => name.replace(/\D/g, '').length <= 3, 'At most 3 digits')
+export type PlayerName = z.infer<typeof PlayerName>
+
+/** PUT /api/v1/me/name (ADR-0041). Responds with MeResponse. */
+export const NameUpdateRequest = z.strictObject({ username: PlayerName })
+export type NameUpdateRequest = z.infer<typeof NameUpdateRequest>
+
+/** POST /api/v1/league/name-reports (ADR-0041): a name on the board of the player's own league. */
+export const NameReportRequest = z.strictObject({ username: z.string().min(1).max(20) })
+export type NameReportRequest = z.infer<typeof NameReportRequest>
+
+/**
+ * PATCH /api/v1/me/profile (ADR-0009 §1). Responds with MeResponse. The username has its own routes: POST
+ * /api/v1/me/name for another made-up one (ADR-0031), PUT for a typed one (ADR-0041).
  */
 export const ProfileUpdateRequest = z.strictObject({ avatarId: AvatarId })
 export type ProfileUpdateRequest = z.infer<typeof ProfileUpdateRequest>
@@ -825,6 +846,8 @@ export const LeagueView = z
       boards: LeagueBoards.optional(),
       /** Today, all time and average per day. Absent from a server older than ADR-0037. */
       records: LeagueRecords.optional(),
+      /** The names here that a player typed, for "Report a name". Absent from a server older than ADR-0041. */
+      reportableNames: z.array(z.string()).optional(),
       lastWeek: LastLeagueWeek.nullable(),
     }),
   ])

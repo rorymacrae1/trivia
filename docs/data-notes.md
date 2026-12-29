@@ -194,3 +194,15 @@ Six `draft` questions the owner asked for, `sport-top-goalscorers-<country>-men`
 - **Street names:** the count is from 2010. A 2024 count only published its top ten and has Green Lane instead of New Road.
 - **Pub names:** the source updates daily. A second count has the same ten in a slightly different order.
 - **Lowest-paid jobs:** provisional ONS figures, to be revised in 2027. Coffee shop workers and playworkers have the least exact figures (ONS error of 12% and 20%). Higher-level teaching assistants would come after receptionists, so the near misses stop there.
+
+## TV and nostalgia (2026-12-29)
+
+15 `draft` questions on British TV, comedy and childhood, chosen by the owner from a list of topics. Weak spots to check before approval:
+
+- **Order only:** the TV families, One Show, Gold, school dinners, 1990s and two children's book questions have a published order but no figures.
+- **Company surveys:** most of the childhood questions come from surveys run for brands. The school dinners page (SunLife) numbers its list without saying how people voted.
+- **Level scores around 10th place:** sweets and game shows. The published order is kept.
+- **TV families:** Freeview's own page puts the Goodmans 8th, above two Gogglebox families. Chortle's order is used. Both have the same ten.
+- **Most-watched events:** two near misses come from a different table on the same Wikipedia page. It gives two figures for the 2012 closing ceremony (23.20 and 24.46 million), and the lower one is used.
+- **Children's books and characters:** the full list of characters was only found on a blog that reprinted the press release. The news report confirms the top three.
+- **BBC pay:** the year to March 2026, to be updated each July. The full list comes from Nation.Cymru.

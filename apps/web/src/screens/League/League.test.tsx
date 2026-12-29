@@ -311,6 +311,45 @@ describe('League', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('LuckyYak77'))
   })
 
+  describe('Report a name (ADR-0041)', () => {
+    const board = (reportableNames: string[]): LeagueView => ({
+      status: 'active',
+      tier: 'bronze',
+      week,
+      lastWeek: null,
+      standings: [standing(1, { you: true }), standing(2, { username: 'QuizFox7' })],
+      reportableNames,
+    })
+    const report = async () => {
+      await userEvent.click(await screen.findByRole('button', { name: 'Report a name' }))
+      expect(screen.getByRole('button', { name: 'Report' })).toBeDisabled()
+      await userEvent.selectOptions(screen.getByLabelText('Which name?'), 'QuizFox7')
+      await userEvent.click(screen.getByRole('button', { name: 'Report' }))
+    }
+
+    it('sends the picked name and loads the board again', async () => {
+      const reportName = vi.fn(async () => true)
+      open([board(['QuizFox7']), board([])], { reportName })
+      await report()
+      expect(reportName).toHaveBeenCalledWith('QuizFox7')
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'Report a name' })).not.toBeInTheDocument(),
+      )
+    })
+
+    it('says when there were too many reports', async () => {
+      open([board(['QuizFox7'])], { reportName: async () => false })
+      await report()
+      expect(await screen.findByRole('alert')).toHaveTextContent('Try again tomorrow')
+    })
+
+    it('is not offered when every name is made up', async () => {
+      open([board([])])
+      await screen.findByRole('table')
+      expect(screen.queryByRole('button', { name: 'Report a name' })).not.toBeInTheDocument()
+    })
+  })
+
   it('shows a name changed in the header while the board is open', async () => {
     const standings = (username: string): LeagueView => ({
       status: 'active',

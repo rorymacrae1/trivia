@@ -9,14 +9,9 @@ import { uuidv7 } from '../../platform/ids'
 import type { PlayerOwnedTable } from '../../platform/playerData'
 import { ProblemError } from '../../platform/problem'
 import type { KeyedRateLimitCheck, RateLimitCheck } from '../../platform/rateLimit'
-import { account, emailCode, player, playerProfile, playerSession } from './tables'
-import {
-  generatePlayerCode,
-  generateUsername,
-  hashSessionToken,
-  isWellFormedToken,
-  newSessionToken,
-} from './tokens'
+import { generateUsername, isNameDisallowed } from './namePolicy'
+import { account, emailCode, nameReport, player, playerProfile, playerSession } from './tables'
+import { generatePlayerCode, hashSessionToken, isWellFormedToken, newSessionToken } from './tokens'
 
 export const SESSION_COOKIE = '__Host-t10_sid'
 const DAY_MS = 86_400_000
@@ -24,6 +19,10 @@ const DAY_MS = 86_400_000
 export const SESSION_IDLE_MS = 400 * DAY_MS
 /** A used session is re-issued (cookie and expires_at) at most once per this interval. */
 export const SESSION_REFRESH_AFTER_MS = DAY_MS
+
+/** After this many reported names in the window, a player keeps to made-up ones until the oldest is past it. */
+export const REPORTED_NAMES_MAX = 3
+export const REPORTED_NAMES_WINDOW_MS = 90 * DAY_MS
 
 export interface SessionContext {
   playerId: string
@@ -64,6 +63,13 @@ export interface Identity {
   ): Promise<MeResponse>
   /** Gives the player another made-up name (ADR-0031). Needs a session; never creates a player. */
   shuffleName(request: FastifyRequest, reply: FastifyReply): Promise<MeResponse>
+  /** Saves a name the player typed (ADR-0041). For signed-in players only; the name is checked first. */
+  chooseName(request: FastifyRequest, reply: FastifyReply, username: string): Promise<MeResponse>
+  /**
+   * Another player reported this name: its owner gets a made-up one at once and can't take it again (ADR-0041). Does
+   * nothing when they have already changed it.
+   */
+  replaceReportedName(playerId: string, username: string): Promise<void>
   /**
    * After a provider has proved who this is (ADR-0019 §2). A new login registers the current guest, keeping its
    * rounds and streak, or creates a player when there is none. A known login signs in to its player; the guest
@@ -115,6 +121,9 @@ export function putCookie(
 const setSessionCookie = (reply: FastifyReply, token: string) =>
   putCookie(reply, SESSION_COOKIE, token, SESSION_IDLE_MS / 1000)
 const clearSessionCookie = (reply: FastifyReply) => putCookie(reply, SESSION_COOKIE, '', 0)
+
+/** Never says which word, and never repeats the name. */
+const nameNotAllowed = () => new ProblemError(422, 'name_not_allowed', 'Name not allowed')
 
 export function createIdentity({
   database,
@@ -421,6 +430,49 @@ export function createIdentity({
     return meOrGone(session.playerId)
   }
 
+  async function chooseName(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    username: string,
+  ): Promise<MeResponse> {
+    const playerId = await registeredPlayer(request, reply)
+    if (playerId === null)
+      throw new ProblemError(403, 'registration_required', 'Sign in to choose a name')
+    await profileUpdateLimit(request, `player:${playerId}`)
+    if (isNameDisallowed(username)) throw nameNotAllowed()
+    const reported = await db()
+      .select({ name: nameReport.name, createdAt: nameReport.createdAt })
+      .from(nameReport)
+      .where(eq(nameReport.playerId, playerId))
+    const since = clock.now() - REPORTED_NAMES_WINDOW_MS
+    if (reported.filter((r) => r.createdAt.getTime() > since).length >= REPORTED_NAMES_MAX)
+      throw new ProblemError(403, 'made_up_names_only', 'Too many of your names were reported')
+    if (reported.some((r) => r.name === username.toLowerCase())) throw nameNotAllowed()
+    try {
+      await saveProfile(db(), playerId, { username })
+    } catch (err) {
+      if (isUniqueViolation(err)) throw new ProblemError(409, 'username_taken', 'Name taken')
+      throw err
+    }
+    return meOrGone(playerId)
+  }
+
+  async function replaceReportedName(playerId: string, username: string): Promise<void> {
+    await retryCollisions(async (tx) => {
+      const now = new Date(clock.now())
+      const replaced = await tx
+        .update(playerProfile)
+        .set({ username: generateUsername(), updatedAt: now })
+        .where(and(eq(playerProfile.playerId, playerId), eq(playerProfile.username, username)))
+        .returning({ playerId: playerProfile.playerId })
+      if (replaced.length === 0) return
+      await tx
+        .insert(nameReport)
+        .values({ playerId, name: username.toLowerCase(), createdAt: now })
+        .onConflictDoNothing()
+    })
+  }
+
   async function meOrGone(playerId: string): Promise<MeResponse> {
     const result = await me(playerId)
     if (!result) throw new ProblemError(404, 'player_not_found', 'Player not found')
@@ -488,6 +540,8 @@ export function createIdentity({
     logout,
     updateProfile,
     shuffleName,
+    chooseName,
+    replaceReportedName,
     signIn,
     addLogin,
     hasLogin,

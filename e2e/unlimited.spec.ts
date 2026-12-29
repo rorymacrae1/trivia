@@ -133,7 +133,7 @@ test.describe('Unlimited round', () => {
     await page.getByRole('button', { name: 'End round' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'End round' }).click()
     await expect(page).toHaveURL(/\/play\/unl-mixed\/results$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${expected} / 60`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${expected} points`)
 
     const rows = page.getByRole('listitem').filter({ has: page.locator('summary') })
     await expect(rows).toHaveCount(6)
@@ -198,7 +198,7 @@ test.describe('Unlimited round', () => {
     expect(await scoreOf(page)).toBe(first + 3)
 
     await page.getByRole('link', { name: 'See results' }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${first + 3} / 60`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${first + 3} points`)
     const rows = page.getByRole('listitem').filter({ has: page.locator('summary') })
     await expect(rows.nth(1).locator('summary')).toContainText('+3')
     for (const i of [2, 3, 4, 5])

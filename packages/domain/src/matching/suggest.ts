@@ -1,6 +1,6 @@
 import type { ExtraAnswer, Question, RankedAnswer } from '../question'
-import { COMMON_WORDS, LINK_WORDS } from './commonWords'
-import { matchAnswer, numericSignature } from './matchAnswer'
+import { COMMON_WORDS, KIND_WORDS, LINK_WORDS } from './commonWords'
+import { matchAnswer } from './matchAnswer'
 import { compactKey, normalize } from './normalize'
 import { osaDistance } from './osa'
 import { titleOf } from './sharedTitle'
@@ -32,12 +32,61 @@ const isCompass = (word: string) => /^(north|south|east|west)(ern)?$/.test(word)
 const letters = (words: readonly string[]) => words.reduce((n, w) => n + w.length, 0)
 const wordsOf = (norm: string) => norm.split(' ').filter((w) => w && !LINK_WORDS.has(w))
 
+const NUMBERS: Readonly<Record<string, string>> = Object.fromEntries(
+  [
+    ['one', 'i'],
+    ['two', 'ii'],
+    ['three', 'iii'],
+    ['four', 'iv'],
+    ['five', 'v'],
+    ['six', 'vi'],
+    ['seven', 'vii'],
+    ['eight', 'viii'],
+    ['nine', 'ix'],
+    ['ten', 'x'],
+  ].flatMap((names, i) => names.map((name) => [name, String(i + 1)])),
+)
+/** "two" and "II" are 2. */
+const digitsOf = (word: string) => NUMBERS[word] ?? word
+
+/**
+ * A word without its ending: "spit", "spits" and "spitting" are the same word, and so are "snore" and "snoring".
+ * Null when too little is left to tell. Only for comparing two words, so it needn't be a real word.
+ */
+function rootOf(word: string): string | null {
+  const root = word
+    .replace(/(ing|ed|s)$/, '')
+    .replace(/e$/, '')
+    .replace(/([^aeiou])\1$/, '$1')
+  return root.length >= 2 && /[aeiouy]/.test(root) ? root : null
+}
+
+/** One of the two ends in "-ing" and is otherwise the same word. "Luca" and "Lucas" are two names, not two endings. */
+function sameButEnding(typed: string, word: string): boolean {
+  if (!/ing$/.test(typed) && !/ing$/.test(word)) return false
+  const root = rootOf(typed)
+  return typed.length >= 3 && word.length >= 3 && root !== null && root === rootOf(word)
+}
+
 function sameWord(typed: string, word: string, typos = true): boolean {
-  if (typed === word) return true
+  if (typed === word || digitsOf(typed) === digitsOf(word) || sameButEnding(typed, word))
+    return true
   if (!typos || isNumber(typed) || isNumber(word) || typed[0] !== word[0]) return false
   const shorter = Math.min(typed.length, word.length)
   const bound = shorter < 5 ? 0 : shorter < 9 ? 1 : 2
   return bound > 0 && osaDistance(typed, word, bound) <= bound
+}
+
+function slipInShort(typed: string, word: string): boolean {
+  const short = Math.min(typed.length, word.length)
+  return (
+    (short === 3 || short === 4) &&
+    Math.max(typed.length, word.length) >= 4 &&
+    !isNumber(typed) &&
+    !isNumber(word) &&
+    typed[0] === word[0] &&
+    osaDistance(typed, word, 1) <= 1
+  )
 }
 
 /** An answer's words, plus neighbours run together, so "spiderman" finds "Spider Man". */
@@ -50,11 +99,26 @@ const withPairs = (words: readonly string[]) => [
 function isPartOf(typed: readonly string[], name: readonly string[]): boolean {
   const pool = withPairs(name)
   const lone = typed.length === 1 && (typed[0]?.length ?? 0) < MIN_LONE_MISSPELT
+  // A slip in a four-letter word is forgiven only beside a longer word that is spelt right: "Bete Davis".
+  const anchored = typed.some(
+    (t) => t.length >= MIN_WORD && !COMMON_WORDS.has(t) && name.includes(t),
+  )
   return typed.every((t, i) => {
     const unfinished = i === typed.length - 1 && t.length >= MIN_PREFIX && name.length > 1
-    return pool.some((w) => sameWord(t, w, !lone) || (unfinished && w.startsWith(t)))
+    return pool.some(
+      (w) =>
+        sameWord(t, w, !lone) || (unfinished && w.startsWith(t)) || (anchored && slipInShort(t, w)),
+    )
   })
 }
+
+/** The same words in the same order, whatever their endings: "make the bed", "cook", "toy story two". */
+const isReworded = (typed: readonly string[], name: readonly string[]) =>
+  typed.length === name.length &&
+  typed.every((t, i) => {
+    const w = name[i] ?? ''
+    return t === w || digitsOf(t) === digitsOf(w) || sameButEnding(t, w)
+  })
 
 /** "God of War" for God of War III, "Sudan" for South Sudan: that names something else, so the player has to say it. */
 const leavesOutKeyWord = (typed: readonly string[], name: readonly string[]) =>
@@ -89,16 +153,40 @@ function oneOf(entries: readonly Entry[]): Suggestion {
     : { kind: 'vague' }
 }
 
+/** "Mission Impossible two" is not a misspelling of the first film. */
+const numbersIn = (norm: string) =>
+  norm
+    .split(' ')
+    .filter((w) => isNumber(w))
+    .map(digitsOf)
+    .join(' ')
+
+/**
+ * The same answer without what a player adds to be clear: "Toy Story 2 film", "Thriller by Michael Jackson". Also
+ * without a "the" run into the next word, which `normalize` can't see.
+ */
+function* plainer(norm: string): Generator<string> {
+  const words = norm.split(' ')
+  // The last word first: "The Jungle Book film" is The Jungle Book, not Jungle.
+  if (words.length > 1 && KIND_WORDS.has(words.at(-1) ?? '')) yield words.slice(0, -1).join(' ')
+  const kept = words.filter((w) => !KIND_WORDS.has(w))
+  while (kept.length > 1 && LINK_WORDS.has(kept[0] ?? '')) kept.shift()
+  if (kept.length > 0 && kept.length < words.length) yield kept.join(' ')
+  const by = words.lastIndexOf('by')
+  if (by > 0 && by < words.length - 1) yield words.slice(0, by).join(' ')
+  if (words.length === 1 && /^the.{5}/.test(norm)) yield norm.slice(3)
+}
+
 /** Answers this could be a misspelling of, more loosely than scoring allows. */
 function misspelt(norm: string, entries: readonly Entry[]): Entry[] {
   if (norm.length < MIN_MISSPELT) return []
   const typed = compactKey(norm)
-  const digits = numericSignature(norm)
+  const numbers = numbersIn(norm)
   return entries.filter((e) =>
     [e.canonical, ...e.aliases].some((raw) => {
       const key = normalize(raw)
       const name = compactKey(key)
-      if (typed[0] !== name[0] || numericSignature(key) !== digits) return false
+      if (typed[0] !== name[0] || numbersIn(key) !== numbers) return false
       // Two letters apart, but not a typo: "South Africa" and "North Africa", "Eastern" and "Western".
       const other = key.split(' ')
       if (norm.split(' ').some((w) => isCompass(w) && !other.includes(w))) return false
@@ -121,17 +209,31 @@ export function suggestAnswer(input: string, question: Question): Suggestion | n
   const norm = normalize(input)
   const typed = wordsOf(norm)
   if (typed.length === 0 || /^[\d\s]+$/.test(norm)) return null
+  for (const text of plainer(norm)) {
+    const m = matchAnswer(text, question)
+    if (m.kind === 'ambiguous') return { kind: 'vague' }
+    if (m.kind === 'ranked' || m.kind === 'extra')
+      return {
+        kind: 'near',
+        text: m.via === 'shared' ? titleOf(m.entry.canonical) : m.entry.canonical,
+      }
+  }
+
   const entries: Entry[] = [...question.answers, ...question.extraAnswers]
+  const namesOf = (e: Entry) =>
+    [titleOf(e.canonical), e.canonical, ...e.aliases].map((raw) => wordsOf(normalize(raw)))
+  const reworded = entries.filter((e) => namesOf(e).some((name) => isReworded(typed, name)))
+  if (reworded.length > 0) return oneOf(reworded)
+
   // Words from the question say nothing about which answer is meant: "river" when it asks for rivers.
   const asked = new Set(normalize(question.prompt).split(' '))
   const common = (w: string) => COMMON_WORDS.has(w) || asked.has(w)
   const telling = (w: string) => w.length >= MIN_WORD && !isNumber(w) && !common(w)
 
   const fits = entries.filter((e) =>
-    [titleOf(e.canonical), e.canonical, ...e.aliases].some((raw) => {
-      const name = wordsOf(normalize(raw))
-      return isPartOf(typed, name) || (name.some(telling) && isWrappedIn(typed, name, common))
-    }),
+    namesOf(e).some(
+      (name) => isPartOf(typed, name) || (name.some(telling) && isWrappedIn(typed, name, common)),
+    ),
   )
   if (fits.length > 0) {
     const [only] = fits

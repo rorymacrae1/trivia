@@ -432,6 +432,8 @@ describe.skipIf(templateUrl === null)(
           `insert into private_league_member (id, league_id, player_id, joined_date) values ($1, $2, $3, $4)`,
           [randomUUID(), privateId, me.playerId, week],
         )
+        // A reported name (ADR-0041), whose flow has its own tests.
+        await owner.query(`insert into name_report values ($1, 'rudename', $2)`, [me.playerId, at])
         // A daily reminder (ADR-0028), whose flow has its own tests.
         for (const [who, id] of [
           [me.playerId, 'me'],

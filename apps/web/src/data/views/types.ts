@@ -134,6 +134,13 @@ export type EmailCodeProblem = 'wrong' | 'expired' | 'busy' | 'bot'
 /** A new made-up name, or `busy`: too many in the last hour. Other failures (network, 5xx) throw. */
 export type NameShuffle = { ok: true; name: string } | { ok: false; reason: 'busy' }
 
+/**
+ * A typed name saved, or why not (ADR-0041). `made-up-only`: too many of this player's names were reported. Other
+ * failures (network, 5xx) throw.
+ */
+export type NameChoice =
+  { ok: true; name: string } | { ok: false; reason: 'busy' | 'taken' | 'refused' | 'made-up-only' }
+
 /** `busy`: too many reports for now. `bot`: the bot check failed. Other failures (network, 5xx) throw. */
 export type ReportOutcome = { ok: true } | { ok: false; reason: 'busy' | 'bot' }
 
@@ -182,6 +189,10 @@ export interface PlayerViews {
   signOut(): Promise<void>
   /** Swaps the name shown in leagues for another made-up one (ADR-0031). */
   shuffleName(): Promise<NameShuffle>
+  /** Saves a name the player typed (ADR-0041). */
+  chooseName(name: string): Promise<NameChoice>
+  /** Reports a typed name in the player's league, whose player gets a made-up one. False: too many reports today. */
+  reportName(name: string): Promise<boolean>
   /** ADR-0028: saves this browser's push subscription and hour on the server. Throws on failure. Local: never called. */
   saveReminder(subscription: PushSubscriptionJSON, hour: number): Promise<void>
   removeReminder(endpoint: string): Promise<void>

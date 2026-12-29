@@ -53,7 +53,6 @@
   filter: drop-shadow(0 0 4px var(--tone));
 }
 
-/* `scale` rather than `transform`: the compact pill places these parts with transforms. */
 .beatOdd .time {
   animation: beat-odd 600ms var(--ease);
 }
@@ -94,60 +93,44 @@
   }
 }
 
-/*
- * Below desktop the ring can turn into a small pill, ring on the left and time on the right. The box keeps its
- * 5rem either way, so nothing on the page moves; the parts slide and scale into place with transforms.
- */
+/* Below desktop: a small pill, ring on the left and time on the right. */
 @media (max-width: 1023.98px) {
-  .ring::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 6.5rem;
+  .ring {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    width: auto;
     height: 2.5rem;
+    aspect-ratio: auto;
+    padding: 0 var(--s-3) 0 var(--s-2);
     border: 1px solid var(--border-strong);
     border-radius: var(--r-pill);
     background: var(--surface-raised);
     box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.9);
-    opacity: 0;
-    transform: scale(0.7);
-    transform-origin: 70% 100%;
-    transition:
-      opacity var(--dur) var(--ease),
-      transform var(--dur) var(--ease);
   }
 
-  .ring svg {
-    transform-origin: 0 0;
-    transition: transform var(--dur) var(--ease);
-  }
-
-  .time {
-    transition: transform var(--dur) var(--ease);
-  }
-
-  .compact::before {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
-
-  .compact.red::before {
+  .ring.red {
     border-color: var(--tone);
   }
 
-  .compact svg {
-    transform: translate(-0.875rem, 0.5rem) scale(0.3);
+  .ring svg {
+    position: static;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
   }
 
-  .compact .time {
-    transform: translate(0.3125rem, -1.25rem);
-  }
-
-  .compact .track,
-  .compact .value {
+  .track,
+  .value {
     stroke-width: 13;
+  }
+}
+
+/* The narrowest phones, where the score is right beside it. */
+@media (max-width: 374.98px) {
+  .ring {
+    gap: var(--s-1);
+    padding-inline: var(--s-2);
   }
 }
 

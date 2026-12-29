@@ -134,7 +134,7 @@ describe('Settings', () => {
     expect(screen.getByRole('heading', { name: 'Played before?' })).toBeInTheDocument()
   })
 
-  it('shows the signed-in name and shuffles it everywhere, with nothing to type in', async () => {
+  it('shows the signed-in name and shuffles it everywhere, with nothing to type in until asked', async () => {
     const shuffleName = vi.fn(async () => ({ ok: true as const, name: 'LuckyYak77' }))
     open(signed, ON, { shuffleName })
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()

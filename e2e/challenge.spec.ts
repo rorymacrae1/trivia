@@ -35,7 +35,7 @@ test('a score is sent as a link, and a friend plays the same Daily to beat it (A
   await startDaily(page, 'Easy')
   await playRound(page, [1, 2, 3, 'skip', 'skip', 'skip'])
   const text = await sendChallenge(page)
-  expect(text).toContain('Beat my score on Tengle: 6 / 60')
+  expect(text).toContain('Beat my score on Tengle: 6 points')
   const link = text.split('\n').at(-1) ?? ''
   expect(link).toMatch(/:4317\/beat\/2026-12-08\/e6$/)
 

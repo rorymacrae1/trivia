@@ -33,6 +33,7 @@ import type {
   EnterPrivateLeague,
   HistoryRow,
   InviteView,
+  NameChoice,
   NameShuffle,
   PlayerViews,
   PrivateLeagueRefusal,
@@ -45,6 +46,13 @@ export const HISTORY_FIRST_PAGE = 10
 export const HISTORY_MORE_PAGE = 100
 /** How far a scan of the history goes looking for one round or one Daily date. */
 const SCAN_PAGES = 5
+
+const NAME_PROBLEM: Partial<Record<string, Extract<NameChoice, { ok: false }>['reason']>> = {
+  rate_limited: 'busy',
+  username_taken: 'taken',
+  name_not_allowed: 'refused',
+  made_up_names_only: 'made-up-only',
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const ms = (iso: string) => Date.parse(iso)
@@ -439,6 +447,26 @@ export class ApiViews implements PlayerViews {
       return { ok: true, name: (await this.api.shuffleName()).profile.username }
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) return { ok: false, reason: 'busy' }
+      throw e
+    }
+  }
+
+  async chooseName(name: string): Promise<NameChoice> {
+    try {
+      return { ok: true, name: (await this.api.chooseName(name)).profile.username }
+    } catch (e) {
+      const reason = e instanceof ApiError ? NAME_PROBLEM[e.type] : undefined
+      if (reason === undefined) throw e
+      return { ok: false, reason }
+    }
+  }
+
+  async reportName(name: string): Promise<boolean> {
+    try {
+      await this.api.reportName(name)
+      return true
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 429) return false
       throw e
     }
   }

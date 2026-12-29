@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
-import { LeagueView } from '@t10/contracts'
+import { LeagueView, NameReportRequest } from '@t10/contracts'
 import { UNSAFE_PROBLEMS, problemResponses } from '../../platform/problem'
 import type { Leagues } from './service'
 
@@ -37,6 +37,27 @@ export function leagueRoutes(leagues: Leagues): FastifyPluginAsyncZod {
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
         return leagues.join(request, reply)
+      },
+    )
+
+    app.post(
+      '/api/v1/league/name-reports',
+      {
+        schema: {
+          tags: ['leagues'],
+          summary:
+            "Report a name on your league's board: its player gets a made-up one at once (ADR-0041). The same answer " +
+            'when nobody in the league has that name any more. 403 registration_required for guests.',
+          body: NameReportRequest,
+          response: {
+            204: z.null().describe('Done, or nothing to do'),
+            ...problemResponses([400, ...UNSAFE_PROBLEMS]),
+          },
+        },
+      },
+      async (request, reply) => {
+        await leagues.reportName(request, reply, request.body.username)
+        return reply.code(204).send(null)
       },
     )
 

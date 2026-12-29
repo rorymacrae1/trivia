@@ -8,8 +8,7 @@ export function ChallengeAction({
   ...challenge
 }: Challenge & { label?: string }) {
   const today = useToday()
-  if (!isChallengeOpen(challenge.dateKey, today) || challengeTotal(challenge).score === 0)
-    return null
+  if (!isChallengeOpen(challenge.dateKey, today) || challengeTotal(challenge) === 0) return null
   return (
     <ShareAction
       text={buildChallengeText(challenge, window.location.origin)}

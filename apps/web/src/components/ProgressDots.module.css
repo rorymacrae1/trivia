@@ -77,3 +77,16 @@
   outline: 3px solid var(--focus);
   outline-offset: 1px;
 }
+
+/* Below desktop the dots share one row with the score and the timer. 24px is the smallest target WCAG 2.2 allows. */
+@media (max-width: 1023.98px) {
+  .nav {
+    gap: 0;
+    margin-left: -0.3125rem;
+  }
+
+  .target {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}

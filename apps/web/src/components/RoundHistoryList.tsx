@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import type { RoundMode } from '@t10/domain'
+import { formatPoints, type RoundMode } from '@t10/domain'
 import type { HistoryRow } from '../data/views/types'
 import { formatDate, formatDuration } from '../lib/format'
 import { Chip } from './Chip'
@@ -19,9 +19,7 @@ function Row({ row }: { row: HistoryRow }) {
       <span className={styles.title}>
         {mode} · {difficulty}
       </span>
-      <span className={styles.score}>
-        {row.score} / {row.maxScore}
-      </span>
+      <span className={styles.score}>{formatPoints(row.score)}</span>
       <span className={styles.meta}>
         <span>{formatDate(row.dateKey)}</span>
         <span aria-hidden="true">·</span>

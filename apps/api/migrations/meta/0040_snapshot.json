@@ -1,5 +1,5 @@
 {
-  "id": "3ce17e01-2319-4c2d-b09e-19c78f739d61",
+  "id": "0e90a9a4-17fb-4351-adc0-22cb18ebb50e",
   "prevId": "f020f3cf-ed58-45ec-b707-8ed30e3c972b",
   "version": "7",
   "dialect": "postgresql",
@@ -1004,6 +1004,64 @@
         "email_code_email_length_check": {
           "name": "email_code_email_length_check",
           "value": "length(\"email_code\".\"email\") between 3 and 254"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.name_report": {
+      "name": "name_report",
+      "schema": "",
+      "columns": {
+        "player_id": {
+          "name": "player_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "name_report_player_id_player_id_fk": {
+          "name": "name_report_player_id_player_id_fk",
+          "tableFrom": "name_report",
+          "tableTo": "player",
+          "columnsFrom": [
+            "player_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "name_report_player_id_name_pk": {
+          "name": "name_report_player_id_name_pk",
+          "columns": [
+            "player_id",
+            "name"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "name_report_name_length_check": {
+          "name": "name_report_name_length_check",
+          "value": "length(\"name_report\".\"name\") between 3 and 20"
         }
       },
       "isRLSEnabled": false

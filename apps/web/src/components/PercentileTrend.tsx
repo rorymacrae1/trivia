@@ -75,7 +75,7 @@ export function PercentileTrend({ days, className }: { days: readonly Day[]; cla
               {days.map((d) => (
                 <tr key={d.date}>
                   <th scope="row">{formatDate(d.date)}</th>
-                  <td>{d.score} / 180</td>
+                  <td>{d.score}</td>
                   <td>{d.topPercent === null ? 'Not enough players' : `Top ${d.topPercent}%`}</td>
                 </tr>
               ))}

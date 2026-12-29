@@ -8,3 +8,6 @@ export function pointsForRank(rank: number): number {
 export function pointsForResult(result: AnswerResult): number {
   return result.kind === 'ranked' ? pointsForRank(result.rank) : 0
 }
+
+/** "1 point", "25 points". Scores are shown without the maximum: next to 60, a good score looks like a poor one. */
+export const formatPoints = (n: number): string => `${n} ${n === 1 ? 'point' : 'points'}`
