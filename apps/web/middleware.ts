@@ -38,7 +38,7 @@ export function withAds(html: string, slot: string, nonce: string): string {
 }
 
 export default async function middleware(request: Request): Promise<Response | undefined> {
-  const slot = process.env.ADSENSE_SLOT?.trim() ?? ''
+  const slot = '1234567890'
   if (!/^\d{6,20}$/.test(slot)) return
   if (request.method !== 'GET' || request.headers.has(INNER)) return
   try {
