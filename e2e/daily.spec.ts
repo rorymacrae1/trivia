@@ -70,7 +70,7 @@ test.describe('Daily', () => {
     const png = readFileSync(await file.path())
     expect(png.subarray(1, 4).toString()).toBe('PNG')
     expect(png.readUInt32BE(16)).toBe(1080)
-    expect(png.readUInt32BE(20)).toBe(1350)
+    expect(png.readUInt32BE(20)).toBe(1300)
     await expect(page.getByText('1-day streak').first()).toBeVisible()
 
     await page.goto('/daily')

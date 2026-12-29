@@ -42,7 +42,7 @@ export function shareCardModel(
 }
 
 const WIDTH = 1080
-const HEIGHT = 1350
+const HEIGHT = 1300
 const RUNGS = 10
 
 /** The design tokens the card is drawn with, read from the page so the image matches the app. */
@@ -64,7 +64,7 @@ function tokens() {
   }
 }
 
-/** Draws the card as a 1080 × 1350 px PNG. Null when the browser can't draw one. */
+/** Draws the card as a 1080 × 1300 px PNG. Null when the browser can't draw one. */
 export async function drawShareCard(model: ShareCardModel): Promise<Blob | null> {
   const canvas = document.createElement('canvas')
   canvas.width = WIDTH
@@ -103,7 +103,7 @@ export async function drawShareCard(model: ShareCardModel): Promise<Blob | null>
   g.fillText(model.total.split(' ')[0] ?? model.total, left, 360)
   g.fillStyle = t.muted
   g.font = font(700, 40)
-  g.fillText(model.total.split(' ').slice(1).join(' '), left, 420)
+  g.fillText(model.total.split(' ').slice(1).join(' ').replace(/^· /, ''), left, 420)
   if (model.note) g.fillText(model.note, left, 475)
 
   // One panel per level: its score, then the results screen's columns (`ScoreStacks`), one per question.
