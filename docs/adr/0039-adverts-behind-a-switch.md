@@ -18,7 +18,7 @@ Children are likely to play a trivia game, and we don't know anyone's age. The o
 
 **4. Everyone gets a child's adverts** (`src/lib/ads.ts`). Every request carries Google's [age tag set to child](https://support.google.com/adsense/answer/3248194), which turns off personalised adverts, remarketing and other companies' trackers, and also asks for non-personalised adverts. There is no age question: people can answer it falsely, and it would mean holding more data about children.
 
-**5. Our own question, in the slot** (`AdSlot`). Cookies still need a yes. The question is short, sits where the advert would go, and covers nothing. "No adverts" and "Show adverts" look the same, and it asks under-13s to fetch a parent or guardian. Nothing from Google loads before a yes. A no is kept and not asked again. Settings and `/privacy` have a switch, and turning it off removes Google's cookies from our address.
+**5. Our own question, in the slot** (`AdSlot`). Cookies still need a yes. The question is short, sits where the advert would go, and covers nothing. "No" and "Yes" look the same, and it asks under-13s to fetch a parent or guardian. Nothing from Google loads before a yes. A no is kept and not asked again. Settings and `/privacy` have a switch, and turning it off removes Google's cookies from our address.
 
 ## Before switching it on
 

@@ -46,10 +46,10 @@ function Ask() {
       </p>
       <div className={styles.actions}>
         <Button variant="secondary" onClick={() => adChoice.set('no')}>
-          No adverts
+          No
         </Button>
         <Button variant="secondary" onClick={() => adChoice.set('yes')}>
-          Show adverts
+          Yes
         </Button>
       </div>
     </Card>

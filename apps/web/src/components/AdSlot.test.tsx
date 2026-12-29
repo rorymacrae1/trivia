@@ -70,7 +70,7 @@ describe('AdSlot (ADR-0039)', () => {
 
   it('takes a no for good, until the player changes it', async () => {
     await open(3)
-    press('No adverts')
+    press('No')
     expect([slot(), question(), script()]).toEqual([null, null, null])
     cleanup()
     await open(3)
@@ -79,7 +79,7 @@ describe('AdSlot (ADR-0039)', () => {
 
   it('asks for one advert, as one for a child, and stops when the yes is withdrawn', async () => {
     await open(3)
-    press('Show adverts')
+    press('Yes')
     expect(question()).toBeNull()
     expect(slot()!.querySelector('ins')).toHaveAttribute('data-tag-for-age-treatment', '1')
     expect(window.adsbygoogle).toHaveLength(1)
