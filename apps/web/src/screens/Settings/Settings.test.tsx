@@ -84,7 +84,7 @@ describe('Settings', () => {
       ['Report a problem', '/report'],
       ['Privacy notice', '/privacy'],
       ['Terms of use', '/terms'],
-      [/^Contact us/, 'mailto:top10trivia@gmail.com'],
+      [/^Contact us/, 'mailto:tengletrivia@gmail.com'],
     ] as const)
       expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
     expect(screen.getByRole('checkbox', { name: /Count my visits/ })).toBeInTheDocument()

@@ -8,7 +8,7 @@ export interface Operator {
   email: string
 }
 
-export const OPERATOR: Operator = { name: null, email: 'top10trivia@gmail.com' }
+export const OPERATOR: Operator = { name: null, email: 'tengletrivia@gmail.com' }
 
 /** Shown on both pages. Change it whenever their meaning changes. */
-export const LEGAL_UPDATED = '28 December 2026'
+export const LEGAL_UPDATED = '29 December 2026'

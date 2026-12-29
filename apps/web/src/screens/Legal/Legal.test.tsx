@@ -35,9 +35,9 @@ describe('Privacy (ADR-0023 §5)', () => {
     )
     for (const link of screen.getAllByRole('link', { name: 'Settings' }))
       expect(link).toHaveAttribute('href', '/settings')
-    expect(screen.getAllByRole('link', { name: 'top10trivia@gmail.com' })[0]).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: 'tengletrivia@gmail.com' })[0]).toHaveAttribute(
       'href',
-      'mailto:top10trivia@gmail.com',
+      'mailto:tengletrivia@gmail.com',
     )
   })
 
