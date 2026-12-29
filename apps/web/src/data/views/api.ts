@@ -70,6 +70,7 @@ const REFUSALS = new Map<string, PrivateLeagueRefusal>([
   ['league_full', 'full'],
   ['too_many_leagues', 'too-many'],
   ['registration_required', 'sign-in'],
+  ['name_not_allowed', 'name-not-allowed'],
 ])
 const privateLeagueRefusal = (error: unknown) =>
   error instanceof ApiError ? REFUSALS.get(error.type) : undefined
@@ -515,8 +516,8 @@ export class ApiViews implements PlayerViews {
     }
   }
 
-  createPrivateLeague() {
-    return enterPrivateLeague(() => this.api.createPrivateLeague())
+  createPrivateLeague(name?: string) {
+    return enterPrivateLeague(() => this.api.createPrivateLeague(name))
   }
 
   async privateLeagueInvite(code: string): Promise<InviteView> {
@@ -548,8 +549,12 @@ export class ApiViews implements PlayerViews {
     return this.api.newPrivateLeagueInvite(id)
   }
 
-  renamePrivateLeague(id: string) {
-    return this.api.renamePrivateLeague(id)
+  renamePrivateLeague(id: string, name: string) {
+    return this.api.renamePrivateLeague(id, name)
+  }
+
+  reportPrivateLeagueName(id: string) {
+    return this.api.reportPrivateLeagueName(id)
   }
 
   async resetProgress() {

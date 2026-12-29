@@ -92,11 +92,13 @@ function Start({ first }: { first: boolean }) {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [name, setName] = useState('')
   const start = async () => {
     setBusy(true)
     setError(null)
     try {
-      const made = await views.createPrivateLeague()
+      const typed = name.trim()
+      const made = await views.createPrivateLeague(typed === '' ? undefined : typed)
       if (made.ok) return void navigate(`/league/private/${made.id}`)
       setError(REFUSED[made.reason])
     } catch {
@@ -110,11 +112,31 @@ function Start({ first }: { first: boolean }) {
         {first ? 'Play against people you know' : 'Start another league'}
       </h2>
       {first ? <Rules /> : null}
-      <div>
-        <Button onClick={start} disabled={busy}>
-          Start a private league
-        </Button>
-      </div>
+      <form
+        className={styles.field}
+        onSubmit={(e) => {
+          e.preventDefault()
+          void start()
+        }}
+      >
+        <label className={styles.label} htmlFor="league-name">
+          League name (optional)
+        </label>
+        <div className={styles.row}>
+          <input
+            id="league-name"
+            className={styles.input}
+            autoComplete="off"
+            maxLength={24}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <Button type="submit" disabled={busy}>
+            Start a private league
+          </Button>
+        </div>
+        <p className={styles.muted}>Leave it blank and the app picks a made-up name.</p>
+      </form>
       {error ? (
         <p className={styles.error} role="alert">
           {error}

@@ -3,7 +3,9 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import {
   PrivateLeague,
   PrivateLeagueInvite,
+  PrivateLeagueCreateRequest,
   PrivateLeagueInviteRequest,
+  PrivateLeagueNameRequest,
   NameReportRequest,
   PrivateLeagueList,
 } from '@t10/contracts'
@@ -39,11 +41,15 @@ export function privateLeagueRoutes(leagues: PrivateLeagues): FastifyPluginAsync
         schema: {
           tags: ['leagues'],
           summary:
-            'Start a private league with a made-up name, as its organiser. 409 too_many_leagues.',
-          response: { 200: PrivateLeague, ...problemResponses([404, 409, ...UNSAFE_PROBLEMS]) },
+            'Start a private league as its organiser, with the name typed or a made-up one if blank. 409 too_many_leagues, 422 name_not_allowed.',
+          body: PrivateLeagueCreateRequest,
+          response: {
+            200: PrivateLeague,
+            ...problemResponses([404, 409, 422, ...UNSAFE_PROBLEMS]),
+          },
         },
       },
-      (request, reply) => leagues.create(request, reply),
+      (request, reply) => leagues.create(request, reply, request.body.name),
     )
 
     app.post(
@@ -170,12 +176,37 @@ export function privateLeagueRoutes(leagues: PrivateLeagues): FastifyPluginAsync
       {
         schema: {
           tags: ['leagues'],
-          summary: 'Organiser: swap the name for another made-up one.',
+          summary: 'Organiser: set the league name. 422 name_not_allowed.',
           params: League,
-          response: { 200: PrivateLeague, ...problemResponses([400, 404, ...UNSAFE_PROBLEMS]) },
+          body: PrivateLeagueNameRequest,
+          response: {
+            200: PrivateLeague,
+            ...problemResponses([400, 404, 422, ...UNSAFE_PROBLEMS]),
+          },
         },
       },
-      (request, reply) => leagues.rename(request, reply, request.params.leagueId),
+      (request, reply) =>
+        leagues.rename(request, reply, request.params.leagueId, request.body.name),
+    )
+
+    app.post(
+      `${BASE}/:leagueId/report-name`,
+      {
+        schema: {
+          tags: ['leagues'],
+          summary:
+            'Any member: report the league name. It gets a made-up one at once (ADR-0041). Rate limited.',
+          params: League,
+          response: {
+            204: z.null().describe('Reported'),
+            ...problemResponses([404, 429, ...UNSAFE_PROBLEMS]),
+          },
+        },
+      },
+      async (request, reply) => {
+        await leagues.reportLeagueName(request, reply, request.params.leagueId)
+        return reply.code(204).send(null)
+      },
     )
   }
 }

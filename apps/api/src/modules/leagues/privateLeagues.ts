@@ -19,7 +19,7 @@ import {
 import type { Db } from '../../platform/db'
 import { uuidv7 } from '../../platform/ids'
 import { ProblemError } from '../../platform/problem'
-import { isMadeUpName, playerProfile } from '../identity'
+import { isMadeUpName, isNameDisallowed, playerProfile } from '../identity'
 import { dailyProgress } from '../progress'
 import { notVoided, type LeaguesDeps } from './service'
 import { privateLeague, privateLeagueMember } from './tables'
@@ -76,6 +76,12 @@ const SECOND = [
   'Zebras',
 ]
 const newName = () => `${pick(FIRST)} ${pick(SECOND)}`
+
+/** A typed league name must pass the same check as a typed player name (ADR-0041), with and without its spaces. */
+const checkTypedName = (name: string) => {
+  if (isNameDisallowed(name) || isNameDisallowed(name.replace(/ /g, '')))
+    throw new ProblemError(422, 'name_not_allowed', 'Name not allowed')
+}
 
 /** About 150 billion codes, from a secure source: too many to find one by trying. */
 const newCode = () =>
@@ -290,15 +296,20 @@ export function createPrivateLeagues({
       }
     },
 
-    async create(request: FastifyRequest, reply: FastifyReply): Promise<PrivateLeague> {
+    async create(
+      request: FastifyRequest,
+      reply: FastifyReply,
+      typed: string | undefined,
+    ): Promise<PrivateLeague> {
       const playerId = await player(request, reply)
+      if (typed !== undefined) checkTypedName(typed)
       const now = clock.now()
       const leagueId = uuidv7(now)
       await db().transaction(async (tx) => {
         await assertRoomForOneMore(tx, playerId)
         await tx.insert(privateLeague).values({
           id: leagueId,
-          name: newName(),
+          name: typed ?? newName(),
           inviteCode: newCode(),
           createdAt: new Date(now),
         })
@@ -430,13 +441,29 @@ export function createPrivateLeagues({
       })
     },
 
-    async rename(request: FastifyRequest, reply: FastifyReply, leagueId: string) {
+    async rename(request: FastifyRequest, reply: FastifyReply, leagueId: string, name: string) {
+      checkTypedName(name)
       return asOrganiser(await player(request, reply), leagueId, async (tx) => {
-        await tx
-          .update(privateLeague)
-          .set({ name: newName() })
-          .where(eq(privateLeague.id, leagueId))
+        await tx.update(privateLeague).set({ name }).where(eq(privateLeague.id, leagueId))
       })
+    },
+
+    /** Any member: a league name that is not wanted gets a made-up one at once (ADR-0041 rules, ADR-0040). */
+    async reportLeagueName(request: FastifyRequest, reply: FastifyReply, leagueId: string) {
+      const playerId = await player(request, reply)
+      await nameReportLimit(request, `player:${playerId}`)
+      const [member] = await db()
+        .select({ id: privateLeagueMember.id })
+        .from(privateLeagueMember)
+        .where(
+          and(eq(privateLeagueMember.leagueId, leagueId), eq(privateLeagueMember.playerId, playerId)),
+        )
+        .limit(1)
+      if (!member) throw noLeague()
+      await db()
+        .update(privateLeague)
+        .set({ name: newName() })
+        .where(eq(privateLeague.id, leagueId))
     },
   }
 }

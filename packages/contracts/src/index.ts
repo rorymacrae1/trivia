@@ -901,6 +901,26 @@ export const PrivateLeague = z
   .meta({ id: 'PrivateLeague' })
 export type PrivateLeague = z.infer<typeof PrivateLeague>
 
+/**
+ * A name an organiser types for a private league. Letters, digits and single spaces, 3 to 24 characters. What it may not
+ * say is checked on the server, as for player names (ADR-0041).
+ */
+export const PrivateLeagueName = z
+  .string()
+  .trim()
+  .min(3)
+  .max(24)
+  .regex(/^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/, 'Letters, numbers and single spaces only')
+export type PrivateLeagueName = z.infer<typeof PrivateLeagueName>
+
+/** POST /api/v1/private-leagues. A blank name gives a made-up one. */
+export const PrivateLeagueCreateRequest = z.strictObject({ name: PrivateLeagueName.optional() })
+export type PrivateLeagueCreateRequest = z.infer<typeof PrivateLeagueCreateRequest>
+
+/** POST /api/v1/private-leagues/:leagueId/name: the organiser's new name. */
+export const PrivateLeagueNameRequest = z.strictObject({ name: PrivateLeagueName })
+export type PrivateLeagueNameRequest = z.infer<typeof PrivateLeagueNameRequest>
+
 /** POST /api/v1/private-leagues/invite and /join. In the body, so a code is never in an address or a log. */
 export const PrivateLeagueInviteRequest = z.strictObject({ code: InviteCode })
 export type PrivateLeagueInviteRequest = z.infer<typeof PrivateLeagueInviteRequest>

@@ -24,7 +24,7 @@ Players want to compete with people they know. The main league puts them with st
 ### What players see of each other
 
 - Name, points and days played, as in the main league. No player id is sent; the organiser removes by an id of the place in that league.
-- No chat, messages or reactions. The league's name is made up by the server and can be shuffled, so nothing in a league is typed.
+- No chat, messages or reactions. A league's name is made up by the server unless its organiser types one (see Amendment below).
 
 ## Considered
 
@@ -37,3 +37,7 @@ Players want to compete with people they know. The main league puts them with st
 - Migrations `0038` and `0039` add `private_league` and `private_league_member`.
 - A guest with an invite signs in first. The code waits in their browser and opens again from the league page.
 - An invite posted in public lets strangers in until the organiser replaces it.
+
+## Amendment (2026-12-29): organisers can type a league name
+
+Rory chose this on a decision card, against the earlier children's-rules advice to avoid typed league names. A league name is now letters, digits and single spaces, 3 to 24 characters, and passes the same `isNameDisallowed` check as a typed player name (ADR-0041). The organiser types it at start and when renaming; a blank name at start still gives a made-up one. Any member can press "Report league name", which gives the league a made-up name at once, rate limited with the other name reports. The league name is shown to members only and never in an address. Routes: `POST /api/v1/private-leagues` (optional `name`), `POST /:leagueId/name` (required `name`), `POST /:leagueId/report-name`.

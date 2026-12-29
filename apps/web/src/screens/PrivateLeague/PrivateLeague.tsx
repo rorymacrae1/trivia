@@ -91,7 +91,8 @@ function Board({
         </>
       ) : null}
       <div className={styles.foot}>
-        {organiser ? <Rename id={league.id} onChange={onChange} /> : null}
+        {organiser ? <Rename id={league.id} name={league.name} onChange={onChange} /> : null}
+        <ReportLeague id={league.id} onReported={onReload} />
         {league.reportableNames?.length ? (
           <ReportName names={league.reportableNames} kind="private" onReported={onReload} />
         ) : null}
@@ -236,18 +237,78 @@ function Members({
   )
 }
 
-/** Made up by the server, like players' names, so nothing in a league is typed. */
-function Rename({ id, onChange }: { id: string; onChange: (league: League) => void }) {
+/** The organiser types a new name (ADR-0040, amended): the same rules as a player's name are checked on the server. */
+function Rename({
+  id,
+  name,
+  onChange,
+}: {
+  id: string
+  name: string
+  onChange: (league: League) => void
+}) {
   const { views } = useApp()
+  const [typed, setTyped] = useState(name)
+  const [refused, setRefused] = useState(false)
   const { busy, failed, run } = useChange(onChange)
+  const save = async () => {
+    setRefused(false)
+    const next = typed.trim()
+    const saved = await run(() => views.renamePrivateLeague(id, next))
+    if (!saved) setRefused(true)
+  }
+  return (
+    <form
+      className={styles.field}
+      onSubmit={(e) => {
+        e.preventDefault()
+        void save()
+      }}
+    >
+      <label className={styles.label} htmlFor="rename-league">
+        League name
+      </label>
+      <div className={styles.row}>
+        <input
+          id="rename-league"
+          className={styles.input}
+          autoComplete="off"
+          maxLength={24}
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          aria-invalid={refused || undefined}
+        />
+        <Button type="submit" variant="ghost" disabled={busy || typed.trim() === ''}>
+          Save name
+        </Button>
+      </div>
+      {refused || failed ? (
+        <p role="alert">That name can&apos;t be used, or it didn&apos;t save. Try another.</p>
+      ) : null}
+    </form>
+  )
+}
+
+/** Any member: a name that isn't wanted goes at once, and the league gets a made-up one. */
+function ReportLeague({ id, onReported }: { id: string; onReported: () => void }) {
+  const { views } = useApp()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const report = async () => {
+    setBusy(true)
+    setFailed(false)
+    try {
+      await views.reportPrivateLeagueName(id)
+      onReported()
+    } catch {
+      setFailed(true)
+    }
+    setBusy(false)
+  }
   return (
     <>
-      <Button
-        variant="ghost"
-        disabled={busy}
-        onClick={() => void run(() => views.renamePrivateLeague(id))}
-      >
-        Shuffle league name
+      <Button variant="ghost" disabled={busy} onClick={() => void report()}>
+        Report league name
       </Button>
       {failed ? <p role="alert">{FAILED}</p> : null}
     </>

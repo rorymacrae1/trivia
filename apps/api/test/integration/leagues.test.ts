@@ -1133,7 +1133,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       for (const res of [
         await del(app, bobs, cat.token),
         await post(app, `${URL_}/${made.id}/invite`, {}, cat.token),
-        await post(app, `${URL_}/${made.id}/name`, {}, cat.token),
+        await post(app, `${URL_}/${made.id}/name`, { name: 'Quiet Owls' }, cat.token),
       ])
         expect(res.json()).toMatchObject({ status: 403, type: 'not_organiser' })
 
@@ -1148,7 +1148,33 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         (await post(app, `${URL_}/${made.id}/invite`, {}, ann.token)).json(),
       )
       expect(codeOf(fresh)).not.toBe(codeOf(after))
-      expect((await post(app, `${URL_}/${made.id}/name`, {}, ann.token)).statusCode).toBe(200)
+      const renamed = PrivateLeague.parse(
+        (await post(app, `${URL_}/${made.id}/name`, { name: 'Friday Club' }, ann.token)).json(),
+      )
+      expect(renamed.name).toBe('Friday Club')
+    })
+
+    it('takes a typed league name, refuses one that is not allowed, and lets a member report it', async () => {
+      const app = await make()
+      const [ann, bob] = [await player(app, 'ann'), await player(app, 'bob')]
+      const named = PrivateLeague.parse(
+        (await post(app, URL_, { name: 'Our Friday club' }, ann.token)).json(),
+      )
+      expect(named.name).toBe('Our Friday club')
+
+      const refused = await post(app, URL_, { name: 'Fuck Off' }, ann.token)
+      expect(refused.json()).toMatchObject({ status: 422, type: 'name_not_allowed' })
+      const messy = await post(app, `${URL_}/${named.id}/name`, { name: 'Dot  com!' }, ann.token)
+      expect(messy.statusCode).toBe(400)
+      expect(
+        (await post(app, `${URL_}/${named.id}/name`, { name: 'Ca nt' }, ann.token)).statusCode,
+      ).toBe(200)
+
+      await joinWith(app, bob.token, codeOf(named))
+      expect((await post(app, `${URL_}/${named.id}/report-name`, {}, bob.token)).statusCode).toBe(204)
+      const after = PrivateLeague.parse((await get(app, `${URL_}/${named.id}`, bob.token)).json())
+      expect(after.name).not.toBe('Ca nt')
+      expect(after.name).toMatch(/^[A-Za-z]+ [A-Za-z]+$/)
     })
 
     it('passes to the longest member when the organiser goes, and goes with the last player', async () => {

@@ -23,7 +23,7 @@ import type {
 import type { UnlimitedFilter } from '../repositories/types'
 
 /** Why a player couldn't get into a private league (ADR-0040). `gone`: a wrong code, or one that was replaced. */
-export type PrivateLeagueRefusal = 'gone' | 'full' | 'too-many' | 'sign-in'
+export type PrivateLeagueRefusal = 'gone' | 'full' | 'too-many' | 'sign-in' | 'name-not-allowed'
 
 export type InviteView =
   | { status: 'open' | 'full'; name: string; players: number }
@@ -207,14 +207,17 @@ export interface PlayerViews {
   privateLeagues(): Promise<PrivateLeagueList>
   /** Null when the player isn't in it, or it doesn't exist. */
   privateLeague(id: string): Promise<PrivateLeague | null>
-  createPrivateLeague(): Promise<EnterPrivateLeague>
+  /** A blank name gives a made-up one. */
+  createPrivateLeague(name?: string): Promise<EnterPrivateLeague>
   privateLeagueInvite(code: string): Promise<InviteView>
   joinPrivateLeague(code: string): Promise<EnterPrivateLeague>
   leavePrivateLeague(id: string): Promise<void>
   /** Organiser only, like the two below. Replaces the invite code as well. */
   removePrivateLeagueMember(id: string, memberId: string): Promise<PrivateLeague>
   newPrivateLeagueInvite(id: string): Promise<PrivateLeague>
-  renamePrivateLeague(id: string): Promise<PrivateLeague>
+  renamePrivateLeague(id: string, name: string): Promise<PrivateLeague>
+  /** Any member. The name becomes a made-up one at once. */
+  reportPrivateLeagueName(id: string): Promise<void>
   /** Local: clears history, daily progress and seen ids. API: deletes the guest player and its data. */
   resetProgress(): Promise<void>
 }

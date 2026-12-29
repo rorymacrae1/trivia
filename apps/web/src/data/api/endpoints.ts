@@ -123,7 +123,8 @@ export function createApi(client: ApiClient = new ApiClient()) {
     privateLeagues: () => client.get('/private-leagues', PrivateLeagueList),
     privateLeague: (leagueId: string) =>
       client.get(`/private-leagues/${id(leagueId)}`, PrivateLeague),
-    createPrivateLeague: () => client.send('POST', '/private-leagues', {}, PrivateLeague),
+    createPrivateLeague: (name?: string) =>
+      client.send('POST', '/private-leagues', { name }, PrivateLeague),
     privateLeagueInvite: (code: string) =>
       client.send('POST', '/private-leagues/invite', { code }, PrivateLeagueInvite),
     joinPrivateLeague: (code: string) =>
@@ -139,8 +140,10 @@ export function createApi(client: ApiClient = new ApiClient()) {
       ),
     newPrivateLeagueInvite: (leagueId: string) =>
       client.send('POST', `/private-leagues/${id(leagueId)}/invite`, {}, PrivateLeague),
-    renamePrivateLeague: (leagueId: string) =>
-      client.send('POST', `/private-leagues/${id(leagueId)}/name`, {}, PrivateLeague),
+    renamePrivateLeague: (leagueId: string, name: string) =>
+      client.send('POST', `/private-leagues/${id(leagueId)}/name`, { name }, PrivateLeague),
+    reportPrivateLeagueName: (leagueId: string) =>
+      client.sendEmpty('POST', `/private-leagues/${id(leagueId)}/report-name`),
     /** ADR-0038 */
     reportProblem: (body: ProblemReportRequest) =>
       client.sendBody('POST', '/problem-reports', body),
