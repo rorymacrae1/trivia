@@ -10296,10 +10296,29 @@
         }
       },
       "post": {
-        "summary": "Start a private league with a made-up name, as its organiser. 409 too_many_leagues.",
+        "summary": "Start a private league as its organiser, with the name typed or a made-up one if blank. 409 too_many_leagues, 422 name_not_allowed.",
         "tags": [
           "leagues"
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 24,
+                    "pattern": "^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Default Response",
@@ -10343,6 +10362,16 @@
           },
           "415": {
             "description": "Body is not application/json (`unsupported_media_type`, ADR-0009 §3)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request refused by a rule",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11025,10 +11054,32 @@
     },
     "/api/v1/private-leagues/{leagueId}/name": {
       "post": {
-        "summary": "Organiser: swap the name for another made-up one.",
+        "summary": "Organiser: set the league name. 422 name_not_allowed.",
         "tags": [
           "leagues"
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 24,
+                    "pattern": "^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "parameters": [
           {
             "schema": {
@@ -11061,6 +11112,89 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Body is not application/json (`unsupported_media_type`, ADR-0009 §3)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request refused by a rule",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (`rate_limited`); see Retry-After (ADR-0009 §4)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until a retry may succeed",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/private-leagues/{leagueId}/report-name": {
+      "post": {
+        "summary": "Any member: report the league name. It gets a made-up one at once (ADR-0041). Rate limited.",
+        "tags": [
+          "leagues"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "leagueId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Reported"
           },
           "403": {
             "description": "Refused: `cross_site_request` (ADR-0009 §3), `bot_check_required` or `direct_access` (ADR-0024)",

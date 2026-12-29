@@ -2,7 +2,7 @@ import { ownedBy, type PlayerOwnedTable } from '../../platform/playerData'
 import { account, nameReport, player, playerProfile, playerSession } from './tables'
 
 export { createIdentity, SESSION_COOKIE, type Identity, type SessionContext } from './service'
-export { isMadeUpName } from './namePolicy'
+export { isMadeUpName, isNameDisallowed } from './namePolicy'
 export { identityRoutes } from './routes'
 export { createAppleSignIn } from './apple'
 export { createEmailCodes } from './emailCode'

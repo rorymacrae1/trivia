@@ -213,6 +213,10 @@ export class LocalViews implements PlayerViews {
     throw new Error('Leagues need the API')
   }
 
+  async reportPrivateLeagueName(): Promise<void> {
+    throw new Error('Leagues need the API')
+  }
+
   // ADR-0028: reminders need the server (features().reminderKey is null here), so these are never reached.
   async saveReminder() {}
 

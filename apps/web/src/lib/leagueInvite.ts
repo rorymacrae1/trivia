@@ -18,4 +18,5 @@ export const REFUSED = {
   full: 'This league is full.',
   'too-many': "You're in 10 private leagues, which is the most you can be in. Leave one first.",
   'sign-in': 'Sign in first, then try again.',
+  'name-not-allowed': "That name can't be used. Try another.",
 } as const
