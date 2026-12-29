@@ -29,6 +29,8 @@ The pinned Daily snapshot in `src/test/progress.test.ts` was regenerated because
 - **Retired:** Eurovision semi-finals and old finals, US TV ratings before 1975, EU regions and household or business survey shares, specialist trade and health tables, foreign box office and book polls, surnames and national heroes of smaller countries, and buildings, towns and lakes few people could name.
 - **Kept:** country questions that size, climate or reputation help with, such as the EU countries that spend most on beer or produce the most apples.
 
+Retired later for the same reason: `tech-most-produced-aircraft` (2026-12-29), mostly wartime and light aircraft. Replaced by `tech-most-delivered-boeing-airbus-jets`, which also takes its 2027-02-03 Easy slot.
+
 ## Colleague's review (2026-12-24)
 
 A reviewer went through the bank as it stood on 2026-12-22. Merged into the seed:
