@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  curveSpread,
   smoothBuckets,
   EXACT_COHORT,
   MIN_COHORT,
@@ -148,5 +149,21 @@ describe('smoothBuckets', () => {
       1.5,
     )
     for (const v of flat.slice(12, 29)) expect(v).toBeCloseTo(5, 6)
+  })
+})
+
+describe('curveSpread', () => {
+  const counts = (at: Record<number, number>) => Array.from({ length: 61 }, (_, s) => at[s] ?? 0)
+
+  it('spreads the same shape less as more players finish', () => {
+    const few = curveSpread(counts({ 10: 2, 30: 4, 50: 2 }))
+    const many = curveSpread(counts({ 10: 200, 30: 400, 50: 200 }))
+    expect(few).toBeGreaterThan(many)
+  })
+
+  it('never falls below 9% of the range, even when everyone ties or nobody has played', () => {
+    expect(curveSpread(counts({ 30: 1000 }))).toBeCloseTo(5.4)
+    expect(curveSpread(counts({}))).toBeCloseTo(5.4)
+    expect(curveSpread([])).toBe(0)
   })
 })
