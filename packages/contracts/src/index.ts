@@ -54,6 +54,7 @@ export type PlayerName = z.infer<typeof PlayerName>
 export const NameUpdateRequest = z.strictObject({ username: PlayerName })
 export type NameUpdateRequest = z.infer<typeof NameUpdateRequest>
 
+/** POST /api/v1/private-leagues/name-reports (ADR-0041): a name on a board of one of the player's private leagues. */
 /** POST /api/v1/league/name-reports (ADR-0041): a name on the board of the player's own league. */
 export const NameReportRequest = z.strictObject({ username: z.string().min(1).max(20) })
 export type NameReportRequest = z.infer<typeof NameReportRequest>
@@ -886,6 +887,8 @@ export const PrivateLeague = z
     /** The season, as in the main league: a calendar month. */
     week: LeagueWeek,
     boards: LeagueRecords.extend({ season: z.array(LeagueRecordStanding) }),
+    /** Typed names in these leagues, other than the player's own (ADR-0041): what "Report a name" offers. */
+    reportableNames: z.array(z.string()).optional(),
     /** Only to the organiser: the player who has been in it longest. */
     organiser: z
       .object({

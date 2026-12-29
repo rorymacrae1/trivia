@@ -4,6 +4,7 @@ import {
   PrivateLeague,
   PrivateLeagueInvite,
   PrivateLeagueInviteRequest,
+  NameReportRequest,
   PrivateLeagueList,
 } from '@t10/contracts'
 import { UNSAFE_PROBLEMS, problemResponses } from '../../platform/problem'
@@ -43,6 +44,27 @@ export function privateLeagueRoutes(leagues: PrivateLeagues): FastifyPluginAsync
         },
       },
       (request, reply) => leagues.create(request, reply),
+    )
+
+    app.post(
+      `${BASE}/name-reports`,
+      {
+        schema: {
+          tags: ['leagues'],
+          summary:
+            "Report a name on one of your private leagues' boards: its player gets a made-up one at once (ADR-0041). " +
+            'The same answer when nobody you share a league with has that name. 403 registration_required for guests.',
+          body: NameReportRequest,
+          response: {
+            204: z.null().describe('Done, or nothing to do'),
+            ...problemResponses([400, ...UNSAFE_PROBLEMS]),
+          },
+        },
+      },
+      async (request, reply) => {
+        await leagues.reportName(request, reply, request.body.username)
+        return reply.code(204).send(null)
+      },
     )
 
     app.get(

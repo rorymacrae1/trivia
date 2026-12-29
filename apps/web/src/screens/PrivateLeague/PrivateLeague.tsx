@@ -11,6 +11,7 @@ import { LoadFailed } from '../../components/LoadFailed'
 import { Loading } from '../../components/Loading'
 import { PeriodPicker } from '../../components/PeriodPicker'
 import { RecordTable } from '../../components/RecordTable'
+import { ReportName } from '../../components/ReportName'
 import { ShareAction } from '../../components/ShareAction'
 import { PRIVATE_NOTE, type PeriodId } from '../../components/leaguePeriods'
 import { useApp } from '../../hooks/useApp'
@@ -44,10 +45,18 @@ export function PrivateLeague() {
         action={<LinkButton to="/league/private">Private leagues</LinkButton>}
       />
     )
-  return <Board league={league} onChange={setChanged} />
+  return <Board league={league} onChange={setChanged} onReload={reload} />
 }
 
-function Board({ league, onChange }: { league: League; onChange: (league: League) => void }) {
+function Board({
+  league,
+  onChange,
+  onReload,
+}: {
+  league: League
+  onChange: (league: League) => void
+  onReload: () => void
+}) {
   const { clock } = useApp()
   const [period, setPeriod] = useState<PeriodId>('season')
   const { boards, organiser } = league
@@ -83,6 +92,9 @@ function Board({ league, onChange }: { league: League; onChange: (league: League
       ) : null}
       <div className={styles.foot}>
         {organiser ? <Rename id={league.id} onChange={onChange} /> : null}
+        {league.reportableNames?.length ? (
+          <ReportName names={league.reportableNames} kind="private" onReported={onReload} />
+        ) : null}
         <Leave id={league.id} organiser={organiser !== null} last={players === 1} />
       </div>
     </div>

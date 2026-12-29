@@ -193,6 +193,8 @@ export interface PlayerViews {
   chooseName(name: string): Promise<NameChoice>
   /** Reports a typed name in the player's league, whose player gets a made-up one. False: too many reports today. */
   reportName(name: string): Promise<boolean>
+  /** ADR-0041: a name on one of the player's private leagues. */
+  reportPrivateName(name: string): Promise<boolean>
   /** ADR-0028: saves this browser's push subscription and hour on the server. Throws on failure. Local: never called. */
   saveReminder(subscription: PushSubscriptionJSON, hour: number): Promise<void>
   removeReminder(endpoint: string): Promise<void>

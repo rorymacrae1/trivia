@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto'
-import { and, asc, count, eq, inArray, sql } from 'drizzle-orm'
+import { and, asc, count, eq, inArray, ne, sql } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/pg-core'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { PrivateLeague, PrivateLeagueInvite, PrivateLeagueList } from '@t10/contracts'
 import {
@@ -18,7 +19,7 @@ import {
 import type { Db } from '../../platform/db'
 import { uuidv7 } from '../../platform/ids'
 import { ProblemError } from '../../platform/problem'
-import { playerProfile } from '../identity'
+import { isMadeUpName, playerProfile } from '../identity'
 import { dailyProgress } from '../progress'
 import { notVoided, type LeaguesDeps } from './service'
 import { privateLeague, privateLeagueMember } from './tables'
@@ -141,7 +142,13 @@ const noLeague = () => new ProblemError(404, 'league_not_found', 'No such league
 const noInvite = () =>
   new ProblemError(404, 'invite_not_found', 'No such invite', 'The code is wrong or was replaced.')
 
-export function createPrivateLeagues({ database, clock, identity, enabled }: LeaguesDeps) {
+export function createPrivateLeagues({
+  database,
+  clock,
+  identity,
+  enabled,
+  nameReportLimit,
+}: LeaguesDeps) {
   const db = () => {
     if (!database) throw new ProblemError(503, 'service_unavailable', 'Service unavailable')
     return database.db
@@ -198,6 +205,9 @@ export function createPrivateLeagues({ database, clock, identity, enabled }: Lea
         allTime: board('allTime'),
         average: board('average'),
       },
+      reportableNames: members
+        .filter((m) => m.playerId !== playerId && !isMadeUpName(m.username))
+        .map((m) => m.username),
       organiser:
         members[0]?.playerId === playerId
           ? {
@@ -297,6 +307,34 @@ export function createPrivateLeagues({ database, clock, identity, enabled }: Lea
           .values({ id: randomUUID(), leagueId, playerId, joinedDate: today() })
       })
       return show(playerId, leagueId)
+    },
+
+    /** Quietly does nothing when nobody the player shares a private league with has that name (ADR-0041). */
+    async reportName(
+      request: FastifyRequest,
+      reply: FastifyReply,
+      username: string,
+    ): Promise<void> {
+      const reporter = await identity.registeredPlayer(request, reply)
+      if (reporter === null)
+        throw new ProblemError(403, 'registration_required', 'Sign in to report a name')
+      await nameReportLimit(request, `player:${reporter}`)
+      if (isMadeUpName(username)) return
+      const mine = alias(privateLeagueMember, 'mine')
+      const [row] = await db()
+        .select({ playerId: privateLeagueMember.playerId })
+        .from(mine)
+        .innerJoin(privateLeagueMember, eq(privateLeagueMember.leagueId, mine.leagueId))
+        .innerJoin(playerProfile, eq(playerProfile.playerId, privateLeagueMember.playerId))
+        .where(
+          and(
+            eq(mine.playerId, reporter),
+            ne(privateLeagueMember.playerId, reporter),
+            eq(playerProfile.username, username),
+          ),
+        )
+        .limit(1)
+      if (row) await identity.replaceReportedName(row.playerId, username)
     },
 
     async view(request: FastifyRequest, reply: FastifyReply, leagueId: string) {

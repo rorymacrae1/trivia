@@ -102,6 +102,8 @@ export function createApi(client: ApiClient = new ApiClient()) {
     chooseName: (username: string) => client.send('PUT', '/me/name', { username }, MeResponse),
     /** ADR-0041: a typed name in the player's own league. */
     reportName: (username: string) => client.sendBody('POST', '/league/name-reports', { username }),
+    reportPrivateName: (username: string) =>
+      client.sendBody('POST', '/private-leagues/name-reports', { username }),
     /** ADR-0019: what the server has switched on. */
     features: () => client.get('/features', Features),
     startSignIn: (provider: Exclude<SignInMethod, 'email'>, body: SignInStartRequest) =>

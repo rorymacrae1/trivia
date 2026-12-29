@@ -462,8 +462,16 @@ export class ApiViews implements PlayerViews {
   }
 
   async reportName(name: string): Promise<boolean> {
+    return this.reported(() => this.api.reportName(name))
+  }
+
+  async reportPrivateName(name: string): Promise<boolean> {
+    return this.reported(() => this.api.reportPrivateName(name))
+  }
+
+  private async reported(send: () => Promise<void>): Promise<boolean> {
     try {
-      await this.api.reportName(name)
+      await send()
       return true
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) return false
