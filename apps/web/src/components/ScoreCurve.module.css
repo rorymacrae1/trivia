@@ -27,39 +27,101 @@
   line-height: 1.4;
 }
 
+.plot {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+
 .chart {
   display: block;
   width: 100%;
-  height: 7rem;
+  height: 8rem;
   overflow: visible;
 }
 
-.bar {
-  fill: var(--charcoal-500);
-}
-
-.you {
-  fill: var(--gold-500);
-}
-
-/* The smooth curve over the bars. The chart is stretched, so the stroke must not be. */
-.line {
+/* The chart is stretched to the card's width, so its strokes must not be. */
+.line,
+.base,
+.stem,
+.dot {
   fill: none;
-  stroke: var(--gold-300);
-  stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
-  pointer-events: none;
+}
+
+.fillTop {
+  stop-color: var(--blue-500);
+  stop-opacity: 0.55;
+}
+
+.fillBottom {
+  stop-color: var(--blue-500);
+  stop-opacity: 0.06;
+}
+
+.line {
+  stroke: var(--blue-300);
+  stroke-width: 3;
+}
+
+.base {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.stem {
+  stroke: var(--gold-500);
+  stroke-width: 3;
+}
+
+.dot {
+  stroke: var(--gold-500);
+  stroke-width: 14;
 }
 
 .axis {
-  display: flex;
-  justify-content: space-between;
-  margin-top: calc(-1 * var(--s-1));
+  position: relative;
+  height: var(--s-4);
   color: var(--text-faint);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.axis > * {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.axis strong {
+  color: var(--gold-500);
+  font-weight: 800;
+}
+
+/* The curve rises from the baseline, then the player's place appears on it. */
+@media (prefers-reduced-motion: no-preference) {
+  .shape {
+    transform-origin: 0 100px;
+    animation: rise 700ms var(--ease) both;
+  }
+
+  .you {
+    animation: appear var(--dur) ease-out 600ms both;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 .details summary {

@@ -241,9 +241,8 @@ test.describe('API mode', () => {
         on conflict (daily_date, difficulty, score) do update set players = daily_score_bucket.players + 79`)
       await page.reload()
       await expect(curve.getByText(/better than about \d+% of players/i).first()).toBeVisible()
-      await expect(curve.getByRole('img', { name: /histogram of scores/i })).toBeVisible()
-      // 80 finishers: a smooth curve is drawn over the bars, and it adds nothing for assistive technology.
-      await expect(curve.getByTestId('score-curve-line')).toHaveAttribute('aria-hidden', 'true')
+      await expect(curve.getByRole('img', { name: /curve of everyone's scores/i })).toBeVisible()
+      await expect(curve.getByTestId('score-curve-you')).toBeVisible()
       await curve.getByText('Show the numbers').click()
       await expect(curve.getByRole('row', { name: /\(you\)/ })).toBeVisible()
     } finally {

@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { ScoreDistribution } from '@t10/contracts'
-import { CURVE_MIN_COHORT, ScoreCurve, curveSummary } from './ScoreCurve'
+import { ScoreCurve, curveSummary } from './ScoreCurve'
 
 afterEach(cleanup)
 
@@ -30,7 +30,7 @@ describe('ScoreCurve (ADR-0017)', () => {
     expect(screen.getByRole('heading', { name: 'How you compare' })).toBeInTheDocument()
     expect(screen.getByText('70%')).toBeInTheDocument()
     expect(screen.getAllByText(/better than about 30% of players/i).length).toBeGreaterThan(0)
-    const chart = screen.getByRole('img', { name: /histogram of scores/i })
+    const chart = screen.getByRole('img', { name: /curve of everyone's scores/i })
     expect(chart.getAttribute('aria-label')).toContain('You scored 30')
   })
 
@@ -53,29 +53,47 @@ describe('ScoreCurve (ADR-0017)', () => {
     expect(screen.getByText(/appears once 3 players have finished/i)).toBeInTheDocument()
   })
 
-  it('draws a smooth curve over the bars once enough players have finished', () => {
-    render(<ScoreCurve distribution={dist()} />)
-    const line = screen.getByTestId('score-curve-line')
-    expect(line.getAttribute('d')).toMatch(/^M5 [\d.]+( L\d+ [\d.]+)+$/)
-    // 61 scores in 3-wide bars is 21 bars: one point through the middle of each.
-    expect(line.getAttribute('d')?.match(/L/g)).toHaveLength(20)
-    expect(line.getAttribute('d')).toContain('L205 ')
-    expect(line).toHaveAttribute('aria-hidden', 'true')
+  it('draws one smooth curve through every score, with the player on it', () => {
+    const { container } = render(<ScoreCurve distribution={dist()} />)
+    const d = screen.getByTestId('score-curve-line').getAttribute('d') ?? ''
+    expect(d.match(/C/g)).toHaveLength(60)
+    const height = / 30 ([\d.]+) C/.exec(d)?.[1]
+    const [stem, dot] = screen.getByTestId('score-curve-you').querySelectorAll('path')
+    expect(stem).toHaveAttribute('d', `M30 100 V${height}`)
+    expect(dot).toHaveAttribute('d', `M30 ${height} h0.001`)
+    expect(container.querySelector('rect')).toBeNull()
   })
 
-  it('draws only bars while the cohort is too small for a curve to mean anything', () => {
-    const few = CURVE_MIN_COHORT - 1
+  it('a handful of players still gets one rounded hump, not a bump for each', () => {
     render(
       <ScoreCurve
         distribution={dist({
           minCohort: 3,
-          cohort: few,
-          buckets: counts(60, { 18: 1, 24: few - 1 }),
+          cohort: 8,
+          buckets: counts(60, { 16: 3, 22: 1, 25: 1, 28: 2, 32: 1 }),
+          you: { score: 32, beatPercent: 90, topPercent: 10, detail: 'banded' },
         })}
       />,
     )
-    expect(screen.getByRole('img', { name: /Histogram of scores/ })).toBeInTheDocument()
-    expect(screen.queryByTestId('score-curve-line')).not.toBeInTheDocument()
+    const d = screen.getByTestId('score-curve-line').getAttribute('d') ?? ''
+    const ys = [...d.matchAll(/([\d.]+)(?= C|$)/g)].map((m) => Number(m[1]))
+    const peaks = ys.filter((y, i) => y < (ys[i - 1] ?? 100) && y < (ys[i + 1] ?? 100))
+    expect(peaks).toHaveLength(1)
+  })
+
+  it('names scores under the curve, and "You" in place of any that would touch it', () => {
+    render(<ScoreCurve distribution={dist()} />)
+    expect(screen.getByText('You')).toHaveStyle({ left: '50%' })
+    const axis = screen.getByText('You').parentElement
+    expect([...(axis?.children ?? [])].map((e) => e.textContent)).toEqual([
+      '0',
+      '10',
+      '20',
+      '40',
+      '50',
+      '60',
+      'You',
+    ])
   })
 
   it('below the minimum cohort: the score and a note, no chart and no percentile', () => {
@@ -93,8 +111,8 @@ describe('ScoreCurve (ADR-0017)', () => {
     expect(screen.queryByText(/Top/)).not.toBeInTheDocument()
   })
 
-  it('draws at most 30 bars and marks the one holding the player’s score, in the data table too', () => {
-    const { container } = render(
+  it('the data table has at most 30 rows and marks the one holding the player’s score', () => {
+    render(
       <ScoreCurve
         distribution={dist({
           difficulty: 'combined',
@@ -104,8 +122,9 @@ describe('ScoreCurve (ADR-0017)', () => {
         })}
       />,
     )
-    expect(container.querySelectorAll('rect').length).toBeLessThanOrEqual(30)
     const table = screen.getByRole('table', { name: 'Players by score' })
+    // The heading row too.
+    expect(within(table).getAllByRole('row').length).toBeLessThanOrEqual(31)
     const current = within(table)
       .getAllByRole('row')
       .filter((r) => r.getAttribute('aria-current') === 'true')
