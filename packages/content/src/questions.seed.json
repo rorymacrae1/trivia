@@ -22022,7 +22022,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-best-selling-playstation-4-games",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling PlayStation 4 games.",
@@ -22041,7 +22041,7 @@
       {
         "rank": 1,
         "canonical": "Grand Theft Auto V",
-        "aliases": ["GTA V", "GTA 5", "Grand Theft Auto 5"],
+        "aliases": ["GTA V", "GTA 5", "Grand Theft Auto 5", "GTA"],
         "value": "29.52 million"
       },
       {
@@ -27102,7 +27102,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-best-selling-playstation-5-games",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling PlayStation 5 games.",
@@ -27121,7 +27121,7 @@
       {
         "rank": 1,
         "canonical": "Grand Theft Auto VI",
-        "aliases": ["GTA VI", "GTA 6", "Grand Theft Auto 6"],
+        "aliases": ["GTA VI", "GTA 6", "Grand Theft Auto 6", "GTA"],
         "value": "33.7 million"
       },
       {
@@ -27876,7 +27876,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "film-most-attended-films-in-germany",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most popular films ever at German cinemas, by admissions.",
@@ -27945,7 +27945,8 @@
           "LOTR 1",
           "LOTR Fellowship of the Ring",
           "Lord of the Rings Fellowship of the Ring",
-          "Fellowship"
+          "Fellowship",
+          "LOTR"
         ],
         "value": "11,930,785"
       },
@@ -38313,7 +38314,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "film-highest-grossing-fantasy-films",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 highest-grossing fantasy films worldwide.",
@@ -38409,7 +38410,8 @@
           "Lord of the Rings 3",
           "LOTR 3",
           "LOTR Return of the King",
-          "Lord of the Rings Return of the King"
+          "Lord of the Rings Return of the King",
+          "LOTR"
         ],
         "value": "1,150,779,825"
       }
@@ -38418,7 +38420,7 @@
       {
         "rank": 11,
         "canonical": "Pirates of the Caribbean: Dead Man's Chest",
-        "aliases": ["Dead Man's Chest", "Pirates of the Caribbean 2", "POTC 2"],
+        "aliases": ["Dead Man's Chest", "Pirates of the Caribbean 2", "POTC 2", "POTC"],
         "value": "1,066,179,725"
       },
       {
@@ -40590,7 +40592,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tech-best-selling-psp-games",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-selling PlayStation Portable (PSP) games.",
@@ -40609,7 +40611,7 @@
       {
         "rank": 1,
         "canonical": "Grand Theft Auto: Liberty City Stories",
-        "aliases": ["Liberty City Stories", "GTA: Liberty City Stories"],
+        "aliases": ["Liberty City Stories", "GTA: Liberty City Stories", "GTA"],
         "value": "7.5 million"
       },
       {
@@ -54304,7 +54306,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "film-most-attended-films-in-hungary",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 films that sold the most cinema tickets in Hungary.",
@@ -54440,7 +54442,8 @@
           "LOTR 1",
           "LOTR Fellowship of the Ring",
           "Lord of the Rings Fellowship of the Ring",
-          "Fellowship"
+          "Fellowship",
+          "LOTR"
         ],
         "value": "805,085"
       },
@@ -54477,7 +54480,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "film-highest-grossing-films-in-russia",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 highest-grossing films in Russia (in roubles).",
@@ -54554,7 +54557,8 @@
           "Dead Men Tell No Tales",
           "Salazar's Revenge",
           "Pirates of the Caribbean 5",
-          "POTC 5"
+          "POTC 5",
+          "POTC"
         ],
         "value": "2,325,732,329"
       },
@@ -138846,7 +138850,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "film-channel-4-greatest-family-films-2005",
     "contentType": "objective",
     "prompt": "Name one of the 10 greatest family films, as voted by Channel 4 viewers in 2005.",
@@ -138880,7 +138884,7 @@
       {
         "rank": 4,
         "canonical": "Pirates of the Caribbean: The Curse of the Black Pearl",
-        "aliases": ["Pirates of the Caribbean", "Curse of the Black Pearl"]
+        "aliases": ["Pirates of the Caribbean", "Curse of the Black Pearl", "POTC"]
       },
       {
         "rank": 5,
@@ -138921,7 +138925,12 @@
       {
         "rank": 11,
         "canonical": "The Lord of the Rings: The Fellowship of the Ring",
-        "aliases": ["Lord of the Rings", "The Fellowship of the Ring", "Fellowship of the Ring"]
+        "aliases": [
+          "Lord of the Rings",
+          "The Fellowship of the Ring",
+          "Fellowship of the Ring",
+          "LOTR"
+        ]
       },
       {
         "rank": 12,
@@ -144261,7 +144270,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "art-most-believed-superstitions-britain-2022",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 superstitions the most British people believe in (2022 poll).",
@@ -144318,7 +144327,13 @@
       {
         "rank": 8,
         "canonical": "Opening an umbrella indoors",
-        "aliases": ["Umbrella indoors", "Umbrella"],
+        "aliases": [
+          "Umbrella indoors",
+          "Umbrella",
+          "Umbrella inside",
+          "Opening an umbrella inside",
+          "Putting up an umbrella indoors"
+        ],
         "value": "26%"
       },
       {
@@ -144391,7 +144406,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "science-most-common-dreams-us-2022",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 things people in the US dream about most (2022 poll).",
@@ -144461,7 +144476,7 @@
       {
         "rank": 10,
         "canonical": "Being late",
-        "aliases": ["Being late for something"]
+        "aliases": ["Being late for something", "Being late for school", "Being late for work"]
       }
     ],
     "extraAnswers": [
@@ -144820,7 +144835,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "science-most-irritating-sounds-us-2022",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 sounds that annoy people in the US most (2022 poll).",
@@ -144845,7 +144860,14 @@
       {
         "rank": 2,
         "canonical": "Chewing with your mouth open",
-        "aliases": ["Loud chewing", "Eating with your mouth open", "Noisy eating"],
+        "aliases": [
+          "Loud chewing",
+          "Eating with your mouth open",
+          "Noisy eating",
+          "Loud eating",
+          "Eating loudly",
+          "Chewing loudly"
+        ],
         "value": "76%"
       },
       {
@@ -146026,7 +146048,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "film-most-popular-scifi-fantasy-films-uk-2026",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 science fiction or fantasy films people in the UK like most (YouGov, September 2026).",
@@ -146057,7 +146079,7 @@
       {
         "rank": 3,
         "canonical": "Pirates of the Caribbean: The Curse of the Black Pearl",
-        "aliases": ["Pirates of the Caribbean", "Curse of the Black Pearl"]
+        "aliases": ["Pirates of the Caribbean", "Curse of the Black Pearl", "POTC"]
       },
       {
         "rank": 4,
