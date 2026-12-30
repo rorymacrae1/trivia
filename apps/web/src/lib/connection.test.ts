@@ -91,6 +91,24 @@ describe('connection', () => {
     expect(connection.online()).toBe(true)
   })
 
+  it('checks once more when the browser says offline but a check got through: it may have been just in time', async () => {
+    const { world, reach, connection } = open(true)
+    say('offline')
+    await pass(0)
+    world.reaches = false
+    await pass(RECHECK_MS[0])
+    expect(reach).toHaveBeenCalledTimes(2)
+    expect(connection.online()).toBe(false)
+  })
+
+  it('stops checking once a second one got through, though the browser still says offline', async () => {
+    const { reach, connection } = open(true)
+    say('offline')
+    await pass(600_000)
+    expect(reach).toHaveBeenCalledTimes(2)
+    expect(connection.online()).toBe(true)
+  })
+
   it('checks less and less often, and starts afresh when a network appears', async () => {
     const { reach } = open(false)
     say('offline')
