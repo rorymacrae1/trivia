@@ -118,7 +118,7 @@ export const leagueMember = pgTable(
 )
 
 /**
- * Each week a player finished first in the main league (ADR-0047 §7), for their medal. Written with the result, and
+ * Each week a player finished first in the main league (ADR-0048 §7), for their medal. Written with the result, and
  * kept when they leave the leagues, which deletes their places.
  */
 export const leagueWin = pgTable(

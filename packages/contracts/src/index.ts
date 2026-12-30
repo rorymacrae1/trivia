@@ -713,7 +713,7 @@ export const Achievements = z
       }),
     ),
     /**
-     * How far each medal has got (ADR-0047). The tiers earned are in `earned`, as `medal-<medal>-<tier>`. Absent from
+     * How far each medal has got (ADR-0048). The tiers earned are in `earned`, as `medal-<medal>-<tier>`. Absent from
      * older servers.
      */
     medals: z.array(z.object({ id: z.string(), count: z.number().int().min(0) })).optional(),
@@ -883,6 +883,21 @@ export const LastLeagueWeek = z.object({
 })
 export type LastLeagueWeek = z.infer<typeof LastLeagueWeek>
 
+/** The tables of one league: its players over every view, and by every difficulty. */
+const LeagueTables = z.object({
+  tier: LeagueTier,
+  /** Overall: every difficulty's points, and the only order that moves anyone up or down. */
+  standings: z.array(LeagueStanding),
+  /** Each difficulty on its own. Absent from a server older than ADR-0019 §7. */
+  boards: LeagueBoards.optional(),
+  /** Today, all time and average per day. Absent from a server older than ADR-0037. */
+  records: LeagueRecords.optional(),
+  /** `records` for each difficulty on its own. Absent from a server older than ADR-0046. */
+  levelRecords: LeagueLevelRecords.optional(),
+  /** The names here that a player typed, for "Report a name". Absent from a server older than ADR-0041. */
+  reportableNames: z.array(z.string()).optional(),
+})
+
 /** GET /api/v1/league (ADR-0019 §6). */
 export const LeagueView = z
   .discriminatedUnion('status', [
@@ -898,21 +913,14 @@ export const LeagueView = z
       tier: LeagueTier,
       week: LeagueWeek,
       lastWeek: LastLeagueWeek.nullable(),
+      /** When last week's results are due. Only while they are still being added up (ADR-0047). */
+      resultsAt: z.iso.datetime().optional(),
+      /** The player's league of last week, to look at meanwhile (ADR-0047). `final` once its results are in. */
+      lastTable: LeagueTables.extend({ final: z.boolean() }).optional(),
     }),
-    z.object({
+    LeagueTables.extend({
       status: z.literal('active'),
-      tier: LeagueTier,
       week: LeagueWeek,
-      /** Overall: every difficulty's points, and the only order that moves anyone up or down. */
-      standings: z.array(LeagueStanding),
-      /** Each difficulty on its own. Absent from a server older than ADR-0019 §7. */
-      boards: LeagueBoards.optional(),
-      /** Today, all time and average per day. Absent from a server older than ADR-0037. */
-      records: LeagueRecords.optional(),
-      /** `records` for each difficulty on its own. Absent from a server older than ADR-0046. */
-      levelRecords: LeagueLevelRecords.optional(),
-      /** The names here that a player typed, for "Report a name". Absent from a server older than ADR-0041. */
-      reportableNames: z.array(z.string()).optional(),
       lastWeek: LastLeagueWeek.nullable(),
     }),
   ])

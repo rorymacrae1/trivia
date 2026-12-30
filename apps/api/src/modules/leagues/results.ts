@@ -8,7 +8,7 @@ import {
 import type { Db } from '../../platform/db'
 import { leagueGroup, leagueMember, leagueWin } from './tables'
 
-/** A player's final weeks in the main league and the ones they won, for the achievement rules (ADR-0047 §7). */
+/** A player's final weeks in the main league and the ones they won, for the achievement rules (ADR-0048 §7). */
 export async function leagueResults(
   db: Db,
   playerId: string,

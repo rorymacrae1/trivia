@@ -9,6 +9,7 @@ import { CheckRow } from '../../components/CheckRow'
 import { DELETED_URL, DeleteProgressDialog } from '../../components/DeleteProgressDialog'
 import { Dialog } from '../../components/Dialog'
 import { GetAppButton } from '../../components/GetAppButton'
+import { LeaveLeagues } from '../../components/LeaveLeagues'
 import { NamePicker } from '../../components/NamePicker'
 import { ReminderCard } from '../../components/ReminderCard'
 import { ReportLink } from '../../components/ReportLink'
@@ -162,6 +163,7 @@ function Account() {
       {canDelete ? (
         <div className={styles.actions}>
           {registered ? <SignOut /> : null}
+          {registered && features?.leagues ? <LeaveLeagues /> : null}
           <Button variant="ghost" onClick={() => setDeleting(true)}>
             {registered ? 'Delete account' : 'Delete my progress'}
           </Button>

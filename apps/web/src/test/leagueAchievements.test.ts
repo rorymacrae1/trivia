@@ -24,7 +24,7 @@ const up = 'promoted'
 const down = 'relegated'
 const same = 'stayed'
 
-describe('leagueAchievements (ADR-0047 §7)', () => {
+describe('leagueAchievements (ADR-0048 §7)', () => {
   it('nothing before the first final week', () => {
     expect(leagueAchievements([], []).size).toBe(0)
   })

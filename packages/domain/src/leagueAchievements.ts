@@ -1,7 +1,7 @@
 import type { AchievementId } from './achievements'
 import { LEAGUE_MIN_SIZE, type LeagueOutcome, type LeagueTier } from './league'
 
-/** One of a player's weeks in the main league, once it is final (ADR-0047 §7). */
+/** One of a player's weeks in the main league, once it is final (ADR-0048 §7). */
 export interface LeagueWeekResult {
   /** The first day of the season. */
   week: string

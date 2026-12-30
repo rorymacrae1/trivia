@@ -2,7 +2,7 @@ import type { FinishedPlay } from './achievements'
 import { QUESTIONS_PER_ROUND } from './round/types'
 
 /**
- * Medals (ADR-0047): counts that go on, with five tiers. A tier once earned is stored next to the achievements and is
+ * Medals (ADR-0048): counts that go on, with five tiers. A tier once earned is stored next to the achievements and is
  * never taken away, so ids and targets never change once released. Counts are worked out from the rounds each time.
  */
 export const MEDAL_TIERS = ['bronze', 'silver', 'gold', 'platinum', 'diamond'] as const

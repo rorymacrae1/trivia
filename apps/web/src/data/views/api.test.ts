@@ -269,7 +269,7 @@ describe('ApiViews', () => {
     ).toBeNull()
   })
 
-  it('medals: the highest tier earned, and the tiers not shown yet (ADR-0047)', async () => {
+  it('medals: the highest tier earned, and the tiers not shown yet (ADR-0048)', async () => {
     const earnedAt = '2026-12-09T10:00:00.000Z'
     const { views: v } = views({
       '/features': { leagues: false, signIn: [], achievements: true },

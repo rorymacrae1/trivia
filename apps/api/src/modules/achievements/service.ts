@@ -33,7 +33,7 @@ async function pastOf(db: Db, playerId: string): Promise<Past> {
   return { plays, ...league }
 }
 
-/** Stores what has been earned and isn't stored yet, medal tiers too (ADR-0047). Safe to repeat, or run twice at once. */
+/** Stores what has been earned and isn't stored yet, medal tiers too (ADR-0048). Safe to repeat, or run twice at once. */
 async function store(db: Db, playerId: string, { plays, weeks, wins }: Past): Promise<string[]> {
   const earned: [string, number][] = [
     ...earnedAchievements(plays),

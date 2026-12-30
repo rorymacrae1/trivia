@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import type { LastLeagueWeek, LeagueView } from '@t10/contracts'
 import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
-import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { LeagueTable, type TableRow } from '../../components/LeagueTable'
 import { LeagueTabs } from '../../components/LeagueTabs'
@@ -28,14 +27,14 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useLeagueClimb } from '../../hooks/useLeagueClimb'
 import { usePendingInvite } from '../../hooks/usePendingInvite'
 import { useToday } from '../../hooks/useToday'
-import { leagueTargetText, ordinal, TIER, timeLeft } from '../../lib/leagueTarget'
+import { leagueTargetText, ordinal, resultsText, TIER, timeLeft } from '../../lib/leagueTarget'
 import styles from './League.module.css'
 
 /** The server gives a place a few seconds after the Daily finishes. */
 const PLACING_RETRY_MS = 4_000
 /** The wait doubles up to this, so a long wait (for the week to settle) is not polled every few seconds. */
 const PLACING_RETRY_MAX_MS = 60_000
-/** After this many retries the page stops promising "a moment" and says when the place arrives. */
+/** After this many retries the page stops promising "a moment" and says the points are safe. */
 const PLACING_SLOW_AFTER = 4
 
 export function lastWeekText({ tier, rank, points, outcome, review }: LastLeagueWeek): string {
@@ -67,8 +66,10 @@ export function League() {
     boardName.current = name
   }, [name, reload])
 
-  // From the kept answer, so a reload in flight does not look like the end of the wait.
-  const placing = shown?.status === 'waiting' && shown.reason === 'placing'
+  // From the kept answer, so a reload in flight does not look like the end of the wait. Last week's table changes too,
+  // when its results come in.
+  const placing =
+    shown?.status === 'waiting' && (shown.reason === 'placing' || shown.resultsAt !== undefined)
   const [retries, setRetries] = useState(0)
   if (!placing && retries !== 0) setRetries(0)
   useEffect(() => {
@@ -124,6 +125,13 @@ function Content({
   /** The place has been slow to arrive: say when it will, instead of "a moment". */
   slow: boolean
 }) {
+  // Those on the table shown: this week's, or last week's until there is one.
+  const names =
+    league.status === 'active'
+      ? league.reportableNames
+      : league.status === 'waiting'
+        ? league.lastTable?.reportableNames
+        : undefined
   switch (league.status) {
     case 'off':
       return (
@@ -164,9 +172,11 @@ function Content({
             <Standings league={league} />
           ) : league.reason === 'placing' ? (
             <p role="status">
-              {slow
-                ? "Your place arrives once last week's results are in, usually within the hour. You can leave this page."
-                : 'Finding your league. This can take a moment.'}
+              {league.resultsAt !== undefined
+                ? resultsText(league.resultsAt, now)
+                : slow
+                  ? 'This is taking longer than usual. Your points are safe, and you can leave this page.'
+                  : 'Finding your league. This can take a moment.'}
             </p>
           ) : (
             <EmptyState
@@ -180,10 +190,15 @@ function Content({
               }
             />
           )}
-          {league.status === 'active' && league.reportableNames?.length ? (
-            <ReportName names={league.reportableNames} kind="main" onReported={onChange} />
+          {league.status === 'waiting' && league.lastTable ? (
+            <section className={styles.lastTable} aria-labelledby="last-table">
+              <h3 id="last-table" className={styles.h3}>
+                Last week's table
+              </h3>
+              <Standings league={league.lastTable} last={{ final: league.lastTable.final }} />
+            </section>
           ) : null}
-          <Leave onLeft={onChange} />
+          {names?.length ? <ReportName names={names} kind="main" onReported={onChange} /> : null}
         </>
       )
   }
@@ -196,12 +211,17 @@ function Target({ rows }: { rows: Parameters<typeof leagueTargetText>[0] }) {
 }
 
 type ActiveLeague = Extract<LeagueView, { status: 'active' }>
+type LastTable = NonNullable<Extract<LeagueView, { status: 'waiting' }>['lastTable']>
 
 /**
  * The players of this week's league, over the period picked (ADR-0037), by all points or one difficulty's (ADR-0046).
- * The difficulty stays when the period changes.
+ * The difficulty stays when the period changes. `last`: it is last week's league, shown until this week's is there
+ * (ADR-0047).
  */
-function Standings({ league }: { league: ActiveLeague }) {
+function Standings(
+  props: { league: ActiveLeague; last?: never } | { league: LastTable; last: { final: boolean } },
+) {
+  const { league, last } = props
   const [period, setPeriod] = useState<PeriodId>('season')
   const [level, setLevel] = useState<LevelId>('overall')
   const { records, levelRecords, boards } = league
@@ -216,7 +236,13 @@ function Standings({ league }: { league: ActiveLeague }) {
     <>
       {records || hasLevels ? (
         <div className={styles.pickers}>
-          {records ? <PeriodPicker period={period} onChange={setPeriod} /> : null}
+          {records ? (
+            <PeriodPicker
+              period={period}
+              onChange={setPeriod}
+              {...(last && { week: 'Last week' })}
+            />
+          ) : null}
           {hasLevels ? <LevelPicker level={level} onChange={setLevel} /> : null}
         </div>
       ) : null}
@@ -224,12 +250,14 @@ function Standings({ league }: { league: ActiveLeague }) {
         <>
           <RecordTable rows={rows} view={period} level={shown} />
           <p className={styles.muted}>
-            {periodNote(period, shown, 'leagues')} Who moves up or down is decided on Weekly,
-            Overall.
+            {periodNote(period, shown, 'leagues')}
+            {last ? null : ' Who moves up or down is decided on Weekly, Overall.'}
           </p>
         </>
+      ) : props.last ? (
+        <LastWeek league={props.league} level={shown} />
       ) : (
-        <Week league={league} level={shown} />
+        <Week league={props.league} level={shown} />
       )}
     </>
   )
@@ -287,6 +315,25 @@ function Week({ league, level }: { league: ActiveLeague; level: LevelId }) {
   )
 }
 
+/** Last week as it ended. No target and no climb: nothing on it can be played for any more. */
+function LastWeek({ league, level }: { league: LastTable; level: LevelId }) {
+  const rows: readonly TableRow[] =
+    (level === 'overall' ? undefined : league.boards?.[level]) ?? league.standings
+  const name = levelName(level)
+  return (
+    <>
+      <LeagueTable standings={rows} caption={weekCaption(level)} />
+      <p className={styles.muted}>
+        {name !== null
+          ? `${name} points only, from last week.`
+          : league.final
+            ? "Last week's final places. ▲ moved up and ▼ moved down."
+            : "Last week's places aren't final yet. ▲ is on course to move up and ▼ to move down."}
+      </p>
+    </>
+  )
+}
+
 function Rules() {
   return (
     <ul className={styles.rules}>
@@ -322,47 +369,5 @@ function Join({ username, onJoined }: { username: string; onJoined: () => void }
       </div>
       {state === 'failed' ? <p role="alert">Couldn't join just now. Try again.</p> : null}
     </Card>
-  )
-}
-
-/** For a typed name that shouldn't be there (ADR-0041). Its player gets a made-up one at once. */
-function Leave({ onLeft }: { onLeft: () => void }) {
-  const { views, progress } = useApp()
-  const [asking, setAsking] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const leave = async () => {
-    try {
-      await views.leaveLeague()
-      await progress.clearLeaguePlace()
-      setAsking(false)
-      onLeft()
-    } catch {
-      setFailed(true)
-    }
-  }
-  return (
-    <div className={styles.leave}>
-      <Button variant="ghost" onClick={() => setAsking(true)}>
-        Leave leagues
-      </Button>
-      <Dialog open={asking} onClose={() => setAsking(false)} titleId="leave-title">
-        <h2 id="leave-title" className={styles.h2}>
-          Leave leagues?
-        </h2>
-        <p className={styles.dialogBody}>
-          Your name comes off the board and your league results are deleted. If you join again, you
-          start in Bronze. Your rounds, streak and anything you've earned stay.
-        </p>
-        {failed ? <p role="alert">Couldn't leave just now. Try again.</p> : null}
-        <div className={styles.dialogActions}>
-          <Button variant="secondary" onClick={() => setAsking(false)}>
-            Cancel
-          </Button>
-          <Button variant="danger" onClick={leave}>
-            Leave
-          </Button>
-        </div>
-      </Dialog>
-    </div>
   )
 }

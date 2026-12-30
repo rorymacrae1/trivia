@@ -1,4 +1,4 @@
--- League win grants (ADR-0047 §7). Hand-written; drizzle-kit does not model grants.
+-- League win grants (ADR-0048 §7). Hand-written; drizzle-kit does not model grants.
 -- Never edit once applied; add a new migration.
 
 -- t10_app: a win is written once, with the week's result, and never changed. It goes with the player.
