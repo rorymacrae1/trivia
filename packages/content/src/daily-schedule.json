@@ -1981,7 +1981,7 @@
         },
         {
           "id": "music-spotify-monthly-listeners",
-          "contentVersion": 3
+          "contentVersion": 4
         },
         {
           "id": "sport-olympic-summer-all-time-medals",
@@ -2114,8 +2114,8 @@
           "contentVersion": 2
         },
         {
-          "id": "sci-asteroids-by-mean-radius",
-          "contentVersion": 1
+          "id": "sci-highest-research-spending-share-of-gdp-2022",
+          "contentVersion": 2
         },
         {
           "id": "tech-countries-largest-truck-exports-2024",
@@ -2149,7 +2149,7 @@
         },
         {
           "id": "geography-most-common-street-names-uk-2010",
-          "contentVersion": 1
+          "contentVersion": 2
         },
         {
           "id": "music-most-streamed-disney-songs-uk-2022",
@@ -2157,7 +2157,7 @@
         },
         {
           "id": "tv-most-popular-current-programmes-uk-2026",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "tech-most-common-car-makes-britain-2026",
@@ -5605,7 +5605,7 @@
         },
         {
           "id": "music-spotify-monthly-listeners",
-          "contentVersion": 3
+          "contentVersion": 4
         }
       ],
       "medium": [
@@ -5749,7 +5749,7 @@
       "easy": [
         {
           "id": "tv-most-popular-current-programmes-uk-2026",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "lit-most-translated-authors",
@@ -5765,7 +5765,7 @@
         },
         {
           "id": "geography-most-common-street-names-uk-2010",
-          "contentVersion": 1
+          "contentVersion": 2
         },
         {
           "id": "econ-countries-with-most-billionaires-2026",
@@ -6520,8 +6520,8 @@
           "contentVersion": 1
         },
         {
-          "id": "nature-heaviest-fish-by-maximum-mass",
-          "contentVersion": 2
+          "id": "nature-countries-most-chickens-2024",
+          "contentVersion": 1
         },
         {
           "id": "food-fruit-producing-countries-2020",
@@ -6624,8 +6624,8 @@
           "contentVersion": 2
         },
         {
-          "id": "sci-asteroids-by-mean-radius",
-          "contentVersion": 1
+          "id": "sci-highest-nuclear-share-of-electricity-2021",
+          "contentVersion": 2
         },
         {
           "id": "sport-ballon-dor-2017-voting",
@@ -6636,7 +6636,7 @@
           "contentVersion": 2
         },
         {
-          "id": "lit-magazines-highest-circulation-uk-2024",
+          "id": "lit-languages-most-nobel-prizes-in-literature",
           "contentVersion": 2
         },
         {
