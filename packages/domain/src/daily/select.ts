@@ -23,11 +23,6 @@ export interface DailySelectOptions {
   statuses?: readonly VerificationStatus[]
 }
 
-/** Easy has its own questions; Medium and Hard share the rest (ADR-0032). */
-export type DailyPool = 'easy' | 'other'
-export const dailyPoolOf = (difficulty: Difficulty): DailyPool =>
-  difficulty === 'easy' ? 'easy' : 'other'
-
 function rngFor(dateKey: string, difficulty: Difficulty, stage: string) {
   return mulberry32(fnv1a(`${DAILY_SALT}:${dateKey}:${difficulty}:${stage}`))
 }
@@ -54,11 +49,11 @@ function fillRound(round: Question[], candidates: readonly Question[], size: num
 /**
  * Deterministic selection for one date. Pure: same inputs give same ids regardless of bank order.
  *
- * ADR-0032: Easy draws from questions labelled easy; Medium and Hard share all the others, so they don't use
- * up Easy's. No question appears twice on a day. Each round takes unused questions first (distinct categories
- * where possible), then `exclude`d ones. Only a pool too small to fill its round borrows from the other pool,
- * and only a bank smaller than three rounds reuses a question from another round that day. A round never
- * contains the same question twice, so it can be shorter than `size` if the whole bank is.
+ * ADR-0051: each round draws from the questions labelled with its own difficulty. No question appears twice
+ * on a day. Each round takes unused questions first (distinct categories where possible), then `exclude`d
+ * ones. Only a label with too few questions to fill its round borrows from the others, and only a bank smaller
+ * than three rounds reuses a question from another round that day. A round never contains the same question
+ * twice, so it can be shorter than `size` if the whole bank is.
  */
 export function selectDailyIds(
   dateKey: string,
@@ -91,11 +86,11 @@ export function selectDailyIds(
     rounds[d].forEach((q) => used.add(q.id))
   }
 
-  // Every round takes from its own pool before any round borrows.
+  // Every round takes its own label's questions before any round borrows.
   for (const d of DIFFICULTIES) {
     fill(
       d,
-      pool.filter((q) => dailyPoolOf(q.difficulty) === dailyPoolOf(d)),
+      pool.filter((q) => q.difficulty === d),
       'own',
     )
   }

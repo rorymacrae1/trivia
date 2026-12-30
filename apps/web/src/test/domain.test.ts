@@ -256,7 +256,7 @@ describe('daily selection', () => {
     expect(selectDailyIds('2026-12-09', seedQuestions, opts)).not.toEqual(a)
   })
 
-  it('gives Easy only easy questions and Medium and Hard the rest, none twice a day (ADR-0032)', () => {
+  it('gives each level only questions with its own label, none twice a day (ADR-0051)', () => {
     const ids = selectDailyIds('2026-12-08', seedQuestions, opts)
     for (const d of ['easy', 'medium', 'hard'] as const) {
       expect(ids[d]).toHaveLength(6)
@@ -272,9 +272,8 @@ describe('daily selection', () => {
         for (const id of day6[d]) seen[d].add(label.get(id))
     }
     expect([...seen.easy]).toEqual(['easy'])
-    // Medium and Hard share one pool, so each uses both labels.
-    expect([...seen.medium].sort()).toEqual(['hard', 'medium'])
-    expect([...seen.hard].sort()).toEqual(['hard', 'medium'])
+    expect([...seen.medium]).toEqual(['medium'])
+    expect([...seen.hard]).toEqual(['hard'])
   })
 
   it('repeats an easy question before giving Easy a harder one, and borrows only when it must', () => {

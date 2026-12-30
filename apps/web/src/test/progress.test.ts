@@ -201,7 +201,7 @@ describe('daily determinism', () => {
   })
 
   // Published Dailies are pinned in daily-schedule.json, so this guards the fallback and the generator. Changed
-  // on purpose once: ADR-0018 (one pool for all three difficulties).
+  // on purpose only when the rule for picking changes (last: ADR-0051, a pool for each difficulty).
   it('pins the selection for one date (changing it breaks published Dailies)', () => {
     expect(selectDailyIds('2026-12-08', seedQuestions, { statuses })).toMatchInlineSnapshot(`
       {
@@ -214,20 +214,20 @@ describe('daily determinism', () => {
           "tv-most-popular-comedians-uk-2026",
         ],
         "hard": [
-          "film-biggest-worldwide-opening-weekends",
-          "tech-most-stolen-cars-uk-2025",
-          "music-most-streamed-albums-1970s-uk",
-          "sci-countries-tallest-people",
-          "geo-canadian-municipalities-by-population-2021",
-          "food-avocado-producing-countries-2023",
+          "sport-f1-2016-drivers-championship-points",
+          "econ-countries-largest-diamond-exports-2024",
+          "geo-austrian-cities-by-population-2025",
+          "music-best-selling-albums-2010s-uk",
+          "sci-research-and-development-spending-2024",
+          "tech-eu-countries-highest-rail-share-of-passenger-travel-2023",
         ],
         "medium": [
-          "geo-brazilian-cities-by-population-2025",
-          "art-tallest-buildings-spain",
-          "film-highest-grossing-sony-pictures-animation-films",
-          "hist-most-populous-us-cities-in-1950",
-          "music-spotify-most-streamed-songs",
-          "sport-mens-rugby-league-world-ranking-2026",
+          "lit-india-languages-most-native-speakers",
+          "history-moments-britons-wish-they-had-seen-2018",
+          "geo-most-visited-cities-by-international-arrivals-2018",
+          "tech-best-selling-playstation-5-games",
+          "film-highest-grossing-films-of-the-1970s",
+          "food-maize-producing-countries-2022",
         ],
       }
     `)

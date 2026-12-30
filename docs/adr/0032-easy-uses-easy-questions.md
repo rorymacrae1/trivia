@@ -1,6 +1,7 @@
 # ADR-0032: Easy uses easy questions
 
 - Status: Accepted (2026-12-24, owner decision)
+- Amended by [ADR-0051](0051-medium-and-hard-have-their-own-questions.md) (2026-12-30): §2 no longer holds, and §4 has one window per difficulty
 - Amends: ADR-0018 §1 to §3 (one shared pool), ADR-0020 §5, ADR-0007 §4a (no-repeat window)
 
 ## Context

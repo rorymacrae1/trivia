@@ -203,6 +203,20 @@ describe('committed schedule', () => {
     }
   })
 
+  it('gives each level only questions with its own label from 2027-01-01 (ADR-0051)', () => {
+    const label = new Map(seedQuestions.map((q) => [q.id, q.difficulty]))
+    const wrong = keys
+      .filter((key) => key >= '2027-01-01')
+      .flatMap((key) =>
+        (['easy', 'medium', 'hard'] as const).flatMap((d) =>
+          (file.entries[key]?.[d] ?? [])
+            .filter((ref) => label.get(ref.id) !== d)
+            .map((ref) => `${key} ${d}: ${ref.id}`),
+        ),
+      )
+    expect(wrong).toEqual([])
+  })
+
   it('getDaily serves the pinned entry and falls back after the last date', () => {
     const last = keys.at(-1) as string
     const hit = getDaily(keys[0] as string, seedQuestions, file.entries)
@@ -270,7 +284,7 @@ describe('extendSchedule (append-only)', () => {
   })
 })
 
-describe('extendSchedule: no-repeat window (ADR-0007 §4a, one window per pool: ADR-0032)', () => {
+describe('extendSchedule: no-repeat window (ADR-0007 §4a, one window per difficulty: ADR-0051)', () => {
   const template = seedQuestions[0] as Question
   /** A bank of `n` draft questions per tier, two categories each, ids `<tier>-<i>`. */
   const bank = (sizes: Partial<Record<'easy' | 'medium' | 'hard', number>>): Question[] =>
@@ -312,27 +326,54 @@ describe('extendSchedule: no-repeat window (ADR-0007 §4a, one window per pool: 
     expect(noRepeatDays(size, perDay)).toBe(days)
   })
 
-  it("never brings a question back inside its pool's window, across separate runs", () => {
-    const questions = bank({ easy: 60, medium: 70, hard: 50 }) // 60 at 6 a day and 120 at 12: window 9
+  it("never brings a question back inside its difficulty's window, across separate runs", () => {
+    const questions = bank({ easy: 60, medium: 72, hard: 60 }) // 6 a day each: the shortest window is 9
     const first = extendSchedule(emptySchedule(), questions, { ...opts, days: 20 })
     const both = extendSchedule(first, questions, { ...opts, days: 20 })
     expect(minGap(both)).toBeGreaterThan(9)
   })
 
+  it('when rested questions run out, brings back the ones used longest ago', () => {
+    const questions = bank({ easy: 60, medium: 60, hard: 60 })
+    // Two days that used hard questions in Medium as well, as the schedule did before ADR-0051.
+    const refs = (d: string, from: number) =>
+      Array.from({ length: 6 }, (_, i) => ({
+        id: `${d}-${String(from + i).padStart(3, '0')}`,
+        contentVersion: template.contentVersion,
+      }))
+    const day = (n: number) => ({
+      generatedAt: opts.generatedAt,
+      prototype: true,
+      easy: refs('easy', n * 6),
+      medium: refs('hard', n * 12),
+      hard: refs('hard', n * 12 + 6),
+    })
+    const before = {
+      ...emptySchedule(),
+      entries: { '2026-12-08': day(0), '2026-12-09': day(1) },
+    }
+    const after = extendSchedule(before, questions, { ...opts, days: 7 })
+    // 36 hard questions are left, enough for six days. The seventh takes six of the twelve from 12-08.
+    const oldest = [...refs('hard', 0), ...refs('hard', 6)].map((r) => r.id)
+    const seventh = after.entries['2026-12-16']?.hard.map((r) => r.id) ?? []
+    expect(seventh).toHaveLength(6)
+    expect(oldest).toEqual(expect.arrayContaining(seventh))
+  })
+
   it('warns about a pool too small for a month without repeats, and stays quiet otherwise', () => {
     const warnings: string[] = []
-    extendSchedule(emptySchedule(), bank({ easy: 20, hard: 400 }), {
+    extendSchedule(emptySchedule(), bank({ easy: 186, medium: 20, hard: 186 }), {
       ...opts,
       days: 3,
       warn: (m) => warnings.push(m),
     })
     expect(warnings).toEqual([
       expect.stringMatching(
-        /^20 eligible questions for Easy, so a question can return after 3 days/,
+        /^20 eligible questions for medium, so a question can return after 3 days/,
       ),
     ])
     const quiet: string[] = []
-    extendSchedule(emptySchedule(), bank({ easy: 186, medium: 200, hard: 172 }), {
+    extendSchedule(emptySchedule(), bank({ easy: 186, medium: 186, hard: 186 }), {
       ...opts,
       days: 3,
       warn: (m) => quiet.push(m),
