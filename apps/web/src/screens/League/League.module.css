@@ -7,6 +7,11 @@
   padding-top: var(--s-3);
 }
 
+.pickers {
+  display: grid;
+  gap: var(--s-2);
+}
+
 .title {
   font-size: var(--fs-display);
   letter-spacing: -0.035em;
@@ -49,12 +54,6 @@
   padding: var(--s-3) var(--s-4);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
-}
-
-.boards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
 }
 
 .actions {

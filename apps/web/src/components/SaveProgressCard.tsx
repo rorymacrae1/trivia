@@ -29,7 +29,7 @@ export function SaveProgressCard({ returnTo, className, title, body }: Props) {
       <p className={styles.body}>
         {body ??
           `Sign in to keep your rounds and streak, and play on any device.${
-            features.leagues ? ' Signed-in players also compete in monthly leagues.' : ''
+            features.leagues ? ' Signed-in players also compete in weekly leagues.' : ''
           }`}
       </p>
       <div className={styles.actions}>

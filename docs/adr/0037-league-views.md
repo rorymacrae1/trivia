@@ -2,6 +2,8 @@
 
 Status: Proposed · Date: 2026-12-27 · Builds on: [ADR-0019](0019-sign-in-and-weekly-leagues.md) §1, §8 · Related: [ADR-0024](0024-bot-protection.md) §3
 
+> **Amendment 2026-12-30 ([ADR-0046](0046-weekly-leagues-and-levels-on-every-view.md)).** The season is a week again, shown as Weekly, and every view can be ranked by one difficulty. The views below otherwise stand.
+
 ## ContePoints this month (ADR-0019), by level toot
 
 The league ran Monday to Sunday and showed that week only. A week is short for people who play a few days of it, and a player who scores well but plays seldom has nothing to lead.

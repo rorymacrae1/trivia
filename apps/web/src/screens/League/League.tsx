@@ -1,17 +1,23 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import type { LastLeagueWeek, LeagueRecords, LeagueView } from '@t10/contracts'
+import type { LastLeagueWeek, LeagueView } from '@t10/contracts'
 import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
-import { ChoiceChip } from '../../components/ChoiceChip'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { LeagueTable, type TableRow } from '../../components/LeagueTable'
 import { LeagueTabs } from '../../components/LeagueTabs'
+import { LevelPicker } from '../../components/LevelPicker'
 import { Loading } from '../../components/Loading'
 import { NamePicker } from '../../components/NamePicker'
 import { PeriodPicker } from '../../components/PeriodPicker'
-import { RECORD_NOTE, type PeriodId, type RecordId } from '../../components/leaguePeriods'
+import {
+  levelName,
+  periodNote,
+  weekCaption,
+  type LevelId,
+  type PeriodId,
+} from '../../components/leaguePeriods'
 import { RecordTable } from '../../components/RecordTable'
 import { ReportName } from '../../components/ReportName'
 import { SignInOptions } from '../../components/SignInOptions'
@@ -27,13 +33,13 @@ import styles from './League.module.css'
 
 /** The server gives a place a few seconds after the Daily finishes. */
 const PLACING_RETRY_MS = 4_000
-/** The wait doubles up to this, so a long wait (for the season to settle) is not polled every few seconds. */
+/** The wait doubles up to this, so a long wait (for the week to settle) is not polled every few seconds. */
 const PLACING_RETRY_MAX_MS = 60_000
 /** After this many retries the page stops promising "a moment" and says when the place arrives. */
 const PLACING_SLOW_AFTER = 4
 
 export function lastWeekText({ tier, rank, points, outcome, review }: LastLeagueWeek): string {
-  const place = `Last season you came ${ordinal(rank)} in ${TIER[tier]} with ${points} points`
+  const place = `Last week you came ${ordinal(rank)} in ${TIER[tier]} with ${points} points`
   if (review === 'held')
     return `${place}. We're checking that score, so you haven't changed league yet.`
   if (review === 'upheld') return `${place}. We checked that score and it didn't count.`
@@ -159,14 +165,14 @@ function Content({
           ) : league.reason === 'placing' ? (
             <p role="status">
               {slow
-                ? "Your place arrives once last season's results are in, usually within the hour. You can leave this page."
+                ? "Your place arrives once last week's results are in, usually within the hour. You can leave this page."
                 : 'Finding your league. This can take a moment.'}
             </p>
           ) : (
             <EmptyState
               level="h2"
-              title="Play a Daily to enter this season's league."
-              body="Your place comes with your first finished round of the month."
+              title="Play a Daily to enter this week's league."
+              body="Your place comes with your first finished round of the week."
               action={
                 <LinkButton to="/daily" needsConnection>
                   Play today's Daily
@@ -183,15 +189,7 @@ function Content({
   }
 }
 
-type BoardId = 'overall' | 'easy' | 'medium' | 'hard'
-const BOARDS: { id: BoardId; label: string }[] = [
-  { id: 'overall', label: 'Overall' },
-  { id: 'easy', label: 'Easy' },
-  { id: 'medium', label: 'Medium' },
-  { id: 'hard', label: 'Hard' },
-]
-
-/** What it takes this season (Overall only: it alone decides who moves). */
+/** What it takes this week (Overall only: it alone decides who moves). */
 function Target({ rows }: { rows: Parameters<typeof leagueTargetText>[0] }) {
   const text = leagueTargetText(rows)
   return text ? <p className={styles.target}>{text}</p> : null
@@ -199,41 +197,50 @@ function Target({ rows }: { rows: Parameters<typeof leagueTargetText>[0] }) {
 
 type ActiveLeague = Extract<LeagueView, { status: 'active' }>
 
-/** The players of this season's league, over the period picked (ADR-0037). */
+/**
+ * The players of this week's league, over the period picked (ADR-0037), by all points or one difficulty's (ADR-0046).
+ * The difficulty stays when the period changes.
+ */
 function Standings({ league }: { league: ActiveLeague }) {
   const [period, setPeriod] = useState<PeriodId>('season')
-  const { records } = league
+  const [level, setLevel] = useState<LevelId>('overall')
+  const { records, levelRecords, boards } = league
+  // An older server has no difficulties for some views, or none at all.
+  const hasLevels = (period === 'season' ? boards : levelRecords) !== undefined
+  const shown = hasLevels ? level : 'overall'
+  const rows =
+    period === 'season'
+      ? undefined
+      : (shown === 'overall' ? records : levelRecords?.[shown])?.[period]
   return (
     <>
-      {records ? <PeriodPicker period={period} onChange={setPeriod} /> : null}
-      {records && period !== 'season' ? (
-        <RecordBoard rows={records[period]} view={period} />
+      {records || hasLevels ? (
+        <div className={styles.pickers}>
+          {records ? <PeriodPicker period={period} onChange={setPeriod} /> : null}
+          {hasLevels ? <LevelPicker level={level} onChange={setLevel} /> : null}
+        </div>
+      ) : null}
+      {period !== 'season' && rows ? (
+        <>
+          <RecordTable rows={rows} view={period} level={shown} />
+          <p className={styles.muted}>
+            {periodNote(period, shown, 'leagues')} Who moves up or down is decided on Weekly,
+            Overall.
+          </p>
+        </>
       ) : (
-        <Season league={league} />
+        <Week league={league} level={shown} />
       )}
     </>
   )
 }
 
-/** For looking at only: nobody moves because of it. */
-function RecordBoard({ rows, view }: { rows: LeagueRecords[RecordId]; view: RecordId }) {
-  return (
-    <>
-      <RecordTable rows={rows} view={view} />
-      <p className={styles.muted}>
-        {RECORD_NOTE[view]} Who moves up or down is decided on This season.
-      </p>
-    </>
-  )
-}
-
 /**
- * The season. Overall decides who moves up or down. Each difficulty is the same players on that difficulty's points
+ * The week. Overall decides who moves up or down. Each difficulty is the same players on that difficulty's points
  * alone, for looking at (ADR-0019 §7).
  */
-function Season({ league }: { league: ActiveLeague }) {
+function Week({ league, level }: { league: ActiveLeague; level: LevelId }) {
   const { progress } = useApp()
-  const [board, setBoard] = useState<BoardId>('overall')
   const me = league.standings.find((r) => r.you)
   const climbed = useLeagueClimb(
     progress,
@@ -241,37 +248,21 @@ function Season({ league }: { league: ActiveLeague }) {
       ? { week: league.week.firstDate, tier: league.tier, username: me.username, rank: me.rank }
       : null,
   )
-  const { boards } = league
-  const shown = BOARDS.find((b) => b.id === board) ?? BOARDS[0]
   const rows: readonly TableRow[] =
-    (board === 'overall' ? undefined : boards?.[board]) ?? league.standings
+    (level === 'overall' ? undefined : league.boards?.[level]) ?? league.standings
   const mine = rows.find((r) => r.you)
-  const level = board === 'overall' ? null : shown?.label
+  const name = levelName(level)
 
   return (
     <>
       <Target rows={league.standings} />
-      {boards ? (
-        <div className={styles.boards} role="radiogroup" aria-label="Show points from">
-          {BOARDS.map((b) => (
-            <ChoiceChip
-              key={b.id}
-              type="radio"
-              name="league-board"
-              label={b.label}
-              checked={board === b.id}
-              onChange={() => setBoard(b.id)}
-            />
-          ))}
-        </div>
-      ) : null}
-      {level !== null && mine?.daysPlayed === 0 ? (
+      {name !== null && mine?.daysPlayed === 0 ? (
         <p role="status">
-          You haven't played {level} this season. Play today's Daily to get on this board.{' '}
+          You haven't played {name} this week. Play today's Daily to get on this board.{' '}
           <Link to="/daily">Go to the Daily</Link>
         </p>
       ) : null}
-      {level === null && climbed !== null && me ? (
+      {name === null && climbed !== null && me ? (
         <p className={styles.climb}>
           Up {climbed - me.rank} {climbed - me.rank === 1 ? 'place' : 'places'} since you last
           looked.
@@ -279,21 +270,17 @@ function Season({ league }: { league: ActiveLeague }) {
       ) : null}
       <LeagueTable
         standings={rows}
-        climbedFrom={level === null ? climbed : null}
-        caption={
-          level === null
-            ? 'Players in your league, highest points first'
-            : `Players in your league, highest ${level} points first`
-        }
+        climbedFrom={name === null ? climbed : null}
+        caption={weekCaption(level)}
       />
-      {level === null ? (
+      {name === null ? (
         <p className={styles.muted}>
-          ▲ moves up and ▼ moves down when the month ends. Level on points? The best single day
-          wins, then whoever finished first.
+          ▲ moves up and ▼ moves down when the week ends on Sunday. Level on points? The best single
+          day wins, then whoever finished first.
         </p>
       ) : (
         <p className={styles.muted}>
-          {level} points only. Who moves up or down is decided on Overall.
+          {name} points only. Who moves up or down is decided on Overall.
         </p>
       )}
     </>
@@ -303,7 +290,7 @@ function Season({ league }: { league: ActiveLeague }) {
 function Rules() {
   return (
     <ul className={styles.rules}>
-      <li>Up to 30 players. A new season starts on the 1st of every month.</li>
+      <li>Up to 30 players. A new week starts every Monday.</li>
       <li>Every point you score in the Daily counts. Catch-up and Unlimited don't.</li>
       <li>Finish near the top to move up a league. Finish near the bottom and you move down.</li>
     </ul>

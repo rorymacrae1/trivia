@@ -64,7 +64,7 @@ describe('AccountMenu', () => {
     open(guest, ON, { startSignIn })
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(screen.getByRole('heading', { name: 'Save your progress' })).toBeVisible()
-    expect(screen.getByText(/monthly leagues/)).toBeInTheDocument()
+    expect(screen.getByText(/weekly leagues/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Continue with Google' }))
     expect(startSignIn).toHaveBeenCalledWith('google', 'stats', false)
   })

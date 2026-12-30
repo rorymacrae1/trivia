@@ -12,7 +12,7 @@ export function leagueRoutes(leagues: Leagues): FastifyPluginAsyncZod {
         schema: {
           tags: ['leagues'],
           summary:
-            "The player's league this season: standings by Daily points, who would go up or down, and how last season " +
+            "The player's league this week: standings by Daily points, who would go up or down, and how last week " +
             'ended (ADR-0019). Never creates a player.',
           response: { 200: LeagueView, ...problemResponses([429]) },
         },

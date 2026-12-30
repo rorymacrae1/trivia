@@ -1,5 +1,5 @@
 import { PERIODS, type PeriodId } from './leaguePeriods'
-import styles from './PeriodPicker.module.css'
+import { SegmentedPicker } from './SegmentedPicker'
 
 /** Which days a league table counts. */
 export function PeriodPicker({
@@ -10,18 +10,12 @@ export function PeriodPicker({
   onChange: (period: PeriodId) => void
 }) {
   return (
-    <div className={styles.periods} role="radiogroup" aria-label="Rank players by">
-      {PERIODS.map((p) => (
-        <label key={p.id} className={styles.period}>
-          <input
-            type="radio"
-            name="league-period"
-            checked={period === p.id}
-            onChange={() => onChange(p.id)}
-          />
-          <span>{p.label}</span>
-        </label>
-      ))}
-    </div>
+    <SegmentedPicker
+      label="Rank players by"
+      name="league-period"
+      options={PERIODS}
+      value={period}
+      onChange={onChange}
+    />
   )
 }

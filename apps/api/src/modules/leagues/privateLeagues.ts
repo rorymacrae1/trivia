@@ -13,15 +13,14 @@ import {
   leagueSeasonLastDate,
   leagueSeasonOf,
   rankBoard,
-  rankRecords,
-  type LeagueRecordView,
 } from '@t10/domain'
 import type { Db } from '../../platform/db'
 import { uuidv7 } from '../../platform/ids'
 import { ProblemError } from '../../platform/problem'
 import { isMadeUpName, isNameDisallowed, playerProfile, shownPrivately } from '../identity'
 import { dailyProgress } from '../progress'
-import { enterMainLeague, notVoided, place, type LeaguesDeps } from './service'
+import { perLevel, recordColumns, weekColumns, type Level } from './points'
+import { enterMainLeague, notVoided, place, recordBoards, type LeaguesDeps } from './service'
 import { privateLeague, privateLeagueMember } from './tables'
 
 /**
@@ -97,11 +96,10 @@ type Reader = Pick<Db, 'select'>
 async function membersOf(db: Reader, leagueIds: string[], today: string) {
   const season = leagueSeasonOf(today)
   const inSeason = sql`${dailyProgress.dailyDate} >= ${season}::date`
-  const isToday = sql`${dailyProgress.dailyDate} = ${today}::date`
-  const lastOf = (when: ReturnType<typeof sql>) =>
-    sql<
-      number | null
-    >`(extract(epoch from max(${dailyProgress.updatedAt}) filter (where ${when})) * 1000)::float8`
+  const columns = (of: Level | 'overall') => ({
+    ...weekColumns(of, inSeason),
+    ...recordColumns(of, today),
+  })
   return db
     .select({
       id: privateLeagueMember.id,
@@ -109,14 +107,10 @@ async function membersOf(db: Reader, leagueIds: string[], today: string) {
       playerId: privateLeagueMember.playerId,
       username: shownPrivately,
       avatarId: playerProfile.avatarId,
-      points: sql<number>`coalesce(sum(${dailyProgress.totalScore}) filter (where ${inSeason}), 0)::int`,
-      bestDay: sql<number>`coalesce(max(${dailyProgress.totalScore}) filter (where ${inSeason}), 0)::int`,
-      seasonDays: sql<number>`(count(${dailyProgress.dailyDate}) filter (where ${inSeason}))::int`,
-      lastFinishedAt: lastOf(inSeason),
-      todayPoints: sql<number>`coalesce(sum(${dailyProgress.totalScore}) filter (where ${isToday}), 0)::int`,
-      todayFinishedAt: lastOf(isToday),
-      totalPoints: sql<number>`coalesce(sum(${dailyProgress.totalScore}), 0)::int`,
-      daysPlayed: sql<number>`count(${dailyProgress.dailyDate})::int`,
+      ...columns('overall'),
+      easy: columns('easy'),
+      medium: columns('medium'),
+      hard: columns('hard'),
     })
     .from(privateLeagueMember)
     .innerJoin(playerProfile, eq(playerProfile.playerId, privateLeagueMember.playerId))
@@ -132,6 +126,8 @@ async function membersOf(db: Reader, leagueIds: string[], today: string) {
     .groupBy(privateLeagueMember.id, playerProfile.playerId)
     .orderBy(asc(privateLeagueMember.joinedOrder))
 }
+
+type Member = Awaited<ReturnType<typeof membersOf>>[number]
 
 /** A job: leagues whose last member deleted their account. Leaving deletes an empty league at once. */
 export async function deleteEmptyPrivateLeagues(db: Db) {
@@ -181,15 +177,18 @@ export function createPrivateLeagues({
     // The same answer whether or not the league exists.
     if (!league || !members.some((m) => m.playerId === playerId)) throw noLeague()
     const season = leagueSeasonOf(today())
-    const board = (view: LeagueRecordView) =>
-      rankRecords(members, view).map((m) => ({
+    const isYou = (m: { playerId: string }) => m.playerId === playerId
+    const boardsOf = (rows: Omit<Member, Level>[]) => ({
+      season: rankBoard(rows).map((m) => ({
         rank: m.rank,
         username: m.username,
         avatarId: m.avatarId,
-        value: m.value,
-        daysPlayed: view === 'today' ? (m.todayFinishedAt === null ? 0 : 1) : m.daysPlayed,
-        you: m.playerId === playerId,
-      }))
+        value: m.points,
+        daysPlayed: m.weekDays,
+        you: isYou(m),
+      })),
+      ...recordBoards(rows, isYou),
+    })
     return {
       id: league.id,
       name: league.name,
@@ -198,19 +197,8 @@ export function createPrivateLeagues({
         lastDate: leagueSeasonLastDate(season),
         endsAt: new Date(leagueSeasonEndsAt(season)).toISOString(),
       },
-      boards: {
-        season: rankBoard(members).map((m) => ({
-          rank: m.rank,
-          username: m.username,
-          avatarId: m.avatarId,
-          value: m.points,
-          daysPlayed: m.seasonDays,
-          you: m.playerId === playerId,
-        })),
-        today: board('today'),
-        allTime: board('allTime'),
-        average: board('average'),
-      },
+      boards: boardsOf(members),
+      levels: perLevel((level) => boardsOf(members.map((m) => ({ ...m, ...m[level] })))),
       reportableNames: members
         .filter((m) => m.playerId !== playerId && !isMadeUpName(m.username))
         .map((m) => m.username),

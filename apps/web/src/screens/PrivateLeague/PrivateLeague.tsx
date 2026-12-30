@@ -7,13 +7,19 @@ import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { LeagueTable } from '../../components/LeagueTable'
+import { LevelPicker } from '../../components/LevelPicker'
 import { LoadFailed } from '../../components/LoadFailed'
 import { Loading } from '../../components/Loading'
 import { PeriodPicker } from '../../components/PeriodPicker'
 import { RecordTable } from '../../components/RecordTable'
 import { ReportName } from '../../components/ReportName'
 import { ShareAction } from '../../components/ShareAction'
-import { PRIVATE_NOTE, type PeriodId } from '../../components/leaguePeriods'
+import {
+  periodNote,
+  weekCaption,
+  type LevelId,
+  type PeriodId,
+} from '../../components/leaguePeriods'
 import { useAccount } from '../../hooks/useAccount'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
@@ -61,7 +67,11 @@ function Board({
   const { clock } = useApp()
   const privateName = useAccount().account?.privateName
   const [period, setPeriod] = useState<PeriodId>('season')
-  const { boards, organiser } = league
+  const [level, setLevel] = useState<LevelId>('overall')
+  const { boards, levels, organiser } = league
+  // An older server has no difficulties.
+  const shown = levels ? level : 'overall'
+  const views = (shown === 'overall' ? undefined : levels?.[shown]) ?? boards
   const players = boards.season.length
   return (
     <div className={styles.page}>
@@ -77,15 +87,19 @@ function Board({
       {organiser && players === 1 ? (
         <Invite league={league} code={organiser.code} onChange={onChange} />
       ) : null}
-      <PeriodPicker period={period} onChange={setPeriod} />
+      <div className={styles.pickers}>
+        <PeriodPicker period={period} onChange={setPeriod} />
+        {levels ? <LevelPicker level={level} onChange={setLevel} /> : null}
+      </div>
       {period === 'season' ? (
         <LeagueTable
-          standings={boards.season.map(({ value, ...row }) => ({ ...row, points: value }))}
+          caption={weekCaption(shown)}
+          standings={views.season.map(({ value, ...row }) => ({ ...row, points: value }))}
         />
       ) : (
-        <RecordTable rows={boards[period]} view={period} />
+        <RecordTable rows={views[period]} view={period} level={shown} />
       )}
-      <p className={styles.muted}>{PRIVATE_NOTE[period]}</p>
+      <p className={styles.muted}>{periodNote(period, shown, 'this league')}</p>
       {privateName !== undefined ? (
         <p className={styles.muted}>
           Players here see you as {privateName}. <Link to="/settings">Change your name</Link>

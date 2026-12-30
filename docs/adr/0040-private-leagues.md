@@ -2,6 +2,8 @@
 
 Status: Proposed · Date: 2026-12-29 · Builds on: [ADR-0019](0019-sign-in-and-weekly-leagues.md), [ADR-0031](0031-made-up-names-only.md), [ADR-0037](0037-league-views.md)
 
+> **Amendment 2026-12-30 ([ADR-0046](0046-weekly-leagues-and-levels-on-every-view.md)).** The season is a week, shown as Weekly, and every view has Easy, Medium and Hard.
+
 ## Context
 
 Players want to compete with people they know. The main league puts them with strangers and moves them between Bronze and Diamond. Children are likely to play, so a private league must not become a way for strangers to find or talk to them.

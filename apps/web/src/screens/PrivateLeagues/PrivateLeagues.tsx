@@ -75,7 +75,7 @@ function Content({ list }: { list: PrivateLeagueList }) {
                 <span className={styles.name}>{l.name}</span>
                 <span className={styles.muted}>
                   {playersText(l.players)}
-                  {l.players > 1 ? ` · You're ${ordinal(l.rank)} this season` : ''}
+                  {l.players > 1 ? ` · You're ${ordinal(l.rank)} this week` : ''}
                 </span>
               </Link>
             </li>

@@ -10,9 +10,9 @@ import { lastWeekText, League } from './League'
 
 const NOW = Date.UTC(2026, 11, 23, 12)
 const week = {
-  firstDate: '2026-12-01',
-  lastDate: '2026-12-31',
-  endsAt: '2027-01-01T00:00:00.000Z',
+  firstDate: '2026-12-21',
+  lastDate: '2026-12-27',
+  endsAt: '2026-12-28T00:00:00.000Z',
 }
 const standing = (rank: number, over: Partial<LeagueStanding> = {}): LeagueStanding => ({
   rank,
@@ -116,7 +116,7 @@ describe('League', () => {
           await vi.advanceTimersByTimeAsync(1)
         })
       }
-      expect(status()).toContain('once last season')
+      expect(status()).toContain('once last week')
     } finally {
       vi.useRealTimers()
     }
@@ -141,7 +141,7 @@ describe('League', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Join' }))
     expect(joinLeague).toHaveBeenCalledOnce()
     expect(await screen.findByRole('heading', { name: 'Bronze League' })).toBeInTheDocument()
-    expect(screen.getByText('8 days left')).toBeInTheDocument()
+    expect(screen.getByText('4 days left')).toBeInTheDocument()
   })
 
   describe('difficulty boards (ADR-0019 §7)', () => {
@@ -220,7 +220,7 @@ describe('League', () => {
       open([active()])
       await userEvent.click(await screen.findByRole('radio', { name: 'Hard' }))
       expect(screen.getByRole('status')).toHaveTextContent(
-        "You haven't played Hard this season. Play today's Daily to get on this board.",
+        "You haven't played Hard this week. Play today's Daily to get on this board.",
       )
       expect(screen.getByRole('link', { name: 'Go to the Daily' })).toHaveAttribute(
         'href',
@@ -242,7 +242,7 @@ describe('League', () => {
     })
   })
 
-  describe('views beyond the season (ADR-0037)', () => {
+  describe('views beyond the week (ADR-0037)', () => {
     const rows = (...values: [string, number, number][]) =>
       values.map(([username, value, daysPlayed], i) => ({
         rank: i + 1,
@@ -275,10 +275,10 @@ describe('League', () => {
         .slice(1)
         .map((r) => r.textContent)
 
-    it('opens on the season, and each view ranks by its own number without moving anyone', async () => {
+    it('opens on Weekly, and each view ranks by its own number without moving anyone', async () => {
       open([active()])
       const group = await screen.findByRole('radiogroup', { name: 'Rank players by' })
-      expect(within(group).getByRole('radio', { name: 'This season' })).toBeChecked()
+      expect(within(group).getByRole('radio', { name: 'Weekly' })).toBeChecked()
       expect(screen.getByText(/to pass Ada/)).toBeInTheDocument()
 
       await pick('Today')
@@ -292,11 +292,51 @@ describe('League', () => {
       await pick('Average per day')
       expect(table()).toEqual(['1Ada12 days played75.0', '2Bo (you)8 days played50.0'])
 
-      await pick('This season')
+      await pick('Weekly')
       expect(screen.getByText(/going up/)).toBeInTheDocument()
     })
 
-    it('shows only the season from a server without the views', async () => {
+    it('ranks every view by one difficulty too, and keeps it when the view changes', async () => {
+      const level = (value: number) => ({
+        today: rows(['Ada', value, 1], ['Bo', 0, 0]),
+        allTime: rows(['Bo', value + 100, 3], ['Ada', 1, 1]),
+        average: rows(['Bo', value + 0.5, 3], ['Ada', 1, 1]),
+      })
+      open([active({ levelRecords: { easy: level(10), medium: level(20), hard: level(30) } })])
+      await screen.findByRole('radiogroup', { name: 'Rank players by' })
+      await pick('Today')
+      const levels = screen.getByRole('radiogroup', { name: 'Show points from' })
+      expect(
+        within(levels)
+          .getAllByRole('radio')
+          .map((r) => r.parentElement?.textContent),
+      ).toEqual(['Overall', 'Easy', 'Medium', 'Hard'])
+      expect(table()[0]).toBe('1Bo (you)Played today30')
+
+      await pick('Hard')
+      expect(table()).toEqual(['1AdaPlayed today30', '2Bo (you)Not played yet0'])
+      expect(screen.getByRole('table')).toHaveAccessibleName(
+        "Players in your league, highest Hard points in today's Daily first",
+      )
+      expect(screen.getByText(/^Hard points from today's Daily\./)).toBeVisible()
+
+      await pick('All time')
+      expect(screen.getByRole('radio', { name: 'Hard' })).toBeChecked()
+      expect(table()[0]).toBe('1Bo (you)3 days played130')
+      await pick('Average per day')
+      expect(table()[0]).toBe('1Bo (you)3 days played30.5')
+      await pick('Overall')
+      expect(table()[0]).toBe('1Ada12 days played75.0')
+    })
+
+    it('offers no difficulties on a view the server has none for', async () => {
+      open([active()])
+      await screen.findByRole('radiogroup', { name: 'Rank players by' })
+      await pick('Today')
+      expect(screen.queryByRole('radio', { name: 'Easy' })).not.toBeInTheDocument()
+    })
+
+    it('shows only the week from a server without the views', async () => {
       open([active({ records: undefined })])
       await screen.findAllByRole('row')
       expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
@@ -413,7 +453,7 @@ describe('League', () => {
     expect(within(you).getByRole('rowheader')).toHaveTextContent('Player2 (you)1 day played')
     expect(last).toHaveTextContent('going down')
     expect(
-      screen.getByText('Last season you came 3rd in Bronze with 210 points and moved up.'),
+      screen.getByText('Last week you came 3rd in Bronze with 210 points and moved up.'),
     ).toBeInTheDocument()
     // What it takes: Player1 has 99 and goes up, the player has 98.
     expect(
@@ -444,7 +484,7 @@ describe('League text', () => {
     ['2026-12-24T12:00:00.000Z', '1 day left'],
     ['2026-12-23T17:30:00.000Z', '5 hours left'],
     ['2026-12-23T12:30:00.000Z', 'Under an hour left'],
-    ['2026-12-23T11:00:00.000Z', 'This season has ended'],
+    ['2026-12-23T11:00:00.000Z', 'This week has ended'],
   ])('%s → %s', (endsAt, text) => {
     expect(timeLeft(endsAt, NOW)).toBe(text)
   })
@@ -462,14 +502,14 @@ describe('League text', () => {
       '30th',
     ])
     expect(lastWeekText({ tier: 'gold', rank: 28, points: 0, outcome: 'relegated' })).toBe(
-      'Last season you came 28th in Gold with 0 points and moved down.',
+      'Last week you came 28th in Gold with 0 points and moved down.',
     )
     const first = { tier: 'gold', rank: 1, points: 400, outcome: 'stayed' } as const
     expect(lastWeekText({ ...first, review: 'held' })).toBe(
-      "Last season you came 1st in Gold with 400 points. We're checking that score, so you haven't changed league yet.",
+      "Last week you came 1st in Gold with 400 points. We're checking that score, so you haven't changed league yet.",
     )
     expect(lastWeekText({ ...first, review: 'upheld' })).toBe(
-      "Last season you came 1st in Gold with 400 points. We checked that score and it didn't count.",
+      "Last week you came 1st in Gold with 400 points. We checked that score and it didn't count.",
     )
   })
 })

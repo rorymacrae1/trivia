@@ -1,8 +1,9 @@
-import { addDays, nextDailyResetAt } from './dateKey'
+import { addDays, daysBetween, nextDailyResetAt } from './dateKey'
 
 /**
- * Leagues (ADR-0019). A season is a calendar month in London dates and is named by its first day (ADR-0037). Points are
- * the Daily scores of that month, so everyone in a league answered the same questions with the same number of attempts.
+ * Leagues (ADR-0019). A season is a week, Monday to Sunday in London dates, and is named by its Monday (ADR-0046).
+ * Points are the Daily scores of that week, so everyone in a league answered the same questions with the same number
+ * of attempts.
  */
 
 /** Lowest first. */
@@ -19,17 +20,21 @@ const RELEGATED_OF_FULL = 5
 
 export type LeagueOutcome = 'promoted' | 'stayed' | 'relegated'
 
-/** The season a London date key falls in, named by the first of its month. */
-export const leagueSeasonOf = (dateKey: string): string => `${dateKey.slice(0, 8)}01`
+/** The one season that ran by the month (ADR-0037), cut short the day before weeks began (ADR-0046). */
+export const MONTH_SEASON = { firstDate: '2026-12-01', lastDate: '2026-12-27' } as const
 
-/**
- * The last date of a season. Leagues ran Monday to Sunday until December 2026 (ADR-0037); one of those weeks still
- * ends on its Sunday. None of them started on the first of a month.
- */
+const A_MONDAY = '2026-12-28'
+
+/** The season a London date key falls in, named by its first day: a Monday. */
+export function leagueSeasonOf(dateKey: string): string {
+  if (dateKey >= MONTH_SEASON.firstDate && dateKey <= MONTH_SEASON.lastDate)
+    return MONTH_SEASON.firstDate
+  const sinceMonday = daysBetween(A_MONDAY, dateKey) % 7
+  return addDays(dateKey, -(sinceMonday < 0 ? sinceMonday + 7 : sinceMonday))
+}
+
 export function leagueSeasonLastDate(season: string): string {
-  if (!season.endsWith('-01')) return addDays(season, 6)
-  // 31 days after the first is always in the next month.
-  return addDays(leagueSeasonOf(addDays(season, 31)), -1)
+  return season === MONTH_SEASON.firstDate ? MONTH_SEASON.lastDate : addDays(season, 6)
 }
 
 /** Epoch ms of the London midnight that ends the season. */

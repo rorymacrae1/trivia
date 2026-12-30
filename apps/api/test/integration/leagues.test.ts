@@ -24,10 +24,12 @@ import { seedRoundContent, template } from './fixtures'
 
 const templateUrl = inject('databaseUrl')
 
-/** Seasons are calendar months (ADR-0037). Play starts a week before one ends. */
-const SEASON = '2026-12-01'
-const FIRST_DAY = '2026-12-25'
-const NEXT_SEASON = '2027-01-01'
+/** A season is a week, Monday to Sunday (ADR-0046). Play starts on a Friday. */
+const SEASON = '2027-01-04'
+const FIRST_DAY = '2027-01-08'
+const NEXT_SEASON = '2027-01-11'
+/** The change from months to weeks: a Sunday in December's season, and the first weekly Monday. */
+const CHANGEOVER = ['2026-12-27', '2026-12-28']
 const DAY = 86_400_000
 const T0 = Date.parse(`${FIRST_DAY}T10:00:00Z`)
 const DATES = Array.from({ length: 9 }, (_, i) =>
@@ -72,9 +74,9 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
     const url = withDb(dbName)
     owner = new pg.Client({ connectionString: url.toString() })
     await owner.connect()
-    await owner.query('select t10_create_round_action_partitions($1, 4)', [new Date(T0 - 7 * DAY)])
+    await owner.query('select t10_create_round_action_partitions($1, 4)', [new Date(T0 - 14 * DAY)])
     ownerDb = createDatabase({ url: url.toString(), poolMax: 2 })
-    await seedRoundContent(ownerDb.db, FIRST_DAY, DATES)
+    await seedRoundContent(ownerDb.db, FIRST_DAY, [...CHANGEOVER, ...DATES])
     url.username = role
     url.password = 'it-only'
     appUrl = url.toString()
@@ -406,8 +408,8 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       expect(await league(app, token)).toEqual({ status: 'not-joined', username })
       const week = {
         firstDate: SEASON,
-        lastDate: '2026-12-31',
-        endsAt: '2027-01-01T00:00:00.000Z',
+        lastDate: '2027-01-10',
+        endsAt: '2027-01-11T00:00:00.000Z',
       }
       expect(await join(app, token)).toEqual({
         status: 'waiting',
@@ -434,6 +436,10 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       const id = RoundView.parse(unlimited.json()).roundId
       await post(app, `/api/v1/rounds/${id}/actions`, { type: 'FINISH' }, token)
       await runJobs(app)
+      const everyView = (value: number, daysPlayed: number) => {
+        const rows = [{ rank: 1, username, avatarId: 'default', value, daysPlayed, you: true }]
+        return { today: rows, allTime: rows, average: rows }
+      }
       expect(await league(app, token)).toEqual({
         status: 'active',
         tier: 'bronze',
@@ -463,6 +469,11 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
           average: [
             { rank: 1, username, avatarId: 'default', value: 11, daysPlayed: 1, you: true },
           ],
+        },
+        levelRecords: {
+          easy: everyView(7, 1),
+          medium: everyView(0, 0),
+          hard: everyView(4, 1),
         },
         lastWeek: null,
       })
@@ -566,7 +577,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         ],
       })
 
-      // All time goes past the season.
+      // All time goes past the week.
       now = Date.parse(`${NEXT_SEASON}T02:00:00Z`)
       await runJobs(app)
       await playDaily(app, aToken, 4)
@@ -738,7 +749,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       })
     })
 
-    it('settles once after the month, moves people, and places players of the 1st in their new league', async () => {
+    it('settles once after the week, moves people, and places the players of Monday in their new league', async () => {
       const app = await make()
       const players = []
       for (const [name, points] of [
@@ -759,7 +770,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         [0, false, 'stayed'],
       ])
 
-      // 00:05 on the 1st: the season is over but not settled, so the new Daily waits for its place.
+      // 00:05 on Monday: the week is over but not settled, so the new Daily waits for its place.
       now = Date.parse(`${NEXT_SEASON}T00:05:00Z`)
       await playDaily(app, a.token, 3)
       await runJobs(app)
@@ -799,7 +810,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       ).toEqual({ tier: 'silver' })
     })
 
-    it('a Monday week still open when seasons began settles on time, and its players join the season', async () => {
+    it('December 2026 settles on its days before weeks began, and no day counts twice (ADR-0046)', async () => {
       const app = await make()
       now = Date.parse('2026-12-27T10:00:00Z')
       const players = []
@@ -812,43 +823,35 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         await playDaily(app, p.token, points)
         players.push(p)
       }
-      const [a] = players
-      if (!a) throw new Error('three players')
-      // As the last weekly server left it: a league of the week of 21 December, nothing for the month.
-      await owner.query('truncate league_week, league_group, league_member, job, job_schedule')
-      const group = randomUUID()
-      const at = new Date(now)
-      await owner.query(`insert into league_week (week_start) values ('2026-12-21')`)
-      await owner.query(
-        `insert into league_group (id, week_start, tier, created_at) values ($1, '2026-12-21', 'bronze', $2)`,
-        [group, at],
-      )
-      for (const p of players)
-        await owner.query(
-          `insert into league_member (player_id, week_start, group_id, placed_at) values ($1, '2026-12-21', $2, $3)`,
-          [p.playerId, group, at],
-        )
-
+      const [a, b] = players
+      if (!a || !b) throw new Error('three players')
       await runJobs(app)
-      expect(await league(app, a.token)).toMatchObject({ status: 'active', tier: 'bronze' })
+      expect(await league(app, a.token)).toMatchObject({ week: { firstDate: '2026-12-01' } })
+
+      // b is ahead once Monday's points are in, but those belong to the new week.
+      now = Date.parse('2026-12-28T00:05:00Z')
+      await playDaily(app, b.token, 10)
       now = Date.parse('2026-12-28T01:00:00Z')
       await runJobs(app)
-      const tierOfA = () => one('select tier from league_player where player_id = $1', [a.playerId])
-      expect(await tierOfA()).toEqual({ tier: 'silver' })
-      expect(table(await league(app, a.token))[0]).toMatchObject({ points: 9, you: true })
-      // The month then settles from the league it was played in: one move up, not two.
-      now = Date.parse(`${NEXT_SEASON}T01:00:00Z`)
-      await runJobs(app)
-      expect(await tierOfA()).toEqual({ tier: 'silver' })
       expect(await league(app, a.token)).toMatchObject({
-        lastWeek: { tier: 'bronze', rank: 1, outcome: 'promoted' },
+        status: 'waiting',
+        reason: 'play',
+        tier: 'silver',
+        week: { firstDate: '2026-12-28', lastDate: '2027-01-03' },
+        lastWeek: { tier: 'bronze', rank: 1, points: 9, outcome: 'promoted' },
+      })
+      expect(await league(app, b.token)).toMatchObject({
+        status: 'active',
+        tier: 'bronze',
+        standings: [{ points: 10, daysPlayed: 1, you: true }],
+        lastWeek: { rank: 2, points: 5, outcome: 'stayed' },
       })
     })
 
-    it('a Daily started on the last day and finished after midnight counts to the old season', async () => {
+    it('a Daily started on the last day and finished after midnight counts to the old week', async () => {
       const app = await make()
       const p = await leaguePlayer(app, 'a')
-      now = Date.parse('2026-12-31T23:59:30Z')
+      now = Date.parse('2027-01-10T23:59:30Z')
       const started = await post(
         app,
         '/api/v1/rounds',
@@ -1098,6 +1101,52 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       for (const p of [ann, bob]) expect(body).not.toContain(p.playerId)
     })
 
+    it('ranks every view by one difficulty too (ADR-0046)', async () => {
+      const app = await make()
+      const [ann, bob] = [await player(app, 'ann'), await player(app, 'bob')]
+      const made = await create(app, ann.token)
+      await joinWith(app, bob.token, codeOf(made))
+      await playDaily(app, ann.token, 5, 'easy')
+      await playDaily(app, bob.token, 9, 'hard')
+      now = T0 + DAY
+      await playDaily(app, ann.token, 8, 'easy')
+      await playDaily(app, bob.token, 2, 'easy')
+      const { levels, boards } = await open(app, ann.token, made.id)
+      if (!levels) throw new Error('expected levels')
+      expect(seen(boards.season)).toEqual([
+        [ann.name, 13, 2],
+        [bob.name, 11, 2],
+      ])
+      expect(seen(levels.easy.season)).toEqual([
+        [ann.name, 13, 2],
+        [bob.name, 2, 1],
+      ])
+      expect(seen(levels.easy.today)).toEqual([
+        [ann.name, 8, 1],
+        [bob.name, 2, 1],
+      ])
+      expect(seen(levels.easy.average)).toEqual([
+        [ann.name, 6.5, 2],
+        [bob.name, 2, 1],
+      ])
+      expect(seen(levels.hard.allTime)).toEqual([
+        [bob.name, 9, 1],
+        [ann.name, 0, 0],
+      ])
+      expect(seen(levels.hard.today).map(([, ...r]) => r)).toEqual([
+        [0, 0],
+        [0, 0],
+      ])
+      // Past the week, the points stay in All time only.
+      now = Date.parse(`${NEXT_SEASON}T10:00:00Z`)
+      const later = (await open(app, ann.token, made.id)).levels
+      expect(seen(later?.easy.season ?? []).map(([, ...r]) => r)).toEqual([
+        [0, 0],
+        [0, 0],
+      ])
+      expect(seen(later?.easy.allTime ?? [])[0]).toEqual([ann.name, 13, 2])
+    })
+
     it('starting a private league, or accepting an invite, joins the main league too, once', async () => {
       const app = await make()
       const [ann, bob, cat] = [
@@ -1128,7 +1177,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       expect(await list(app, bob.token)).toMatchObject({ leagues: [{ players: 3 }] })
     })
 
-    it('starts again each month, and keeps all time; days before joining never count', async () => {
+    it('starts again each week, and keeps all time; days before joining never count', async () => {
       const app = await make()
       const [ann, bob] = [await player(app, 'ann'), await player(app, 'bob')]
       const made = await create(app, ann.token)
@@ -1138,7 +1187,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       await joinWith(app, bob.token, codeOf(made))
       await playDaily(app, bob.token, 3)
       const { boards, week } = await open(app, ann.token, made.id)
-      expect(week).toMatchObject({ firstDate: NEXT_SEASON, lastDate: '2027-01-31' })
+      expect(week).toMatchObject({ firstDate: NEXT_SEASON, lastDate: '2027-01-17' })
       expect(seen(boards.season)).toEqual([
         [bob.name, 3, 1],
         [ann.name, 0, 0],
