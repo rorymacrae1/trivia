@@ -9,7 +9,7 @@ import {
   type FinishedPlay,
 } from '@t10/domain'
 import type { Clock } from '../../platform/clock'
-import type { Database, Db } from '../../platform/db'
+import { isForeignKeyViolation, type Database, type Db } from '../../platform/db'
 import { ProblemError } from '../../platform/problem'
 import type { Identity } from '../identity'
 import { finishedPlays, round } from '../rounds'
@@ -23,11 +23,18 @@ async function store(
 ): Promise<AchievementId[]> {
   const earned = [...earnedAchievements(plays)]
   if (earned.length === 0) return []
-  const rows = await db
-    .insert(playerAchievement)
-    .values(earned.map(([id, at]) => ({ playerId, achievementId: id, earnedAt: new Date(at) })))
-    .onConflictDoNothing()
-    .returning({ id: playerAchievement.achievementId })
+  let rows: { id: string }[]
+  try {
+    rows = await db
+      .insert(playerAchievement)
+      .values(earned.map(([id, at]) => ({ playerId, achievementId: id, earnedAt: new Date(at) })))
+      .onConflictDoNothing()
+      .returning({ id: playerAchievement.achievementId })
+  } catch (err) {
+    // The player deleted their account since the rounds were read: nothing left to award.
+    if (isForeignKeyViolation(err)) return []
+    throw err
+  }
   return rows.map((r) => r.id as AchievementId)
 }
 

@@ -718,7 +718,12 @@ export type Achievements = z.infer<typeof Achievements>
 
 /** POST /api/v1/me/achievements/seen: the ones just shown. */
 export const AchievementsSeen = z
-  .object({ ids: z.array(z.string().min(1).max(40)).min(1).max(100) })
+  .object({
+    ids: z
+      .array(z.string().regex(/^[a-z0-9-]{1,40}$/))
+      .min(1)
+      .max(100),
+  })
   .meta({ id: 'AchievementsSeen' })
 export type AchievementsSeen = z.infer<typeof AchievementsSeen>
 

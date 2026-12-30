@@ -298,6 +298,61 @@ describe.skipIf(templateUrl === null)(
       ])
     })
 
+    it('turned off with a round still waiting: the job awards nothing', async () => {
+      const { playerId, token } = await guest(await make())
+      await playDaily(await make(), token, 'easy', 10)
+      await runJobs(await make({ ACHIEVEMENTS_ENABLED: 'false' }))
+      expect(await stored(playerId)).toEqual([])
+    })
+
+    it.each([[['bad\u0000id']], [['UPPER']], [[]], [['a'.repeat(41)]]])(
+      'refuses ids that cannot be one: %j',
+      async (ids) => {
+        const app = await make()
+        const { token } = await guest(app)
+        expect((await seen(app, ids, token)).statusCode).toBe(400)
+      },
+    )
+
+    it('a player deleted in the middle of a check is not an error', async () => {
+      const app = await make()
+      const { playerId, token } = await guest(app)
+      await playDaily(app, token, 'easy', 10)
+      await owner.query('begin')
+      await owner.query('delete from player where id = $1', [playerId])
+      // Reads the rounds, then waits on the delete to store what they earned.
+      const reading = view(app, token)
+      await new Promise((r) => setTimeout(r, 300))
+      await owner.query('commit')
+      expect((await reading).statusCode).toBe(200)
+      expect(await stored(playerId)).toEqual([])
+    })
+
+    it('a round that ran out of time counts once it is swept', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const { roundId } = await start(app, token, { mode: 'daily', difficulty: 'easy' })
+      await act(app, roundId, { type: 'SUBMIT', position: 0, text: rank(10) }, token)
+      expect((await achievements(app, token)).earned).toEqual([])
+      now += 10 * 60_000
+      await app.rounds.sweep()
+      expect((await achievements(app, token)).earned.map((e) => e.id)).toEqual([
+        'off-the-mark',
+        'ten-pointer',
+      ])
+    })
+
+    it('what a guest earned stays with them: it is in their data export', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      await playDaily(app, token, 'easy', 10)
+      await achievements(app, token)
+      const res = await app.inject({ method: 'GET', url: '/api/v1/me/export', ...cookies(token) })
+      expect(res.statusCode).toBe(200)
+      expect(res.body).toContain('player_achievement')
+      expect(res.body).toContain('ten-pointer')
+    })
+
     it('a player deleted before the job runs is not an error', async () => {
       const app = await make()
       const { playerId, token } = await guest(app)

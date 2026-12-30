@@ -249,6 +249,8 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         return placeAfterRound(db, roundId, now)
       },
       'achievements.award': async (j, { db }) => {
+        // Turned off since the round finished. The next check after it is back on catches up.
+        if (!config.ACHIEVEMENTS_ENABLED) return { skipped: 'achievements off' }
         const roundId = (j.payload as { roundId?: unknown }).roundId
         if (typeof roundId !== 'string') throw new Error('achievements.award without a roundId')
         return awardAfterRound(db, roundId)

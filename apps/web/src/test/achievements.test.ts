@@ -164,6 +164,53 @@ describe('Great rounds', () => {
   })
 })
 
+describe('unusual rounds', () => {
+  it('a round given up with nothing answered counts as finished and nothing more', () => {
+    const plays = [round(Array.from({ length: 6 }, () => miss()))]
+    expect([...earnedAchievements(plays).keys()]).toEqual(['off-the-mark'])
+  })
+
+  it('a Hard round wiped out under the old rule keeps its answers, not its score (ADR-0035)', () => {
+    const wiped = round([hit(10), miss()], { difficulty: 'hard', score: 0 })
+    expect([...earnedAchievements([wiped]).keys()]).toEqual(['off-the-mark', 'ten-pointer'])
+  })
+
+  it('a score wiped twice still counts as bouncing back, and Easy and Medium never do', () => {
+    const answers = [hit(5), miss({ lost: 5 }), hit(3), miss({ lost: 3 }), hit(1)]
+    expect(has([round(answers, { difficulty: 'hard' })], 'bounce-back')).toBe(true)
+    expect(has([round(answers, { difficulty: 'medium' })], 'bounce-back')).toBe(false)
+  })
+
+  it('missing and then finding a question in one round is not a second time', () => {
+    const q = { questionId: 'twice' }
+    expect(has([round([hit(3, q), hit(4)])], 'second-time-lucky')).toBe(false)
+  })
+
+  it('a Daily finished after midnight counts for the day it began', () => {
+    const late = [daily(addDays(DAY, 1)), daily(addDays(DAY, 2)), daily(DAY)]
+    expect(earnedAchievements(late).get('warming-up')).toBe(late[2]?.finishedAt)
+  })
+
+  it('one more round never takes an achievement away', () => {
+    const plays = [
+      ...run(DAY, 8),
+      round([hit(10), miss()], { difficulty: 'hard', score: 0 }),
+      round(
+        Array.from({ length: 6 }, (_, i) => hit(i + 5)),
+        { difficulty: 'hard' },
+      ),
+      daily(addDays(DAY, 12)),
+    ]
+    let before: AchievementId[] = []
+    plays.forEach((_, i) => {
+      const now = [...earnedAchievements(plays.slice(0, i + 1)).keys()]
+      expect(now).toEqual(expect.arrayContaining(before))
+      before = now
+    })
+    expect(before.length).toBeGreaterThan(6)
+  })
+})
+
 describe('Turning up', () => {
   it.each([
     ['high-five', 5],
