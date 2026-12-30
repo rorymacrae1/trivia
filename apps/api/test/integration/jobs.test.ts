@@ -279,4 +279,19 @@ describe.skipIf(templateUrl === null)('jobs (Postgres, as t10_app)', () => {
     ])
     expect(await rows()).toHaveLength(5)
   })
+
+  it('a claimed period is not asked about again, whichever instance claimed it', async () => {
+    const periodic = [{ name: 'test.daily', every: 'day' }] as const
+    const a = make({ periodic })
+    const b = make({ periodic })
+    expect(await a.schedulePeriodic()).toBe(1)
+    expect(await b.schedulePeriodic()).toBe(0)
+    // Without the memory, either instance would claim the period again.
+    await owner.query(`update job_schedule set last_period = ''`)
+    expect(await a.schedulePeriodic()).toBe(0)
+    expect(await b.schedulePeriodic()).toBe(0)
+    now = T0 + DAY
+    expect(await b.schedulePeriodic()).toBe(1)
+    expect(await a.schedulePeriodic()).toBe(0)
+  })
 })

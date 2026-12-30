@@ -48,20 +48,31 @@ export function createApi(client: ApiClient = new ApiClient()) {
   // attempts may have changed; an answer to a question asked before that is not remembered either.
   let lastToday: DailyToday | null = null
   let changes = 0
+  /** The question on its way, for a screen that asks twice at once. One asked before a change is not shared. */
+  let asking: Promise<DailyToday> | null = null
   const forgetToday = () => {
     lastToday = null
+    asking = null
     changes++
+  }
+  const askToday = async () => {
+    const asked = changes
+    const today = await client.get('/daily/today', DailyToday)
+    if (asked === changes) lastToday = today
+    return today
   }
   return {
     client,
     clock: client.clock,
     /** Null without a session; never creates a player. */
     me: () => client.get('/me', MeResponse, { allowNoContent: true }),
-    dailyToday: async () => {
-      const asked = changes
-      const today = await client.get('/daily/today', DailyToday)
-      if (asked === changes) lastToday = today
-      return today
+    dailyToday: () => {
+      if (asking) return asking
+      const mine = askToday().finally(() => {
+        if (asking === mine) asking = null
+      })
+      asking = mine
+      return mine
     },
     /** What `dailyToday` last answered, or null when that may be out of date. Can be from an earlier day. */
     lastDailyToday: () => lastToday,
