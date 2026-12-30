@@ -12,7 +12,7 @@ Players want to compete with people they know. The main league puts them with st
 
 - One table of up to 30 players. No tiers, nobody moves up or down, and no separate Easy, Medium and Hard boards.
 - The views of ADR-0037: Today, This season (the calendar month), All time and Average per day. Points are Daily points **from the day each player joined**, read from `daily_progress`. A season a review upheld (ADR-0024 §3) adds nothing.
-- A player can be in 10 at once, with or without the main league. They need an account, as there.
+- A player can be in 10 at once, with or without the main league (but see the amendment of 2026-12-30). They need an account, as there.
 
 ### Getting in and out
 
@@ -45,3 +45,7 @@ Rory chose this on a decision card, against the earlier children's-rules advice 
 ## Amendment 2026-12-29: opened signed out
 
 An invite can open in a browser that doesn't have the player's sign-in: iPhones don't open links in the Home Screen app, and some apps open them in a browser of their own. The sign-in page for an invite therefore also shows its code, to enter under Private leagues wherever the player is signed in.
+
+## Amendment 2026-12-30: accepting an invite joins the main league too
+
+Rory asked for this, so that players who arrive by invite also play everyone else. Pressing Join on an invite, or after typing its code, joins the main league in the same transaction. Strangers there see the player's name, points and days played, so the invite page says so before Join is pressed. Starting a private league doesn't join the main one. Either league can be left without the other, and using the invite again while still in the private league doesn't undo leaving the main one. Players who joined a private league before this are not added.

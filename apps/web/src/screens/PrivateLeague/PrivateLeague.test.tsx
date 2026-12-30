@@ -135,6 +135,7 @@ it('takes a typed code to the invite, and joins from there', async () => {
   await userEvent.type(code, 'bcdf 2346{Enter}')
   expect(await screen.findByRole('heading', { name: 'Join Happy Otters?' })).toBeVisible()
   expect(router.state.location.hash).toBe('#BCDF-2346')
+  expect(screen.getByText(/You'll join the main Tengle league too/)).toBeVisible()
   await userEvent.click(screen.getByRole('button', { name: 'Join' }))
   expect(join).toHaveBeenCalledWith('BCDF2346')
   expect(await screen.findByRole('table')).toBeVisible()

@@ -1040,7 +1040,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       expect((await post(off, URL_, {}, g.token)).statusCode).toBe(404)
     })
 
-    it('friends join with the invite and share one table, without joining the main league', async () => {
+    it('friends join with the invite and share one table', async () => {
       const app = await make()
       const [ann, bob, eve] = [
         await player(app, 'ann'),
@@ -1091,10 +1091,38 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         status: 'ready',
         leagues: [{ id: made.id, name: made.name, players: 2, rank: 2 }],
       })
-      // No place in the main league, and no player id in anything sent.
+      // Starting a private league doesn't join the main one. No player id is in anything sent.
       expect((await league(app, ann.token)).status).toBe('not-joined')
       const body = (await get(app, `${URL_}/${made.id}`, ann.token)).body
       for (const p of [ann, bob]) expect(body).not.toContain(p.playerId)
+    })
+
+    it('accepting an invite joins the main league too, once', async () => {
+      const app = await make()
+      const [ann, bob, cat] = [
+        await player(app, 'ann'),
+        await player(app, 'bob'),
+        await player(app, 'cat'),
+      ]
+      const code = codeOf(await create(app, ann.token))
+      expect((await joinWith(app, bob.token, '22223333')).statusCode).toBe(404)
+      expect((await league(app, bob.token)).status).toBe('not-joined')
+      expect((await joinWith(app, bob.token, code)).statusCode).toBe(200)
+      expect(await league(app, bob.token)).toMatchObject({ status: 'waiting', reason: 'play' })
+
+      // A Daily played just before accepting counts, and gives a place at once.
+      await playDaily(app, cat.token, 9)
+      expect((await joinWith(app, cat.token, code)).statusCode).toBe(200)
+      expect(await league(app, cat.token)).toMatchObject({
+        status: 'active',
+        standings: [{ username: cat.name, points: 9 }],
+      })
+
+      // Leaving the main league keeps the private one, and opening the invite again doesn't undo it.
+      expect((await del(app, '/api/v1/league', bob.token)).statusCode).toBe(204)
+      expect((await joinWith(app, bob.token, code)).statusCode).toBe(200)
+      expect((await league(app, bob.token)).status).toBe('not-joined')
+      expect(await list(app, bob.token)).toMatchObject({ leagues: [{ players: 3 }] })
     })
 
     it('starts again each month, and keeps all time; days before joining never count', async () => {
@@ -1171,7 +1199,9 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       ).toBe(200)
 
       await joinWith(app, bob.token, codeOf(named))
-      expect((await post(app, `${URL_}/${named.id}/report-name`, {}, bob.token)).statusCode).toBe(204)
+      expect((await post(app, `${URL_}/${named.id}/report-name`, {}, bob.token)).statusCode).toBe(
+        204,
+      )
       const after = PrivateLeague.parse((await get(app, `${URL_}/${named.id}`, bob.token)).json())
       expect(after.name).not.toBe('Ca nt')
       expect(after.name).toMatch(/^[A-Za-z]+ [A-Za-z]+$/)

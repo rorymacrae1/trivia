@@ -99,7 +99,11 @@ function Join({ code, name, players }: { code: string; name: string; players: nu
       </div>
       <p>
         Players in it will see your name, your Daily points and how many days you've played, from
-        today on. Only join if you know who sent you the invite. You can leave at any time.
+        today on. Only join if you know who sent you the invite.
+      </p>
+      <p>
+        You'll join the main Tengle league too, if you're not in it yet. The players there, who you
+        may not know, will see the same. You can leave either league at any time.
       </p>
       {username !== null ? <NamePicker label="Your name in the league" name={username} /> : null}
       <div className={styles.actions}>

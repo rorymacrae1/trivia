@@ -110,7 +110,7 @@ export function privateLeagueRoutes(leagues: PrivateLeagues): FastifyPluginAsync
         schema: {
           tags: ['leagues'],
           summary:
-            'Join with an invite code. Idempotent. 404 invite_not_found; 409 league_full or too_many_leagues.',
+            'Join with an invite code, and the main league too. Idempotent. 404 invite_not_found; 409 league_full or too_many_leagues.',
           body: PrivateLeagueInviteRequest,
           response: {
             200: PrivateLeague,
