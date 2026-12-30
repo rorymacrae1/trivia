@@ -10,7 +10,10 @@ export const ReadyResponse = z.object({
 export type ReadyResponse = z.infer<typeof ReadyResponse>
 
 export const PlayerProfile = z.object({
+  /** Shown in the main league. */
   username: z.string(),
+  /** Shown in private leagues (ADR-0042). Absent from a server older than that. */
+  privateName: z.string().optional(),
   playerCode: z.string(),
   avatarId: z.string(),
 })
@@ -50,8 +53,19 @@ export const PlayerName = z
   .refine((name) => name.replace(/\D/g, '').length <= 3, 'At most 3 digits')
 export type PlayerName = z.infer<typeof PlayerName>
 
-/** PUT /api/v1/me/name (ADR-0041). Responds with MeResponse. */
-export const NameUpdateRequest = z.strictObject({ username: PlayerName })
+/** Which leagues a name is for (ADR-0042): the main one, seen by strangers, or all the player's private ones. */
+export const NameLeague = z.enum(['main', 'private'])
+export type NameLeague = z.infer<typeof NameLeague>
+
+/** POST /api/v1/me/name (ADR-0031): another made-up name, for the main league when not said. Responds with MeResponse. */
+export const NameShuffleRequest = z.strictObject({ league: NameLeague.optional() })
+export type NameShuffleRequest = z.infer<typeof NameShuffleRequest>
+
+/** PUT /api/v1/me/name (ADR-0041), for the main league when not said. Responds with MeResponse. */
+export const NameUpdateRequest = z.strictObject({
+  username: PlayerName,
+  league: NameLeague.optional(),
+})
 export type NameUpdateRequest = z.infer<typeof NameUpdateRequest>
 
 /** POST /api/v1/private-leagues/name-reports (ADR-0041): a name on a board of one of the player's private leagues. */

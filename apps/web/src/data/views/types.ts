@@ -1,4 +1,5 @@
 import type {
+  NameLeague,
   DayReveal,
   Features,
   LeagueView,
@@ -121,7 +122,10 @@ export interface RoundReveal {
 /** Who is playing, as far as signing in goes (ADR-0019). `name` is null before a first round. */
 export interface AccountView {
   kind: 'none' | 'guest' | 'registered'
+  /** Shown in the main league, and in the header. */
   name: string | null
+  /** Shown in private leagues (ADR-0042). Absent from a server older than that. */
+  privateName?: string | undefined
   /** The current Daily streak in days; 0 without one. */
   streak: number
   /** The ways this player can sign in; empty for a guest. */
@@ -187,10 +191,10 @@ export interface PlayerViews {
     link: boolean,
   ): Promise<{ ok: true; location: string } | { ok: false; reason: EmailCodeProblem }>
   signOut(): Promise<void>
-  /** Swaps the name shown in leagues for another made-up one (ADR-0031). */
-  shuffleName(): Promise<NameShuffle>
+  /** Swaps the name shown in the main league, or in private leagues, for another made-up one (ADR-0031, ADR-0042). */
+  shuffleName(league: NameLeague): Promise<NameShuffle>
   /** Saves a name the player typed (ADR-0041). */
-  chooseName(name: string): Promise<NameChoice>
+  chooseName(name: string, league: NameLeague): Promise<NameChoice>
   /** Reports a typed name in the player's league, whose player gets a made-up one. False: too many reports today. */
   reportName(name: string): Promise<boolean>
   /** ADR-0041: a name on one of the player's private leagues. */

@@ -1,6 +1,13 @@
-import { and, eq, gt, inArray, isNull } from 'drizzle-orm'
+import { and, eq, gt, inArray, isNull, ne, or, sql } from 'drizzle-orm'
+import type { PgUpdateSetSource } from 'drizzle-orm/pg-core'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import type { MeResponse, PlayerExport, ProfileUpdateRequest, SignInMethod } from '@t10/contracts'
+import type {
+  MeResponse,
+  NameLeague,
+  PlayerExport,
+  ProfileUpdateRequest,
+  SignInMethod,
+} from '@t10/contracts'
 import type { BotCheck } from '../../platform/botCheck'
 import type { Clock } from '../../platform/clock'
 import { hostCookie, readCookie } from '../../platform/cookies'
@@ -10,7 +17,15 @@ import type { PlayerOwnedTable } from '../../platform/playerData'
 import { ProblemError } from '../../platform/problem'
 import type { KeyedRateLimitCheck, RateLimitCheck } from '../../platform/rateLimit'
 import { generateUsername, isNameDisallowed } from './namePolicy'
-import { account, emailCode, nameReport, player, playerProfile, playerSession } from './tables'
+import {
+  account,
+  emailCode,
+  nameReport,
+  player,
+  playerProfile,
+  playerSession,
+  shownPrivately,
+} from './tables'
 import { generatePlayerCode, hashSessionToken, isWellFormedToken, newSessionToken } from './tokens'
 
 export const SESSION_COOKIE = '__Host-t10_sid'
@@ -61,15 +76,20 @@ export interface Identity {
     reply: FastifyReply,
     update: ProfileUpdateRequest,
   ): Promise<MeResponse>
-  /** Gives the player another made-up name (ADR-0031). Needs a session; never creates a player. */
-  shuffleName(request: FastifyRequest, reply: FastifyReply): Promise<MeResponse>
+  /** Gives the player another made-up name in one kind of league (ADR-0031, ADR-0042). Needs a session; never creates a player. */
+  shuffleName(request: FastifyRequest, reply: FastifyReply, league: NameLeague): Promise<MeResponse>
   /** Saves a name the player typed (ADR-0041). For signed-in players only; the name is checked first. */
-  chooseName(request: FastifyRequest, reply: FastifyReply, username: string): Promise<MeResponse>
+  chooseName(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    name: string,
+    league: NameLeague,
+  ): Promise<MeResponse>
   /**
-   * Another player reported this name: its owner gets a made-up one at once and can't take it again (ADR-0041). Does
-   * nothing when they have already changed it.
+   * Another player reported this name: its owner gets a made-up one at once, wherever they use it, and can't take it
+   * again (ADR-0041). Does nothing when they have already changed it.
    */
-  replaceReportedName(playerId: string, username: string): Promise<void>
+  replaceReportedName(playerId: string, name: string): Promise<void>
   /**
    * After a provider has proved who this is (ADR-0019 §2). A new login registers the current guest, keeping its
    * rounds and streak, or creates a player when there is none. A known login signs in to its player; the guest
@@ -122,6 +142,11 @@ const setSessionCookie = (reply: FastifyReply, token: string) =>
   putCookie(reply, SESSION_COOKIE, token, SESSION_IDLE_MS / 1000)
 const clearSessionCookie = (reply: FastifyReply) => putCookie(reply, SESSION_COOKIE, '', 0)
 
+/** Changing the main league's name keeps the private leagues' as it was, also when it was the same one until now. */
+const renamed = (league: NameLeague, name: string): PgUpdateSetSource<typeof playerProfile> =>
+  league === 'private' ? { privateName: name } : { username: name, privateName: shownPrivately }
+
+const nameTaken = () => new ProblemError(409, 'username_taken', 'Name taken')
 /** Never says which word, and never repeats the name. */
 const nameNotAllowed = () => new ProblemError(422, 'name_not_allowed', 'Name not allowed')
 
@@ -370,6 +395,7 @@ export function createIdentity({
         playerId: player.id,
         kind: player.kind,
         username: playerProfile.username,
+        privateName: shownPrivately,
         playerCode: playerProfile.playerCode,
         avatarId: playerProfile.avatarId,
       })
@@ -386,7 +412,12 @@ export function createIdentity({
     return {
       playerId: row.playerId,
       kind: row.kind === 'registered' ? 'registered' : 'guest',
-      profile: { username: row.username, playerCode: row.playerCode, avatarId: row.avatarId },
+      profile: {
+        username: row.username,
+        privateName: row.privateName,
+        playerCode: row.playerCode,
+        avatarId: row.avatarId,
+      },
       streak: null,
       logins: logins.map((l) => l.provider as SignInMethod),
     }
@@ -420,12 +451,16 @@ export function createIdentity({
     return meOrGone(session.playerId)
   }
 
-  async function shuffleName(request: FastifyRequest, reply: FastifyReply): Promise<MeResponse> {
+  async function shuffleName(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    league: NameLeague,
+  ): Promise<MeResponse> {
     const session = await currentSession(request, reply)
     if (!session) throw new ProblemError(401, 'no_session', 'No session')
     await profileUpdateLimit(request, `player:${session.playerId}`)
     await retryCollisions((tx) =>
-      saveProfile(tx, session.playerId, { username: generateUsername() }),
+      saveProfile(tx, session.playerId, renamed(league, generateUsername())),
     )
     return meOrGone(session.playerId)
   }
@@ -433,13 +468,14 @@ export function createIdentity({
   async function chooseName(
     request: FastifyRequest,
     reply: FastifyReply,
-    username: string,
+    name: string,
+    league: NameLeague,
   ): Promise<MeResponse> {
     const playerId = await registeredPlayer(request, reply)
     if (playerId === null)
       throw new ProblemError(403, 'registration_required', 'Sign in to choose a name')
     await profileUpdateLimit(request, `player:${playerId}`)
-    if (isNameDisallowed(username)) throw nameNotAllowed()
+    if (isNameDisallowed(name)) throw nameNotAllowed()
     const reported = await db()
       .select({ name: nameReport.name, createdAt: nameReport.createdAt })
       .from(nameReport)
@@ -447,28 +483,57 @@ export function createIdentity({
     const since = clock.now() - REPORTED_NAMES_WINDOW_MS
     if (reported.filter((r) => r.createdAt.getTime() > since).length >= REPORTED_NAMES_MAX)
       throw new ProblemError(403, 'made_up_names_only', 'Too many of your names were reported')
-    if (reported.some((r) => r.name === username.toLowerCase())) throw nameNotAllowed()
+    if (reported.some((r) => r.name === name.toLowerCase())) throw nameNotAllowed()
+    if (await othersHave(playerId, name)) throw nameTaken()
     try {
-      await saveProfile(db(), playerId, { username })
+      await saveProfile(db(), playerId, renamed(league, name))
     } catch (err) {
-      if (isUniqueViolation(err)) throw new ProblemError(409, 'username_taken', 'Name taken')
+      if (isUniqueViolation(err)) throw nameTaken()
       throw err
     }
     return meOrGone(playerId)
   }
 
-  async function replaceReportedName(playerId: string, username: string): Promise<void> {
+  /** A name belongs to one player, whichever league it is for, so nobody can pass for someone else (ADR-0042). */
+  async function othersHave(playerId: string, name: string): Promise<boolean> {
+    const lower = name.toLowerCase()
+    const [row] = await db()
+      .select({ playerId: playerProfile.playerId })
+      .from(playerProfile)
+      .where(
+        and(
+          ne(playerProfile.playerId, playerId),
+          or(
+            eq(sql`lower(${playerProfile.username})`, lower),
+            eq(sql`lower(${playerProfile.privateName})`, lower),
+          ),
+        ),
+      )
+      .limit(1)
+    return row !== undefined
+  }
+
+  async function replaceReportedName(playerId: string, name: string): Promise<void> {
     await retryCollisions(async (tx) => {
       const now = new Date(clock.now())
       const replaced = await tx
         .update(playerProfile)
-        .set({ username: generateUsername(), updatedAt: now })
-        .where(and(eq(playerProfile.playerId, playerId), eq(playerProfile.username, username)))
+        .set({
+          username: sql`case when ${playerProfile.username} = ${name} then ${generateUsername()} else ${playerProfile.username} end`,
+          privateName: sql`case when ${playerProfile.privateName} = ${name} then ${generateUsername()} else ${playerProfile.privateName} end`,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(playerProfile.playerId, playerId),
+            or(eq(playerProfile.username, name), eq(playerProfile.privateName, name)),
+          ),
+        )
         .returning({ playerId: playerProfile.playerId })
       if (replaced.length === 0) return
       await tx
         .insert(nameReport)
-        .values({ playerId, name: username.toLowerCase(), createdAt: now })
+        .values({ playerId, name: name.toLowerCase(), createdAt: now })
         .onConflictDoNothing()
     })
   }
@@ -482,7 +547,7 @@ export function createIdentity({
   async function saveProfile(
     on: Pick<Db, 'update'>,
     playerId: string,
-    change: { username: string } | { avatarId: string },
+    change: PgUpdateSetSource<typeof playerProfile>,
   ) {
     const updated = await on
       .update(playerProfile)

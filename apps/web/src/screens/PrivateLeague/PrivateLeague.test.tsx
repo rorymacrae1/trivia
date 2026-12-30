@@ -54,7 +54,7 @@ function open(
     <AppContext.Provider value={{ ...defaultServices, views, clock: { now: () => NOW } }}>
       <AccountContext.Provider
         value={{
-          account: { kind, name: 'Ann', streak: 0, logins: [] },
+          account: { kind, name: 'Ann', privateName: 'Annie', streak: 0, logins: [] },
           features: { leagues: true, signIn: ['google'] },
           setName: () => {},
         }}
@@ -82,6 +82,11 @@ it('is one table over four periods, and says nothing of moving up or down', asyn
   open(`/league/private/${ID}`, { privateLeague: async () => league() })
   expect(await screen.findByRole('heading', { level: 1, name: 'Happy Otters' })).toBeVisible()
   expect(screen.getByText('Private league · 2 players · 8 days left')).toBeVisible()
+  expect(screen.getByText(/Players here see you as Annie/)).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Change your name' })).toHaveAttribute(
+    'href',
+    '/settings',
+  )
   const first = () => within(screen.getByRole('table')).getAllByRole('row')[1]
   expect(first()).toHaveTextContent('Ann (you)')
   await userEvent.click(screen.getByRole('radio', { name: 'Today' }))
@@ -120,6 +125,13 @@ it('says so when the player is not in the league', async () => {
   expect(await screen.findByText("You're not in this league.")).toBeVisible()
 })
 
+it('says that starting one joins the main league, and under which name', async () => {
+  open('/league/private', { privateLeagues: async () => ({ status: 'ready', leagues: [] }) })
+  expect(await screen.findByText(/joins the main Tengle league too/)).toHaveTextContent(
+    'see you as Ann.',
+  )
+})
+
 it('takes a typed code to the invite, and joins from there', async () => {
   const join = vi.fn(async () => ({ ok: true as const, id: ID }))
   const router = open('/league/private', {
@@ -136,6 +148,10 @@ it('takes a typed code to the invite, and joins from there', async () => {
   expect(await screen.findByRole('heading', { name: 'Join Happy Otters?' })).toBeVisible()
   expect(router.state.location.hash).toBe('#BCDF-2346')
   expect(screen.getByText(/You'll join the main Tengle league too/)).toBeVisible()
+  expect(screen.getByRole('group', { name: 'Your name in this league' })).toHaveTextContent('Annie')
+  expect(screen.getByRole('group', { name: 'Your name in the main league' })).toHaveTextContent(
+    /Ann(?!ie)/,
+  )
   await userEvent.click(screen.getByRole('button', { name: 'Join' }))
   expect(join).toHaveBeenCalledWith('BCDF2346')
   expect(await screen.findByRole('table')).toBeVisible()

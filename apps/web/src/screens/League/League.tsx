@@ -327,7 +327,7 @@ function Join({ username, onJoined }: { username: string; onJoined: () => void }
     <Card className={styles.panel}>
       <h2 className={styles.h2}>Join a league</h2>
       <Rules />
-      <NamePicker label="Your name in the league" name={username} />
+      <NamePicker league="main" label="Your name in the league" name={username} />
       <div className={styles.actions}>
         <Button onClick={join} disabled={state === 'joining'}>
           Join

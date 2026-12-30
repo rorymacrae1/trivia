@@ -1,6 +1,8 @@
 import type {
   Features,
   HistoryItem,
+  MeResponse,
+  NameLeague,
   ProblemReportRequest,
   RoundResultQuestion,
   RoundResults,
@@ -177,6 +179,9 @@ function emailCodeProblem(e: unknown): EmailCodeProblem {
   }
   throw e
 }
+
+const nameIn = ({ profile }: MeResponse, league: NameLeague) =>
+  league === 'private' ? (profile.privateName ?? profile.username) : profile.username
 
 export class ApiViews implements PlayerViews {
   private readonly resultsCache = new Map<string, Promise<RoundResults>>()
@@ -394,6 +399,7 @@ export class ApiViews implements PlayerViews {
       ? {
           kind: me.kind,
           name: me.profile.username,
+          privateName: me.profile.privateName,
           streak: me.streak?.current ?? 0,
           logins: me.logins,
         }
@@ -443,18 +449,18 @@ export class ApiViews implements PlayerViews {
     }
   }
 
-  async shuffleName(): Promise<NameShuffle> {
+  async shuffleName(league: NameLeague): Promise<NameShuffle> {
     try {
-      return { ok: true, name: (await this.api.shuffleName()).profile.username }
+      return { ok: true, name: nameIn(await this.api.shuffleName(league), league) }
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) return { ok: false, reason: 'busy' }
       throw e
     }
   }
 
-  async chooseName(name: string): Promise<NameChoice> {
+  async chooseName(name: string, league: NameLeague): Promise<NameChoice> {
     try {
-      return { ok: true, name: (await this.api.chooseName(name)).profile.username }
+      return { ok: true, name: nameIn(await this.api.chooseName(name, league), league) }
     } catch (e) {
       const reason = e instanceof ApiError ? NAME_PROBLEM[e.type] : undefined
       if (reason === undefined) throw e

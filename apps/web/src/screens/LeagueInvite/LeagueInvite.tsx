@@ -76,7 +76,9 @@ function SignInFirst({ code }: { code: string }) {
 function Join({ code, name, players }: { code: string; name: string; players: number }) {
   const { views } = useApp()
   const navigate = useNavigate()
-  const username = useAccount().account?.name ?? null
+  const { account } = useAccount()
+  const username = account?.name ?? null
+  const privateName = account?.privateName
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const join = async () => {
@@ -101,11 +103,17 @@ function Join({ code, name, players }: { code: string; name: string; players: nu
         Players in it will see your name, your Daily points and how many days you've played, from
         today on. Only join if you know who sent you the invite.
       </p>
+      {privateName !== undefined ? (
+        <NamePicker league="private" label="Your name in this league" name={privateName} />
+      ) : null}
       <p>
         You'll join the main Tengle league too, if you're not in it yet. The players there, who you
-        may not know, will see the same. You can leave either league at any time.
+        may not know, will see your points and days too, under your main league name. You can leave
+        either league at any time.
       </p>
-      {username !== null ? <NamePicker label="Your name in the league" name={username} /> : null}
+      {username !== null ? (
+        <NamePicker league="main" label="Your name in the main league" name={username} />
+      ) : null}
       <div className={styles.actions}>
         <Button onClick={join} disabled={busy}>
           Join

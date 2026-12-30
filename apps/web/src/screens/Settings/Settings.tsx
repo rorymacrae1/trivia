@@ -130,7 +130,18 @@ function Account() {
     <>
       {account && registered ? (
         <Card className={styles.stack}>
-          <NamePicker label="Your name" name={account.name ?? ''} />
+          <NamePicker
+            league="main"
+            label={account.privateName === undefined ? 'Your name' : 'Name in the main league'}
+            name={account.name ?? ''}
+          />
+          {account.privateName !== undefined ? (
+            <NamePicker
+              league="private"
+              label="Name in private leagues"
+              name={account.privateName}
+            />
+          ) : null}
           <Logins logins={account.logins} />
         </Card>
       ) : account && features?.signIn.length ? (

@@ -157,12 +157,13 @@ test('a guest signs in, keeps their round, joins a league and moves up next mont
   await menu.click()
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
   await axe(page)
-  await page.getByRole('button', { name: 'Shuffle name' }).click()
+  const inMain = page.getByRole('group', { name: 'Name in the main league' })
+  await inMain.getByRole('button', { name: 'Shuffle name' }).click()
   await expect(menu).not.toHaveAttribute('aria-label', String(before))
   // Or one the player types (ADR-0041), checked by the server. Unique, because both projects share the database.
   const letters = Array.from({ length: 6 }, () => 'bdghjm'[Math.floor(Math.random() * 6)]).join('')
   const name = `Quiz${letters}7`
-  await page.getByRole('button', { name: 'Choose a name' }).click()
+  await inMain.getByRole('button', { name: 'Choose a name' }).click()
   const box = page.getByRole('textbox', { name: 'New name' })
   await box.fill('Sh1tHead')
   await page.getByRole('button', { name: 'Save name' }).click()

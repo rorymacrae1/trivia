@@ -295,6 +295,27 @@
       "when": 1798565087257,
       "tag": "0041_private_leagues_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798625601523,
+      "tag": "0042_private_names",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798625602336,
+      "tag": "0043_private_names_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798625603149,
+      "tag": "0044_private_players_join_main",
+      "breakpoints": true
     }
   ]
 }

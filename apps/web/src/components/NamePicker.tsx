@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { PlayerName } from '@t10/contracts'
+import { PlayerName, type NameLeague } from '@t10/contracts'
 import type { NameChoice } from '../data/views/types'
 import { useAccount } from '../hooks/useAccount'
 import { useApp } from '../hooks/useApp'
@@ -34,14 +34,27 @@ const MESSAGE: Record<
     'Other players reported several of your names, so you can only use made-up ones for now.',
 }
 
+const SEEN_BY: Record<NameLeague, string> = {
+  main: 'Everyone in your main league sees this, and you may not know them.',
+  private: 'Only players in your private leagues see this.',
+}
+
 /** Stable, so React calls it once: focus follows the player into the form. */
 const focusOnMount = (el: HTMLElement | null) => el?.focus()
 
 /**
- * The name other players see: a made-up one, with a button for another (ADR-0031), or one the player types (ADR-0041).
+ * The name other players see in the main league, or in private leagues (ADR-0042): a made-up one, with a button for another (ADR-0031), or one the player types (ADR-0041).
  * Either is saved at once. The server checks what is typed.
  */
-export function NamePicker({ label, name }: { label: string; name: string }) {
+export function NamePicker({
+  label,
+  name,
+  league,
+}: {
+  label: string
+  name: string
+  league: NameLeague
+}) {
   const { views } = useApp()
   const { setName } = useAccount()
   const id = useId()
@@ -80,7 +93,7 @@ export function NamePicker({ label, name }: { label: string; name: string }) {
       const result = await ask()
       if (result.ok) {
         setPicked(result.name)
-        setName(result.name)
+        setName(result.name, league)
         done(result.name)
       } else {
         setError(MESSAGE[result.reason])
@@ -92,7 +105,7 @@ export function NamePicker({ label, name }: { label: string; name: string }) {
     }
   }
 
-  const shuffle = () => save(() => views.shuffleName(), MESSAGE.shuffle, settle)
+  const shuffle = () => save(() => views.shuffleName(league), MESSAGE.shuffle, settle)
 
   const close = () => {
     setTyped(null)
@@ -105,7 +118,7 @@ export function NamePicker({ label, name }: { label: string; name: string }) {
     e.preventDefault()
     const wanted = PlayerName.safeParse(typed)
     if (!wanted.success) return setError(MESSAGE.format)
-    void save(() => views.chooseName(wanted.data), MESSAGE.choose, close)
+    void save(() => views.chooseName(wanted.data, league), MESSAGE.choose, close)
   }
 
   const shown = picked ?? name
@@ -115,8 +128,10 @@ export function NamePicker({ label, name }: { label: string; name: string }) {
     </p>
   ) : null
   return (
-    <div className={styles.picker}>
-      <p className={styles.label}>{label}</p>
+    <div className={styles.picker} role="group" aria-labelledby={`${id}-label`}>
+      <p id={`${id}-label`} className={styles.label}>
+        {label}
+      </p>
       <p className={styles.name}>
         {mixing !== null ? <span aria-hidden="true">{mixing}</span> : null}
         <span role="status" className={mixing !== null ? styles.hidden : undefined}>
@@ -134,7 +149,7 @@ export function NamePicker({ label, name }: { label: string; name: string }) {
             </Button>
           </div>
           <p className={styles.hint}>
-            Others see this in leagues. Shuffle gives you a made-up name and saves it straight away.
+            {SEEN_BY[league]} Shuffle gives you a made-up name and saves it straight away.
           </p>
           {message}
         </>

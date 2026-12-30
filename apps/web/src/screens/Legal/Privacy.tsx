@@ -68,23 +68,25 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
                 is how you sign in.
               </li>
               <li>
-                <strong>Leagues, if you join one.</strong> Accepting an invite to a private league
-                joins the main league too. Other players in your league see your player name, points
-                and days played. We look for scores that seem automated. A person checks them before
-                anything happens.
+                <strong>Leagues, if you join one.</strong> Starting a private league, or accepting
+                an invite to one, joins the main league too. Other players in your league see your
+                player name, points and days played. We look for scores that seem automated. A
+                person checks them before anything happens.
               </li>
               <li>
-                <strong>Your player name.</strong> You start with a made-up name. If you sign in,
-                you can type your own instead, but please don't use your full name or anything else
-                that says who you are. You can go back to a made-up name at any time. If another
-                player reports your name, we replace it and keep a note of it, so it can't be used
-                again on your account. We don't keep who reported it.
+                <strong>Your player names.</strong> You start with a made-up name. If you sign in,
+                you can have one name in the main league and another in private leagues, which only
+                the players in them see. You can type your own instead, but please don't use your
+                full name or anything else that says who you are. You can go back to a made-up name
+                at any time. If another player reports your name, we replace it and keep a note of
+                it, so it can't be used again on your account. We don't keep who reported it.
               </li>
               <li>
                 <strong>Private leagues, if you start or join one.</strong> Only players with the
-                invite can join, and only players in the league see who's in it: your name, points
-                and days played since you joined. We don't list private leagues anywhere. You can
-                leave at any time, and the player who runs the league can remove you.
+                invite can join, and only players in the league see who's in it: your private league
+                name, points and days played since you joined. We don't list private leagues
+                anywhere. You can leave at any time, and the player who runs the league can remove
+                you.
               </li>
               <li>
                 <strong>Reminders, if you turn them on.</strong> We keep the address your browser

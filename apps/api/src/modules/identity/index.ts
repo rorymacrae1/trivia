@@ -8,7 +8,7 @@ export { createAppleSignIn } from './apple'
 export { createEmailCodes } from './emailCode'
 export { createGoogleSignIn } from './google'
 export { signInRoutes } from './signInRoutes'
-export { player, playerProfile } from './tables'
+export { player, playerProfile, shownPrivately } from './tables'
 export {
   deleteExpiredSessions,
   deleteInactiveGuests,
