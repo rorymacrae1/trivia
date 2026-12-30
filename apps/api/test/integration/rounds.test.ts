@@ -349,7 +349,7 @@ describe.skipIf(templateUrl === null)('rounds: start and read (Postgres, as t10_
       const token = tokenOf(first)
       const id = RoundView.parse(first.json()).roundId
       await owner.query(
-        `update round set status = 'finished', end_reason = 'completed', finished_at = $2, score = 0 where id = $1`,
+        `update round set status = 'finished', end_reason = 'completed', finished_at = $2, score = 0, paused_at = null where id = $1`,
         [id, new Date(T0 + 60_000)],
       )
       const res = await start(app, daily(), token)

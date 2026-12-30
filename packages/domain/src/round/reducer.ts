@@ -15,6 +15,7 @@ import {
 } from './rules'
 import {
   REST_MAX_MS,
+  START_WAIT_MAX_MS,
   durationFor,
   type AnswerRecord,
   type EndReason,
@@ -107,15 +108,27 @@ export function canUseHelp(state: RoundState, kind: 'time' | 'clue'): boolean {
   )
 }
 
-const restAt = (state: Pick<RoundState, 'pausedAt'>, now: number) =>
-  state.pausedAt === null ? 0 : Math.min(REST_MAX_MS, Math.max(0, now - state.pausedAt))
+type Rest = Pick<RoundState, 'startedAt' | 'pausedAt'>
+
+/** The clock has been stopped since the round was created: the questions aren't on screen yet (ADR-0052). */
+export function waitingToStart(state: Rest): boolean {
+  return state.pausedAt !== null && state.pausedAt === state.startedAt
+}
+
+/** The longest the running rest stops the clock for. */
+export function restMaxMs(state: Rest): number {
+  return waitingToStart(state) ? START_WAIT_MAX_MS : REST_MAX_MS
+}
+
+const restAt = (state: Rest, now: number) =>
+  state.pausedAt === null ? 0 : Math.min(restMaxMs(state), Math.max(0, now - state.pausedAt))
 
 /**
  * The deadline as of `now` (ADR-0010 §3a): `endsAt` plus the running rest, which stops the clock for at most
- * REST_MAX_MS. Null when the round has no deadline.
+ * `restMaxMs`. Null when the round has no deadline.
  */
 export function deadlineAt(
-  state: Pick<RoundState, 'endsAt' | 'pausedAt'>,
+  state: Pick<RoundState, 'startedAt' | 'endsAt' | 'pausedAt'>,
   now: number,
 ): number | null {
   return state.endsAt === null ? null : state.endsAt + restAt(state, now)
@@ -127,7 +140,7 @@ export function remainingMs(state: RoundState, now: number): number | null {
   return deadline === null ? null : Math.max(0, deadline - now)
 }
 
-/** Ends a running rest at `now`, crediting at most REST_MAX_MS. Same state when there is none. */
+/** Ends a running rest at `now`, crediting at most `restMaxMs`. Same state when there is none. */
 export function endRest(state: RoundState, now: number): RoundState {
   if (state.pausedAt === null) return state
   const rest = restAt(state, now)
@@ -341,7 +354,8 @@ function apply(state: RoundState, action: Exclude<RoundAction, { type: 'CONTINUE
       const next = held ? { ...state, slots, draft: '' } : moveOn(state, slots, action.now)
       // The reveal of a scored answer is a rest on a timed round that goes on (ADR-0010 §3a).
       return next.phase === 'playing' && next.endsAt !== null
-        ? { ...next, pausedAt: action.now }
+        ? // Never the start itself, which marks the wait before the first question (`waitingToStart`).
+          { ...next, pausedAt: Math.max(action.now, (next.startedAt ?? 0) + 1) }
         : next
     }
     case 'SKIP': {

@@ -240,6 +240,13 @@ describe.skipIf(templateUrl === null)('history, stats and import (Postgres, as t
     const res = await post(app, '/api/v1/rounds', body, token)
     expect(res.statusCode).toBe(201)
     let view = RoundView.parse(res.json())
+    // The questions are on screen at once: the clock starts with the round (ADR-0052).
+    await post(
+      app,
+      `/api/v1/rounds/${view.roundId}/actions`,
+      { type: 'CONTINUE', position: 0 },
+      token,
+    )
     for (const step of steps) {
       now = started + step.at
       const action =

@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify'
 import { MeResponse, Problem, RoundResults, RoundView } from '@t10/contracts'
 import {
   REST_MAX_MS,
+  START_WAIT_MAX_MS,
   createRound,
   deadlineAt,
   mulberry32,
@@ -159,7 +160,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
     return { playerId: MeResponse.parse(res.json()).playerId, token }
   }
 
-  async function startRound(
+  async function createWaiting(
     app: FastifyInstance,
     token: string,
     body: Body = { mode: 'daily', difficulty: 'easy' },
@@ -167,6 +168,13 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
     const res = await post(app, '/api/v1/rounds', body, token)
     expect(res.statusCode).toBe(201)
     return RoundView.parse(res.json())
+  }
+
+  /** A round whose clock started with it, so these tests can count from T0. The wait has its own tests (ADR-0052). */
+  async function startRound(app: FastifyInstance, token: string, body?: Body): Promise<RoundView> {
+    const v = await createWaiting(app, token, body)
+    await owner.query('update round set paused_at = null where id = $1', [v.roundId])
+    return { ...v, pausedAt: null, restMaxMs: REST_MAX_MS }
   }
 
   const unlimitedEasy = {
@@ -321,6 +329,67 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         v.roundId,
       ])
       expect(rows[0]?.leaderboard_eligible).toBe(false)
+    })
+  })
+
+  describe('waiting for the first question (ADR-0052)', () => {
+    const deadline = T0 + EASY_MS
+    const at = (t: number) => new Date(t).toISOString()
+
+    it('a timed round is created with its clock stopped, a relaxed one is not', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      expect(await createWaiting(app, token)).toMatchObject({
+        startedAt: at(T0),
+        pausedAt: at(T0),
+        endsAt: at(deadline),
+        restMaxMs: START_WAIT_MAX_MS,
+      })
+      const relaxed = await createWaiting(app, token, { ...unlimitedEasy, relaxed: true })
+      expect(relaxed).toMatchObject({ pausedAt: null, endsAt: null })
+    })
+
+    it.each([
+      [22_000, 22_000],
+      [60_000, START_WAIT_MAX_MS],
+    ])('questions on screen after %i ms: %i ms are not counted', async (after, credited) => {
+      const app = await make()
+      const { token } = await guest(app)
+      const { roundId: id } = await createWaiting(app, token)
+      now = T0 + after
+      const shown = viewOf(await act(app, id, { type: 'CONTINUE', position: 0 }, token))
+      expect(shown).toMatchObject({
+        current: 0,
+        pausedAt: null,
+        endsAt: at(deadline + credited),
+        restMaxMs: REST_MAX_MS,
+      })
+      expect(viewOf(await read(app, id, token)).endsAt).toBe(shown.endsAt)
+      // Saying so again gives nothing more.
+      now += 5000
+      const again = viewOf(await act(app, id, { type: 'CONTINUE', position: 0 }, token))
+      expect(again.endsAt).toBe(shown.endsAt)
+    })
+
+    it('a round never opened is swept only after the longest wait and the grace', async () => {
+      const app = await make({ SUBMIT_GRACE_MS: String(GRACE) })
+      const { token } = await guest(app)
+      const { roundId: id } = await createWaiting(app, token)
+      now = deadline + START_WAIT_MAX_MS + GRACE
+      expect(await app.rounds.sweep()).toBe(0)
+      now += 1
+      expect(await app.rounds.sweep()).toBe(1)
+      const { rows } = await owner.query(
+        `select status, finished_at, paused_ms from round where id = $1`,
+        [id],
+      )
+      expect(rows).toEqual([
+        {
+          status: 'finished',
+          finished_at: new Date(deadline + START_WAIT_MAX_MS),
+          paused_ms: START_WAIT_MAX_MS,
+        },
+      ])
     })
   })
 
@@ -1096,7 +1165,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         const relaxed = rand() < 0.25
         const difficulty = pick(['mixed', 'easy', 'medium', 'hard'] as const)
         now = T0 + seed * 1000
-        const v = await startRound(app, token, {
+        const v = await createWaiting(app, token, {
           mode: 'unlimited',
           difficulty,
           categories: [MAIN, OTHER],
@@ -1114,6 +1183,8 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
           }),
           { type: 'START', now: Date.parse(v.startedAt) },
         )
+        // ADR-0052: the server stops a timed round's clock until the first action.
+        if (!relaxed) oracle = { ...oracle, pausedAt: oracle.startedAt }
         // ADR-0010 §4: an Unlimited round first finalised past grace is abandoned.
         let abandoned = false
         for (let step = 0; step < 14 && oracle.phase === 'playing'; step++) {
@@ -1470,7 +1541,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       ).rejects.toThrow(/round_ends_at_check/)
       await expect(
         asApp(
-          `update round set paused_ms = 106000, ends_at = ends_at + interval '106 seconds' where id = $1`,
+          `update round set paused_ms = 136000, ends_at = ends_at + interval '136 seconds' where id = $1`,
         ),
       ).rejects.toThrow(/round_paused_ms_check/)
       await expect(

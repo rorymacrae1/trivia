@@ -136,7 +136,11 @@ export class ApiClient {
     this.onNoAnswer = options.onNoAnswer
   }
 
-  get<S extends z.ZodType>(path: string, schema: S): Promise<z.infer<S>>
+  get<S extends z.ZodType>(
+    path: string,
+    schema: S,
+    options?: RequestOptions & { allowNoContent?: false },
+  ): Promise<z.infer<S>>
   get<S extends z.ZodType>(
     path: string,
     schema: S,

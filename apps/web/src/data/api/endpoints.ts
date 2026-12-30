@@ -103,8 +103,11 @@ export function createApi(client: ApiClient = new ApiClient()) {
     stats: () => client.get('/me/stats', PlayerStats),
     /** 201 new, 200 resumed or replayed: the body is the same RoundView either way. */
     startRound: (body: StartRoundRequest, idempotencyKey: string) =>
-      client.send('POST', '/rounds', body, RoundView, { idempotencyKey }).finally(forgetToday),
-    round: (roundId: string) => client.get(`/rounds/${id(roundId)}`, RoundView),
+      client
+        .send('POST', '/rounds', body, RoundView, { idempotencyKey, timeoutMs: ACTION_TIMEOUT_MS })
+        .finally(forgetToday),
+    round: (roundId: string) =>
+      client.get(`/rounds/${id(roundId)}`, RoundView, { timeoutMs: ACTION_TIMEOUT_MS }),
     results: (roundId: string) => client.get(`/rounds/${id(roundId)}/results`, RoundResults),
     /**
      * Short limits: the round queue re-sends a stalled action every few seconds with the same key, so a lost

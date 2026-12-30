@@ -353,6 +353,45 @@ test.describe('API mode', () => {
     await expect(page.getByRole('link', { name: /^Medium, in progress/ })).toBeVisible()
   })
 
+  test('a slow start costs no time, and the questions are fetched once (ADR-0052)', async ({
+    page,
+    request,
+  }) => {
+    let reads = 0
+    let arrive = () => {}
+    const slow = new Promise<void>((resolve) => (arrive = resolve))
+    let created = () => {}
+    const onServer = new Promise<void>((resolve) => (created = resolve))
+    await openAt(page, request, '/')
+    await page.route(/\/api\/v1\/rounds(\/[0-9a-f-]{36})?$/, async (route) => {
+      if (route.request().method() === 'GET') {
+        reads++
+        return route.continue()
+      }
+      // Sent from outside the page, so it says for itself that it comes from the app.
+      const headers = { ...(await route.request().allHeaders()), 'sec-fetch-site': 'same-origin' }
+      const response = await route.fetch({ headers })
+      created()
+      await slow
+      return route.fulfill({ response })
+    })
+    await page.goto('/play/daily-easy/intro')
+    await page.getByRole('button', { name: 'Start round' }).click()
+    await page.getByRole('button', { name: 'Start now' }).click()
+    // The server has made the round, but its reply takes 5 s to arrive.
+    await onServer
+    await advance(page, request, 5_000)
+    arrive()
+    await expect(input(page)).toBeVisible()
+    await expect(page.getByRole('timer')).toContainText('3:00')
+    // The server agrees: a reload reads the clock from there.
+    await advance(page, request, 10_000)
+    await expect(page.getByRole('timer')).toContainText('2:50')
+    expect(reads).toBe(0)
+    await page.reload()
+    await expect(page.getByRole('timer')).toContainText('2:50')
+  })
+
   test('the clock stops while an answer is revealed, for at most the rest cap', async ({
     page,
     request,

@@ -379,6 +379,13 @@
       "when": 1798649620916,
       "tag": "0053_league_places_move_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1798667030533,
+      "tag": "0054_useful_nighthawk",
+      "breakpoints": true
     }
   ]
 }

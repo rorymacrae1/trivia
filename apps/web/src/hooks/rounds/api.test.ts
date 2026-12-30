@@ -50,6 +50,9 @@ function view(over: Partial<RoundView> = {}): RoundView {
 class FakeServer {
   round = view()
   now = T0
+  /** Rounds started, and reads of the round. */
+  starts = 0
+  reads = 0
   requests: { body: RoundActionRequest; key: string }[] = []
   /** Next action requests fail without an answer (no response at all). */
   offline = 0
@@ -167,7 +170,14 @@ class FakeServer {
         },
       })
     }
+    if (init?.method === 'POST' && path === '/rounds') {
+      this.starts++
+      return new Response(JSON.stringify({ ...this.round, serverNow: iso(this.now) }), {
+        status: 201,
+      })
+    }
     if (path === `/rounds/${ROUND}`) {
+      this.reads++
       return new Response(JSON.stringify({ ...this.round, serverNow: iso(this.now) }))
     }
     return new Response(JSON.stringify({ type: 'not_found', title: 'Not found', status: 404 }), {
@@ -600,5 +610,61 @@ describe('ApiRounds', () => {
     })
     expect(await rounds({}).gateway.open(ROUND)).toEqual({ kind: 'invalid' })
     expect(await rounds({}).gateway.open('nope')).toEqual({ kind: 'invalid' })
+  })
+})
+
+describe('ApiRounds: from Start to the first question (ADR-0052)', () => {
+  const start = (rounds: ApiRounds) =>
+    rounds.start('daily-easy', { categories: ['geo'], relaxed: false })
+
+  it('opens the round it just started without asking for the questions again', async () => {
+    const { api } = setup(view({ pausedAt: iso(T0) }))
+    const rounds = new ApiRounds(api)
+    expect(await start(rounds)).toEqual({ kind: 'started', playPath: `/play/${ROUND}` })
+    const opened = await rounds.open(ROUND)
+    expect(
+      opened.kind === 'playing' && opened.session.status().state.config.questions,
+    ).toHaveLength(6)
+    expect(server.reads).toBe(0)
+  })
+
+  it('asks the server when the round is opened a second time, or long after it was started', async () => {
+    const { api } = setup(view({ pausedAt: iso(T0) }))
+    const rounds = new ApiRounds(api)
+    await start(rounds)
+    await rounds.open(ROUND)
+    await rounds.open(ROUND)
+    expect(server.reads).toBe(1)
+    await start(rounds)
+    server.now += 60_000
+    await rounds.open(ROUND)
+    expect(server.reads).toBe(2)
+  })
+
+  it('CONTINUE gives back the time the questions took to arrive', async () => {
+    const { session } = setup(view({ pausedAt: iso(T0) }))
+    server.now = T0 + 12_000
+    session.act({ type: 'CONTINUE', now: T0 + 12_000 })
+    expect(session.status().state).toMatchObject({ pausedAt: null, endsAt: T0 + 132_000 })
+    await flush()
+    expect(server.requests.map((r) => r.body)).toEqual([{ type: 'CONTINUE', position: 0 }])
+    expect(session.status().state).toMatchObject({ pausedAt: null, endsAt: T0 + 132_000 })
+  })
+
+  it.each([
+    ['starting', (rounds: ApiRounds) => start(rounds)],
+    ['opening', (rounds: ApiRounds) => rounds.open(ROUND)],
+  ])('%s a round retries a lost reply after the short limit', async (_name, ask) => {
+    setup()
+    const api = createApi(
+      new ApiClient({ fetch: server.fetch as unknown as typeof fetch, random: () => 0 }),
+    )
+    server.dead = 1
+    let done = false
+    void ask(new ApiRounds(api)).then(() => (done = true))
+    // The limit, and the short pause before asking again.
+    await vi.advanceTimersByTimeAsync(ACTION_TIMEOUT_MS + 500)
+    await flush()
+    expect(done).toBe(true)
   })
 })

@@ -37,6 +37,7 @@ import {
   retryOffered,
   roundDurationMs,
   roundScore,
+  waitingToStart,
   type RoundAction,
 } from '@t10/domain'
 import type { RoundSession } from '../../hooks/rounds/types'
@@ -156,13 +157,23 @@ function Round({ session }: { session: RoundSession }) {
   const playing = state.phase === 'playing'
   const relaxed = state.config.timing === 'relaxed'
   const revealing = reveal !== null
-  const remaining = useCountdown(playing && !revealing && !checking ? state.endsAt : null)
+  /** The clock starts once the questions are on screen (ADR-0052). Until then it shows the full time. */
+  const waiting = playing && waitingToStart(state)
+  const counted = useCountdown(playing && !waiting && !revealing && !checking ? state.endsAt : null)
+  const remaining = waiting ? remainingMs(state, state.startedAt ?? 0) : counted
   useLastTicks(remaining)
 
   const act = useCallback(
     (action: Exclude<RoundAction, { type: 'SUBMIT' }>) => session.act(action),
     [session],
   )
+
+  const clockStarted = useRef(false)
+  useEffect(() => {
+    if (!waiting || clockStarted.current) return
+    clockStarted.current = true
+    act({ type: 'CONTINUE', now: app.clock.now() })
+  }, [waiting, act, app.clock])
 
   // A finished round goes to its results once they are stored, after any reveal. Time's up stays on screen.
   useEffect(() => {
