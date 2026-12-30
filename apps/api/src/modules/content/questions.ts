@@ -1,8 +1,9 @@
-import { and, asc, eq, inArray, or } from 'drizzle-orm'
+import { and, asc, eq, inArray, sql } from 'drizzle-orm'
 import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import type { ExtraAnswer, Question, RankedAnswer } from '@t10/domain'
 import { questionSchema } from '@t10/domain/question.schema'
 import type { Db } from '../../platform/db'
+import { groupBy } from '../../platform/groupBy'
 import { question, questionAnswer, questionAnswerAlias, questionVersion } from './tables'
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
@@ -16,6 +17,7 @@ export interface QuestionPin {
 export type LoadPinnedQuestions = (db: Db | Tx, pins: readonly QuestionPin[]) => Promise<Question[]>
 
 const keyOf = (p: QuestionPin) => `${p.questionId}@${p.contentVersion}`
+const answerKeyOf = (a: QuestionPin & { rank: number }) => `${keyOf(a)}#${a.rank}`
 const shape = questionSchema.shape
 
 /**
@@ -26,12 +28,9 @@ export function createQuestionLoader(): LoadPinnedQuestions {
   const cache = new Map<string, Question>()
 
   async function fetch(db: Db | Tx, pins: readonly QuestionPin[]): Promise<void> {
+    const wanted = sql`select * from unnest(${sql.param(pins.map((p) => p.questionId))}::text[], ${sql.param(pins.map((p) => p.contentVersion))}::int[])`
     const match = (t: { questionId: AnyPgColumn; contentVersion: AnyPgColumn }) =>
-      or(
-        ...pins.map((p) =>
-          and(eq(t.questionId, p.questionId), eq(t.contentVersion, p.contentVersion)),
-        ),
-      )
+      sql`(${t.questionId}, ${t.contentVersion}) in (${wanted})`
     const ids = [...new Set(pins.map((p) => p.questionId))]
     // Sequential: a transaction is one connection.
     const versions = await db.select().from(questionVersion).where(match(questionVersion))
@@ -52,19 +51,20 @@ export function createQuestionLoader(): LoadPinnedQuestions {
       .where(and(eq(questionAnswerAlias.isCanonical, false), match(questionAnswerAlias)))
       .orderBy(asc(questionAnswerAlias.rank), asc(questionAnswerAlias.term))
     const byId = new Map(rows.map((r) => [r.id, r]))
+    // Grouped once, in query order. Scanning every row for each question blocks the whole process for seconds.
+    const answersOf = groupBy(answers, keyOf)
+    const aliasesOf = groupBy(aliases, answerKeyOf)
     for (const v of versions) {
       const q = byId.get(v.questionId)
       if (!q) throw new Error(`question ${v.questionId} missing`)
       const key = keyOf(v)
-      const entries = answers
-        .filter((a) => keyOf(a) === key)
-        .map((a) => ({
-          rank: a.rank,
-          canonical: a.canonical,
-          aliases: aliases.filter((x) => keyOf(x) === key && x.rank === a.rank).map((x) => x.term),
-          ...(a.value !== null && { value: a.value }),
-          ...(a.fuzzy !== null && { fuzzy: shape.answers.element.shape.fuzzy.parse(a.fuzzy) }),
-        }))
+      const entries = (answersOf.get(key) ?? []).map((a) => ({
+        rank: a.rank,
+        canonical: a.canonical,
+        aliases: (aliasesOf.get(answerKeyOf(a)) ?? []).map((x) => x.term),
+        ...(a.value !== null && { value: a.value }),
+        ...(a.fuzzy !== null && { fuzzy: shape.answers.element.shape.fuzzy.parse(a.fuzzy) }),
+      }))
       cache.set(key, {
         schemaVersion: 2,
         contentVersion: v.contentVersion,

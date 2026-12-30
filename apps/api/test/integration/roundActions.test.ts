@@ -1193,6 +1193,12 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
           if (oracle.phase === 'finished') expect(score).toBe(roundScore(oracle))
           const view = expected === 200 ? viewOf(res) : problemOf(res).round
           expect(view?.score, `seed ${seed} step ${step}`).toBe(roundScore(oracle))
+          // The action answers from the rows in its hands; a reload reads them all again.
+          const reloaded = RoundView.parse((await read(app, v.roundId, token)).json())
+          expect(view, `seed ${seed} step ${step}`).toEqual({
+            ...reloaded,
+            suggestion: view?.suggestion,
+          })
         }
       }
       expect(actions).toBeGreaterThan(PROPERTY_SEQUENCES * 3)

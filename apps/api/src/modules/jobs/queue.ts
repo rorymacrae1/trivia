@@ -235,12 +235,16 @@ export function createJobs({
     return result
   }
 
+  /** The last period of each task known to be claimed, here or by another instance: nothing to ask the database. */
+  const claimedPeriod = new Map<string, string>()
+
   async function schedulePeriodic(): Promise<number> {
     const now = clock.now()
     const at = new Date(now)
     let enqueued = 0
     for (const task of periodic) {
       const period = periodKey(task.every, now)
+      if (claimedPeriod.get(task.name) === period) continue
       const claimed = await db().transaction(async (tx) => {
         await tx
           .insert(jobSchedule)
@@ -260,6 +264,7 @@ export function createJobs({
         })
         return true
       })
+      claimedPeriod.set(task.name, period)
       if (claimed) enqueued++
     }
     return enqueued

@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import pg from 'pg'
 import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest'
-import type { Difficulty, Question } from '@t10/domain'
+import { normalize, type Difficulty, type Question } from '@t10/domain'
 import { loadCommittedContent } from '../../scripts/loadContent'
 import {
   ContentImportError,
   importContent,
   type ImportInput,
 } from '../../src/modules/content/import'
+import { createQuestionLoader } from '../../src/modules/content/questions'
 import type { ScheduleFile } from '../../src/modules/content/scheduleFile'
 import { createDatabase, type Database } from '../../src/platform/db'
 import { runMigrations } from '../../src/platform/migrate'
@@ -334,6 +335,31 @@ describe.skipIf(templateUrl === null)('content schema and import (Testcontainers
       await expect(run({ questions: committed.questions.slice(1) })).rejects.toThrow(
         /missing from the seed/,
       )
+    })
+  })
+
+  describe('question loader', () => {
+    it('loads the whole bank in one call, each question with its own answers and aliases', async () => {
+      await run()
+      const pins = committed.questions.map((q) => ({
+        questionId: q.id,
+        contentVersion: q.contentVersion,
+      }))
+      const loaded = await createQuestionLoader()(database.db, pins)
+      // The import drops a term that only repeats an earlier one, so aliases are compared as the keys they match by.
+      const played = (q: Question) => ({
+        id: q.id,
+        prompt: q.prompt,
+        answers: [...q.answers, ...q.extraAnswers]
+          .map((a) => ({
+            rank: a.rank,
+            canonical: a.canonical,
+            value: a.value,
+            keys: [...new Set([a.canonical, ...a.aliases].map(normalize))].sort(),
+          }))
+          .sort((a, b) => a.rank - b.rank),
+      })
+      expect(loaded.map(played)).toEqual(committed.questions.map(played))
     })
   })
 

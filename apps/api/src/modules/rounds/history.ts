@@ -22,6 +22,7 @@ import {
 } from '@t10/domain'
 import type { Clock } from '../../platform/clock'
 import type { Database, Db } from '../../platform/db'
+import { groupBy } from '../../platform/groupBy'
 import { uuidv7 } from '../../platform/ids'
 import { ProblemError } from '../../platform/problem'
 import type { KeyedRateLimitCheck } from '../../platform/rateLimit'
@@ -76,17 +77,6 @@ export interface RoundHistory {
     reply: FastifyReply,
     body: ImportRequest,
   ): Promise<ImportResponse>
-}
-
-function groupBy<T>(items: readonly T[], key: (item: T) => string): Map<string, T[]> {
-  const out = new Map<string, T[]>()
-  for (const item of items) {
-    const k = key(item)
-    const group = out.get(k)
-    if (group) group.push(item)
-    else out.set(k, [item])
-  }
-  return out
 }
 
 function chunks<T>(items: readonly T[], size: number): T[][] {

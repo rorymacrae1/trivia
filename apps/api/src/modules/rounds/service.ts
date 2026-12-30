@@ -83,11 +83,19 @@ const REVISIT_LOOKBACK_MS = 90 * 86_400_000
 
 /** ADR-0010 §4: a Relaxed round with no action for this long is abandoned (estimate). */
 export const RELAXED_IDLE_MS = 24 * 3_600_000
+/** How far ahead another instance's clock may have stamped an action (estimate). */
+const ACTION_CLOCK_SKEW_MS = 3_600_000
 /** ADR-0010 §4: rounds finalised per sweeper pass. */
 export const SWEEP_BATCH = 100
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
 type Reader = Db | Tx
+
+/** A round's own rows, as saved. */
+interface SavedRound {
+  round: RoundRow
+  answers: readonly AnswerRow[]
+}
 
 interface Pin {
   questionId: string
@@ -301,23 +309,13 @@ function revealOf(q: Question, position: number, slot: AnswerRow | undefined): R
   }
 }
 
-/** The pre-finish view: prompts, rank hints, categories and own feedback. Never reads answers beyond the matched one. */
-async function readView(
-  tx: Reader,
-  roundId: string,
-  playerId: string,
-  serverNow: number,
-): Promise<RoundView | null> {
-  const [r] = await tx
-    .select()
-    .from(round)
-    .where(and(eq(round.id, roundId), eq(round.playerId, playerId)))
-    .limit(1)
-  if (!r) return null
-  const questions = await tx
+/** The round's questions in order: the pin and what a playing round may show. */
+function readQuestions(tx: Reader, roundId: string) {
+  return tx
     .select({
       position: roundQuestion.position,
       questionId: roundQuestion.questionId,
+      contentVersion: roundQuestion.contentVersion,
       prompt: questionVersion.prompt,
       rankHint: questionVersion.rankHint,
       explainer: question.explainer,
@@ -334,6 +332,27 @@ async function readView(
     .innerJoin(question, eq(question.id, roundQuestion.questionId))
     .where(eq(roundQuestion.roundId, roundId))
     .orderBy(asc(roundQuestion.position))
+}
+
+type ShownQuestion = Awaited<ReturnType<typeof readQuestions>>[number]
+/** `matched` is the player's own matched answer, null unless it was ranked. */
+type ShownSlot = Parameters<typeof feedbackOf>[0] &
+  Pick<AnswerRow, 'position' | 'skips' | 'retried'>
+
+/** The pre-finish view: prompts, rank hints, categories and own feedback. Never reads answers beyond the matched one. */
+async function readView(
+  tx: Reader,
+  roundId: string,
+  playerId: string,
+  serverNow: number,
+): Promise<RoundView | null> {
+  const [r] = await tx
+    .select()
+    .from(round)
+    .where(and(eq(round.id, roundId), eq(round.playerId, playerId)))
+    .limit(1)
+  if (!r) return null
+  const questions = await readQuestions(tx, roundId)
   const slots = await tx
     .select({
       position: roundAnswer.position,
@@ -368,9 +387,8 @@ async function readView(
     .orderBy(asc(roundAnswer.position))
 
   const help = helpOf(r)
-  let clue: string | undefined
+  let clueAnswer: string | undefined
   if (help?.kind === 'clue') {
-    // The one answer a playing round may hint at: only its first letter leaves the server (ADR-0020).
     const [fifth] = await tx
       .select({ canonical: questionAnswer.canonical })
       .from(roundQuestion)
@@ -384,9 +402,22 @@ async function readView(
       )
       .where(and(eq(roundQuestion.roundId, roundId), eq(roundQuestion.position, help.position)))
       .limit(1)
-    clue = firstLetterOf(fifth?.canonical ?? '')
+    clueAnswer = fifth?.canonical
   }
+  return viewOf(r, questions, slots, clueAnswer, serverNow)
+}
 
+function viewOf(
+  r: RoundRow,
+  questions: readonly ShownQuestion[],
+  slots: readonly ShownSlot[],
+  /** The CLUE_RANK answer of the question the clue was used on. */
+  clueAnswer: string | undefined,
+  serverNow: number,
+): RoundView {
+  const help = helpOf(r)
+  // The one answer a playing round may hint at: only its first letter leaves the server (ADR-0020).
+  const clue = help?.kind === 'clue' ? firstLetterOf(clueAnswer ?? '') : undefined
   // Enum casts below are guaranteed by the table CHECK constraints; the response schema re-validates.
   return {
     roundId: r.id,
@@ -403,9 +434,13 @@ async function readView(
     status: r.status as RoundView['status'],
     endReason: r.endReason as RoundView['endReason'],
     current: r.currentPosition,
-    questions: questions.map(({ explainer, ...q }) => ({
-      ...q,
-      ...(explainer !== null && { explainer }),
+    questions: questions.map((q) => ({
+      position: q.position,
+      questionId: q.questionId,
+      prompt: q.prompt,
+      rankHint: q.rankHint,
+      categoryId: q.categoryId,
+      ...(q.explainer !== null && { explainer: q.explainer }),
     })),
     slots: slots.map((s) => ({
       position: s.position,
@@ -776,11 +811,11 @@ export function createRounds({
     await db().transaction(async (tx) => {
       const r = await lockRound(tx, roundId, playerId)
       if (!r || r.status !== 'playing') return
-      const before = await loadState(tx, r)
+      const loaded = await loadRound(tx, r)
       const t = clock.now()
-      if (!isOverdue(before, t, submitGraceMs)) return
+      if (!isOverdue(loaded.state, t, submitGraceMs)) return
       // Daily and catch-up finish as expired (the attempt counts); Unlimited is abandoned (nobody was there).
-      await persist(tx, r, before, expireAtDeadline(before), t, {
+      await persist(tx, r, loaded, expireAtDeadline(loaded.state), t, {
         finishedAs: r.mode === 'unlimited' ? 'abandoned' : 'finished',
         touch: false,
       })
@@ -861,18 +896,18 @@ export function createRounds({
         .for('update', { skipLocked: true })
       if (!r || r.status !== 'playing') return false
       const t = clock.now()
-      const before = await loadState(tx, r)
+      const loaded = await loadRound(tx, r)
       if (r.timing === 'relaxed') {
         if (t - r.lastActionAt.getTime() < RELAXED_IDLE_MS) return false
         // Relaxed rounds have no deadline; an idle one ends as "ended" and is abandoned (ADR-0010 §4).
-        await persist(tx, r, before, roundReducer(before, { type: 'FINISH', now: t }), t, {
+        await persist(tx, r, loaded, roundReducer(loaded.state, { type: 'FINISH', now: t }), t, {
           finishedAs: 'abandoned',
           touch: false,
         })
         return true
       }
-      if (!isOverdue(before, t, submitGraceMs)) return false
-      await persist(tx, r, before, expireAtDeadline(before), t, {
+      if (!isOverdue(loaded.state, t, submitGraceMs)) return false
+      await persist(tx, r, loaded, expireAtDeadline(loaded.state), t, {
         finishedAs: r.mode === 'unlimited' ? 'abandoned' : 'finished',
         touch: false,
       })
@@ -923,42 +958,64 @@ export function createRounds({
     return r
   }
 
-  async function loadState(tx: Tx, r: RoundRow): Promise<RoundState> {
-    const pins = await tx
-      .select({
-        questionId: roundQuestion.questionId,
-        contentVersion: roundQuestion.contentVersion,
-      })
-      .from(roundQuestion)
-      .where(eq(roundQuestion.roundId, r.id))
-      .orderBy(asc(roundQuestion.position))
-    const answers = await tx.select().from(roundAnswer).where(eq(roundAnswer.roundId, r.id))
-    return toState(r, await loadQuestions(tx, pins), answers)
+  async function loadRound(tx: Tx, r: RoundRow) {
+    const shown = await readQuestions(tx, r.id)
+    const answers = await tx
+      .select()
+      .from(roundAnswer)
+      .where(eq(roundAnswer.roundId, r.id))
+      .orderBy(asc(roundAnswer.position))
+    const state = toState(r, await loadQuestions(tx, shown), answers)
+    return { state, shown, answers }
   }
 
-  /** Writes only what the reducer changed (reference-equal state → no writes), then finalises on the transition. */
+  /** The view after an action, from the rows already read and written under the lock. */
+  function viewAfter(
+    saved: SavedRound,
+    shown: readonly ShownQuestion[],
+    questions: readonly Question[],
+    t: number,
+  ): RoundView {
+    const canonicalOf = (position: number, rank: number | null) =>
+      questions[position]?.answers.find((a) => a.rank === rank)?.canonical
+    const help = helpOf(saved.round)
+    const slots = saved.answers.map((a) => ({
+      ...a,
+      matched: a.resultKind === 'ranked' ? (canonicalOf(a.position, a.matchedRank) ?? null) : null,
+    }))
+    const clueAnswer = help?.kind === 'clue' ? canonicalOf(help.position, CLUE_RANK) : undefined
+    return viewOf(saved.round, shown, slots, clueAnswer, t)
+  }
+
+  /**
+   * Writes only what the reducer changed (reference-equal state → no writes), then finalises on the transition.
+   * Returns the rows as they now are.
+   */
   async function persist(
     tx: Tx,
     r: RoundRow,
-    before: RoundState,
+    { state: before, answers }: { state: RoundState; answers: readonly AnswerRow[] },
     after: RoundState,
     t: number,
     { finishedAs, touch }: { finishedAs: FinishedRound['status']; touch: boolean },
-  ): Promise<void> {
-    if (after === before) return
+  ): Promise<SavedRound> {
+    if (after === before) return { round: r, answers }
     const at = new Date(t)
+    const changed = new Map<number, ReturnType<typeof slotColumns>>()
     for (const [position, slot] of after.slots.entries()) {
       if (slot === before.slots[position]) continue
+      const columns = slotColumns(slot, at)
+      changed.set(position, columns)
       await tx
         .update(roundAnswer)
-        .set(slotColumns(slot, at))
+        .set(columns)
         .where(and(eq(roundAnswer.roundId, r.id), eq(roundAnswer.position, position)))
     }
     const score = roundScore(after)
     const finished =
       before.phase === 'playing' && after.phase === 'finished' && after.endReason !== null
     const finishedAt = new Date(after.finishedAt ?? t)
-    await tx
+    const [row] = await tx
       .update(round)
       .set({
         currentPosition: after.current,
@@ -988,7 +1045,13 @@ export function createRounds({
         }),
       })
       .where(eq(round.id, r.id))
-    if (!finished || after.endReason === null) return
+      .returning()
+    if (!row) throw new Error('round vanished under its own lock')
+    const saved = {
+      round: row,
+      answers: answers.map((a) => ({ ...a, ...changed.get(a.position) })),
+    }
+    if (!finished || after.endReason === null) return saved
     const done: FinishedRound = {
       roundId: r.id,
       playerId: r.playerId,
@@ -1001,7 +1064,15 @@ export function createRounds({
       finishedAt,
     }
     for (const finalise of finalisers) await finalise(tx, done)
+    return saved
   }
+
+  /** Bounded at both ends, so Postgres opens only the weekly partitions the round was played in, not every future one. */
+  const duringRound = (r: RoundRow) =>
+    and(
+      gte(roundAction.receivedAt, r.startedAt),
+      lte(roundAction.receivedAt, new Date(clock.now() + ACTION_CLOCK_SKEW_MS)),
+    )
 
   /** Suggestions this question has had (ADR-0033), counted from the action log under the round's lock. */
   async function suggestionsMade(tx: Tx, r: RoundRow, position: number): Promise<number> {
@@ -1013,7 +1084,7 @@ export function createRounds({
           eq(roundAction.roundId, r.id),
           eq(roundAction.position, position),
           eq(roundAction.outcome, 'suggested'),
-          gte(roundAction.receivedAt, r.startedAt),
+          duringRound(r),
         ),
       )
     return row?.n ?? 0
@@ -1048,11 +1119,7 @@ export function createRounds({
         .select({ requestHash: roundAction.requestHash, response: roundAction.response })
         .from(roundAction)
         .where(
-          and(
-            eq(roundAction.roundId, r.id),
-            eq(roundAction.idempotencyKey, key),
-            gte(roundAction.receivedAt, r.startedAt),
-          ),
+          and(eq(roundAction.roundId, r.id), eq(roundAction.idempotencyKey, key), duringRound(r)),
         )
         .limit(1)
       if (prior) {
@@ -1069,16 +1136,16 @@ export function createRounds({
       }
 
       const t = clock.now()
-      const before = await loadState(tx, r)
+      const loaded = await loadRound(tx, r)
+      const before = loaded.state
       const suggested =
         body.type === 'SUBMIT' && body.suggest ? await suggestionsMade(tx, r, before.current) : 0
       const decision = decide(before, body, t, submitGraceMs, suggested)
       // ADR-0010 §4: past grace the outcome matches lazy expiry (Unlimited abandoned, Daily finished).
       const finishedAs =
         isOverdue(before, t, submitGraceMs) && r.mode !== 'daily' ? 'abandoned' : 'finished'
-      await persist(tx, r, before, decision.state, t, { finishedAs, touch: true })
-      const view = await readView(tx, r.id, session.playerId, t)
-      if (!view) throw new Error('round vanished under its own lock')
+      const saved = await persist(tx, r, loaded, decision.state, t, { finishedAs, touch: true })
+      const view = viewAfter(saved, loaded.shown, before.config.questions, t)
       if (decision.suggestion) view.suggestion = decision.suggestion
       const response: StoredResponse = decision.problem
         ? {

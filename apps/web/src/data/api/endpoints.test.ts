@@ -137,4 +137,30 @@ describe('lastDailyToday', () => {
     await asked
     expect(api.lastDailyToday()).toBeNull()
   })
+
+  it('asks the server once when two parts of a screen ask together, and again afterwards', async () => {
+    const fetchImpl = vi.fn(async (_url: string, init?: RequestInit) => answer(init))
+    const api = setup(fetchImpl)
+    expect(await Promise.all([api.dailyToday(), api.dailyToday()])).toEqual([today, today])
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    await api.dailyToday()
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+  })
+
+  it('never shares a question that was asked before a change', async () => {
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    let gets = 0
+    const api = setup(async (_url, init) => {
+      if (init?.method === 'GET' && ++gets === 1) await held
+      return answer(init)
+    })
+    const before = api.dailyToday()
+    await api.act(ROUND_ID, { type: 'CONTINUE', position: 1 }, 'k')
+    await api.dailyToday()
+    expect(gets).toBe(2)
+    release()
+    await before
+    expect(api.lastDailyToday()).toEqual(today)
+  })
 })
