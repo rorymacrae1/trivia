@@ -804,7 +804,7 @@ export type LeagueTier = z.infer<typeof LeagueTier>
 export const LeagueOutcome = z.enum(['promoted', 'stayed', 'relegated'])
 export type LeagueOutcome = z.infer<typeof LeagueOutcome>
 
-/** The season, a calendar month (ADR-0037). Called a week from when it was one; installed apps read that name. */
+/** The league week, Monday to Sunday (ADR-0046). */
 const LeagueWeek = z.object({
   /** First and last day, London dates. */
   firstDate: z.iso.date(),
@@ -820,7 +820,7 @@ export const LeagueStanding = z.object({
   points: z.number().int().min(0),
   daysPlayed: z.number().int().min(0).max(31),
   you: z.boolean(),
-  /** What happens to this place if the season ended now. */
+  /** What happens to this place if the week ended now. */
   outcome: LeagueOutcome,
 })
 export type LeagueStanding = z.infer<typeof LeagueStanding>
@@ -829,7 +829,7 @@ export type LeagueStanding = z.infer<typeof LeagueStanding>
 export const LeagueBoardStanding = LeagueStanding.omit({ outcome: true })
 export type LeagueBoardStanding = z.infer<typeof LeagueBoardStanding>
 
-/** The league ranked by one difficulty's Daily points (ADR-0019 §7). Same players, same season. */
+/** The league ranked by one difficulty's Daily points (ADR-0019 §7). Same players, same week. */
 export const LeagueBoards = z.object({
   easy: z.array(LeagueBoardStanding),
   medium: z.array(LeagueBoardStanding),
@@ -838,7 +838,7 @@ export const LeagueBoards = z.object({
 export type LeagueBoards = z.infer<typeof LeagueBoards>
 
 /**
- * One place on a view beyond this season (ADR-0037). `value` is what the view ranks by: points, or points per day played
+ * One place on a view beyond this week (ADR-0037). `value` is what the view ranks by: points, or points per day played
  * (one decimal). `daysPlayed` counts Dailies since joining; on `today` it is 0 or 1.
  */
 export const LeagueRecordStanding = z.object({
@@ -851,7 +851,7 @@ export const LeagueRecordStanding = z.object({
 })
 export type LeagueRecordStanding = z.infer<typeof LeagueRecordStanding>
 
-/** The same players as this season's league, ranked over other periods (ADR-0037). None of these moves anyone. */
+/** The same players as this week's league, ranked over other periods (ADR-0037). None of these moves anyone. */
 export const LeagueRecords = z.object({
   today: z.array(LeagueRecordStanding),
   allTime: z.array(LeagueRecordStanding),
@@ -859,7 +859,15 @@ export const LeagueRecords = z.object({
 })
 export type LeagueRecords = z.infer<typeof LeagueRecords>
 
-/** How the player's previous season ended, once it is settled. `tier` is the league they played in. */
+/** The same views, each ranked by one difficulty's Daily points (ADR-0046). */
+export const LeagueLevelRecords = z.object({
+  easy: LeagueRecords,
+  medium: LeagueRecords,
+  hard: LeagueRecords,
+})
+export type LeagueLevelRecords = z.infer<typeof LeagueLevelRecords>
+
+/** How the player's previous week ended, once it is settled. `tier` is the league they played in. */
 export const LastLeagueWeek = z.object({
   tier: LeagueTier,
   rank: z.number().int().min(1),
@@ -878,7 +886,7 @@ export const LeagueView = z
     z.object({ status: z.literal('sign-in') }),
     /** Registered but not in leagues. `username` is what others would see. */
     z.object({ status: z.literal('not-joined'), username: z.string() }),
-    /** Joined, with no league this season yet. `placing`: a Daily is in and the place follows shortly. */
+    /** Joined, with no league this week yet. `placing`: a Daily is in and the place follows shortly. */
     z.object({
       status: z.literal('waiting'),
       reason: z.enum(['play', 'placing']),
@@ -896,6 +904,8 @@ export const LeagueView = z
       boards: LeagueBoards.optional(),
       /** Today, all time and average per day. Absent from a server older than ADR-0037. */
       records: LeagueRecords.optional(),
+      /** `records` for each difficulty on its own. Absent from a server older than ADR-0046. */
+      levelRecords: LeagueLevelRecords.optional(),
       /** The names here that a player typed, for "Report a name". Absent from a server older than ADR-0041. */
       reportableNames: z.array(z.string()).optional(),
       lastWeek: LastLeagueWeek.nullable(),
@@ -919,7 +929,7 @@ export const PrivateLeagueList = z
           id: z.uuid(),
           name: z.string(),
           players: z.number().int().min(1),
-          /** The player's place this season. */
+          /** The player's place this week. */
           rank: z.number().int().min(1),
         }),
       ),
@@ -928,14 +938,21 @@ export const PrivateLeagueList = z
   .meta({ id: 'PrivateLeagueList' })
 export type PrivateLeagueList = z.infer<typeof PrivateLeagueList>
 
+/** `season` is the league week (ADR-0046), under the name installed apps read. */
+const PrivateLeagueBoards = LeagueRecords.extend({ season: z.array(LeagueRecordStanding) })
+
 /** One private league, to a player in it. Every view ranks the same players; none of them moves anyone. */
 export const PrivateLeague = z
   .object({
     id: z.uuid(),
     name: z.string(),
-    /** The season, as in the main league: a calendar month. */
+    /** The same week as the main league. */
     week: LeagueWeek,
-    boards: LeagueRecords.extend({ season: z.array(LeagueRecordStanding) }),
+    boards: PrivateLeagueBoards,
+    /** `boards` for each difficulty on its own. Absent from a server older than ADR-0046. */
+    levels: z
+      .object({ easy: PrivateLeagueBoards, medium: PrivateLeagueBoards, hard: PrivateLeagueBoards })
+      .optional(),
     /** Typed names in these leagues, other than the player's own (ADR-0041): what "Report a name" offers. */
     reportableNames: z.array(z.string()).optional(),
     /** Only to the organiser: the player who has been in it longest. */

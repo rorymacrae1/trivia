@@ -24,7 +24,7 @@ const row = (rank: number, username: string, value: number, you = false) => ({
 const league = (over: Partial<League> = {}): League => ({
   id: ID,
   name: 'Happy Otters',
-  week: { firstDate: '2026-12-01', lastDate: '2026-12-31', endsAt: '2027-01-01T00:00:00.000Z' },
+  week: { firstDate: '2026-12-21', lastDate: '2026-12-27', endsAt: '2026-12-28T00:00:00.000Z' },
   boards: {
     season: [row(1, 'Ann', 50, true), row(2, 'Bob', 40)],
     today: [row(1, 'Bob', 20), row(2, 'Ann', 10, true)],
@@ -81,7 +81,7 @@ afterEach(cleanup)
 it('is one table over four periods, and says nothing of moving up or down', async () => {
   open(`/league/private/${ID}`, { privateLeague: async () => league() })
   expect(await screen.findByRole('heading', { level: 1, name: 'Happy Otters' })).toBeVisible()
-  expect(screen.getByText('Private league · 2 players · 8 days left')).toBeVisible()
+  expect(screen.getByText('Private league · 2 players · 4 days left')).toBeVisible()
   expect(screen.getByText(/Players here see you as Annie/)).toBeVisible()
   expect(screen.getByRole('link', { name: 'Change your name' })).toHaveAttribute(
     'href',
@@ -95,6 +95,36 @@ it('is one table over four periods, and says nothing of moving up or down', asyn
   expect(first()).toHaveTextContent('25.0')
   expect(screen.queryByText(/going up|moves up|Bronze/)).toBeNull()
   expect(screen.queryByRole('radio', { name: 'Easy' })).toBeNull()
+})
+
+it('ranks every view by one difficulty too', async () => {
+  const level = (n: number) => ({
+    season: [row(1, 'Bob', n), row(2, 'Ann', 1, true)],
+    today: [row(1, 'Bob', n + 1), row(2, 'Ann', 1, true)],
+    allTime: [row(1, 'Bob', n + 2), row(2, 'Ann', 1, true)],
+    average: [row(1, 'Bob', n + 3), row(2, 'Ann', 1, true)],
+  })
+  open(`/league/private/${ID}`, {
+    privateLeague: async () =>
+      league({ levels: { easy: level(10), medium: level(20), hard: level(30) } }),
+  })
+  const first = () => within(screen.getByRole('table')).getAllByRole('row')[1]
+  const pick = (name: string) => userEvent.click(screen.getByRole('radio', { name }))
+  expect(await screen.findByRole('radio', { name: 'Overall' })).toBeChecked()
+  expect(screen.getByRole('radio', { name: 'Weekly' })).toBeChecked()
+  expect(first()).toHaveTextContent('Ann (you)')
+  await pick('Medium')
+  expect(first()).toHaveTextContent(/^1Bob.*20$/)
+  expect(screen.getByRole('table')).toHaveAccessibleName(
+    'Players in your league, highest Medium points first',
+  )
+  await pick('Today')
+  expect(first()).toHaveTextContent(/^1Bob.*21$/)
+  await pick('All time')
+  expect(first()).toHaveTextContent(/^1Bob.*22$/)
+  await pick('Average per day')
+  await pick('Hard')
+  expect(first()).toHaveTextContent(/^1Bob.*33\.0$/)
 })
 
 it('lets only the organiser invite and remove', async () => {

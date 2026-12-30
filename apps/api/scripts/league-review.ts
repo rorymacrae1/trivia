@@ -4,11 +4,11 @@ import { createDatabase } from '../src/platform/db'
 
 // ADR-0024 §3: league scores held for a person to look at.
 //   npm run leagues:review                                  list them
-//   npm run leagues:review -- clear <player code> <season>    the score counts, with the move up it earned
-//   npm run leagues:review -- uphold <player code> <season>   the score doesn't count
+//   npm run leagues:review -- clear <player code> <week>    the score counts, with the move up it earned
+//   npm run leagues:review -- uphold <player code> <week>   the score doesn't count
 // Runs as DATABASE_URL (t10_app).
 const USAGE =
-  'Usage: leagues:review [clear|uphold <player code> <first day of the season, like 2026-12-01>]'
+  'Usage: leagues:review [clear|uphold <player code> <Monday of the week, like 2026-12-28>]'
 const WHY = {
   fast_answers: 'answered faster than a person could, four or more times in a round',
   near_perfect: 'scored 170 or more out of 180 in a day',
@@ -39,7 +39,7 @@ let exitCode = 0
 try {
   if (decision && code && week) {
     const found = await decideReview(db, code.toUpperCase(), week, decision, Date.now())
-    console.log(found ? `Done: ${decision}.` : 'Nothing is held for that player and season.')
+    console.log(found ? `Done: ${decision}.` : 'Nothing is held for that player and week.')
     if (!found) exitCode = 1
   } else {
     const held = await heldWeeks(db)

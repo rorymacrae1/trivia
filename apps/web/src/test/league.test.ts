@@ -30,24 +30,34 @@ const moved = (n: number, tier: Parameters<typeof rankLeague>[1]) => {
   return [count('promoted'), count('relegated')]
 }
 
-describe('league season (ADR-0037)', () => {
+describe('league week (ADR-0046)', () => {
   it.each([
-    ['2026-12-01', '2026-12-01', '2026-12-31'],
-    ['2026-12-31', '2026-12-01', '2026-12-31'],
-    ['2027-01-01', '2027-01-01', '2027-01-31'],
-    ['2027-02-14', '2027-02-01', '2027-02-28'],
-    ['2028-02-29', '2028-02-01', '2028-02-29'],
-    ['2027-04-30', '2027-04-01', '2027-04-30'],
-  ])('%s is in the season from %s to %s', (date, first, last) => {
+    ['2026-12-28', '2026-12-28', '2027-01-03'],
+    ['2027-01-01', '2026-12-28', '2027-01-03'],
+    ['2027-01-03', '2026-12-28', '2027-01-03'],
+    ['2027-01-04', '2027-01-04', '2027-01-10'],
+    // A Monday that is also the first of a month is a week like any other.
+    ['2027-02-01', '2027-02-01', '2027-02-07'],
+    ['2028-02-29', '2028-02-28', '2028-03-05'],
+  ])('%s is in the week from %s to %s', (date, first, last) => {
     expect(leagueSeasonOf(date)).toBe(first)
     expect(leagueSeasonLastDate(first)).toBe(last)
   })
 
+  it.each([['2026-12-01'], ['2026-12-21'], ['2026-12-27']])(
+    '%s is in the one season that was a month, cut short the day before weeks began',
+    (date) => {
+      expect(leagueSeasonOf(date)).toBe('2026-12-01')
+      expect(leagueSeasonLastDate('2026-12-01')).toBe('2026-12-27')
+    },
+  )
+
   it.each([
-    ['winter', '2026-12-01', '2027-01-01T00:00:00.000Z'],
-    ['the month the clocks go forward', '2027-03-01', '2027-03-31T23:00:00.000Z'],
-    ['the month the clocks go back', '2027-10-01', '2027-11-01T00:00:00.000Z'],
-    ['a Monday week from before seasons', '2026-12-21', '2026-12-28T00:00:00.000Z'],
+    ['winter', '2027-01-04', '2027-01-11T00:00:00.000Z'],
+    ['the week the clocks go forward', '2027-03-22', '2027-03-28T23:00:00.000Z'],
+    ['the week the clocks go back', '2027-10-25', '2027-11-01T00:00:00.000Z'],
+    ['December 2026', '2026-12-01', '2026-12-28T00:00:00.000Z'],
+    ['a Monday week from before December 2026', '2026-12-21', '2026-12-28T00:00:00.000Z'],
   ])('ends at London midnight: %s', (_name, season, end) => {
     expect(new Date(leagueSeasonEndsAt(season)).toISOString()).toBe(end)
   })
@@ -196,7 +206,7 @@ describe('leagueTarget', () => {
   })
 })
 
-describe('views beyond the season (ADR-0037)', () => {
+describe('views beyond the week (ADR-0037)', () => {
   const record = (id: string, over: Partial<LeagueRecord> = {}): LeagueRecord => ({
     id,
     todayPoints: 0,

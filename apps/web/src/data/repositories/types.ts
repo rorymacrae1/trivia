@@ -30,7 +30,7 @@ export interface ImportMark {
 
 /** Where the player stood when they last looked at their league, so the board can show a climb. */
 export interface LeaguePlace {
-  /** First day of the league season. */
+  /** First day of the league week. */
   week: string
   tier: string
   username: string

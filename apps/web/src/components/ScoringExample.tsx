@@ -216,7 +216,7 @@ export function ScoringExample({ onClose }: { onClose: () => void }) {
               ) : (
                 <>
                   <p className={styles.big}>+{DAY_TOTAL} points</p>
-                  <p>Your total grows all month. Finish near the top to move up a league.</p>
+                  <p>Your total grows all week. Finish near the top to move up a league.</p>
                 </>
               )
             ) : !example ? (

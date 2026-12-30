@@ -37,7 +37,7 @@ export const leaguePlayer = pgTable(
   (t) => [check('league_player_tier_check', sql`${t.tier} in ${TIERS}`)],
 )
 
-/** One row per season that has a league, named by its first day: the 1st, or a Monday before ADR-0037. `settled_at` is set once every league in it is final. */
+/** One row per week that has a league, named by its Monday (December 2026 by the 1st, ADR-0046). `settled_at` is set once every league in it is final. */
 export const leagueWeek = pgTable(
   'league_week',
   {
@@ -69,7 +69,7 @@ export const leagueGroup = pgTable(
   ],
 )
 
-/** A place in a league for one season: the primary key allows one per player and season. Results are set on settling. */
+/** A place in a league for one week: the primary key allows one per player and week. Results are set on settling. */
 export const leagueMember = pgTable(
   'league_member',
   {

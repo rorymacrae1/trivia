@@ -1,4 +1,4 @@
-.periods {
+.options {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--s-1);
@@ -8,12 +8,12 @@
   background: var(--surface);
 }
 
-.period {
+.option {
   position: relative;
   display: grid;
 }
 
-.period input {
+.option input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -23,7 +23,7 @@
   cursor: pointer;
 }
 
-.period span {
+.option span {
   display: grid;
   place-items: center;
   min-height: 3rem;
@@ -36,16 +36,16 @@
   text-align: center;
 }
 
-.period input:hover + span {
+.option input:hover + span {
   color: var(--text);
 }
 
-.period input:checked + span {
+.option input:checked + span {
   background: var(--navy-700);
   color: var(--text);
 }
 
-.period input:focus-visible + span {
+.option input:focus-visible + span {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

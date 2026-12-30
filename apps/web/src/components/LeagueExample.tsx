@@ -31,7 +31,7 @@ function standings(mine: number) {
 }
 
 /**
- * How a Daily's three scores become one, and that one goes on the month's league total (ADR-0037). `parts` is how
+ * How a Daily's three scores become one, and that one goes on the week's league total (ADR-0046). `parts` is how
  * many of `LEAGUE_PARTS` are in. A picture only: the text beside it says the same.
  */
 export function LeagueExample({ parts, className }: { parts: number; className?: string }) {
@@ -51,7 +51,7 @@ export function LeagueExample({ parts, className }: { parts: number; className?:
         <span>Today's Daily</span>
         <strong>{total}</strong>
       </div>
-      <p className={styles.label}>League total this month</p>
+      <p className={styles.label}>League total this week</p>
       <div className={styles.standings}>
         {standings(added ? BEFORE + DAY_TOTAL : BEFORE).map((r) => (
           <div

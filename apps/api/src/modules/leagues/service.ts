@@ -4,6 +4,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { LastLeagueWeek, LeagueView } from '@t10/contracts'
 import {
   LEAGUE_SIZE,
+  MONTH_SEASON,
   addDays,
   dailyKeyFromInstant,
   leagueSeasonEndsAt,
@@ -14,6 +15,7 @@ import {
   rankLeague,
   rankRecords,
   type LeagueOutcome,
+  type LeagueRecord,
   type LeagueRecordView,
   type LeagueTier,
 } from '@t10/domain'
@@ -25,12 +27,13 @@ import type { KeyedRateLimitCheck } from '../../platform/rateLimit'
 import { isMadeUpName, playerProfile, type Identity } from '../identity'
 import { dailyProgress } from '../progress'
 import { round } from '../rounds'
+import { perLevel, recordColumns, weekColumns, type Level } from './points'
 import { reasonsToHold } from './review'
 import { leagueGroup, leagueMember, leaguePlayer, leagueWeek } from './tables'
 
 /**
- * A season is a calendar month (ADR-0037). The tables, the API's `week` and the variables here say week, from when
- * leagues ran Monday to Sunday: `week` is the first day of the season.
+ * A season is a week, Monday to Sunday (ADR-0046); `week` is its first day. December 2026 is the exception, a month cut
+ * short (`MONTH_SEASON`).
  */
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
@@ -50,28 +53,6 @@ const outcomeOf = (value: string) => value as LeagueOutcome
 const reviewOf = (status: string | null): Partial<Pick<LastLeagueWeek, 'review'>> =>
   status === 'held' || status === 'upheld' ? { review: status } : {}
 
-type Level = 'easy' | 'medium' | 'hard'
-const LEVEL_SCORE = {
-  easy: dailyProgress.easyScore,
-  medium: dailyProgress.mediumScore,
-  hard: dailyProgress.hardScore,
-} as const
-
-/** One difficulty's sums over the week's Dailies. A day counts for it only when that difficulty was played. */
-const levelColumns = <L extends Level>(level: L) => {
-  const score = LEVEL_SCORE[level]
-  return {
-    [`${level}Points`]: sql<number>`coalesce(sum(${score}), 0)::int`,
-    [`${level}BestDay`]: sql<number>`coalesce(max(${score}), 0)::int`,
-    [`${level}Days`]: sql<number>`count(${score})::int`,
-    // The row is updated when any difficulty is, so this is the last time a day with this one changed.
-    [`${level}Last`]: sql<
-      number | null
-    >`(extract(epoch from max(${dailyProgress.updatedAt}) filter (where ${score} is not null)) * 1000)::float8`,
-  } as Record<`${L}Points` | `${L}BestDay` | `${L}Days`, ReturnType<typeof sql<number>>> &
-    Record<`${L}Last`, ReturnType<typeof sql<number | null>>>
-}
-
 /** The league's members, scored from their Dailies of the week since they joined. */
 async function entriesOf(db: Reader, groupId: string, week: string) {
   return db
@@ -79,15 +60,10 @@ async function entriesOf(db: Reader, groupId: string, week: string) {
       id: leagueMember.playerId,
       username: playerProfile.username,
       avatarId: playerProfile.avatarId,
-      points: sql<number>`coalesce(sum(${dailyProgress.totalScore}), 0)::int`,
-      bestDay: sql<number>`coalesce(max(${dailyProgress.totalScore}), 0)::int`,
-      daysPlayed: sql<number>`count(${dailyProgress.dailyDate})::int`,
-      lastFinishedAt: sql<
-        number | null
-      >`(extract(epoch from max(${dailyProgress.updatedAt})) * 1000)::float8`,
-      ...levelColumns('easy'),
-      ...levelColumns('medium'),
-      ...levelColumns('hard'),
+      ...weekColumns('overall'),
+      easy: weekColumns('easy'),
+      medium: weekColumns('medium'),
+      hard: weekColumns('hard'),
     })
     .from(leagueMember)
     .innerJoin(leaguePlayer, eq(leaguePlayer.playerId, leagueMember.playerId))
@@ -107,52 +83,46 @@ type Row = Awaited<ReturnType<typeof entriesOf>>[number]
 
 /** The same players ranked by one difficulty's points (ADR-0019 §7). Nobody moves because of these. */
 function boardOf(rows: readonly Row[], level: Level, you: string) {
-  const entries = rows.map((r) => ({
-    id: r.id,
-    username: r.username,
-    avatarId: r.avatarId,
-    points: r[`${level}Points`],
-    bestDay: r[`${level}BestDay`],
-    daysPlayed: r[`${level}Days`],
-    lastFinishedAt: r[`${level}Last`],
+  const entries = rows.map(({ id, username, avatarId, [level]: sums }) => ({
+    id,
+    username,
+    avatarId,
+    ...sums,
   }))
-  return rankBoard(entries).map(({ id, rank, username, avatarId, points, daysPlayed }) => ({
+  return rankBoard(entries).map(({ id, rank, username, avatarId, points, weekDays }) => ({
     rank,
     username,
     avatarId,
     points,
-    daysPlayed,
+    daysPlayed: weekDays,
     you: id === you,
   }))
 }
 
-/** Leaves out a season that a person decided didn't count (ADR-0024 §3). For a query that reads daily_progress. */
+/** Leaves out a week that a person decided didn't count (ADR-0024 §3). For a query that reads daily_progress. */
 export const notVoided = sql`not exists (
   select 1 from league_member void
   where void.player_id = ${dailyProgress.playerId}
     and ${dailyProgress.dailyDate} between void.week_start and
-      case when extract(day from void.week_start) = 1
-        then (void.week_start + interval '1 month - 1 day')::date
+      case when void.week_start = ${MONTH_SEASON.firstDate}::date
+        then ${MONTH_SEASON.lastDate}::date
         else void.week_start + 6 end
     and void.review_status = 'upheld')`
 
 /**
- * The same members over every Daily since they joined, and today's alone (ADR-0037). A season a person decided didn't
+ * The same members over every Daily since they joined, and today's alone (ADR-0037). A week a person decided didn't
  * count (ADR-0024 §3) adds no points here either.
  */
 async function recordsOf(db: Reader, groupId: string, today: string) {
-  const isToday = sql`${dailyProgress.dailyDate} = ${today}::date`
   return db
     .select({
       id: leagueMember.playerId,
       username: playerProfile.username,
       avatarId: playerProfile.avatarId,
-      todayPoints: sql<number>`coalesce(sum(${dailyProgress.totalScore}) filter (where ${isToday}), 0)::int`,
-      todayFinishedAt: sql<
-        number | null
-      >`(extract(epoch from max(${dailyProgress.updatedAt}) filter (where ${isToday})) * 1000)::float8`,
-      totalPoints: sql<number>`coalesce(sum(${dailyProgress.totalScore}), 0)::int`,
-      daysPlayed: sql<number>`count(${dailyProgress.dailyDate})::int`,
+      ...recordColumns('overall', today),
+      easy: recordColumns('easy', today),
+      medium: recordColumns('medium', today),
+      hard: recordColumns('hard', today),
     })
     .from(leagueMember)
     .innerJoin(leaguePlayer, eq(leaguePlayer.playerId, leagueMember.playerId))
@@ -169,10 +139,13 @@ async function recordsOf(db: Reader, groupId: string, today: string) {
     .groupBy(leagueMember.playerId, playerProfile.username, playerProfile.avatarId)
 }
 
-function recordBoard(
-  rows: Awaited<ReturnType<typeof recordsOf>>,
+type Ranked = LeagueRecord & { username: string; avatarId: string }
+
+/** One view as it is sent. `isYou` instead of an id: no player id leaves the server. */
+export function recordBoard<T extends Ranked>(
+  rows: readonly T[],
   view: LeagueRecordView,
-  you: string,
+  isYou: (row: T) => boolean,
 ) {
   return rankRecords(rows, view).map((r) => ({
     rank: r.rank,
@@ -180,9 +153,16 @@ function recordBoard(
     avatarId: r.avatarId,
     value: r.value,
     daysPlayed: view === 'today' ? (r.todayFinishedAt === null ? 0 : 1) : r.daysPlayed,
-    you: r.id === you,
+    you: isYou(r),
   }))
 }
+
+/** Every view that isn't the week. */
+export const recordBoards = <T extends Ranked>(rows: readonly T[], isYou: (row: T) => boolean) => ({
+  today: recordBoard(rows, 'today', isYou),
+  allTime: recordBoard(rows, 'allTime', isYou),
+  average: recordBoard(rows, 'average', isYou),
+})
 
 /**
  * A finished Daily of the week, since joining. Table names are written out: inside a one-table select, Drizzle
@@ -340,7 +320,6 @@ export async function settleLeagues(db: Db, now: number) {
     .where(isNull(leagueWeek.settledAt))
     .orderBy(asc(leagueWeek.weekStart))
   for (const { week } of open) {
-    // Not `break`: December 2026 starts before the last Monday week it overlaps, and ends after it (ADR-0037).
     if (now < settlesAt(week)) continue
     for (;;) {
       const settled = await db.transaction((tx) => settleGroup(tx, week, at))
@@ -495,26 +474,25 @@ export function createLeagues({
     const rows = await entriesOf(db(), mine.groupId, weekStart)
     const records = await recordsOf(db(), mine.groupId, today)
     const ranked = rankLeague(rows, tier)
+    const isYou = (r: { id: string }) => r.id === me.playerId
     return {
       status: 'active',
       tier,
       week,
-      boards: {
-        easy: boardOf(rows, 'easy', me.playerId),
-        medium: boardOf(rows, 'medium', me.playerId),
-        hard: boardOf(rows, 'hard', me.playerId),
-      },
-      records: {
-        today: recordBoard(records, 'today', me.playerId),
-        allTime: recordBoard(records, 'allTime', me.playerId),
-        average: recordBoard(records, 'average', me.playerId),
-      },
-      standings: ranked.map(({ id, rank, username, avatarId, points, daysPlayed, outcome }) => ({
+      boards: perLevel((level) => boardOf(rows, level, me.playerId)),
+      records: recordBoards(records, isYou),
+      levelRecords: perLevel((level) =>
+        recordBoards(
+          records.map((r) => ({ ...r, ...r[level] })),
+          isYou,
+        ),
+      ),
+      standings: ranked.map(({ id, rank, username, avatarId, points, weekDays, outcome }) => ({
         rank,
         username,
         avatarId,
         points,
-        daysPlayed,
+        daysPlayed: weekDays,
         you: id === me.playerId,
         outcome,
       })),
@@ -548,7 +526,7 @@ export function createLeagues({
     if (session) await db().delete(leaguePlayer).where(eq(leaguePlayer.playerId, session.playerId))
   }
 
-  /** The other player with this name in the reporter's own league this season, so only a name they can see. */
+  /** The other player with this name in the reporter's own league this week, so only a name they can see. */
   async function sharesLeagueWith(playerId: string, username: string): Promise<string | null> {
     const mine = alias(leagueMember, 'mine')
     const [row] = await db()

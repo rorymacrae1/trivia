@@ -16,7 +16,7 @@ export function ordinal(n: number): string {
 
 const pts = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`
 
-/** One line on what the player needs this season, or null when there is nothing useful to say. */
+/** One line on what the player needs this week, or null when there is nothing useful to say. */
 export function leagueTargetText(rows: readonly TargetRow[]): string | null {
   const t = leagueTarget(rows)
   if (!t) return null
@@ -63,7 +63,7 @@ const HOUR = 3_600_000
 /** "3 days left", then hours on the last day. */
 export function timeLeft(endsAt: string, now: number): string {
   const ms = Date.parse(endsAt) - now
-  if (ms <= 0) return 'This season has ended'
+  if (ms <= 0) return 'This week has ended'
   const days = Math.floor(ms / (24 * HOUR))
   if (days >= 1) return `${days} ${days === 1 ? 'day' : 'days'} left`
   const hours = Math.floor(ms / HOUR)
