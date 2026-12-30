@@ -7718,11 +7718,11 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 3,
+    "contentVersion": 4,
     "id": "music-spotify-monthly-listeners",
     "contentType": "data-dependent",
-    "prompt": "Name one of the 10 artists with the most Spotify monthly listeners (2026).",
-    "rankHint": "Ranked by Spotify monthly listeners, most first. #10 scores 10.",
+    "prompt": "Name one of the 10 artists with the most Spotify monthly listeners at the end of 2026.",
+    "rankHint": "Ranked by Spotify monthly listeners on 20 December 2026, most first. #10 scores 10.",
     "explainer": "Spotify is a music streaming service; monthly listeners are the different people who played an artist in the last 28 days. This asks for the top 10 by Spotify monthly listeners (millions).",
     "categoryId": "music",
     "difficulty": "easy",
@@ -7730,7 +7730,7 @@
       "metric": "Spotify monthly listeners (millions)",
       "unit": "million listeners",
       "order": "desc",
-      "rankingEffectiveDate": "2026",
+      "rankingEffectiveDate": "December 2026",
       "methodology": "Spotify monthly listeners as of 20 December 2026, as listed by the source. Monthly listeners fluctuate daily, so rankings can change. 10th and 11th were 0.1 million apart."
     },
     "answers": [
@@ -9197,7 +9197,7 @@
     ],
     "explanation": "A whale shark can outweigh a great white shark more than six times over.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["fish", "sharks"],
@@ -9855,7 +9855,7 @@
     ],
     "explanation": "Ceres alone holds about a third of the entire asteroid belt’s mass, yet it is roughly double the radius of Hygiea.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["astronomy", "asteroids", "size"],
@@ -86775,7 +86775,7 @@
     ],
     "explanation": "Tesco Magazine is the UK's most widely circulated magazine, just ahead of The Economist.",
     "verification": {
-      "approvalStatus": "draft",
+      "approvalStatus": "retired",
       "lastVerifiedOn": null
     },
     "tags": ["magazines", "media", "uk"],
@@ -146313,7 +146313,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "tv-most-popular-current-programmes-uk-2026",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most popular current TV programmes in the UK (YouGov, September 2026).",
@@ -146326,7 +146326,7 @@
       "unit": "%",
       "order": "desc",
       "rankingEffectiveDate": "September 2026",
-      "methodology": "Popularity, the share of UK adults with a positive opinion, in YouGov Ratings for July to September 2026. Ranks follow YouGov's published order; matching rounded figures are not shown."
+      "methodology": "Popularity, the share of UK adults with a positive opinion, in YouGov Ratings for July to September 2026. Sherlock, Line of Duty and You've Been Framed are tied on 53% for 10th, so any of the three counts."
     },
     "answers": [
       {
@@ -146381,32 +146381,35 @@
       },
       {
         "rank": 10,
-        "canonical": "Sherlock",
-        "aliases": ["Sherlock Holmes"]
+        "canonical": "Sherlock, Line of Duty or You've Been Framed!",
+        "aliases": [
+          "Sherlock",
+          "Sherlock Holmes",
+          "Line of Duty",
+          "You've Been Framed!",
+          "You've Been Framed"
+        ],
+        "value": "53%"
       }
     ],
     "extraAnswers": [
       {
         "rank": 11,
-        "canonical": "Line of Duty",
-        "aliases": []
-      },
-      {
-        "rank": 12,
-        "canonical": "You've Been Framed!",
-        "aliases": ["You've Been Framed"]
-      },
-      {
-        "rank": 13,
         "canonical": "The Great British Bake Off",
         "aliases": ["Bake Off", "Great British Bake Off", "The Great British Baking Show"],
         "value": "52%"
       },
       {
-        "rank": 14,
+        "rank": 12,
         "canonical": "Luther",
         "aliases": [],
         "value": "51%"
+      },
+      {
+        "rank": 13,
+        "canonical": "Panorama",
+        "aliases": [],
+        "value": "50%"
       }
     ],
     "sources": [
@@ -146418,9 +146421,8 @@
     ],
     "explanation": "Blue Peter comes first. It has been on TV since 1958.",
     "verification": {
-      "approvalStatus": "verified",
-      "lastVerifiedOn": "2026-12-24",
-      "verifiedBy": "Claude (AI), approval requested by the owner"
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
     },
     "tags": ["tv", "uk"],
     "provenance": {
@@ -162733,7 +162735,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "geography-most-common-street-names-uk-2010",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most common street names in the UK (2010 count).",
@@ -162746,7 +162748,7 @@
       "unit": "streets",
       "order": "desc",
       "rankingEffectiveDate": "June 2010",
-      "methodology": "Streets with the name exactly, counted by Zoopla for the UK in June 2010. A 2024 Zoopla count has nine of the same ten, with Green Lane in place of New Road, but only its top ten was published."
+      "methodology": "Streets with the name exactly, counted by Zoopla for the UK in June 2010."
     },
     "answers": [
       {
@@ -162876,11 +162878,6 @@
       {
         "title": "What's in a street name? (Zoopla, 2010)",
         "url": "https://www.zoopla.co.uk/press/releases/whats-in-a-street-name-the-secret-to-house-prices-perhaps",
-        "sourceRetrievedOn": "2026-12-29"
-      },
-      {
-        "title": "The UK's most common street names (Property Reporter, 2024)",
-        "url": "https://www.propertyreporter.co.uk/revealed-the-uks-most-common-street-names.html",
         "sourceRetrievedOn": "2026-12-29"
       }
     ],
