@@ -242,6 +242,55 @@ describe('ApiViews', () => {
     expect(v.knownDailyLevels('2026-12-10')).toBeNull()
   })
 
+  it('achievements: asks only while they are on, and leaves out one this build does not know (ADR-0045)', async () => {
+    const at = '2026-12-09T10:00:00.000Z'
+    const answers = {
+      '/me/achievements': {
+        earned: [
+          { id: 'ten-pointer', earnedAt: at, seen: false },
+          { id: 'one-from-the-future', earnedAt: at, seen: false },
+        ],
+        progress: [{ id: 'high-five', current: 1, target: 5 }],
+      },
+    }
+    const features = { leagues: false, signIn: [], achievements: true }
+    const on = views({ '/features': features, ...answers })
+    expect(await on.views.achievements()).toEqual({
+      earned: [{ id: 'ten-pointer', earnedAt: Date.parse(at), seen: false }],
+      progress: { 'high-five': { current: 1, target: 5 } },
+    })
+    const off = views({ '/features': { ...features, achievements: false }, ...answers })
+    expect(await off.views.achievements()).toBeNull()
+    expect(off.fetchImpl).toHaveBeenCalledOnce()
+    // An older server knows nothing about them.
+    expect(
+      await views({ '/features': { leagues: false, signIn: [] } }).views.achievements(),
+    ).toBeNull()
+  })
+
+  it('achievements: a server that cannot be reached is an error, not "off"', async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new TypeError('offline')
+    })
+    const client = new ApiClient({
+      fetch: fetchImpl as unknown as typeof fetch,
+      sleep: async () => {},
+    })
+    await expect(new ApiViews(createApi(client)).achievements()).rejects.toThrow()
+  })
+
+  it('achievements: one that was shown is not new again on this visit, even if saying so failed', async () => {
+    const { views: v } = views({
+      '/features': { leagues: false, signIn: [], achievements: true },
+      '/me/achievements': {
+        earned: [{ id: 'ten-pointer', earnedAt: '2026-12-09T10:00:00.000Z', seen: false }],
+        progress: [],
+      },
+    })
+    await v.achievementsSeen(['ten-pointer']) // The fake answers 404.
+    expect((await v.achievements())?.earned[0]?.seen).toBe(true)
+  })
+
   it('distribution: the server placement, and null (never an error) when it cannot be read', async () => {
     const placed = {
       date: TODAY,

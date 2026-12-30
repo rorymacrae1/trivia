@@ -1,5 +1,6 @@
 import type { NameLeague, ProblemReportRequest, ReminderRequest } from '@t10/contracts'
 import {
+  Achievements,
   CategoriesResponse,
   CatchUp,
   DailyToday,
@@ -124,6 +125,9 @@ export function createApi(client: ApiClient = new ApiClient()) {
       client.sendBody('POST', '/private-leagues/name-reports', { username }),
     /** ADR-0019: what the server has switched on. */
     features: () => client.get('/features', Features),
+    achievements: () => client.get('/me/achievements', Achievements),
+    achievementsSeen: (ids: readonly string[]) =>
+      client.sendBody('POST', '/me/achievements/seen', { ids }),
     startSignIn: (provider: Exclude<SignInMethod, 'email'>, body: SignInStartRequest) =>
       client.send('POST', `/auth/${provider}/start`, body, SignInStartResponse),
     /** Longer than the server's own wait for the email vendor. */

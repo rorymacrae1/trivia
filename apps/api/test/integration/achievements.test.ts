@@ -7,7 +7,7 @@ import { buildApp } from '../../src/app'
 import { loadConfig } from '../../src/platform/config'
 import { createDatabase, type Database } from '../../src/platform/db'
 import { SESSION_COOKIE } from '../../src/modules/identity'
-import { awardAchievements } from '../../src/modules/achievements'
+import { awardAchievements, awardPastPlay } from '../../src/modules/achievements'
 import { MAIN, seedRoundContent, template } from './fixtures'
 
 const templateUrl = inject('databaseUrl')
@@ -220,6 +220,56 @@ describe.skipIf(templateUrl === null)(
       ])
       expect(got.progress).toContainEqual({ id: 'high-five', current: 1, target: 5 })
       expect(got.progress).toContainEqual({ id: 'all-rounder', current: 1, target: 13 })
+    })
+
+    it('past play: the weekly check awards everyone their earlier rounds, whether or not they come back', async () => {
+      const off = await make({ ACHIEVEMENTS_ENABLED: 'false' })
+      const one = await guest(off)
+      const two = await guest(off)
+      const none = await guest(off)
+      const finished = new Date(now)
+      await playDaily(off, one.token, 'easy', 10)
+      await playDaily(off, two.token, 'easy', 1)
+      await runJobs(off)
+      now += 7 * 86_400_000
+
+      // Off: never scheduled.
+      await off.jobs.schedulePeriodic()
+      await runJobs(off)
+      expect(await stored(one.playerId)).toEqual([])
+
+      const on = await make({ JOB_BATCH_SIZE: '50' })
+      await on.jobs.schedulePeriodic()
+      await runJobs(on)
+      const rows = await stored(one.playerId)
+      expect(rows).toEqual([
+        { id: 'off-the-mark', earned_at: finished, seen_at: null },
+        { id: 'ten-pointer', earned_at: finished, seen_at: null },
+      ])
+      expect((await stored(two.playerId)).map((r) => r.id)).toEqual([
+        'off-the-mark',
+        'top-of-the-list',
+      ])
+      expect(await stored(none.playerId)).toEqual([])
+
+      // Again a week later: nothing changes.
+      now += 7 * 86_400_000
+      await on.jobs.schedulePeriodic()
+      await runJobs(on)
+      expect(await stored(one.playerId)).toEqual(rows)
+    })
+
+    it('past play: goes through every player, one page at a time', async () => {
+      const off = await make({ ACHIEVEMENTS_ENABLED: 'false' })
+      const players: string[] = []
+      for (let i = 0; i < 5; i++) {
+        const { playerId, token } = await guest(off)
+        await playDaily(off, token, 'easy', 10)
+        players.push(playerId)
+      }
+      expect(await awardPastPlay(ownerDb.db, 2)).toEqual({ players: 5, awarded: 10 })
+      for (const id of players) expect(await stored(id)).toHaveLength(2)
+      expect(await awardPastPlay(ownerDb.db, 2)).toEqual({ players: 5, awarded: 0 })
     })
 
     it('two checks at the same moment award each achievement once', async () => {

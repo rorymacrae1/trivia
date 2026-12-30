@@ -1023,6 +1023,8 @@ export const UsageEvent = z
       event: z.literal('sign_in'),
       detail: z.enum(['offered', 'google', 'apple', 'email']),
     }),
+    /** ADR-0045: the results card was shown, or the page opened. Never which achievements. */
+    z.object({ event: z.literal('achievements'), detail: z.enum(['shown', 'opened']) }),
     z.object({ event: z.literal('more_info'), detail: questionDetail }),
     z.object({ event: z.literal('question_flagged'), detail: questionDetail }),
   ])

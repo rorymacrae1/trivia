@@ -1,3 +1,5 @@
+import { achievementOf } from '@t10/domain'
+
 /** What `player-report.sql` returns. Counts only. */
 export interface PlayerReport {
   today: string
@@ -37,6 +39,8 @@ export interface PlayerReport {
     counts: Record<string, number> | null
     logins_added: number
   }[]
+  /** How many players hold each achievement, most first (ADR-0045). */
+  achievements: { id: string; holders: number; players: number }[]
   questions: { question_id: string; prompt: string; flagged: number; more_info: number }[]
 }
 
@@ -66,6 +70,7 @@ function usageRow({ week, complete, counts, logins_added }: PlayerReport['usage'
     from('app'),
     n('score_shared.text') + n('score_shared.image'),
     n('score_shared.challenge'),
+    `${n('achievements.shown')} told of one, ${n('achievements.opened')} opened the page`,
     share(n('reminder.set'), n('reminder.offered')),
     // The header button installs too, so this can be more than were offered the card.
     n('install.installed'),
@@ -136,12 +141,23 @@ export function formatPlayerReport(r: PlayerReport): string {
         'From the installed app',
         'Scores shared',
         'Challenges sent',
+        'Achievements',
         'Reminders turned on',
         'Installed',
         'Sign-in',
       ],
       r.usage.map(usageRow),
     ),
+    '## Achievements',
+    r.achievements.length === 0
+      ? 'None earned yet.'
+      : table(
+          ['Achievement', 'Players who have it'],
+          r.achievements.map((a) => [
+            achievementOf(a.id)?.name ?? a.id,
+            share(a.holders, a.players),
+          ]),
+        ),
     '## Questions players told us about, last 4 weeks',
     r.questions.length === 0
       ? 'None yet.'

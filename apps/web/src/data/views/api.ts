@@ -12,6 +12,8 @@ import type {
 } from '@t10/contracts'
 import { lostOf } from '../api/lost'
 import {
+  achievementOf,
+  type AchievementId,
   type DistributionKey,
   dailyKeyFromInstant,
   DIFFICULTIES,
@@ -30,6 +32,7 @@ import type { UnlimitedFilter } from '../repositories/types'
 import { catchUpRouteId, parseRoundId } from '../../lib/roundId'
 import type {
   AccountView,
+  AchievementsView,
   CatchUpDay,
   DailyLevels,
   DailyView,
@@ -207,6 +210,8 @@ export class ApiViews implements PlayerViews {
   private readonly resultsCache = new Map<string, Promise<RoundResults>>()
   private categoriesCache: ReturnType<Api['categories']> | null = null
   private featuresCache: Promise<Features> | null = null
+  /** Achievements shown on this visit, so a lost "seen" doesn't announce one twice. */
+  private readonly shown = new Set<AchievementId>()
 
   constructor(private readonly api: Api) {}
 
@@ -409,6 +414,35 @@ export class ApiViews implements PlayerViews {
     return this.featuresCache
   }
 
+  async achievements(): Promise<AchievementsView | null> {
+    // Undefined also when the features couldn't be read, which isn't "off": ask, and let that fail.
+    if ((await this.features()).achievements === false) return null
+    let answer: Awaited<ReturnType<Api['achievements']>>
+    try {
+      answer = await this.api.achievements()
+    } catch (error) {
+      if (notFound(error)) return null
+      throw error
+    }
+    const { earned, progress } = answer
+    return {
+      earned: earned.flatMap((e) => {
+        const known = achievementOf(e.id)
+        return known
+          ? [{ id: known.id, earnedAt: ms(e.earnedAt), seen: e.seen || this.shown.has(known.id) }]
+          : []
+      }),
+      progress: Object.fromEntries(
+        progress.map(({ id, current, target }) => [id, { current, target }]),
+      ),
+    }
+  }
+
+  async achievementsSeen(ids: readonly AchievementId[]) {
+    for (const id of ids) this.shown.add(id)
+    await this.api.achievementsSeen(ids).catch(() => {})
+  }
+
   async account(): Promise<AccountView> {
     const me = await this.api.me()
     return me
@@ -582,5 +616,6 @@ export class ApiViews implements PlayerViews {
   async resetProgress() {
     await this.api.deleteMe()
     this.resultsCache.clear()
+    this.shown.clear()
   }
 }

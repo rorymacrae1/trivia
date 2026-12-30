@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { OPERATOR } from '../../app/operator'
 import { DATA_SOURCE, type DataSource } from '../../data/source'
+import { useAccount } from '../../hooks/useAccount'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import styles from './Faqs.module.css'
 
@@ -10,6 +11,8 @@ interface Faq {
   answer: ReactNode
   /** About accounts, reminders or reporting, which a build without a server doesn't have. */
   server?: boolean
+  /** Only while achievements are on (ADR-0045). */
+  achievements?: boolean
 }
 
 const email = <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
@@ -34,6 +37,16 @@ const FAQS: Faq[] = [
     question: 'How do I keep my streak?',
     answer:
       'Finish at least one level of the Daily each day. Easy, Medium and Hard all count. Unlimited rounds and catching up on a missed Daily don’t. If you miss one day, your streak carries on, up to once in any seven days. Missing two days in a row ends it.',
+  },
+  {
+    question: 'What are achievements?',
+    achievements: true,
+    answer: (
+      <>
+        They mark things you've done in Tengle, like finding a #10 answer. They don't affect your
+        score or your league, and you can't lose one. <Link to="/achievements">See yours</Link>.
+      </>
+    ),
   },
   {
     question: 'When do new Daily questions come out?',
@@ -86,11 +99,14 @@ const FAQS: Faq[] = [
 /** Short answers to what players ask most. Keep them in step with the rules on How to play. */
 export function Faqs({ source = DATA_SOURCE }: { source?: DataSource }) {
   useDocumentTitle('Common questions · Tengle')
+  const { features } = useAccount()
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Common questions</h1>
       <div className={styles.list}>
-        {FAQS.filter((f) => !f.server || source === 'api').map((f) => (
+        {FAQS.filter(
+          (f) => (!f.server || source === 'api') && (!f.achievements || features?.achievements),
+        ).map((f) => (
           <details key={f.question} className={styles.item}>
             <summary className={styles.question}>{f.question}</summary>
             <p className={styles.answer}>{f.answer}</p>

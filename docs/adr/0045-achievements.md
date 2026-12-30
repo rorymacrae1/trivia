@@ -20,7 +20,15 @@ Rory approved a scope of 20 achievements on 30 December 2026. Children are likel
 
 **6. No pressure.** Nothing is taken away or runs out. The API gives progress for totals only, so no screen can count down to a streak. Reminders never mention achievements. There is nothing for sharing, inviting, signing in or paying, and no points or league advantage.
 
-**7. Off by default.** `ACHIEVEMENTS_ENABLED` turns on the job, both routes and `achievements` in `GET /api/v1/features`. Turning it off hides them and keeps what players earned. Browser-only play has none.
+**7. Past play.** A weekly job, `achievements.award_past`, runs the award check for everyone with a finished round. Its first run after the switch-on awards past play, also for players who don't come back. Later runs pick up any achievement added since, so no script is needed.
+
+**8. Off by default.** `ACHIEVEMENTS_ENABLED` turns on the job, both routes and `achievements` in `GET /api/v1/features`. Turning it off hides them and keeps what players earned. Browser-only play has none. `render.yaml` turns it on.
+
+**9. On screen.** The results page has one line under the verdict once the score has finished building up. It names the rarest new achievement and links to the rest. Today's Daily summary shows the same line to a player who skipped the results. There is no pop-up or sound, and each achievement is announced once, on whichever device comes first. The first visit after release gets one message for all past play instead. Stats shows how many and the latest three. `/achievements` lists all 20 and says that Relaxed rounds don't count. The FAQs, How to play, the privacy notice and the delete warning mention achievements only while they are on.
+
+**10. Icons.** Each has one, in ten coloured strands once earned and a grey outline before ([the brief](../design/achievement-icons.md)). They are decoration, always beside the name.
+
+**11. Measuring.** Two anonymous totals, announced and opened ([ADR-0034](0034-usage-counts.md)). The weekly player report also gives the share of players holding each achievement.
 
 ## Alternatives considered
 
@@ -30,6 +38,6 @@ Rory approved a scope of 20 achievements on 30 December 2026. Children are likel
 
 ## Consequences
 
-- A new achievement needs code and no migration, and players who already qualify get it at their next round or visit.
+- A new achievement needs code and no migration, and players who already qualify get it at their next round or visit, or within a week.
 - A client skips ids it doesn't know, so the API can be released first.
 - The check reads all of a player's rounds each time. If a player ever has thousands, limit it to those with something left to earn.

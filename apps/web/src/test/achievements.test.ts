@@ -5,6 +5,7 @@ import {
   achievementProgress,
   addDays,
   earnedAchievements,
+  rarestAchievement,
   type AchievementAnswer,
   type AchievementId,
   type FinishedPlay,
@@ -50,6 +51,14 @@ describe('the list', () => {
   it('never says a player should hurry, come back or lose out', () => {
     for (const a of ACHIEVEMENTS)
       expect(`${a.how} ${a.message}`).not.toMatch(/hurry|don't lose|last chance|tomorrow|only \d/i)
+  })
+})
+
+describe('rarestAchievement', () => {
+  it('ranks every achievement', () => {
+    for (const { id } of ACHIEVEMENTS) expect(rarestAchievement([id])).toBe(id)
+    expect(rarestAchievement(ACHIEVEMENTS.map((a) => a.id))).toBe('old-hand')
+    expect(rarestAchievement([])).toBeUndefined()
   })
 })
 

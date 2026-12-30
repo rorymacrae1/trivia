@@ -1,20 +1,25 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { AccountView } from '../../data/views/types'
+import type { AccountView, AchievementsView } from '../../data/views/types'
 import { AccountContext } from '../../hooks/useAccount'
 import { AppContext, defaultServices } from '../../hooks/useApp'
 import { Stats } from './Stats'
 
 afterEach(cleanup)
 
-async function open(rounds: number, account: AccountView) {
+async function open(
+  rounds: number,
+  account: AccountView,
+  achievements: AchievementsView | null = null,
+) {
   const base = await defaultServices.views.stats('2026-12-23')
   const views = Object.assign(
     Object.create(defaultServices.views) as typeof defaultServices.views,
     {
       stats: async () => ({ ...base, stats: { ...base.stats, rounds } }),
       account: async () => account,
+      achievements: async () => achievements,
     },
   )
   render(
@@ -43,5 +48,49 @@ describe('Stats: saving progress (ADR-0019)', () => {
     await open(3, { kind: 'registered', name: 'Quiz_Rory', streak: 2, logins: ['google'] })
     await screen.findByRole('heading', { name: 'Stats' })
     expect(screen.queryByRole('heading', { name: /^Save your/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('Stats: achievements (ADR-0045)', () => {
+  const GUEST: AccountView = { kind: 'guest', name: 'BraveOtter42', streak: 0, logins: [] }
+  const at = (id: AchievementsView['earned'][number]['id'], earnedAt: number) => ({
+    id,
+    earnedAt,
+    seen: true,
+  })
+
+  it('shows how many and the latest three, newest first', async () => {
+    await open(3, GUEST, {
+      earned: [
+        at('off-the-mark', 1),
+        at('top-of-the-list', 2),
+        at('six-for-six', 3),
+        at('high-five', 4),
+      ],
+      progress: {},
+    })
+    const section = await screen.findByRole('region', { name: 'Achievements: 4 of 20' })
+    expect([...section.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
+      expect.stringContaining('High five'),
+      expect.stringContaining('Six for six'),
+      expect.stringContaining('Top of the list'),
+    ])
+    expect(screen.getByRole('link', { name: 'See all achievements' })).toHaveAttribute(
+      'href',
+      '/achievements',
+    )
+  })
+
+  it('says how to start when there are none', async () => {
+    await open(3, GUEST, { earned: [], progress: {} })
+    expect(
+      await screen.findByText('Finish a timed round to earn your first achievement.'),
+    ).toBeInTheDocument()
+  })
+
+  it('leaves them out while they are off', async () => {
+    await open(3, GUEST)
+    await screen.findByRole('heading', { name: 'Stats' })
+    expect(screen.queryByText(/Achievements/)).toBeNull()
   })
 })

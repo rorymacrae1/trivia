@@ -8,6 +8,7 @@ import { EmptyState } from '../../components/EmptyState'
 import { InstallCard } from '../../components/InstallCard'
 import { LoadFailed } from '../../components/LoadFailed'
 import { NextDaily } from '../../components/NextDaily'
+import { AchievementNews } from '../../components/AchievementNews'
 import { DayRevealList } from '../../components/DayRevealList'
 import { ReminderCard } from '../../components/ReminderCard'
 import { ScoreCurve } from '../../components/ScoreCurve'
@@ -122,6 +123,7 @@ export function DailySummary() {
           {formatDuration(DAILY_TOTAL_MS)} on the clock <span aria-hidden="true">·</span> Best
           streak: {best} {best === 1 ? 'day' : 'days'}
         </p>
+        <AchievementNews />
       </header>
 
       <ol className={styles.rounds}>

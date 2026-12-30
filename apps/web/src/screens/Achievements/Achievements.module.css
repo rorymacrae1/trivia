@@ -1,0 +1,81 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6);
+  padding-top: var(--s-3);
+}
+
+/* One long word: on a 320px phone the usual size runs off the side. */
+.title {
+  font-size: min(var(--fs-display), 12vw);
+  letter-spacing: -0.035em;
+}
+
+.count {
+  margin-top: var(--s-2);
+  color: var(--text-muted);
+  font-size: var(--fs-lg);
+}
+
+.group {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.h2 {
+  font-size: var(--fs-xl);
+}
+
+.items {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.items > li {
+  display: grid;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+  padding: var(--s-4);
+}
+
+.words {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.item:not(.earned) {
+  border-style: dashed;
+}
+
+.name {
+  font-size: var(--fs-lg);
+}
+
+.item:not(.earned) .name,
+.how {
+  color: var(--text-muted);
+}
+
+.date,
+.so {
+  margin-top: var(--s-1);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
