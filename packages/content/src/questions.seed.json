@@ -130153,7 +130153,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sport-super-bowl-most-wins",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 American football teams with the most Super Bowl wins.",
@@ -130187,7 +130187,7 @@
       {
         "rank": 4,
         "canonical": "San Francisco 49ers",
-        "aliases": ["49ers", "Niners"]
+        "aliases": ["49ers", "Niners", "San Francisco", "San Francisco 49"]
       },
       {
         "rank": 5,
@@ -135640,7 +135640,7 @@
     ],
     "explanation": "Band Aid's 1984 charity single leads, with 5.8 million UK chart sales.",
     "verification": {
-      "approvalStatus": "verified",
+      "approvalStatus": "retired",
       "lastVerifiedOn": "2026-12-24",
       "verifiedBy": "Claude (AI), approval requested by the owner"
     },
@@ -166168,6 +166168,135 @@
       "model": "claude-opus-5-6",
       "batchId": "tv-nostalgia-2026-12-29",
       "generatedOn": "2026-12-29"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-most-streamed-christmas-songs-uk-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most-streamed Christmas songs in the UK (December 2026).",
+    "rankHint": "Ranked by UK streams, most first. #10 scores 10.",
+    "explainer": "These are the Christmas songs people in the UK have streamed the most, counting every year so far. A song doesn't need to have been number 1.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "UK streams",
+      "unit": "rank",
+      "order": "desc",
+      "rankingEffectiveDate": "December 2026",
+      "methodology": "Total UK streams of Christmas songs, as ranked by the Official Charts Company on 25 December 2026. A total was given only for the first. Songs just outside the top 10 follow the order of its December 2024 list."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Last Christmas",
+        "aliases": ["Wham", "Wham!"]
+      },
+      {
+        "rank": 2,
+        "canonical": "All I Want for Christmas Is You",
+        "aliases": ["All I Want for Christmas", "Mariah Carey"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Fairytale of New York",
+        "aliases": ["The Pogues", "Pogues", "Fairytale in New York"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Rockin' Around the Christmas Tree",
+        "aliases": ["Brenda Lee", "Rocking Around the Christmas Tree"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Merry Christmas Everyone",
+        "aliases": ["Shakin' Stevens", "Shakin Stevens"]
+      },
+      {
+        "rank": 6,
+        "canonical": "It's Beginning to Look a Lot Like Christmas",
+        "aliases": ["Beginning to Look a Lot Like Christmas", "Michael Buble", "Michael Bublé"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Santa Tell Me",
+        "aliases": ["Ariana Grande"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Do They Know It's Christmas?",
+        "aliases": ["Do They Know Its Christmas", "Band Aid", "Feed the World"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Step Into Christmas",
+        "aliases": ["Elton John"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Underneath the Tree",
+        "aliases": ["Kelly Clarkson"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "I Wish It Could Be Christmas Everyday",
+        "aliases": ["Wizzard", "I Wish It Could Be Christmas Every Day"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Driving Home for Christmas",
+        "aliases": ["Chris Rea"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Jingle Bell Rock",
+        "aliases": ["Bobby Helms"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Merry Xmas Everybody",
+        "aliases": ["Slade", "Merry Christmas Everybody"]
+      },
+      {
+        "rank": 15,
+        "canonical": "One More Sleep",
+        "aliases": ["Leona Lewis"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Most-streamed Christmas songs in the UK (Official Charts Company, December 2026)",
+        "url": "https://www.officialcharts.com/chart-news/most-streamed-christmas-songs-uk/",
+        "sourceRetrievedOn": "2026-12-30"
+      },
+      {
+        "title": "The Official Top 40 most-streamed Christmas songs (Official Charts Company, December 2024)",
+        "url": "https://www.officialcharts.com/chart-news/official-most-streamed-christmas-songs/",
+        "sourceRetrievedOn": "2026-12-30"
+      }
+    ],
+    "explanation": "Wham!'s Last Christmas leads, with 662.7 million UK streams.",
+    "verification": {
+      "approvalStatus": "verified",
+      "lastVerifiedOn": "2026-12-30",
+      "verifiedBy": "Claude (AI), approval requested by the owner"
+    },
+    "tags": ["christmas", "songs", "uk"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-sonnet-5-6",
+      "batchId": "nearly-right-2026-12-30",
+      "generatedOn": "2026-12-30"
+    },
+    "checklist": {
+      "clearAndUnambiguous": true,
+      "answersVerified": true,
+      "difficultyAppropriate": true,
+      "interestingReveal": true,
+      "reviewerNote": "Answers and order compared by AI with the listed sources on 30 December 2026. Not checked line by line by a person."
     }
   }
 ]

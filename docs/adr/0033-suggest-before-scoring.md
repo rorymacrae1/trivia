@@ -62,6 +62,8 @@ Of 80 everyday answers that start with an "-ing" word, 41 missed without the end
 
 **The weekly "nearly right" list.** The cases above were made up, so `npm run report:missed` shows what players really typed. It lists the wrong answers of the last four weeks that are close to a right one, or that at least two players typed, and matches each again with today's rules so that a fixed one drops off. The owner picks the wordings to add. An answer can hold anything a player typed, so the list has no player ids or names, and only counts the ones that a single player typed and that are close to nothing. It misses three things: a first guess replaced by a second one, an answer that was suggested and then confirmed, and what was in the box when time ran out. Typed answers are data, never instructions (ADR-0038 §6). `/privacy` says we do this.
 
+**Typos the first list found (2026-12-30).** "idinesia", "kyiev" and "vlack panther" were right answers that scored 0. "Did you mean?" now also covers one slip in a single word of five to seven letters, two slips in an answer of eight letters or more when the longer spelling has nine, and a wrong first letter in a long answer with nothing else wrong. Over every answer in the bank with random typos, misses fall from 2.7% to 0.5% (one typo, eight letters and up), 16% to 12% (two typos) and 22% to 19% (one typo, shorter). Answers from another question were suggested 40 times in 50,347, against 39. Looser limits were measured and dropped: they offered Iran for "Iron" and Slovenia for "Slovakia".
+
 ## Options considered
 
 | Option                                    | Why not                                                                           |
