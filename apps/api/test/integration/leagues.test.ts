@@ -779,9 +779,18 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         reason: 'placing',
         tier: 'bronze',
         lastWeek: null,
+        // Ten minutes for the last Dailies to finish, then five for the job.
+        resultsAt: `${NEXT_SEASON}T00:15:00.000Z`,
+        lastTable: {
+          final: false,
+          tier: 'bronze',
+          standings: [{ points: 9, you: true, outcome: 'promoted' }, { points: 5 }, { points: 0 }],
+          records: { today: [{ value: 3, you: true }, { value: 0 }, { value: 0 }] },
+        },
       })
 
-      now = Date.parse(`${NEXT_SEASON}T01:00:00Z`)
+      // The job looks every ten minutes, so nobody waits for the next full hour.
+      now = Date.parse(`${NEXT_SEASON}T00:10:00Z`)
       await runJobs(app)
       const settled = await owner.query(
         'select * from league_member order by player_id, week_start',
@@ -798,7 +807,21 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         reason: 'play',
         tier: 'bronze',
         lastWeek: { rank: 2, points: 5, outcome: 'stayed' },
+        lastTable: {
+          final: true,
+          tier: 'bronze',
+          standings: [
+            { points: 9, you: false, outcome: 'promoted' },
+            { points: 5, you: true, outcome: 'stayed' },
+            { points: 0, outcome: 'stayed' },
+          ],
+        },
       })
+      expect(await league(app, b.token)).not.toHaveProperty('resultsAt')
+
+      // Someone who sat last week out has no table to be shown.
+      const d = await leaguePlayer(app, 'd')
+      expect(await league(app, d.token)).not.toHaveProperty('lastTable')
 
       now += 3_600_000
       await runJobs(app)
@@ -934,6 +957,31 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         expect(exported.tables.name_report).toMatchObject([{ name: 'quizfox7' }])
         // Someone else may still use it.
         expect((await choose(app, 'QuizFox7', a.token)).statusCode).toBe(200)
+      })
+
+      it("a name on last week's table can be reported while it is shown, and not after", async () => {
+        const app = await make({ RATE_LIMIT_NAME_REPORT_PER_DAY: '10' })
+        const [a, b] = [await leaguePlayer(app, 'a'), await leaguePlayer(app, 'b')]
+        await playDaily(app, a.token, 5)
+        await playDaily(app, b.token, 4)
+        await runJobs(app)
+        await choose(app, 'QuizFox7', b.token)
+        now = Date.parse(`${NEXT_SEASON}T09:00:00Z`)
+        await runJobs(app)
+        expect(await league(app, a.token)).toMatchObject({
+          status: 'waiting',
+          lastTable: { reportableNames: ['QuizFox7'] },
+        })
+        expect((await report(app, 'QuizFox7', a.token)).statusCode).toBe(204)
+        expect(await nameOf(app, b.token)).toMatch(/^([A-Z][a-z]+){2}\d{2,4}$/)
+
+        // On this week's table, last week's players are out of sight.
+        await choose(app, 'OtherFox7', b.token)
+        await playDaily(app, a.token, 5)
+        await runJobs(app)
+        expect(await league(app, a.token)).toMatchObject({ status: 'active' })
+        expect((await report(app, 'OtherFox7', a.token)).statusCode).toBe(204)
+        expect(await nameOf(app, b.token)).toBe('OtherFox7')
       })
 
       it('nobody can report a name they cannot see, a made-up one or their own', async () => {

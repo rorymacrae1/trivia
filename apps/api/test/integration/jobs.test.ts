@@ -19,6 +19,8 @@ const DAY = 86_400_000
 
 describe('periodKey (ADR-0015 §4)', () => {
   it.each([
+    ['ten-minutes', '2027-01-04T00:09:59Z', '2027-01-04T00:00'],
+    ['ten-minutes', '2027-01-04T00:10:00Z', '2027-01-04T00:10'],
     ['day', '2026-12-09T23:59:59Z', '2026-12-09'],
     ['day', '2026-12-10T00:00:00Z', '2026-12-10'],
     // 2026-12-14 is a Monday.
@@ -30,6 +32,11 @@ describe('periodKey (ADR-0015 §4)', () => {
     ['month', '2027-01-01T00:00:00Z', '2027-01'],
   ] as const)('%s of %s → %s', (every, at, key) => {
     expect(periodKey(every, Date.parse(at))).toBe(key)
+  })
+
+  it('a task that ran by the hour runs again within ten minutes of changing', () => {
+    const at = Date.parse('2027-01-04T00:10:00Z')
+    expect(periodKey('ten-minutes', at) > periodKey('hour', at)).toBe(true)
   })
 
   it('backoff doubles from 30 s and caps at 1 h', () => {

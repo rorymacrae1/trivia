@@ -63,15 +63,15 @@ Points, then the best single day, then whoever finished their last Daily first, 
 
 - `league.place`, enqueued in the transaction that finishes a Daily, places the player a few seconds later. A fault in leagues can't fail a round.
 - Placing locks the week's row, so a league never exceeds 30.
-- `league.settle` runs hourly. It settles a week from 10 minutes after it ends: a Daily started at 23:59 has under 4 minutes of clock, rests and grace, then the sweeper. Each league settles in its own transaction (points, rank and outcome on the member row; the tier on the player), and a repeat finds nothing to do.
-- A tier depends on last week's result, so a Daily finished between midnight and settling waits for its place until settling is done, normally at 01:00.
+- `league.settle` runs every ten minutes ([ADR-0047](0047-between-two-league-weeks.md); hourly before). It settles a week from 10 minutes after it ends: a Daily started at 23:59 has under 4 minutes of clock, rests and grace, then the sweeper. Each league settles in its own transaction (points, rank and outcome on the member row; the tier on the player), and a repeat finds nothing to do.
+- A tier depends on last week's result, so a Daily finished between midnight and settling waits for its place until settling is done, normally at 00:10.
 
 ### 6. Who takes part, and what is shown
 
 - Registered players who press **Join**, after seeing the name others will see. Guests can't join.
 - Others see username, points and days played. No player id or player code leaves the server.
 - Only Dailies from the day of joining count, so nobody can pick the best of several guests' weeks.
-- **Leave leagues** deletes the player's league rows. Export and deletion cover every table here (ADR-0009 §7).
+- **Leave leagues** (in Settings, ADR-0047) deletes the player's league rows. Export and deletion cover every table here (ADR-0009 §7).
 - Off until `LEAGUES_ENABLED=true`, which also requires sign-in to be configured.
 
 ### 7. Where sign-in appears (amendment 2026-12-22)
