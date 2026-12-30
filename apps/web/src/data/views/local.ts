@@ -11,7 +11,14 @@ import {
 import { categories } from '../categories'
 import type { ProgressRepository, QuestionRepository, UnlimitedFilter } from '../repositories/types'
 import { catchUpRouteId } from '../../lib/roundId'
-import type { AccountView, CatchUpDay, HistoryRow, PlayerViews, RoundReveal } from './types'
+import type {
+  AccountView,
+  CatchUpDay,
+  DailyLevels,
+  HistoryRow,
+  PlayerViews,
+  RoundReveal,
+} from './types'
 
 export function historyRowOf({ result, dateKey, hasResultsPage }: HistoryEntry): HistoryRow {
   return {
@@ -69,6 +76,24 @@ export class LocalViews implements PlayerViews {
       playing: [],
       streak: { current: streak.currentStreak, longest: streak.longestStreak },
     }
+  }
+
+  async dailyLevels(dateKey: string): Promise<DailyLevels> {
+    const done = await this.progress.getDaily(dateKey)
+    const levels = DIFFICULTIES.map((difficulty) => {
+      const result = done[difficulty]
+      return {
+        difficulty,
+        state: result ? 'played' : 'ready',
+        score: result?.score ?? null,
+      } as const
+    })
+    return { dateKey, levels }
+  }
+
+  /** Storage answers at once. */
+  knownDailyLevels() {
+    return null
   }
 
   async catchUp(today: string): Promise<CatchUpDay[]> {

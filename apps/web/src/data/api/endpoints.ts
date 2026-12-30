@@ -43,12 +43,27 @@ export const EMAIL_TIMEOUT_MS = 15_000
 /** Typed /api/v1 calls (packages/contracts). Writes take the Idempotency-Key the caller generated. */
 export function createApi(client: ApiClient = new ApiClient()) {
   const id = encodeURIComponent
+  // The newest answer of /daily/today, so a screen can show it while it asks again. Forgotten whenever the player's
+  // attempts may have changed; an answer to a question asked before that is not remembered either.
+  let lastToday: DailyToday | null = null
+  let changes = 0
+  const forgetToday = () => {
+    lastToday = null
+    changes++
+  }
   return {
     client,
     clock: client.clock,
     /** Null without a session; never creates a player. */
     me: () => client.get('/me', MeResponse, { allowNoContent: true }),
-    dailyToday: () => client.get('/daily/today', DailyToday),
+    dailyToday: async () => {
+      const asked = changes
+      const today = await client.get('/daily/today', DailyToday)
+      if (asked === changes) lastToday = today
+      return today
+    },
+    /** What `dailyToday` last answered, or null when that may be out of date. Can be from an earlier day. */
+    lastDailyToday: () => lastToday,
     /** ADR-0029: the last few Dailies and the player's attempts at them. */
     catchUp: () => client.get('/daily/catch-up', CatchUp),
     /** ADR-0017: counts and the viewer's placement; null fields until the viewer has finished that difficulty. */
@@ -76,7 +91,7 @@ export function createApi(client: ApiClient = new ApiClient()) {
     stats: () => client.get('/me/stats', PlayerStats),
     /** 201 new, 200 resumed or replayed: the body is the same RoundView either way. */
     startRound: (body: StartRoundRequest, idempotencyKey: string) =>
-      client.send('POST', '/rounds', body, RoundView, { idempotencyKey }),
+      client.send('POST', '/rounds', body, RoundView, { idempotencyKey }).finally(forgetToday),
     round: (roundId: string) => client.get(`/rounds/${id(roundId)}`, RoundView),
     results: (roundId: string) => client.get(`/rounds/${id(roundId)}/results`, RoundResults),
     /**
@@ -84,18 +99,20 @@ export function createApi(client: ApiClient = new ApiClient()) {
      * answer shows "Reconnecting…" after about 12 s at most instead of a long silent "Checking…".
      */
     act: (roundId: string, body: RoundActionRequest, idempotencyKey: string) =>
-      client.send('POST', `/rounds/${id(roundId)}/actions`, body, RoundView, {
-        idempotencyKey,
-        attempts: 2,
-        timeoutMs: ACTION_TIMEOUT_MS,
-      }),
+      client
+        .send('POST', `/rounds/${id(roundId)}/actions`, body, RoundView, {
+          idempotencyKey,
+          attempts: 2,
+          timeoutMs: ACTION_TIMEOUT_MS,
+        })
+        .finally(forgetToday),
     /** A large body from a slow phone: a longer limit than the 10 s default. */
     importHistory: (body: ImportRequest, idempotencyKey: string) =>
       client.send('POST', '/me/import', body, ImportResponse, {
         idempotencyKey,
         timeoutMs: IMPORT_TIMEOUT_MS,
       }),
-    deleteMe: () => client.sendEmpty('DELETE', '/me'),
+    deleteMe: () => client.sendEmpty('DELETE', '/me').finally(forgetToday),
     /** ADR-0031: the server picks another made-up name. */
     shuffleName: (league: NameLeague) => client.send('POST', '/me/name', { league }, MeResponse),
     /** ADR-0041: a name the player typed. */
@@ -116,7 +133,7 @@ export function createApi(client: ApiClient = new ApiClient()) {
       }),
     verifyEmailCode: (body: EmailVerifyRequest) =>
       client.send('POST', '/auth/email/verify', body, EmailVerifyResponse),
-    signOut: () => client.sendEmpty('DELETE', '/session'),
+    signOut: () => client.sendEmpty('DELETE', '/session').finally(forgetToday),
     league: () => client.get('/league', LeagueView),
     joinLeague: () => client.send('POST', '/league/join', {}, LeagueView),
     leaveLeague: () => client.sendEmpty('DELETE', '/league'),

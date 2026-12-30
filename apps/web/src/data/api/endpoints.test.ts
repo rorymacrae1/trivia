@@ -87,3 +87,54 @@ describe('dataSourceOf', () => {
     expect(dataSourceOf(value)).toBe(expected)
   })
 })
+
+describe('lastDailyToday', () => {
+  const status = { published: true, status: 'not-played', roundId: null, score: null }
+  const today = {
+    dateKey: '2026-12-09',
+    serverNow: '2026-12-09T10:00:01.000Z',
+    nextResetAt: '2026-12-10T00:00:00.000Z',
+    difficulties: { easy: status, medium: status, hard: status },
+    streak: { current: 0, longest: 0 },
+  }
+  /** Answers GETs with `today`, everything else with a round, or an empty 204 for a DELETE. */
+  const answer = (init?: RequestInit) =>
+    init?.method === 'DELETE'
+      ? new Response(null, { status: 204 })
+      : new Response(JSON.stringify(init?.method === 'POST' ? view : today), { status: 200 })
+  const setup = (fetchImpl = async (_url: string, init?: RequestInit) => answer(init)) =>
+    createApi(new ApiClient({ fetch: fetchImpl as unknown as typeof fetch }))
+
+  it('is what /daily/today last answered', async () => {
+    const api = setup()
+    expect(api.lastDailyToday()).toBeNull()
+    await api.dailyToday()
+    expect(api.lastDailyToday()).toEqual(today)
+  })
+
+  it.each<[string, (api: ReturnType<typeof createApi>) => Promise<unknown>]>([
+    ['starting a round', (api) => api.startRound({ mode: 'daily', difficulty: 'easy' }, 'k')],
+    ['a round action', (api) => api.act(ROUND_ID, { type: 'CONTINUE', position: 1 }, 'k')],
+    ['signing out', (api) => api.signOut()],
+    ['deleting the player', (api) => api.deleteMe()],
+  ])('is forgotten after %s', async (_name, change) => {
+    const api = setup()
+    await api.dailyToday()
+    await change(api)
+    expect(api.lastDailyToday()).toBeNull()
+  })
+
+  it('leaves out an answer that was asked for before a change', async () => {
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    const api = setup(async (_url, init) => {
+      if (init?.method === 'GET') await held
+      return answer(init)
+    })
+    const asked = api.dailyToday()
+    await api.act(ROUND_ID, { type: 'CONTINUE', position: 1 }, 'k')
+    release()
+    await asked
+    expect(api.lastDailyToday()).toBeNull()
+  })
+})
