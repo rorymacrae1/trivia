@@ -46,7 +46,7 @@ describe('AchievementNews (ADR-0045)', () => {
     )
     expect(news()).not.toHaveTextContent('more')
     expect(news().querySelectorAll('svg')).toHaveLength(1)
-    expect(achievementsSeen).toHaveBeenCalledExactlyOnceWith(['ten-pointer'])
+    await waitFor(() => expect(achievementsSeen).toHaveBeenCalledExactlyOnceWith(['ten-pointer']))
   })
 
   it('names the rarest of several and links to the rest', async () => {
@@ -61,11 +61,13 @@ describe('AchievementNews (ADR-0045)', () => {
       'href',
       '/achievements',
     )
-    expect(achievementsSeen).toHaveBeenCalledExactlyOnceWith([
-      'top-of-the-list',
-      'bounce-back',
-      'six-for-six',
-    ])
+    await waitFor(() =>
+      expect(achievementsSeen).toHaveBeenCalledExactlyOnceWith([
+        'top-of-the-list',
+        'bounce-back',
+        'six-for-six',
+      ]),
+    )
   })
 
   it('says everything from before achievements once, as a single message', async () => {
@@ -92,7 +94,7 @@ describe('AchievementNews (ADR-0045)', () => {
     expect(achievementsSeen).not.toHaveBeenCalled()
     finish()
     await waitFor(() => expect(news()).toHaveTextContent('Ten-pointer'))
-    expect(achievementsSeen).toHaveBeenCalledOnce()
+    await waitFor(() => expect(achievementsSeen).toHaveBeenCalledOnce())
   })
 
   it.each([
