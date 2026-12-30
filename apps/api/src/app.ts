@@ -253,7 +253,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       'league.place': async (j, { db, now }) => {
         const roundId = (j.payload as { roundId?: unknown }).roundId
         if (typeof roundId !== 'string') throw new Error('league.place without a roundId')
-        return placeAfterRound(db, roundId, now)
+        return placeAfterRound(db, roundId, now, config.LEAGUE_TIERS_OPEN)
       },
       'achievements.award': async (j, { db }) => {
         // Turned off since the round finished. The next check after it is back on catches up.
@@ -267,14 +267,21 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
           ? awardPastPlay(db)
           : Promise.resolve({ skipped: 'achievements off' }),
       'league.settle': async (_j, { db, now }) => {
-        const settled = await settleLeagues(db, now, async (playerIds) => {
-          if (!config.ACHIEVEMENTS_ENABLED) return
-          for (const id of playerIds) await awardAchievements(db, id)
-        })
+        const settled = await settleLeagues(
+          db,
+          now,
+          config.LEAGUE_TIERS_OPEN,
+          async (playerIds) => {
+            if (!config.ACHIEVEMENTS_ENABLED) return
+            for (const id of playerIds) await awardAchievements(db, id)
+          },
+        )
         if (settled.scoresHeld > 0)
           reporter.alert('league-review', 'League scores are waiting for review', {
             held: settled.scoresHeld,
           })
+        if (settled.tiersCanOpen)
+          reporter.alert('league-tiers', 'Enough people play to open the leagues above Bronze')
         return settled
       },
       'retention.private_leagues': (_j, { db }) => deleteEmptyPrivateLeagues(db),
@@ -391,6 +398,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     clock,
     identity,
     enabled: config.LEAGUES_ENABLED,
+    tiersOpen: config.LEAGUE_TIERS_OPEN,
     nameReportLimit,
   })
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PUBLIC_ORIGIN } = config
@@ -472,6 +480,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       botCheck,
       providers: { google, apple },
       leagues: config.LEAGUES_ENABLED,
+      leagueTiers: config.LEAGUE_TIERS_OPEN,
       achievements: config.ACHIEVEMENTS_ENABLED,
       reminderKey: vapid?.publicKey ?? null,
       limit: perIp('sign-in'),
@@ -498,6 +507,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         clock,
         identity,
         enabled: config.LEAGUES_ENABLED,
+        tiersOpen: config.LEAGUE_TIERS_OPEN,
         nameReportLimit,
         shownMedals: config.ACHIEVEMENTS_ENABLED ? shownMedalsOf : undefined,
       }),

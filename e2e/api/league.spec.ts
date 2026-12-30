@@ -108,7 +108,7 @@ test("the scoring example ends with a day's points going on the league total", a
   await expect(example).toHaveCount(0)
 })
 
-test('a guest signs in, keeps their round, joins a league and moves up next week', async ({
+test('a guest signs in, keeps their round, joins a league and starts a new week in it', async ({
   page,
   request,
   errors,
@@ -147,7 +147,8 @@ test('a guest signs in, keeps their round, joins a league and moves up next week
   await page.getByRole('button', { name: 'Join' }).click()
   await expect(page.getByRole('button', { name: 'Join' })).toBeHidden()
 
-  // The 53 points from earlier today count. Three rivals have more, so this is 4th, in the top 7.
+  // The 53 points from earlier today count. Three rivals have more, so this is 4th. Nobody moves up or down while
+  // there is only Bronze (ADR-0049).
   await runJobs(request)
   await page.goto('/league')
   await expect(page.getByRole('heading', { name: 'Bronze League' })).toBeVisible()
@@ -178,7 +179,6 @@ test('a guest signs in, keeps their round, joins a league and moves up next week
   await page.getByRole('link', { name: 'League', exact: true }).click()
   await expect(you).toContainText(`${name} (you)`)
   await expect(you).toContainText('53')
-  await expect(you).toContainText('going up')
   await axe(page)
 
   // A rival's typed name goes as soon as it is reported.
@@ -189,21 +189,18 @@ test('a guest signs in, keeps their round, joins a league and moves up next week
   await axe(page)
   await dialog.getByRole('button', { name: 'Report', exact: true }).click()
   await expect(page.getByRole('rowheader', { name: rude })).toHaveCount(0)
-  await expect(you).toContainText('going up')
 
-  // Each difficulty is the same players on its own points; only Overall says who moves (ADR-0019 §7).
+  // Each difficulty is the same players on its own points; (ADR-0019 §7).
   await page.getByRole('radio', { name: 'Easy' }).check({ force: true })
   await expect(page.getByRole('table')).toHaveAccessibleName(/highest Easy points first/)
   await expect(you).toContainText('53')
-  await expect(page.locator('tr[aria-current="true"]')).not.toContainText('going up')
   await axe(page)
   await page.getByRole('radio', { name: 'Medium' }).check({ force: true })
   await expect(page.getByText("You haven't played Medium this week.")).toBeVisible()
   await expect(you).toContainText('0 days played')
   await page.getByRole('radio', { name: 'Overall' }).check({ force: true })
-  await expect(you).toContainText('going up')
 
-  // The same players over other periods; none of these says who moves (ADR-0037).
+  // The same players over other periods (ADR-0037).
   for (const [view, value] of [
     ['Today', '53'],
     ['All time', '53'],
@@ -211,7 +208,6 @@ test('a guest signs in, keeps their round, joins a league and moves up next week
   ] as const) {
     await page.getByRole('radio', { name: view }).check({ force: true })
     await expect(you.getByRole('cell').last()).toHaveText(value)
-    await expect(you).not.toContainText('going up')
     await axe(page)
   }
   // Each of them has the difficulties too, and the choice stays when the period changes (ADR-0046).
@@ -224,7 +220,6 @@ test('a guest signs in, keeps their round, joins a league and moves up next week
   await axe(page)
   await page.getByRole('radio', { name: 'Overall' }).check({ force: true })
   await page.getByRole('radio', { name: 'Weekly' }).check({ force: true })
-  await expect(you).toContainText('going up')
 
   await page.goto('/stats')
   await expect(page.getByText('Stats are kept with your account.')).toBeVisible()
@@ -242,16 +237,14 @@ test('a guest signs in, keeps their round, joins a league and moves up next week
   await setClock(page, request, NEXT_WEEK)
   await runJobs(request)
   await page.goto('/league')
-  await expect(page.getByRole('heading', { name: 'Silver League' })).toBeVisible()
-  await expect(
-    page.getByText(/^Last week you came .+ in Bronze with 53 points and moved up\.$/),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bronze League' })).toBeVisible()
+  await expect(page.getByText(/^Last week you came \S+ with 53 points\.$/)).toBeVisible()
   // Until this week's first Daily, last week's table stays to look at (ADR-0047).
   await expect(page.getByRole('heading', { name: "Last week's table" })).toBeVisible()
   await expect(you).toContainText('53')
   await axe(page)
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /^Silver League/ })).toContainText(
+  await expect(page.getByRole('link', { name: /^Bronze League/ })).toContainText(
     "Play a Daily to enter this week's league.",
   )
 

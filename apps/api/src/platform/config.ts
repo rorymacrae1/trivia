@@ -100,6 +100,8 @@ const ConfigSchema = z
       .optional(),
     // ADR-0019: weekly leagues. Off by default; other players see the names of those who join.
     LEAGUES_ENABLED: z.stringbool().default(false),
+    // ADR-0049: the leagues above Bronze. Off, everyone plays in Bronze and nobody moves.
+    LEAGUE_TIERS_OPEN: z.stringbool().default(false),
     // ADR-0045: achievements. Off hides them and stops awarding; what players have earned is kept.
     ACHIEVEMENTS_ENABLED: z.stringbool().default(false),
     // ADR-0010 §3: a late SUBMIT/EXPIRE within this many ms of endsAt still scores. Estimate; tune from beta telemetry.

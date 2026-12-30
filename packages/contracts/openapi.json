@@ -2460,6 +2460,9 @@
           "leagues": {
             "type": "boolean"
           },
+          "leagueTiers": {
+            "type": "boolean"
+          },
           "signIn": {
             "type": "array",
             "items": {
@@ -8293,6 +8296,9 @@
         "type": "object",
         "properties": {
           "leagues": {
+            "type": "boolean"
+          },
+          "leagueTiers": {
             "type": "boolean"
           },
           "signIn": {

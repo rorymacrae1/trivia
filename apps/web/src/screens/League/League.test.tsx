@@ -25,7 +25,12 @@ const standing = (rank: number, over: Partial<LeagueStanding> = {}): LeagueStand
   ...over,
 })
 
-function open(league: LeagueView[], over: object = {}, path = '/league') {
+function open(
+  league: LeagueView[],
+  over: object = {},
+  path = '/league',
+  { leagueTiers = true } = {},
+) {
   const next = vi.fn(async () => (league.length > 1 ? league.shift() : league[0]))
   const views = Object.assign(
     Object.create(defaultServices.views) as typeof defaultServices.views,
@@ -36,7 +41,7 @@ function open(league: LeagueView[], over: object = {}, path = '/league') {
       <AccountContext.Provider
         value={{
           account: null,
-          features: { leagues: true, signIn: ['google', 'apple', 'email'] },
+          features: { leagues: true, leagueTiers, signIn: ['google', 'apple', 'email'] },
           setName: () => {},
         }}
       >
@@ -477,6 +482,59 @@ describe('League', () => {
     open([{ ...first, firstWeek: false }])
     await screen.findByRole('table')
     expect(screen.queryByText(/first league week/)).not.toBeInTheDocument()
+  })
+
+  describe('while there is only Bronze (ADR-0049)', () => {
+    const only = { leagueTiers: false }
+
+    it('says nothing about moving up or down, and why everyone is here', async () => {
+      const last = { tier: 'bronze', rank: 1, points: 228, outcome: 'stayed' } as const
+      open(
+        [
+          {
+            status: 'active',
+            tier: 'bronze',
+            week,
+            standings: [standing(1, { you: true }), standing(2)],
+            lastWeek: last,
+          },
+        ],
+        {},
+        '/league',
+        only,
+      )
+      expect(await screen.findByText('Last week you came 1st with 228 points.')).toBeInTheDocument()
+      expect(screen.getByText('You lead by 1 point.')).toBeInTheDocument()
+      expect(screen.getByText(/Everyone plays in Bronze for now/)).toBeInTheDocument()
+      expect(document.body).not.toHaveTextContent(/moves? (up|down)|moved|staying|[▲▼]/)
+    })
+
+    it('has rules without them too', async () => {
+      open([{ status: 'not-joined', username: 'BraveOtter42' }], {}, '/league', only)
+      expect(await screen.findByText(/Up to 100 players/)).toBeInTheDocument()
+      expect(document.body).not.toHaveTextContent(/move up|move down/)
+    })
+
+    it('welcomes a new player without promising a move', async () => {
+      open(
+        [
+          {
+            status: 'active',
+            tier: 'bronze',
+            week,
+            standings: [standing(1, { you: true })],
+            firstWeek: true,
+            lastWeek: null,
+          },
+        ],
+        {},
+        '/league',
+        only,
+      )
+      expect(await screen.findByText(/^This is your first league week\./)).not.toHaveTextContent(
+        /moves/,
+      )
+    })
   })
 
   describe('between two weeks (ADR-0047)', () => {

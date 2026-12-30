@@ -27,6 +27,7 @@ describe('loadConfig', () => {
       RATE_LIMIT_USAGE_PER_MINUTE: 60,
       RATE_LIMIT_PROBLEM_REPORT_PER_HOUR: 5,
       LEAGUES_ENABLED: false,
+      LEAGUE_TIERS_OPEN: false,
       ACHIEVEMENTS_ENABLED: false,
       SUBMIT_GRACE_MS: 2000,
       ROUND_SWEEP_INTERVAL_MS: 60000,

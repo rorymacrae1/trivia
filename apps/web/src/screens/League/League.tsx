@@ -37,15 +37,26 @@ const PLACING_RETRY_MAX_MS = 60_000
 /** After this many retries the page stops promising "a moment" and says the points are safe. */
 const PLACING_SLOW_AFTER = 4
 
-export function lastWeekText({ tier, rank, points, outcome, review }: LastLeagueWeek): string {
-  const place = `Last week you came ${ordinal(rank)} in ${TIER[tier]} with ${points} ${points === 1 ? 'point' : 'points'}`
+/** `tiers`: there are leagues above Bronze (ADR-0049). Without them nothing is said about which one, or moving. */
+export function lastWeekText(
+  { tier, rank, points, outcome, review }: LastLeagueWeek,
+  tiers = true,
+): string {
+  const where = tiers ? ` in ${TIER[tier]}` : ''
+  const place = `Last week you came ${ordinal(rank)}${where} with ${points} ${points === 1 ? 'point' : 'points'}`
   if (review === 'held')
-    return `${place}. We're checking that score, so you haven't changed league yet.`
+    return tiers
+      ? `${place}. We're checking that score, so you haven't changed league yet.`
+      : `${place}. We're checking that score.`
   if (review === 'upheld') return `${place}. We checked that score and it didn't count.`
+  if (!tiers) return `${place}.`
   if (outcome === 'promoted') return `${place} and moved up.`
   if (outcome === 'relegated') return `${place} and moved down.`
   return `${place} and stayed.`
 }
+
+/** Whether there are leagues above Bronze to move to (ADR-0049). */
+const useTiers = () => useAccount().features?.leagueTiers === true
 
 export function League() {
   useDocumentTitle('League · Tengle')
@@ -125,6 +136,7 @@ function Content({
   /** The place has been slow to arrive: say when it will, instead of "a moment". */
   slow: boolean
 }) {
+  const tiers = useTiers()
   // Those on the table shown: this week's, or last week's until there is one.
   const names =
     league.status === 'active'
@@ -168,11 +180,11 @@ function Content({
             <p className={styles.muted}>{timeLeft(league.week.endsAt, now)}</p>
           </header>
           {league.lastWeek ? (
-            <p className={styles.last}>{lastWeekText(league.lastWeek)}</p>
+            <p className={styles.last}>{lastWeekText(league.lastWeek, tiers)}</p>
           ) : league.firstWeek ? (
             <p className={styles.last}>
-              This is your first league week. Every Daily point you score until Sunday counts, and
-              finishing near the top moves you up a league.
+              This is your first league week. Every Daily point you score until Sunday counts
+              {tiers ? ', and finishing near the top moves you up a league.' : '.'}
             </p>
           ) : null}
           {league.status === 'active' ? (
@@ -218,6 +230,9 @@ function Target({ rows }: { rows: Parameters<typeof leagueTargetText>[0] }) {
 }
 
 type ActiveLeague = Extract<LeagueView, { status: 'active' }>
+/** A row that says nothing about who moves, not even that they stay. */
+const withoutMove = (row: TableRow): TableRow => ({ ...row, outcome: undefined })
+
 type LastTable = NonNullable<Extract<LeagueView, { status: 'waiting' }>['lastTable']>
 
 /**
@@ -229,6 +244,7 @@ function Standings(
   props: { league: ActiveLeague; last?: never } | { league: LastTable; last: { final: boolean } },
 ) {
   const { league, last } = props
+  const tiers = useTiers()
   const [period, setPeriod] = useState<PeriodId>('season')
   const [level, setLevel] = useState<LevelId>('overall')
   const { records, levelRecords, boards } = league
@@ -258,7 +274,7 @@ function Standings(
           <RecordTable rows={rows} view={period} level={shown} />
           <p className={styles.muted}>
             {periodNote(period, shown, 'leagues')}
-            {last ? null : ' Who moves up or down is decided on Weekly, Overall.'}
+            {last || !tiers ? null : ' Who moves up or down is decided on Weekly, Overall.'}
           </p>
         </>
       ) : props.last ? (
@@ -275,6 +291,7 @@ function Standings(
  * alone, for looking at (ADR-0019 §7).
  */
 function Week({ league, level }: { league: ActiveLeague; level: LevelId }) {
+  const tiers = useTiers()
   const { progress } = useApp()
   const me = league.standings.find((r) => r.you)
   const climbed = useLeagueClimb(
@@ -304,11 +321,18 @@ function Week({ league, level }: { league: ActiveLeague; level: LevelId }) {
         </p>
       ) : null}
       <LeagueTable
-        standings={rows}
+        standings={tiers ? rows : rows.map(withoutMove)}
         climbedFrom={name === null ? climbed : null}
         caption={weekCaption(level)}
       />
-      {name === null ? (
+      {!tiers ? (
+        <p className={styles.muted}>
+          {name === null
+            ? 'Level on points? The best single day wins, then whoever finished first.'
+            : `${name} points only.`}{' '}
+          Everyone plays in Bronze for now. More leagues open when there are enough players.
+        </p>
+      ) : name === null ? (
         <p className={styles.muted}>
           ▲ moves up and ▼ moves down when the week ends on Sunday. Level on points? The best single
           day wins, then whoever finished first.
@@ -324,29 +348,35 @@ function Week({ league, level }: { league: ActiveLeague; level: LevelId }) {
 
 /** Last week as it ended. No target and no climb: nothing on it can be played for any more. */
 function LastWeek({ league, level }: { league: LastTable; level: LevelId }) {
+  const tiers = useTiers()
   const rows: readonly TableRow[] =
     (level === 'overall' ? undefined : league.boards?.[level]) ?? league.standings
   const name = levelName(level)
   return (
     <>
-      <LeagueTable standings={rows} caption={weekCaption(level)} />
+      <LeagueTable standings={tiers ? rows : rows.map(withoutMove)} caption={weekCaption(level)} />
       <p className={styles.muted}>
         {name !== null
           ? `${name} points only, from last week.`
           : league.final
-            ? "Last week's final places. ▲ moved up and ▼ moved down."
-            : "Last week's places aren't final yet. ▲ is on course to move up and ▼ to move down."}
+            ? `Last week's final places.${tiers ? ' ▲ moved up and ▼ moved down.' : ''}`
+            : `Last week's places aren't final yet.${tiers ? ' ▲ is on course to move up and ▼ to move down.' : ''}`}
       </p>
     </>
   )
 }
 
 function Rules() {
+  const tiers = useTiers()
   return (
     <ul className={styles.rules}>
-      <li>Up to 30 players. A new week starts every Monday.</li>
+      <li>Up to 100 players. A new week starts every Monday.</li>
       <li>Every point you score in the Daily counts. Catch-up and Unlimited don't.</li>
-      <li>Finish near the top to move up a league. Finish near the bottom and you move down.</li>
+      {tiers ? (
+        <li>Finish near the top to move up a league. Finish near the bottom and you move down.</li>
+      ) : (
+        <li>Everyone plays in Bronze for now. More leagues open when there are enough players.</li>
+      )}
     </ul>
   )
 }

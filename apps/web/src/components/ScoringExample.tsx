@@ -93,7 +93,8 @@ export function ScoringExample({ onClose }: { onClose: () => void }) {
   const confetti = useRef<HTMLCanvasElement>(null)
   const main = useRef<HTMLButtonElement>(null)
   // Off, or not known yet: it ends at the summary.
-  const leagues = useAccount().features?.leagues === true
+  const { features } = useAccount()
+  const leagues = features?.leagues === true
   const { step, row, landed } = frame
   const example = EXAMPLES[step]
 
@@ -216,7 +217,12 @@ export function ScoringExample({ onClose }: { onClose: () => void }) {
               ) : (
                 <>
                   <p className={styles.big}>+{DAY_TOTAL} points</p>
-                  <p>Your total grows all week. Finish near the top to move up a league.</p>
+                  <p>
+                    Your total grows all week.{' '}
+                    {features?.leagueTiers
+                      ? 'Finish near the top to move up a league.'
+                      : 'Climb the table before it starts again on Monday.'}
+                  </p>
                 </>
               )
             ) : !example ? (

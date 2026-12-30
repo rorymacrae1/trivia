@@ -94,7 +94,8 @@ export async function heldWeeks(db: Reader): Promise<HeldWeek[]> {
 }
 
 /**
- * A person's decision on a held week. `cleared`: the player gets the move up their place had earned. `upheld`: the
+ * A person's decision on a held week. `cleared`: the player gets the move up their place had earned, when
+ * there are leagues to move to (ADR-0049). `upheld`: the
  * week doesn't count, so they stay where they are. False when nothing was held for that player and week.
  */
 export function decideReview(
@@ -103,6 +104,7 @@ export function decideReview(
   week: string,
   decision: 'cleared' | 'upheld',
   now: number,
+  tiersOpen: boolean,
 ): Promise<boolean> {
   const at = new Date(now)
   return db.transaction(async (tx) => {
@@ -123,6 +125,7 @@ export function decideReview(
     const [held] = rows
     if (!held) return false
     const movesUp =
+      tiersOpen &&
       decision === 'cleared' &&
       held.points > 0 &&
       held.rank <= leagueZones(held.size, held.tier).promoted

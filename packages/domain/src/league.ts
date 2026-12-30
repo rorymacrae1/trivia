@@ -10,13 +10,16 @@ import { addDays, daysBetween, nextDailyResetAt } from './dateKey'
 export const LEAGUE_TIERS = ['bronze', 'silver', 'gold', 'platinum', 'diamond'] as const
 export type LeagueTier = (typeof LEAGUE_TIERS)[number]
 
-/** Players per league. */
-export const LEAGUE_SIZE = 30
+/** Players per league (ADR-0049). */
+export const LEAGUE_SIZE = 100
+/** This many playing in a week fill every league once, so the ones above Bronze can open (ADR-0049). */
+export const PLAYERS_TO_OPEN_TIERS = LEAGUE_SIZE * LEAGUE_TIERS.length
 /** Smaller leagues than this move nobody: first of two is not a promotion. */
 export const LEAGUE_MIN_SIZE = 3
-/** Of a full league, how many go up and down. Smaller leagues scale down. */
-const PROMOTED_OF_FULL = 7
-const RELEGATED_OF_FULL = 5
+/** Of every 30 players, how many go up and down. */
+const PER = 30
+const PROMOTED = 7
+const RELEGATED = 5
 
 export type LeagueOutcome = 'promoted' | 'stayed' | 'relegated'
 
@@ -49,8 +52,8 @@ export function leagueZones(
   tier: LeagueTier,
 ): { promoted: number; relegated: number } {
   if (size < LEAGUE_MIN_SIZE) return { promoted: 0, relegated: 0 }
-  const promoted = Math.max(1, Math.floor((size * PROMOTED_OF_FULL) / LEAGUE_SIZE))
-  const relegated = Math.floor((size * RELEGATED_OF_FULL) / LEAGUE_SIZE)
+  const promoted = Math.max(1, Math.floor((size * PROMOTED) / PER))
+  const relegated = Math.floor((size * RELEGATED) / PER)
   return {
     promoted: tier === LEAGUE_TIERS[LEAGUE_TIERS.length - 1] ? 0 : promoted,
     relegated: tier === LEAGUE_TIERS[0] ? 0 : relegated,
@@ -142,15 +145,19 @@ export function rankRecords<T extends LeagueRecord>(
 /**
  * Orders a league: points, then the best single day, then who finished their last round first, then id, so a
  * place is never shared and never changes between reads. Nobody is promoted on 0 points. A `held` player keeps the
- * place but doesn't move, and the next player moves in their stead (ADR-0024 §3).
+ * place but doesn't move, and the next player moves in their stead (ADR-0024 §3). With `moves` false nobody does: there
+ * is only Bronze (ADR-0049).
  */
 export function rankLeague<T extends LeagueEntry>(
   entries: readonly T[],
   tier: LeagueTier,
   held: ReadonlySet<string> = new Set(),
+  moves = true,
 ): RankedLeagueEntry<T>[] {
   const moving = entries.filter((e) => !held.has(e.id)).length
-  const { promoted, relegated } = leagueZones(entries.length, tier)
+  const { promoted, relegated } = moves
+    ? leagueZones(entries.length, tier)
+    : { promoted: 0, relegated: 0 }
   let place = 0
   return [...entries].sort(byStanding).map((entry, i) => {
     if (held.has(entry.id)) return { ...entry, rank: i + 1, outcome: 'stayed' }
@@ -212,5 +219,7 @@ export function leagueTarget(rows: readonly TargetRow[]): LeagueTarget | null {
     return { kind: 'promoting', cushion: firstOut ? me.points - firstOut.points : me.points }
   }
   const lastUp = sorted.filter((r) => r.outcome === 'promoted').at(-1)
+  const next = sorted[i + 1]
+  if (!pass && !lastUp && next) return { kind: 'top', lead: me.points - next.points }
   return { kind: 'climb', pass, promotion: lastUp ? gap(lastUp) : null }
 }
