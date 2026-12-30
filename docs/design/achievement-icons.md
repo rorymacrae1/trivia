@@ -10,3 +10,11 @@ Rory approved the style on 30 December 2026 from the first four: Off the mark, T
 - **Sizes:** 40, 48 and 56px. It must be clear at 24px.
 
 A new achievement needs a drawing: a test fails without one.
+
+## Medals
+
+Rory approved the look on 30 December 2026. `MedalIcon` draws it.
+
+- **Ring:** ten strands. Each tier lights two more from the bottom, so the tier shows without its colour: Bronze 2, Silver 4, Gold 6, Platinum 8, Diamond 10.
+- **Colour:** `--medal-bronze` to `--medal-platinum`; Diamond takes all ten strand colours. Strands not lit are `--medal-unlit`.
+- **Middle:** the category's icon from `CategoryIcon`, or a line drawing on the same 24px grid.

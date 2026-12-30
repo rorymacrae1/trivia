@@ -258,6 +258,7 @@ describe('ApiViews', () => {
     expect(await on.views.achievements()).toEqual({
       earned: [{ id: 'ten-pointer', earnedAt: Date.parse(at), seen: false }],
       progress: { 'high-five': { current: 1, target: 5 } },
+      medals: [],
     })
     const off = views({ '/features': { ...features, achievements: false }, ...answers })
     expect(await off.views.achievements()).toBeNull()
@@ -266,6 +267,36 @@ describe('ApiViews', () => {
     expect(
       await views({ '/features': { leagues: false, signIn: [] } }).views.achievements(),
     ).toBeNull()
+  })
+
+  it('medals: the highest tier earned, and the tiers not shown yet (ADR-0047)', async () => {
+    const earnedAt = '2026-12-09T10:00:00.000Z'
+    const { views: v } = views({
+      '/features': { leagues: false, signIn: [], achievements: true },
+      '/me/achievements': {
+        earned: [
+          { id: 'medal-film-silver', earnedAt, seen: false },
+          { id: 'medal-film-bronze', earnedAt, seen: true },
+          { id: 'medal-chess-bronze', earnedAt, seen: false },
+        ],
+        progress: [],
+        medals: [
+          { id: 'film', count: 103 },
+          { id: 'art', count: 2 },
+          { id: 'chess', count: 30 },
+        ],
+      },
+    })
+    expect(await v.achievements()).toEqual({
+      earned: [],
+      progress: {},
+      medals: [
+        { id: 'film', count: 103, tier: 'silver', fresh: ['medal-film-silver'] },
+        { id: 'art', count: 2, tier: null, fresh: [] },
+      ],
+    })
+    await v.achievementsSeen(['medal-film-silver'])
+    expect((await v.achievements())?.medals[0]?.fresh).toEqual([])
   })
 
   it('achievements: a server that cannot be reached is an error, not "off"', async () => {

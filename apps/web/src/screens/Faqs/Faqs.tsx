@@ -43,8 +43,9 @@ const FAQS: Faq[] = [
     achievements: true,
     answer: (
       <>
-        They mark things you've done in Tengle, like finding a #10 answer. They don't affect your
-        score or your league, and you can't lose one. <Link to="/achievements">See yours</Link>.
+        They mark things you've done in Tengle, like finding a #10 answer. Medals keep counting,
+        from Bronze up to Diamond. Neither affects your score or your league, and you can't lose
+        one. <Link to="/achievements">See yours</Link>.
       </>
     ),
   },

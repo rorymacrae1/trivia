@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AchievementId } from '@t10/domain'
 import { AppContext, defaultServices } from '../hooks/useApp'
-import type { AchievementsView } from '../data/views/types'
+import type { AchievementsView, MedalView } from '../data/views/types'
 import { AchievementNews } from './AchievementNews'
 
 afterEach(cleanup)
@@ -11,14 +11,18 @@ afterEach(cleanup)
 const NOW = 1_000
 const earned = (id: AchievementId, earnedAt = NOW, seen = false) => ({ id, earnedAt, seen })
 
-function open(list: AchievementsView['earned'] | null | Error, ready = true) {
+function open(
+  list: AchievementsView['earned'] | null | Error,
+  ready = true,
+  medals: MedalView[] = [],
+) {
   const achievementsSeen = vi.fn(async () => {})
   const views = Object.assign(
     Object.create(defaultServices.views) as typeof defaultServices.views,
     {
       achievements: async () => {
         if (list instanceof Error) throw list
-        return list && { earned: list, progress: {} }
+        return list && { earned: list, progress: {}, medals }
       },
       achievementsSeen,
     },
@@ -85,6 +89,46 @@ describe('AchievementNews (ADR-0045)', () => {
     open([earned('off-the-mark'), earned('ten-pointer')])
     await waitFor(() => expect(news()).toHaveTextContent('Achievement earned: Ten-pointer.'))
     expect(screen.getByRole('link', { name: 'And 1 more' })).toBeInTheDocument()
+  })
+
+  const film: MedalView = {
+    id: 'film',
+    count: 103,
+    tier: 'silver',
+    fresh: ['medal-film-bronze', 'medal-film-silver'],
+  }
+
+  it('names a new medal by its highest tier, and marks every new tier as seen', async () => {
+    const { achievementsSeen } = open([earned('off-the-mark', 1, true)], true, [
+      { id: 'art', count: 26, tier: 'bronze', fresh: ['medal-art-bronze'] },
+      film,
+      { id: 'music', count: 700, tier: 'platinum', fresh: [] },
+    ])
+    await waitFor(() =>
+      expect(news()).toHaveTextContent('Silver medal earned: Film fanatic. 103 answers so far.'),
+    )
+    expect(screen.getByRole('link', { name: 'And 1 more' })).toBeInTheDocument()
+    await waitFor(() =>
+      expect(achievementsSeen).toHaveBeenCalledExactlyOnceWith([
+        'medal-art-bronze',
+        'medal-film-bronze',
+        'medal-film-silver',
+      ]),
+    )
+  })
+
+  it('one line for a round that earns an achievement and a medal', async () => {
+    open([earned('off-the-mark', 1, true), earned('ten-pointer')], true, [film])
+    await waitFor(() => expect(news()).toHaveTextContent('Achievement earned: Ten-pointer.'))
+    expect(screen.getByRole('link', { name: 'And 1 more' })).toBeInTheDocument()
+    expect(news()).not.toHaveTextContent('Film')
+  })
+
+  it('counts medals in the single message about past play', async () => {
+    open([earned('off-the-mark', 1), earned('ten-pointer', 2)], true, [film])
+    await waitFor(() =>
+      expect(news()).toHaveTextContent("You've already earned 2 achievements and 1 medal."),
+    )
   })
 
   it("waits for the score to finish building up, and isn't marked as seen before then", async () => {

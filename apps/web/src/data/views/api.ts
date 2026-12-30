@@ -13,7 +13,9 @@ import type {
 import { lostOf } from '../api/lost'
 import {
   achievementOf,
-  type AchievementId,
+  medalAwardOf,
+  MEDAL_TIERS,
+  MEDALS,
   type DistributionKey,
   dailyKeyFromInstant,
   DIFFICULTIES,
@@ -211,7 +213,7 @@ export class ApiViews implements PlayerViews {
   private categoriesCache: ReturnType<Api['categories']> | null = null
   private featuresCache: Promise<Features> | null = null
   /** Achievements shown on this visit, so a lost "seen" doesn't announce one twice. */
-  private readonly shown = new Set<AchievementId>()
+  private readonly shown = new Set<string>()
 
   constructor(private readonly api: Api) {}
 
@@ -424,21 +426,36 @@ export class ApiViews implements PlayerViews {
       if (notFound(error)) return null
       throw error
     }
-    const { earned, progress } = answer
+    const { earned, progress, medals = [] } = answer
+    const seen = (e: { id: string; seen: boolean }) => e.seen || this.shown.has(e.id)
     return {
       earned: earned.flatMap((e) => {
         const known = achievementOf(e.id)
-        return known
-          ? [{ id: known.id, earnedAt: ms(e.earnedAt), seen: e.seen || this.shown.has(known.id) }]
-          : []
+        return known ? [{ id: known.id, earnedAt: ms(e.earnedAt), seen: seen(e) }] : []
       }),
       progress: Object.fromEntries(
         progress.map(({ id, current, target }) => [id, { current, target }]),
       ),
+      medals: MEDALS.flatMap(({ id }) => {
+        const count = medals.find((m) => m.id === id)?.count
+        if (count === undefined) return []
+        const tiers = earned.flatMap((e) => {
+          const award = medalAwardOf(e.id)
+          return award?.medal.id === id ? [{ ...e, tier: award.tier }] : []
+        })
+        return [
+          {
+            id,
+            count,
+            tier: MEDAL_TIERS.findLast((t) => tiers.some((e) => e.tier === t)) ?? null,
+            fresh: tiers.filter((e) => !seen(e)).map((e) => e.id),
+          },
+        ]
+      }),
     }
   }
 
-  async achievementsSeen(ids: readonly AchievementId[]) {
+  async achievementsSeen(ids: readonly string[]) {
     for (const id of ids) this.shown.add(id)
     await this.api.achievementsSeen(ids).catch(() => {})
   }

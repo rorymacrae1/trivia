@@ -5,7 +5,7 @@ import {
   ACHIEVEMENTS,
   achievementProgress,
   earnedAchievements,
-  type AchievementId,
+  medalsFrom,
   type FinishedPlay,
 } from '@t10/domain'
 import type { Clock } from '../../platform/clock'
@@ -15,13 +15,9 @@ import { player, type Identity } from '../identity'
 import { finishedPlays, round } from '../rounds'
 import { playerAchievement } from './tables'
 
-/** Stores what these rounds earned and isn't stored yet. Safe to repeat and to run twice at once. */
-async function store(
-  db: Db,
-  playerId: string,
-  plays: readonly FinishedPlay[],
-): Promise<AchievementId[]> {
-  const earned = [...earnedAchievements(plays)]
+/** Stores the achievements and medal tiers (ADR-0047) these rounds earned and aren't stored yet. Safe to repeat and to run twice at once. */
+async function store(db: Db, playerId: string, plays: readonly FinishedPlay[]): Promise<string[]> {
+  const earned: [string, number][] = [...earnedAchievements(plays), ...medalsFrom(plays).earned]
   if (earned.length === 0) return []
   let rows: { id: string }[]
   try {
@@ -35,11 +31,11 @@ async function store(
     if (isForeignKeyViolation(err)) return []
     throw err
   }
-  return rows.map((r) => r.id as AchievementId)
+  return rows.map((r) => r.id)
 }
 
 /** The award check (ADR-0045): everything the player's rounds have earned so far. Returns the new ones. */
-export async function awardAchievements(db: Db, playerId: string): Promise<AchievementId[]> {
+export async function awardAchievements(db: Db, playerId: string): Promise<string[]> {
   return store(db, playerId, await finishedPlays(db, playerId))
 }
 
@@ -128,7 +124,8 @@ export function createAchievements({
     async view(request, reply) {
       const d = db()
       const session = await identity.currentSession(request, reply)
-      if (!session) return { earned: [], progress: achievementProgress([]) }
+      if (!session)
+        return { earned: [], progress: achievementProgress([]), medals: medalsFrom([]).counts }
       const plays = await finishedPlays(d, session.playerId)
       await store(d, session.playerId, plays)
       const rows = await d
@@ -149,6 +146,7 @@ export function createAchievements({
             seen: r.seenAt !== null,
           })),
         progress: achievementProgress(plays),
+        medals: medalsFrom(plays).counts,
       }
     },
 

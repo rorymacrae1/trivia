@@ -272,6 +272,38 @@ describe.skipIf(templateUrl === null)(
       expect(await awardPastPlay(ownerDb.db, 2)).toEqual({ players: 5, awarded: 0 })
     })
 
+    it('medals (ADR-0047): counts, and a tier stored once the way an achievement is', async () => {
+      const app = await make()
+      const { playerId, token } = await guest(app)
+      const { roundId } = await playDaily(app, token, 'easy', 10)
+      // The same round 25 times in all, a month apart so that its question counts each time.
+      await owner.query(
+        `with r as (
+           insert into round select (jsonb_populate_record(r, jsonb_build_object(
+             'id', gen_random_uuid(), 'mode', 'unlimited', 'daily_date', null, 'categories', jsonb_build_array($2::text),
+             'start_idempotency_key', null,
+             'finished_at', r.finished_at + make_interval(days => 31 * n)))).*
+           from round r, generate_series(1, 24) n where r.id = $1 returning id),
+         q as (insert into round_question select (jsonb_populate_record(q, jsonb_build_object('round_id', r.id))).*
+           from round_question q, r where q.round_id = $1)
+         insert into round_answer select (jsonb_populate_record(a, jsonb_build_object('round_id', r.id))).*
+         from round_answer a, r where a.round_id = $1`,
+        [roundId, MAIN],
+      )
+      const got = await achievements(app, token)
+      expect(got.medals).toContainEqual({ id: 'top-10-answers', count: 25 })
+      expect(got.medals).toContainEqual({ id: MAIN, count: 25 })
+      expect(got.medals).toContainEqual({ id: 'dailies', count: 1 })
+      const id = `medal-${MAIN}-bronze`
+      expect(got.earned).toContainEqual(expect.objectContaining({ id, seen: false }))
+      expect((await stored(playerId)).map((r) => r.id)).toContain(id)
+      expect((await seen(app, [id], token)).statusCode).toBe(204)
+      expect((await achievements(app, token)).earned).toContainEqual(
+        expect.objectContaining({ id, seen: true }),
+      )
+      expect((await achievements(app)).medals).toContainEqual({ id: MAIN, count: 0 })
+    })
+
     it('two checks at the same moment award each achievement once', async () => {
       const app = await make()
       const { playerId, token } = await guest(app)

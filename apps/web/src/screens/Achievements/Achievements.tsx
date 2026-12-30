@@ -2,16 +2,20 @@ import { useEffect } from 'react'
 import {
   ACHIEVEMENTS,
   dailyKeyFromInstant,
+  MEDALS,
+  nextMedalTier,
   type Achievement,
   type AchievementId,
 } from '@t10/domain'
 import { AchievementIcon } from '../../components/AchievementIcon'
 import { Card } from '../../components/Card'
 import { cx } from '../../components/cx'
+import { MedalIcon } from '../../components/MedalIcon'
+import { MEDAL_TIER_NAMES, medalCount } from '../../components/medalNames'
 import { LoadFailed } from '../../components/LoadFailed'
 import { Loading } from '../../components/Loading'
 import { SaveProgressCard } from '../../components/SaveProgressCard'
-import type { AchievementsView } from '../../data/views/types'
+import type { AchievementsView, MedalView } from '../../data/views/types'
 import { useAccount } from '../../hooks/useAccount'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
@@ -69,25 +73,50 @@ function Item({ achievement, view }: { achievement: Achievement; view: Achieveme
   )
 }
 
+function MedalItem({ got }: { got: MedalView }) {
+  const medal = MEDALS.find((m) => m.id === got.id)
+  if (!medal) return null
+  const next = nextMedalTier(medal, got.tier)
+  return (
+    <li>
+      <Card className={cx(styles.item, got.tier !== null && styles.earned)}>
+        <MedalIcon id={got.id} tier={got.tier} />
+        <div className={styles.words}>
+          <h3 className={styles.name}>{medal.name}</h3>
+          <p className={styles.how}>{medal.how}</p>
+          {got.tier ? <p className={styles.date}>{MEDAL_TIER_NAMES[got.tier]} medal</p> : null}
+          <p className={styles.so}>
+            {medalCount(medal, got.count)}
+            {next
+              ? ` · ${next.target.toLocaleString('en-GB')} for ${MEDAL_TIER_NAMES[next.tier]}`
+              : ''}
+          </p>
+        </div>
+      </Card>
+    </li>
+  )
+}
+
 export function Achievements() {
   useDocumentTitle('Achievements · Tengle')
   const { views } = useApp()
   const { account } = useAccount()
   const loaded = useAsync(() => views.achievements(), 'achievements')
   const view = loaded.data
-  const fresh = (view?.earned ?? [])
-    .filter((e) => !e.seen)
-    .map((e) => e.id)
-    .join()
+  const fresh = [
+    ...(view?.earned ?? []).filter((e) => !e.seen).map((e) => e.id),
+    ...(view?.medals ?? []).flatMap((m) => m.fresh),
+  ].join()
   useEffect(() => {
     if (!view) return
     countOnce({ event: 'achievements', detail: 'opened' })
-    if (fresh) void views.achievementsSeen(fresh.split(',') as AchievementId[])
+    if (fresh) void views.achievementsSeen(fresh.split(','))
   }, [view, fresh, views])
 
   if (loaded.error) return <LoadFailed onRetry={loaded.reload} />
   if (view === undefined) return <Loading />
   if (view === null) return <NotFound />
+  const medals = view.medals.filter((m) => m.tier !== null).length
   return (
     <div className={styles.page}>
       <header>
@@ -95,6 +124,13 @@ export function Achievements() {
         <p className={styles.count}>
           {view.earned.length} of {ACHIEVEMENTS.length} earned
         </p>
+        {view.medals.length > 0 ? (
+          <p className={styles.count}>
+            <a href="#medals">
+              {medals} of {view.medals.length} medals
+            </a>
+          </p>
+        ) : null}
         <p className={styles.how}>Relaxed rounds don't count towards these.</p>
       </header>
       {GROUPS.map((g) => (
@@ -109,6 +145,22 @@ export function Achievements() {
           </ul>
         </section>
       ))}
+      {view.medals.length > 0 ? (
+        <section className={styles.group} aria-labelledby="medals">
+          <h2 id="medals" className={styles.h2} tabIndex={-1}>
+            Medals
+          </h2>
+          <p className={styles.how}>
+            These keep counting, from Bronze up to Diamond. The same question counts for its
+            category again after 30 days.
+          </p>
+          <ul className={styles.items}>
+            {view.medals.map((m) => (
+              <MedalItem key={m.id} got={m} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {account?.kind === 'guest' && view.earned.length > 0 ? (
         <SaveProgressCard
           returnTo="stats"
