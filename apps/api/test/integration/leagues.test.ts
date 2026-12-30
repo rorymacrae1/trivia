@@ -418,6 +418,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         tier: 'bronze',
         week,
         lastWeek: null,
+        firstWeek: true,
       })
       await playDaily(app, token, 7)
       expect(await league(app, token)).toMatchObject({ status: 'waiting', reason: 'placing' })
@@ -477,6 +478,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
           hard: everyView(4, 1),
         },
         lastWeek: null,
+        firstWeek: true,
       })
     })
 
@@ -973,6 +975,36 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         tier: 'bronze',
         standings: [{ points: 10, daysPlayed: 1, you: true }],
         lastWeek: { rank: 2, points: 5, outcome: 'stayed' },
+      })
+    })
+
+    it('someone who joined after a week ended was not in it, whatever league they were put in', async () => {
+      const app = await make()
+      now = Date.parse('2026-12-27T10:00:00Z')
+      const a = await leaguePlayer(app, 'a')
+      await playDaily(app, a.token, 9)
+      await runJobs(app)
+      expect(await league(app, a.token)).toMatchObject({ firstWeek: true })
+
+      // On 28 December the monthly server still put new players in December's league.
+      now = Date.parse('2026-12-28T00:05:00Z')
+      const b = await leaguePlayer(app, 'b')
+      await owner.query(
+        `insert into league_member (player_id, week_start, group_id, placed_at)
+         select $1, week_start, group_id, placed_at from league_member where player_id = $2`,
+        [b.playerId, a.playerId],
+      )
+      now = Date.parse('2026-12-28T01:00:00Z')
+      await playDaily(app, b.token, 4)
+      await runJobs(app)
+      expect(await league(app, b.token)).toMatchObject({
+        status: 'active',
+        firstWeek: true,
+        lastWeek: null,
+      })
+      expect(await league(app, a.token)).toMatchObject({
+        firstWeek: false,
+        lastWeek: { rank: 1, points: 9 },
       })
     })
 

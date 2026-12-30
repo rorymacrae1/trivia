@@ -38,7 +38,7 @@ const PLACING_RETRY_MAX_MS = 60_000
 const PLACING_SLOW_AFTER = 4
 
 export function lastWeekText({ tier, rank, points, outcome, review }: LastLeagueWeek): string {
-  const place = `Last week you came ${ordinal(rank)} in ${TIER[tier]} with ${points} points`
+  const place = `Last week you came ${ordinal(rank)} in ${TIER[tier]} with ${points} ${points === 1 ? 'point' : 'points'}`
   if (review === 'held')
     return `${place}. We're checking that score, so you haven't changed league yet.`
   if (review === 'upheld') return `${place}. We checked that score and it didn't count.`
@@ -167,7 +167,14 @@ function Content({
             <h2 className={styles.tier}>{TIER[league.tier]} League</h2>
             <p className={styles.muted}>{timeLeft(league.week.endsAt, now)}</p>
           </header>
-          {league.lastWeek ? <p className={styles.last}>{lastWeekText(league.lastWeek)}</p> : null}
+          {league.lastWeek ? (
+            <p className={styles.last}>{lastWeekText(league.lastWeek)}</p>
+          ) : league.firstWeek ? (
+            <p className={styles.last}>
+              This is your first league week. Every Daily point you score until Sunday counts, and
+              finishing near the top moves you up a league.
+            </p>
+          ) : null}
           {league.status === 'active' ? (
             <Standings league={league} />
           ) : league.reason === 'placing' ? (

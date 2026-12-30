@@ -461,6 +461,24 @@ describe('League', () => {
     ).toBeInTheDocument()
   })
 
+  it('welcomes a player in their first league week instead of telling them about the last', async () => {
+    const first: LeagueView = {
+      status: 'active',
+      tier: 'bronze',
+      week,
+      standings: [standing(1, { you: true })],
+      firstWeek: true,
+      lastWeek: null,
+    }
+    open([first])
+    expect(await screen.findByText(/^This is your first league week\./)).toBeInTheDocument()
+    expect(screen.queryByText(/Last week you came/)).not.toBeInTheDocument()
+    cleanup()
+    open([{ ...first, firstWeek: false }])
+    await screen.findByRole('table')
+    expect(screen.queryByText(/first league week/)).not.toBeInTheDocument()
+  })
+
   describe('between two weeks (ADR-0047)', () => {
     const lastTable = {
       final: false,
@@ -567,6 +585,9 @@ describe('League text', () => {
     ])
     expect(lastWeekText({ tier: 'gold', rank: 28, points: 0, outcome: 'relegated' })).toBe(
       'Last week you came 28th in Gold with 0 points and moved down.',
+    )
+    expect(lastWeekText({ tier: 'gold', rank: 9, points: 1, outcome: 'stayed' })).toBe(
+      'Last week you came 9th in Gold with 1 point and stayed.',
     )
     const first = { tier: 'gold', rank: 1, points: 400, outcome: 'stayed' } as const
     expect(lastWeekText({ ...first, review: 'held' })).toBe(

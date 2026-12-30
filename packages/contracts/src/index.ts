@@ -929,6 +929,8 @@ export const LeagueView = z
       tier: LeagueTier,
       week: LeagueWeek,
       lastWeek: LastLeagueWeek.nullable(),
+      /** The player joined leagues this week. Absent from a server older than this field. */
+      firstWeek: z.boolean().optional(),
       /** When last week's results are due. Only while they are still being added up (ADR-0047). */
       resultsAt: z.iso.datetime().optional(),
       /** The player's league of last week, to look at meanwhile (ADR-0047). `final` once its results are in. */
@@ -938,6 +940,8 @@ export const LeagueView = z
       status: z.literal('active'),
       week: LeagueWeek,
       lastWeek: LastLeagueWeek.nullable(),
+      /** The player joined leagues this week. Absent from a server older than this field. */
+      firstWeek: z.boolean().optional(),
     }),
   ])
   .meta({ id: 'LeagueView' })

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull, lt, ne, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull, lt, lte, ne, sql } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { LastLeagueWeek, LeagueView } from '@t10/contracts'
 import {
@@ -430,7 +430,10 @@ export function createLeagues({
     return me?.kind === 'registered' ? me : null
   }
 
-  /** The league the player was in the week before, and how it ended once that is settled. */
+  /**
+   * The league the player was in the week before, and how it ended once that is settled. Not one they were put in after
+   * its last day: until 30 December 2026 the server still placed new players in December's (ADR-0046).
+   */
   async function lastWeekOf(playerId: string, thisWeek: string) {
     const week = leagueSeasonOf(addDays(thisWeek, -1))
     const [row] = await db()
@@ -445,7 +448,14 @@ export function createLeagues({
       })
       .from(leagueMember)
       .innerJoin(leagueGroup, eq(leagueGroup.id, leagueMember.groupId))
-      .where(and(eq(leagueMember.playerId, playerId), eq(leagueMember.weekStart, week)))
+      .innerJoin(leaguePlayer, eq(leaguePlayer.playerId, leagueMember.playerId))
+      .where(
+        and(
+          eq(leagueMember.playerId, playerId),
+          eq(leagueMember.weekStart, week),
+          lte(leaguePlayer.joinedDate, leagueSeasonLastDate(week)),
+        ),
+      )
     if (!row) return null
     const tier = tierOf(row.tier)
     const result: LastLeagueWeek | null =
@@ -518,6 +528,7 @@ export function createLeagues({
     const [mine] = await db()
       .select({
         tier: leaguePlayer.tier,
+        joinedDate: leaguePlayer.joinedDate,
         played: playedInWeek(weekStart).mapWith(Boolean),
         groupId: leagueMember.groupId,
         groupTier: leagueGroup.tier,
@@ -541,6 +552,7 @@ export function createLeagues({
     }
     const last = await lastWeekOf(me.playerId, weekStart)
     const lastWeek = last?.result ?? null
+    const firstWeek = mine.joinedDate >= weekStart
     if (mine.groupId === null || mine.groupTier === null) {
       const due = await resultsDue(weekStart)
       return {
@@ -549,6 +561,7 @@ export function createLeagues({
         tier: tierOf(mine.tier),
         week,
         lastWeek,
+        firstWeek,
         ...(due !== null && { resultsAt: new Date(due).toISOString() }),
         ...(last && {
           lastTable: {
@@ -563,6 +576,7 @@ export function createLeagues({
       week,
       ...(await tablesOf(mine.groupId, tierOf(mine.groupTier), weekStart, today, me.playerId)),
       lastWeek,
+      firstWeek,
     }
   }
 
