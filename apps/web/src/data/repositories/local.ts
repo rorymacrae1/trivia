@@ -1,12 +1,22 @@
 import { daysBetween, isDateKey, type Challenge, type RoundResult } from '@t10/domain'
 import { readKey, removeKey, writeKey } from '../../storage'
+import {
+  activeSchema,
+  challengeSchema,
+  dailySchema,
+  flameLitSchema,
+  historySchema,
+  importedSchema,
+  installDismissedSchema,
+  leagueInviteSchema,
+  leaguePlaceSchema,
+  seenSchema,
+  settingsSchema,
+} from '../../storage/schemas'
 import type { DailyProgress, ImportMark, LeaguePlace, ProgressRepository, Settings } from './types'
 
 const HISTORY_CAP = 500
 const DAILY_RETENTION_DAYS = 400
-
-// zod lives in its own chunk, fetched on first storage read.
-const loadSchemas = () => import('../../storage/schemas')
 
 const defaultSettings: Settings = {
   hasSeenHowTo: false,
@@ -17,7 +27,6 @@ const defaultSettings: Settings = {
 
 export class LocalProgressRepository implements ProgressRepository {
   async loadActive() {
-    const { activeSchema } = await loadSchemas()
     return readKey('active-round', activeSchema, null)
   }
 
@@ -30,7 +39,6 @@ export class LocalProgressRepository implements ProgressRepository {
   }
 
   async recordResult(result: RoundResult) {
-    const { dailySchema, historySchema } = await loadSchemas()
     const history = readKey('history', historySchema, [])
     // The same round can be finalised twice (StrictMode, two tabs); keep one copy.
     if (history.some((r) => r.roundId === result.roundId && r.startedAt === result.startedAt)) {
@@ -55,46 +63,38 @@ export class LocalProgressRepository implements ProgressRepository {
   }
 
   async getDaily(dateKey: string): Promise<DailyProgress> {
-    const { dailySchema } = await loadSchemas()
     return readKey('daily', dailySchema, {})[dateKey] ?? {}
   }
 
   async getAllDaily() {
-    const { dailySchema } = await loadSchemas()
     return readKey('daily', dailySchema, {})
   }
 
   async getHistory() {
-    const { historySchema } = await loadSchemas()
     return readKey('history', historySchema, [])
   }
 
   async getLatestResult(roundId: string) {
-    const { historySchema } = await loadSchemas()
     const history = readKey('history', historySchema, [])
     return history.findLast((r) => r.roundId === roundId) ?? null
   }
 
   async getResult(roundId: string, startedAt: number) {
-    const { historySchema } = await loadSchemas()
     const history = readKey('history', historySchema, [])
     return history.find((r) => r.roundId === roundId && r.startedAt === startedAt) ?? null
   }
 
   async loadSeen() {
-    const { seenSchema } = await loadSchemas()
     return readKey('seen', seenSchema, [])
   }
 
   async addSeen(ids: readonly string[]) {
-    const { seenSchema } = await loadSchemas()
     const seen = new Set(readKey('seen', seenSchema, []))
     ids.forEach((id) => seen.add(id))
     writeKey('seen', [...seen])
   }
 
   async loadSettings() {
-    const { settingsSchema } = await loadSchemas()
     return readKey('settings', settingsSchema, defaultSettings)
   }
 
@@ -113,7 +113,6 @@ export class LocalProgressRepository implements ProgressRepository {
   }
 
   async getImportMark() {
-    const { importedSchema } = await loadSchemas()
     return readKey('imported', importedSchema, null)
   }
 
@@ -122,7 +121,6 @@ export class LocalProgressRepository implements ProgressRepository {
   }
 
   async getInstallDismissedAt() {
-    const { installDismissedSchema } = await loadSchemas()
     return readKey('install-dismissed', installDismissedSchema, null)
   }
 
@@ -131,7 +129,6 @@ export class LocalProgressRepository implements ProgressRepository {
   }
 
   async getFlameLitOn() {
-    const { flameLitSchema } = await loadSchemas()
     return readKey('flame-lit', flameLitSchema, null)
   }
 
@@ -140,7 +137,6 @@ export class LocalProgressRepository implements ProgressRepository {
   }
 
   async getChallenge(): Promise<Challenge | null> {
-    const { challengeSchema } = await loadSchemas()
     return readKey('challenge', challengeSchema, null)
   }
 
@@ -149,7 +145,6 @@ export class LocalProgressRepository implements ProgressRepository {
   }
 
   async getLeaguePlace() {
-    const { leaguePlaceSchema } = await loadSchemas()
     return readKey('league-place', leaguePlaceSchema, null)
   }
 
@@ -162,7 +157,6 @@ export class LocalProgressRepository implements ProgressRepository {
   }
 
   async getLeagueInvite() {
-    const { leagueInviteSchema } = await loadSchemas()
     return readKey('league-invite', leagueInviteSchema, null)
   }
 
