@@ -12,7 +12,7 @@ A picture file can't hold a link. Sending a picture and a link together isn't de
 
 **1. One button.** Share opens a choice of Image or Text, with a preview. Image sends the challenge link. Text ends with the same link. "Save image" gives the tall card as a file, for places that don't show links. Once a Daily can't be played, for a score of 0 and for Unlimited there is no challenge, so Image sends the file and Text links to the site.
 
-**2. The link has a picture.** `/beat/2026-12-08/e23m27h15/4108t0t069207x07t500` adds the points for each question: a digit, `t` for 10, `x07` for a miss that cost 7. `apps/web/middleware.ts` puts the picture's address in that page's Open Graph tags. The API draws it: `GET /api/v1/scorecards/:date/:scores/:points.png`, 1200 × 630, the shape chats show large.
+**2. The link has a picture.** `/beat/2026-12-08/e23m27h15/4108t0t069207x07t500` adds the points for each question: a digit, `t` for 10, `x07` for a miss that cost 7. `apps/web/middleware.ts` puts the picture's address in that page's Open Graph tags. The API draws it: `GET /api/v1/scorecards/:date/:scores/:points.png`, 1200 × 630, the shape chats show large. The middleware imports nothing: Vercel doesn't bundle it, and on 30 December 2026 an import of `@t10/domain` crashed it as it loaded, so every page answered 500. It has its own short copy of the address rules, and a test holds that to `parseScorecard`.
 
 **3. One drawing.** `drawScorecard` in `@t10/domain` returns rectangles and words. The app paints them on a canvas, the API turns them into an SVG and then a PNG, so the preview is what the friend sees.
 
