@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AccountView, AchievementsView } from '../../data/views/types'
@@ -78,7 +78,7 @@ describe('Achievements page (ADR-0045)', () => {
   it('marks what it shows as seen', async () => {
     const seen = open(VIEW)
     await row('Ten-pointer')
-    expect(seen).toHaveBeenCalledExactlyOnceWith(['ten-pointer'])
+    await waitFor(() => expect(seen).toHaveBeenCalledExactlyOnceWith(['ten-pointer']))
   })
 
   it('tells a guest where they are kept, and a signed-in player nothing', async () => {
