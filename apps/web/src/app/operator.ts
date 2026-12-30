@@ -5,10 +5,16 @@
 export interface Operator {
   /** Null until it is decided; needed before launch. */
   name: string | null
+  /** A geographic address, as the E-Commerce Regulations 2002 ask of a business. */
+  address: string | null
   email: string
 }
 
-export const OPERATOR: Operator = { name: null, email: 'tengletrivia@gmail.com' }
+export const OPERATOR: Operator = {
+  name: 'Rory MacRae',
+  address: '33 Gillespie Road, Edinburgh',
+  email: 'tengletrivia@gmail.com',
+}
 
 /** Shown on both pages. Change it whenever their meaning changes. */
 export const LEGAL_UPDATED = '30 December 2026'

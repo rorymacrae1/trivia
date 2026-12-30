@@ -39,7 +39,9 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
         {OPERATOR.name ? (
           <p>
             Tengle is run by <strong>{OPERATOR.name}</strong>, who is responsible for your data
-            under UK data protection law. Email us at <Contact />.
+            under UK data protection law.
+            {OPERATOR.address ? ` Our address is ${OPERATOR.address}.` : ''} Email us at <Contact />
+            .
           </p>
         ) : (
           <p>

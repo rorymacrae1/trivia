@@ -10,9 +10,9 @@ export function Terms() {
     <LegalPage title="Terms of use">
       <Section title="The game">
         <p>
-          Tengle is free to play{OPERATOR.name ? ` and is run by ${OPERATOR.name}` : ''}. By
-          playing, you agree to these terms. Our <Link to="/privacy">privacy notice</Link> explains
-          how we use your data.
+          Tengle is free to play{OPERATOR.name ? ` and is run by ${OPERATOR.name}` : ''}
+          {OPERATOR.address ? `, ${OPERATOR.address}` : ''}. By playing, you agree to these terms.
+          Our <Link to="/privacy">privacy notice</Link> explains how we use your data.
         </p>
       </Section>
 
