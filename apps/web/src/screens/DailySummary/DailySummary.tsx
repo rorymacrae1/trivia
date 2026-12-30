@@ -115,7 +115,9 @@ export function DailySummary() {
             {streak}-day streak
           </p>
         ) : null}
-        {streak > 0 && data.streak.rested ? <p className={styles.rested}>{STREAK_RESTED}</p> : null}
+        {date === today && streak > 0 && data.streak.rested ? (
+          <p className={styles.rested}>{STREAK_RESTED}</p>
+        ) : null}
         <p className={styles.streak}>
           {formatDuration(DAILY_TOTAL_MS)} on the clock <span aria-hidden="true">·</span> Best
           streak: {best} {best === 1 ? 'day' : 'days'}

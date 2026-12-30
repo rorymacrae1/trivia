@@ -221,17 +221,29 @@ describe('Home streak: one missed day is covered (ADR-0044)', () => {
     expect(screen.queryByText(NOTE)).toBeNull()
   })
 
-  it('the Daily summary says so too', async () => {
+  it("the Daily summary says so too, but not on another day's", async () => {
     await play([onDay('2026-12-06'), played('easy', HITS, 0)])
+    summary(TODAY)
+    expect(await screen.findByText(NOTE)).toBeInTheDocument()
+    cleanup()
+    // The server gives today's streak with any day's summary.
+    const { streak } = await services.views.daily(TODAY)
+    const views = Object.assign(Object.create(services.views) as typeof services.views, {
+      daily: async (d: string) => ({ ...(await services.views.daily(d)), streak }),
+    })
+    summary('2026-12-06', views)
+    expect(await screen.findByText('2-day streak')).toBeInTheDocument()
+    expect(screen.queryByText(NOTE)).toBeNull()
+  })
+
+  const summary = (date: string, views = services.views) =>
     render(
-      <AppContext.Provider value={services}>
-        <MemoryRouter initialEntries={[`/daily/${TODAY}/summary`]}>
+      <AppContext.Provider value={{ ...services, views }}>
+        <MemoryRouter initialEntries={[`/daily/${date}/summary`]}>
           <Routes>
             <Route path="/daily/:date/summary" element={<DailySummary />} />
           </Routes>
         </MemoryRouter>
       </AppContext.Provider>,
     )
-    expect(await screen.findByText(NOTE)).toBeInTheDocument()
-  })
 })

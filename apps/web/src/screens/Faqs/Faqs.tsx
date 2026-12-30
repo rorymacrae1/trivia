@@ -33,7 +33,7 @@ const FAQS: Faq[] = [
   {
     question: 'How do I keep my streak?',
     answer:
-      'Finish at least one level of the Daily each day. Easy, Medium and Hard all count. Miss one day and your streak carries on, up to once in any seven days. Missing two days in a row ends it. Unlimited rounds and catching up on a missed Daily don’t.',
+      'Finish at least one level of the Daily each day. Easy, Medium and Hard all count. Unlimited rounds and catching up on a missed Daily don’t. If you miss one day, your streak carries on, up to once in any seven days. Missing two days in a row ends it.',
   },
   {
     question: 'When do new Daily questions come out?',
