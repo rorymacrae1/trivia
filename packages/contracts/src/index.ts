@@ -717,6 +717,8 @@ export const Achievements = z
      * older servers.
      */
     medals: z.array(z.object({ id: z.string(), count: z.number().int().min(0) })).optional(),
+    /** The medals shown beside the player's name in private leagues, in their order (ADR-0048 §8). */
+    shownMedals: z.array(z.string()).optional(),
   })
   .meta({ id: 'Achievements' })
 export type Achievements = z.infer<typeof Achievements>
@@ -731,6 +733,20 @@ export const AchievementsSeen = z
   })
   .meta({ id: 'AchievementsSeen' })
 export type AchievementsSeen = z.infer<typeof AchievementsSeen>
+
+/** How many medals a player can show beside their name (ADR-0048 §8). */
+export const SHOWN_MEDALS_MAX = 3
+
+/** PUT /api/v1/me/medals/shown: all of them, in the order to show them. Empty shows none. */
+export const ShownMedalsRequest = z
+  .strictObject({
+    ids: z
+      .array(z.string().regex(/^[a-z0-9-]{1,40}$/))
+      .max(SHOWN_MEDALS_MAX)
+      .refine((ids) => new Set(ids).size === ids.length, 'Each medal once'),
+  })
+  .meta({ id: 'ShownMedalsRequest' })
+export type ShownMedalsRequest = z.infer<typeof ShownMedalsRequest>
 
 /** PUT /api/v1/me/reminder (ADR-0028): a browser push subscription and the London hour to be reminded at. */
 export const ReminderRequest = z
@@ -951,8 +967,19 @@ export const PrivateLeagueList = z
   .meta({ id: 'PrivateLeagueList' })
 export type PrivateLeagueList = z.infer<typeof PrivateLeagueList>
 
+/** `medals`: the ones the player chose to show here, with the highest tier of each (ADR-0048 §8). Only in private leagues. */
+export const PrivateLeagueStanding = LeagueRecordStanding.extend({
+  medals: z.array(z.object({ id: z.string(), tier: z.string() })).optional(),
+})
+export type PrivateLeagueStanding = z.infer<typeof PrivateLeagueStanding>
+
 /** `season` is the league week (ADR-0046), under the name installed apps read. */
-const PrivateLeagueBoards = LeagueRecords.extend({ season: z.array(LeagueRecordStanding) })
+const PrivateLeagueBoards = z.object({
+  season: z.array(PrivateLeagueStanding),
+  today: z.array(PrivateLeagueStanding),
+  allTime: z.array(PrivateLeagueStanding),
+  average: z.array(PrivateLeagueStanding),
+})
 
 /** One private league, to a player in it. Every view ranks the same players; none of them moves anyone. */
 export const PrivateLeague = z

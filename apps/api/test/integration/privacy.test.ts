@@ -428,6 +428,7 @@ describe.skipIf(templateUrl === null)(
           me.playerId,
           at,
         ])
+        await owner.query(`insert into player_shown_medals values ($1, '{film}')`, [me.playerId])
         // A private league (ADR-0040).
         const privateId = randomUUID()
         await owner.query(

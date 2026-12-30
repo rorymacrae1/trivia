@@ -169,6 +169,8 @@ export class LocalViews implements PlayerViews {
 
   async achievementsSeen() {}
 
+  async showMedals() {}
+
   async account(): Promise<AccountView> {
     return { kind: 'none', name: null, streak: 0, logins: [] }
   }

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Link } from 'react-router'
 import {
   ACHIEVEMENTS,
   dailyKeyFromInstant,
@@ -101,7 +102,7 @@ function MedalItem({ got }: { got: MedalView }) {
 export function Achievements() {
   useDocumentTitle('Achievements · Tengle')
   const { views } = useApp()
-  const { account } = useAccount()
+  const { account, features } = useAccount()
   const loaded = useAsync(() => views.achievements(), 'achievements')
   const view = loaded.data
   const fresh = [
@@ -155,6 +156,11 @@ export function Achievements() {
             These keep counting, from Bronze up to Diamond. The same question counts for its
             category again after 30 days.
           </p>
+          {account?.kind === 'registered' && features?.leagues && view.shownMedals && medals > 0 ? (
+            <p>
+              <Link to="/settings">Show up to three in your private leagues</Link>
+            </p>
+          ) : null}
           <ul className={styles.items}>
             {view.medals.map((m) => (
               <MedalItem key={m.id} got={m} />

@@ -1,7 +1,10 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { LeagueBoardStanding, LeagueOutcome } from '@t10/contracts'
+import { medalAwardOf } from '@t10/domain'
 import { prefersReducedMotion } from '../lib/motion'
 import { cx } from './cx'
+import { MedalIcon } from './MedalIcon'
+import { medalTitle } from './medalNames'
 import styles from './LeagueTable.module.css'
 
 const MARK: Record<LeagueOutcome, string> = { promoted: '▲', stayed: '', relegated: '▼' }
@@ -18,6 +21,8 @@ export type TableRow = LeagueBoardStanding & {
   outcome?: LeagueOutcome | undefined
   /** Under the name, instead of the days played. */
   detail?: string
+  /** The medals the player chose to show, in private leagues only (ADR-0048 §8). */
+  medals?: readonly { id: string; tier: string }[] | undefined
   /** The number as shown, when it isn't plain points, like "41.5". */
   shown?: string
 }
@@ -43,6 +48,25 @@ function climb(rows: HTMLElement[], mine: number, from: number): Animation[] {
   const step = (rows[mine + 1]?.getBoundingClientRect().top ?? here.top) - here.top
   const drop = last.getBoundingClientRect().bottom - here.bottom
   return [slide(me, drop), ...rows.slice(mine + 1, from + 1).map((r) => slide(r, -step))]
+}
+
+/** Kept on one line together. One this build doesn't know is left out. */
+function Medals({ medals }: { medals: readonly { id: string; tier: string }[] }) {
+  const known = medals.flatMap(({ id, tier }) => medalAwardOf(`medal-${id}-${tier}`) ?? [])
+  if (known.length === 0) return null
+  return (
+    <>
+      {' '}
+      <span className={styles.medals}>
+        {known.map(({ medal, tier }) => (
+          <span key={medal.id} className={styles.medal}>
+            <MedalIcon id={medal.id} tier={tier} size={22} />
+            <span className={styles.hidden}>, {medalTitle(medal.id, tier)}</span>
+          </span>
+        ))}
+      </span>
+    </>
+  )
 }
 
 /**
@@ -109,6 +133,7 @@ export function LeagueTable({
               <span className={styles.name}>
                 {s.username}
                 {s.you ? ' (you)' : ''}
+                <Medals medals={s.medals ?? []} />
               </span>
               <span className={styles.days}>{s.detail ?? `${days(s.daysPlayed)} played`}</span>
             </th>

@@ -97,6 +97,25 @@ it('is one table over four periods, and says nothing of moving up or down', asyn
   expect(screen.queryByRole('radio', { name: 'Easy' })).toBeNull()
 })
 
+it('shows the medals a player chose beside their name, and skips one it does not know', async () => {
+  const ann = {
+    ...row(1, 'Ann', 50, true),
+    medals: [
+      { id: 'film', tier: 'gold' },
+      { id: 'juggling', tier: 'gold' },
+      { id: 'art', tier: 'bronze' },
+    ],
+  }
+  const boards = { ...league().boards, season: [ann, row(2, 'Bob', 40)] }
+  open(`/league/private/${ID}`, { privateLeague: async () => league({ boards }) })
+  const rows = within(await screen.findByRole('table')).getAllByRole('row')
+  expect(rows[1]).toHaveTextContent(
+    'Ann (you) , Film fanatic, Gold medal, Art aficionado, Bronze medal',
+  )
+  expect(rows[1]?.querySelectorAll('svg')).toHaveLength(2)
+  expect(rows[2]?.querySelectorAll('svg')).toHaveLength(0)
+})
+
 it('ranks every view by one difficulty too', async () => {
   const level = (n: number) => ({
     season: [row(1, 'Bob', n), row(2, 'Ann', 1, true)],
