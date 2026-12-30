@@ -72,7 +72,8 @@ describe('promotion and relegation (ADR-0019 §4)', () => {
     [3, [1, 0]],
     [6, [1, 1]],
     [15, [3, 2]],
-    [LEAGUE_SIZE, [7, 5]],
+    [30, [7, 5]],
+    [LEAGUE_SIZE, [23, 16]],
   ])('a silver league of %i moves %j up and down', (n, expected) => {
     expect(moved(n, 'silver')).toEqual(expected)
   })
@@ -201,6 +202,23 @@ describe('leagueTarget', () => {
       pass: { name: 'P1', points: 1 },
       promotion: null,
     })
+  })
+
+  it('is about first place where nobody moves (ADR-0049)', () => {
+    expect(leagueTarget([row(1, 50, 'stayed', true), row(2, 30, 'stayed')])).toEqual({
+      kind: 'top',
+      lead: 20,
+    })
+    expect(leagueTarget([row(1, 50, 'stayed', true)])).toEqual({
+      kind: 'climb',
+      pass: null,
+      promotion: null,
+    })
+  })
+
+  it('moves nobody when told to', () => {
+    const outcomes = rankLeague(league(30), 'silver', new Set(), false).map((r) => r.outcome)
+    expect(new Set(outcomes)).toEqual(new Set(['stayed']))
   })
 
   it('is null when the player is not in the table', () => {

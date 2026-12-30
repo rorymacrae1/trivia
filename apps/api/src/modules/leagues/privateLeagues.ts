@@ -161,6 +161,7 @@ export function createPrivateLeagues({
   clock,
   identity,
   enabled,
+  tiersOpen,
   nameReportLimit,
   shownMedals,
 }: PrivateLeaguesDeps) {
@@ -327,7 +328,7 @@ export function createPrivateLeagues({
         await enterMainLeague(tx, playerId, now)
       })
       // Today's Daily counts even when it was played just before joining.
-      await place(db(), playerId, leagueSeasonOf(today()), now)
+      await place(db(), playerId, leagueSeasonOf(today()), now, tiersOpen)
       return show(playerId, leagueId)
     },
 
@@ -419,7 +420,7 @@ export function createPrivateLeagues({
         return { leagueId: league.id, isNew: true }
       })
       // Today's Daily counts even when it was played just before joining.
-      if (isNew) await place(db(), playerId, leagueSeasonOf(today()), now)
+      if (isNew) await place(db(), playerId, leagueSeasonOf(today()), now, tiersOpen)
       return show(playerId, leagueId)
     },
 

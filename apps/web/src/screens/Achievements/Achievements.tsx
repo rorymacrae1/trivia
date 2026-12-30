@@ -50,7 +50,15 @@ const UNITS: Partial<Record<AchievementId, string>> = {
   'tengle-immortal': 'rounds',
 }
 
+/** They need a league to move up to, and there may be only Bronze (ADR-0049). */
+const NEEDS_TIERS: ReadonlySet<AchievementId> = new Set([
+  'rising-star',
+  'comeback',
+  'tengle-champion',
+])
+
 function Item({ achievement, view }: { achievement: Achievement; view: AchievementsView }) {
+  const { features } = useAccount()
   const { id, name, how } = achievement
   const earned = view.earned.find((e) => e.id === id)
   const so = view.progress[id]
@@ -64,6 +72,8 @@ function Item({ achievement, view }: { achievement: Achievement; view: Achieveme
           <p className={styles.how}>{how}</p>
           {earned ? (
             <p className={styles.date}>Earned {formatDate(dailyKeyFromInstant(earned.earnedAt))}</p>
+          ) : NEEDS_TIERS.has(id) && !features?.leagueTiers ? (
+            <p className={styles.so}>Opens when there are more leagues</p>
           ) : so && so.current > 0 && unit ? (
             <p className={styles.so}>
               {so.current.toLocaleString('en-GB')} of {so.target.toLocaleString('en-GB')} {unit}

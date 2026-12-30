@@ -3,7 +3,9 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { LastLeagueWeek, LeagueView } from '@t10/contracts'
 import {
   LEAGUE_SIZE,
+  LEAGUE_TIERS,
   MONTH_SEASON,
+  PLAYERS_TO_OPEN_TIERS,
   addDays,
   dailyKeyFromInstant,
   isLeagueWin,
@@ -195,8 +197,63 @@ const playedInWeek = (week: string) => sql`exists (
 
 export type Placement = 'placed' | 'not-joined' | 'not-played' | 'closed' | 'after-settling'
 
+/** The oldest league of the week and tier with room, else a new one. The caller holds the week's row. */
+async function groupWithRoom(tx: Tx, week: string, tier: LeagueTier, now: number): Promise<string> {
+  const [open] = await tx
+    .select({ id: leagueGroup.id })
+    .from(leagueGroup)
+    .where(
+      and(
+        eq(leagueGroup.weekStart, week),
+        eq(leagueGroup.tier, tier),
+        sql`(select count(*) from league_member m where m.group_id = league_group.id) < ${LEAGUE_SIZE}`,
+      ),
+    )
+    .orderBy(asc(leagueGroup.createdAt), asc(leagueGroup.id))
+    .limit(1)
+  if (open) return open.id
+  const id = uuidv7(now)
+  await tx.insert(leagueGroup).values({ id, weekStart: week, tier, createdAt: new Date(now) })
+  return id
+}
+
 /**
- * Gives the player a place in the week's league of their tier: the oldest with room, else a new one. Idempotent.
+ * Brings everyone back to Bronze, those with a place this week too, while the leagues above it are closed (ADR-0049).
+ * Points aren't stored with a place, so nothing is lost. The leagues they leave stay behind, empty. Returns how many
+ * places moved.
+ */
+async function backToBronze(db: Db, week: string, now: number): Promise<number> {
+  const [bronze] = LEAGUE_TIERS
+  return db.transaction(async (tx) => {
+    // The same lock as placing, so a league never goes over its size.
+    await tx
+      .select({ week: leagueWeek.weekStart })
+      .from(leagueWeek)
+      .where(eq(leagueWeek.weekStart, week))
+      .for('update')
+    await tx
+      .update(leaguePlayer)
+      .set({ tier: bronze, updatedAt: new Date(now) })
+      .where(ne(leaguePlayer.tier, bronze))
+    const above = await tx
+      .select({ playerId: leagueMember.playerId })
+      .from(leagueMember)
+      .innerJoin(leagueGroup, eq(leagueGroup.id, leagueMember.groupId))
+      .where(and(eq(leagueMember.weekStart, week), ne(leagueGroup.tier, bronze)))
+      .orderBy(asc(leagueMember.placedAt), asc(leagueMember.playerId))
+    for (const { playerId } of above) {
+      const groupId = await groupWithRoom(tx, week, bronze, now)
+      await tx
+        .update(leagueMember)
+        .set({ groupId })
+        .where(and(eq(leagueMember.playerId, playerId), eq(leagueMember.weekStart, week)))
+    }
+    return above.length
+  })
+}
+
+/**
+ * Gives the player a place in the week's league of their tier, or of Bronze while that is the only one. Idempotent.
  * Placing starts with the first finished Daily, so a league holds only people who are playing that week.
  */
 export async function place(
@@ -204,6 +261,7 @@ export async function place(
   playerId: string,
   week: string,
   now: number,
+  tiersOpen: boolean,
 ): Promise<Placement> {
   if (now >= settlesAt(week)) return 'closed'
   const at = new Date(now)
@@ -241,25 +299,12 @@ export async function place(
       .where(eq(leaguePlayer.playerId, playerId))
     if (!me) return 'not-joined'
 
-    const [open] = await tx
-      .select({ id: leagueGroup.id })
-      .from(leagueGroup)
-      .where(
-        and(
-          eq(leagueGroup.weekStart, week),
-          eq(leagueGroup.tier, me.tier),
-          sql`(select count(*) from league_member m where m.group_id = league_group.id) < ${LEAGUE_SIZE}`,
-        ),
-      )
-      .orderBy(asc(leagueGroup.createdAt), asc(leagueGroup.id))
-      .limit(1)
-    let groupId = open?.id
-    if (groupId === undefined) {
-      groupId = uuidv7(now)
-      await tx
-        .insert(leagueGroup)
-        .values({ id: groupId, weekStart: week, tier: me.tier, createdAt: at })
-    }
+    const groupId = await groupWithRoom(
+      tx,
+      week,
+      tiersOpen ? tierOf(me.tier) : LEAGUE_TIERS[0],
+      now,
+    )
     await tx.insert(leagueMember).values({ playerId, weekStart: week, groupId, placedAt: at })
     return 'placed'
   })
@@ -275,13 +320,13 @@ export async function enterMainLeague(db: Pick<Db, 'insert'>, playerId: string, 
 }
 
 /** The `league.place` job: after a finished Daily, bound to the date the round started on. */
-export async function placeAfterRound(db: Db, roundId: string, now: number) {
+export async function placeAfterRound(db: Db, roundId: string, now: number, tiersOpen: boolean) {
   const [r] = await db
     .select({ playerId: round.playerId, dailyDate: round.dailyDate })
     .from(round)
     .where(eq(round.id, roundId))
   if (!r || r.dailyDate === null) return { placement: 'round not found' }
-  return { placement: await place(db, r.playerId, leagueSeasonOf(r.dailyDate), now) }
+  return { placement: await place(db, r.playerId, leagueSeasonOf(r.dailyDate), now, tiersOpen) }
 }
 
 /** Settles one league, or returns null when none is left. Weeks that need a person's look are held (ADR-0024 §3). */
@@ -289,6 +334,7 @@ async function settleGroup(
   tx: Tx,
   week: string,
   now: Date,
+  tiersOpen: boolean,
 ): Promise<{ players: string[]; held: number } | null> {
   const [group] = await tx
     .select({ id: leagueGroup.id, tier: leagueGroup.tier })
@@ -301,7 +347,7 @@ async function settleGroup(
   const tier = tierOf(group.tier)
   const entries = await entriesOf(tx, group.id, week)
   const held = await reasonsToHold(tx, group.id, week)
-  const ranked = rankLeague(entries, tier, new Set(held.keys()))
+  const ranked = rankLeague(entries, tier, new Set(held.keys()), tiersOpen)
   for (const m of ranked) {
     await tx
       .update(leagueMember)
@@ -334,12 +380,14 @@ async function settleGroup(
 export async function settleLeagues(
   db: Db,
   now: number,
+  tiersOpen: boolean,
   onSettled: (playerIds: readonly string[]) => Promise<void> = async () => {},
 ) {
   const at = new Date(now)
   let leagues = 0
   let players = 0
   let held = 0
+  let tiersCanOpen = false
   const open = await db
     .select({ week: leagueWeek.weekStart })
     .from(leagueWeek)
@@ -347,11 +395,13 @@ export async function settleLeagues(
     .orderBy(asc(leagueWeek.weekStart))
   for (const { week } of open) {
     if (now < settlesAt(week)) continue
+    let playedThen = 0
     for (;;) {
-      const settled = await db.transaction((tx) => settleGroup(tx, week, at))
+      const settled = await db.transaction((tx) => settleGroup(tx, week, at, tiersOpen))
       if (settled === null) break
       leagues++
       players += settled.players.length
+      playedThen += settled.players.length
       held += settled.held
       await onSettled(settled.players)
     }
@@ -366,10 +416,12 @@ export async function settleLeagues(
         ),
       )
       .returning({ week: leagueWeek.weekStart })
+    if (!tiersOpen && playedThen >= PLAYERS_TO_OPEN_TIERS) tiersCanOpen = true
     if (done.length === 0) break
   }
 
   const thisWeek = leagueSeasonOf(dailyKeyFromInstant(now))
+  const broughtBack = tiersOpen ? 0 : await backToBronze(db, thisWeek, now)
   const waiting = await db
     .select({ playerId: leaguePlayer.playerId })
     .from(leaguePlayer)
@@ -382,13 +434,15 @@ export async function settleLeagues(
     .orderBy(asc(leaguePlayer.playerId))
   let placed = 0
   for (const { playerId } of waiting) {
-    if ((await place(db, playerId, thisWeek, now)) === 'placed') placed++
+    if ((await place(db, playerId, thisWeek, now, tiersOpen)) === 'placed') placed++
   }
   return {
     leaguesSettled: leagues,
     playersSettled: players,
     playersPlaced: placed,
     scoresHeld: held,
+    broughtBack,
+    tiersCanOpen,
   }
 }
 
@@ -397,6 +451,8 @@ export interface LeaguesDeps {
   clock: Clock
   identity: Identity
   enabled: boolean
+  /** ADR-0049: whether there are leagues above Bronze. */
+  tiersOpen: boolean
   /** ADR-0041: how many names one player may report. */
   nameReportLimit: KeyedRateLimitCheck
 }
@@ -417,6 +473,7 @@ export function createLeagues({
   clock,
   identity,
   enabled,
+  tiersOpen,
   nameReportLimit,
 }: LeaguesDeps): Leagues {
   const db = () => {
@@ -465,7 +522,8 @@ export function createLeagues({
             tier,
             rank: row.rank,
             points: row.points,
-            outcome: outcomeOf(row.outcome),
+            // A move that was undone when Bronze became the only league isn't told (ADR-0049).
+            outcome: tiersOpen ? outcomeOf(row.outcome) : 'stayed',
             ...reviewOf(row.review),
           }
     return { week, groupId: row.groupId, tier, final: row.settledAt !== null, result }
@@ -503,7 +561,7 @@ export function createLeagues({
           isYou,
         ),
       ),
-      standings: rankLeague(rows, tier).map((r) => ({
+      standings: rankLeague(rows, tier, new Set(), tiersOpen).map((r) => ({
         rank: r.rank,
         username: r.username,
         avatarId: r.avatarId,
@@ -511,7 +569,7 @@ export function createLeagues({
         daysPlayed: r.weekDays,
         you: isYou(r),
         // Once settled, what did happen: a week held for review can change who moved (ADR-0024 §3).
-        outcome: r.settled === null ? r.outcome : outcomeOf(r.settled),
+        outcome: r.settled === null || !tiersOpen ? r.outcome : outcomeOf(r.settled),
       })),
       reportableNames: rows
         .filter((r) => !isYou(r) && !isMadeUpName(r.username))
@@ -594,7 +652,7 @@ export function createLeagues({
     const now = clock.now()
     await enterMainLeague(db(), me.playerId, now)
     // Today's Daily counts even when it was played just before joining.
-    await place(db(), me.playerId, leagueSeasonOf(dailyKeyFromInstant(now)), now)
+    await place(db(), me.playerId, leagueSeasonOf(dailyKeyFromInstant(now)), now, tiersOpen)
     return view(request, reply)
   }
 

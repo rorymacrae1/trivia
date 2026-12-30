@@ -55,6 +55,8 @@ Points, then the best single day, then whoever finished their last Daily first, 
 
 ### 4. Leagues
 
+Since [ADR-0049](0049-only-bronze-until-leagues-fill.md) a league holds 100, and there is only Bronze until there are enough players.
+
 - Five: Bronze, Silver, Gold, Platinum, Diamond. Everyone starts in Bronze.
 - Up to 30 players. In a full league the top 7 go up and the bottom 5 go down; smaller leagues scale down (15 players: 3 and 2), and under 3 players nobody moves. Nobody goes up on 0 points.
 - A player is placed after their **first finished Daily of the week**, in the oldest league of their tier with room. Leagues hold only people playing that week, and a week off changes nothing.

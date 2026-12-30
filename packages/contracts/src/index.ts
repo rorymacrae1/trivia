@@ -683,6 +683,8 @@ export const BOT_CHECK_HEADER = 'x-bot-check'
 export const Features = z
   .object({
     leagues: z.boolean(),
+    /** Leagues above Bronze, and moving between them (ADR-0049). Absent from older servers; treated as off. */
+    leagueTiers: z.boolean().optional(),
     /** Sign-in providers with credentials configured. Empty: guests only. */
     signIn: z.array(SignInMethod),
     /**

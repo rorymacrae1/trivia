@@ -38,7 +38,14 @@ const { pool, db } = createDatabase({ url: config.DATABASE_URL, poolMax: 1 })
 let exitCode = 0
 try {
   if (decision && code && week) {
-    const found = await decideReview(db, code.toUpperCase(), week, decision, Date.now())
+    const found = await decideReview(
+      db,
+      code.toUpperCase(),
+      week,
+      decision,
+      Date.now(),
+      config.LEAGUE_TIERS_OPEN,
+    )
     console.log(found ? `Done: ${decision}.` : 'Nothing is held for that player and week.')
     if (!found) exitCode = 1
   } else {

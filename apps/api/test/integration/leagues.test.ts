@@ -130,6 +130,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         GOOGLE_CLIENT_ID: CLIENT_ID,
         GOOGLE_CLIENT_SECRET: 'client-secret',
         LEAGUES_ENABLED: 'true',
+        LEAGUE_TIERS_OPEN: 'true',
         ROUND_SWEEP_INTERVAL_MS: '0',
         JOB_POLL_INTERVAL_MS: '0',
         RATE_LIMIT_GUEST_CREATE_PER_HOUR: '1000',
@@ -381,6 +382,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       })
       expect((await get(app, '/api/v1/features')).json()).toEqual({
         leagues: false,
+        leagueTiers: true,
         signIn: [],
         reminderKey: null,
         achievements: false,
@@ -592,12 +594,12 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       ])
     })
 
-    it('never puts more than 30 in a league, even when they arrive together', async () => {
+    it('never puts more than 100 in a league, even when they arrive together', async () => {
       const app = await make()
       await owner.query(
         `with p as (
            insert into player (id, kind, created_at, last_seen_at)
-           select gen_random_uuid(), 'registered', $1, $1 from generate_series(1, 40) returning id
+           select gen_random_uuid(), 'registered', $1, $1 from generate_series(1, 110) returning id
          ), prof as (
            insert into player_profile (player_id, username, player_code, updated_at)
            select id, 'P' || substr(replace(id::text, '-', ''), 1, 12),
@@ -620,11 +622,87 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       const { rows } = await owner.query<{ id: string }>('select id from round')
       const { database } = app
       if (!database) throw new Error('no database')
-      await Promise.all(rows.map((r) => placeAfterRound(database.db, r.id, now)))
+      await Promise.all(rows.map((r) => placeAfterRound(database.db, r.id, now, true)))
       const sizes = await owner.query<{ n: number }>(
         'select count(*)::int as n from league_member group by group_id order by n desc',
       )
-      expect(sizes.rows.map((r) => r.n)).toEqual([30, 10])
+      expect(sizes.rows.map((r) => r.n)).toEqual([100, 10])
+    })
+
+    describe('only Bronze until every league can be filled (ADR-0049)', () => {
+      const BRONZE_ONLY = { LEAGUE_TIERS_OPEN: 'false' }
+      const three = async (app: FastifyInstance) => {
+        const players = []
+        for (const [name, points] of [
+          ['a', 9],
+          ['b', 5],
+          ['c', 1],
+        ] as const) {
+          const p = await leaguePlayer(app, name)
+          await playDaily(app, p.token, points)
+          players.push(p)
+        }
+        await runJobs(app)
+        const [a, b, c] = players
+        if (!a || !b || !c) throw new Error('three players')
+        return { a, b, c }
+      }
+
+      it('nobody moves at the end of the week, and first place is still a win', async () => {
+        const app = await make(BRONZE_ONLY)
+        const features = await get(app, '/api/v1/features')
+        expect(features.json()).toMatchObject({ leagues: true, leagueTiers: false })
+        const { a } = await three(app)
+        expect(table(await league(app, a.token)).map((s) => [s.points, s.outcome])).toEqual([
+          [9, 'stayed'],
+          [5, 'stayed'],
+          [1, 'stayed'],
+        ])
+        now = Date.parse(`${NEXT_SEASON}T00:10:00Z`)
+        await runJobs(app)
+        expect(await league(app, a.token)).toMatchObject({
+          tier: 'bronze',
+          lastWeek: { rank: 1, points: 9, outcome: 'stayed' },
+        })
+        expect(await one('select count(*)::int as n from league_win')).toEqual({ n: 1 })
+      })
+
+      it('brings everyone back from the other leagues, this week’s points and all', async () => {
+        const open = await make()
+        const { a, b } = await three(open)
+        now = Date.parse(`${NEXT_SEASON}T09:00:00Z`)
+        await runJobs(open)
+        await playDaily(open, a.token, 4)
+        await playDaily(open, b.token, 7)
+        await runJobs(open)
+        expect(await league(open, a.token)).toMatchObject({ status: 'active', tier: 'silver' })
+
+        const app = await make(BRONZE_ONLY)
+        now += 3_600_000
+        await runJobs(app)
+        const together = await league(app, a.token)
+        expect(together).toMatchObject({
+          status: 'active',
+          tier: 'bronze',
+          // What they earned then is kept, but no longer said: they are in Bronze again.
+          lastWeek: { rank: 1, outcome: 'stayed' },
+        })
+        expect(table(together).map((s) => [s.points, s.you])).toEqual([
+          [7, false],
+          [4, true],
+        ])
+        expect(
+          await one(`select count(*)::int as n from league_player where tier <> 'bronze'`),
+        ).toEqual({ n: 0 })
+        const before = await owner.query(
+          'select * from league_member order by player_id, week_start',
+        )
+        now += 3_600_000
+        await runJobs(app)
+        expect(
+          (await owner.query('select * from league_member order by player_id, week_start')).rows,
+        ).toEqual(before.rows)
+      })
     })
 
     describe('weeks held for review (ADR-0024 §3)', () => {
@@ -684,12 +762,12 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
               [playerId],
             )
           )?.player_code
-          const decided = await decideReview(db, code ?? '', SEASON, decision, now)
+          const decided = await decideReview(db, code ?? '', SEASON, decision, now, true)
           return {
             held,
             code,
             decided,
-            again: await decideReview(db, code ?? '', SEASON, decision, now),
+            again: await decideReview(db, code ?? '', SEASON, decision, now, true),
           }
         } finally {
           await pool.end()
