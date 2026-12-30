@@ -45,6 +45,15 @@ describe('Scorecard links (ADR-0043)', () => {
     expect(scorecardLink('2026-12-08', zero, '2026-12-08')).toBeNull()
   })
 
+  it('show a miss that took the points on Hard as 0, in a colour no other tile has', () => {
+    const card = { date: '8 Dec 2026', total: 15, notes: [], levels: LEVELS.slice(2) }
+    const zeros = drawScorecard(card, 'tall').shapes.flatMap((s) =>
+      s.kind === 'text' && s.text === '0' ? [s.fill] : [],
+    )
+    expect(new Set(zeros).size).toBe(2)
+    expect(JSON.stringify(drawScorecard(card, 'tall'))).not.toMatch(/[−-]7/)
+  })
+
   it.each(['tall', 'wide'] as const)('fit everything on the %s card', (shape) => {
     for (const levels of [LEVELS, LEVELS.slice(0, 1)]) {
       const card = { date: '8 Dec 2026', total: 180, notes: [], levels }

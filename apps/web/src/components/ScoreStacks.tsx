@@ -6,7 +6,7 @@ const RUNGS = 10
 
 function outcome({ points, lost, result }: AnswerRecord): string {
   if (points > 0) return `+${points}`
-  if (lost) return `−${lost}`
+  if (lost) return 'Back to 0'
   // Never reached counts as skipped, as in the breakdown below (`roundBreakdown`).
   return result.kind === 'skipped' || result.kind === 'unanswered' ? 'Skip' : 'Miss'
 }
@@ -27,7 +27,12 @@ export function ScoreStacks({ records, shown, wiped = false, className }: Props)
     <div
       role="img"
       aria-label={`Points by question: ${label}`}
-      className={cx(styles.stacks, wiped && styles.wiped, className)}
+      className={cx(
+        styles.stacks,
+        wiped && styles.wiped,
+        records.some((r) => r.lost) && styles.reset,
+        className,
+      )}
     >
       {records.map((r, i) => {
         const points = shown ? (shown[i] ?? null) : r.points

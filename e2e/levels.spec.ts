@@ -103,7 +103,7 @@ test.describe('Level rules', () => {
       .click()
     await expect(page).toHaveURL(/\/play\/daily-hard\/results$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('7 points')
-    await expect(page.getByText('Misses cost you 9 points.')).toBeVisible()
+    await expect(page.getByText('Going back to 0 cost you 9 points.')).toBeVisible()
     const daily = (await storedKey(page, 'daily')) as Record<
       string,
       Record<string, { endReason: string; score: number }>

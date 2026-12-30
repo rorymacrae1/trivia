@@ -16,7 +16,7 @@ export function feedbackText(f: FeedbackVM): Text {
   return f.q === undefined || f.kind === 'skipped' ? t : { ...t, chip: `Q${f.q} · ${t.chip}` }
 }
 
-const lostText = (lost: number | undefined) => (lost ? `−${lost}` : '0')
+const lostText = (lost: number | undefined) => (lost ? 'Back to 0' : '0')
 
 function baseText(f: FeedbackVM): Text {
   switch (f.kind) {

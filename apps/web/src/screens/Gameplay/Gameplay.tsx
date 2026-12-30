@@ -478,7 +478,7 @@ function Round({ session }: { session: RoundSession }) {
                     rec.points > 0 ? (
                       `+${rec.points}`
                     ) : rec.lost ? (
-                      `−${rec.lost}`
+                      'Back to 0'
                     ) : (
                       '0'
                     )

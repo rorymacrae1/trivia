@@ -241,7 +241,8 @@ function row(level: ScorecardLevel, y: number, s: RowSpec): ScorecardShape[] {
           weight: 700,
           fill: n > 0 ? ink : n < 0 ? LOST : SOFT,
           align: 'center',
-          text: n < 0 ? `−${-n}` : `${n}`,
+          // A miss that took the points on Hard is a red 0: a minus reads as a penalty.
+          text: `${Math.max(0, n)}`,
         },
       ]
     }),
