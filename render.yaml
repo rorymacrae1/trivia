@@ -42,6 +42,9 @@ services:
       # production without DEPLOY_ENV=staging. Remove this line when real traffic arrives.
       - key: DISTRIBUTION_MIN_COHORT
         value: '3'
+      # ADR-0045: achievements are on. 'false' hides them and keeps what players earned.
+      - key: ACHIEVEMENTS_ENABLED
+        value: 'true'
       - key: HOST
         value: 0.0.0.0
       - key: LOG_LEVEL

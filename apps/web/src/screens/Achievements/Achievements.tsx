@@ -5,6 +5,7 @@ import {
   type Achievement,
   type AchievementId,
 } from '@t10/domain'
+import { AchievementIcon } from '../../components/AchievementIcon'
 import { Card } from '../../components/Card'
 import { cx } from '../../components/cx'
 import { LoadFailed } from '../../components/LoadFailed'
@@ -46,15 +47,18 @@ function Item({ achievement, view }: { achievement: Achievement; view: Achieveme
   return (
     <li>
       <Card className={cx(styles.item, earned && styles.earned)}>
-        <h3 className={styles.name}>{name}</h3>
-        <p className={styles.how}>{how}</p>
-        {earned ? (
-          <p className={styles.date}>Earned {formatDate(dailyKeyFromInstant(earned.earnedAt))}</p>
-        ) : so && so.current > 0 && unit ? (
-          <p className={styles.so}>
-            {so.current} of {so.target} {unit}
-          </p>
-        ) : null}
+        <AchievementIcon id={id} earned={earned !== undefined} />
+        <div className={styles.words}>
+          <h3 className={styles.name}>{name}</h3>
+          <p className={styles.how}>{how}</p>
+          {earned ? (
+            <p className={styles.date}>Earned {formatDate(dailyKeyFromInstant(earned.earnedAt))}</p>
+          ) : so && so.current > 0 && unit ? (
+            <p className={styles.so}>
+              {so.current} of {so.target} {unit}
+            </p>
+          ) : null}
+        </div>
       </Card>
     </li>
   )

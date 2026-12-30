@@ -53,6 +53,13 @@
 
 .latestList > li {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.words {
+  display: grid;
   gap: var(--s-1);
 }
 

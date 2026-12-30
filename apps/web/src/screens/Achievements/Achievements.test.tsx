@@ -40,6 +40,16 @@ const row = async (name: string) =>
   (await screen.findByRole('heading', { name })).closest('li') as HTMLElement
 
 describe('Achievements page (ADR-0045)', () => {
+  it('each has its icon: in colour once earned, an outline before', async () => {
+    open(VIEW)
+    const item = async (name: string) =>
+      (await screen.findByRole('heading', { name })).closest('li') as HTMLElement
+    expect((await item('Ten-pointer')).querySelectorAll('svg clipPath')).toHaveLength(1)
+    const later = await item('Hard to beat')
+    expect(later.querySelectorAll('svg')).toHaveLength(1)
+    expect(later.querySelectorAll('svg clipPath')).toHaveLength(0)
+  })
+
   it('lists all 20 in four groups, with how to earn each', async () => {
     open(VIEW)
     expect(await screen.findByText('2 of 20 earned')).toBeInTheDocument()

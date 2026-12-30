@@ -38,7 +38,12 @@ import {
   type Identity,
   type RetentionPolicy,
 } from './modules/identity'
-import { achievementRoutes, awardAfterRound, createAchievements } from './modules/achievements'
+import {
+  achievementRoutes,
+  awardAfterRound,
+  awardPastPlay,
+  createAchievements,
+} from './modules/achievements'
 import {
   createLeagues,
   createPrivateLeagues,
@@ -255,6 +260,10 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         if (typeof roundId !== 'string') throw new Error('achievements.award without a roundId')
         return awardAfterRound(db, roundId)
       },
+      'achievements.award_past': (_j, { db }) =>
+        config.ACHIEVEMENTS_ENABLED
+          ? awardPastPlay(db)
+          : Promise.resolve({ skipped: 'achievements off' }),
       'league.settle': async (_j, { db, now }) => {
         const settled = await settleLeagues(db, now)
         if (settled.scoresHeld > 0)
@@ -292,6 +301,9 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         ? [{ name: 'content.daily_horizon', every: 'day' } as const]
         : []),
       ...(config.LEAGUES_ENABLED ? [{ name: 'league.settle', every: 'hour' } as const] : []),
+      ...(config.ACHIEVEMENTS_ENABLED
+        ? [{ name: 'achievements.award_past', every: 'week' } as const]
+        : []),
       ...(pushSend ? [{ name: 'reminders.send', every: 'hour' } as const] : []),
     ],
   })

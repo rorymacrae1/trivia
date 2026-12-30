@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { AchievementIcon } from '../../components/AchievementIcon'
 import { Button, LinkButton } from '../../components/Button'
 import { CategoryBadge } from '../../components/CategoryIcon'
 import { Loading } from '../../components/Loading'
@@ -217,8 +218,11 @@ export function Stats() {
                   .reverse()
                   .map(({ id }) => (
                     <li key={id}>
-                      <strong>{achievementOf(id)?.name}</strong>
-                      <span className={styles.how}>{achievementOf(id)?.how}</span>
+                      <AchievementIcon id={id} earned size={40} />
+                      <div className={styles.words}>
+                        <strong>{achievementOf(id)?.name}</strong>
+                        <span className={styles.how}>{achievementOf(id)?.how}</span>
+                      </div>
                     </li>
                   ))}
               </ul>

@@ -45,6 +45,7 @@ describe('AchievementNews (ADR-0045)', () => {
       ),
     )
     expect(news()).not.toHaveTextContent('more')
+    expect(news().querySelectorAll('svg')).toHaveLength(1)
     expect(achievementsSeen).toHaveBeenCalledExactlyOnceWith(['ten-pointer'])
   })
 

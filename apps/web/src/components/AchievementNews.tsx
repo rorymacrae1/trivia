@@ -5,6 +5,7 @@ import type { AchievementsView } from '../data/views/types'
 import { useApp } from '../hooks/useApp'
 import { useAsync } from '../hooks/useAsync'
 import { countOnce } from '../lib/usage'
+import { AchievementIcon } from './AchievementIcon'
 import styles from './AchievementNews.module.css'
 import { Card } from './Card'
 
@@ -26,15 +27,18 @@ function News({ earned, fresh }: { earned: Earned; fresh: Earned }) {
   const named = id && achievementOf(id)
   if (!named) return null
   return (
-    <p>
-      <strong>Achievement earned: {named.name}.</strong> {named.message}
-      {fresh.length > 1 ? (
-        <>
-          {' '}
-          <Link to="/achievements">And {fresh.length - 1} more</Link>
-        </>
-      ) : null}
-    </p>
+    <div className={styles.news}>
+      <AchievementIcon id={id} earned size={56} />
+      <p>
+        <strong>Achievement earned: {named.name}.</strong> {named.message}
+        {fresh.length > 1 ? (
+          <>
+            {' '}
+            <Link to="/achievements">And {fresh.length - 1} more</Link>
+          </>
+        ) : null}
+      </p>
+    </div>
   )
 }
 

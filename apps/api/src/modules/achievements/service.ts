@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull } from 'drizzle-orm'
+import { and, asc, eq, exists, gt, inArray, isNull } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { Achievements } from '@t10/contracts'
 import {
@@ -11,7 +11,7 @@ import {
 import type { Clock } from '../../platform/clock'
 import { isForeignKeyViolation, type Database, type Db } from '../../platform/db'
 import { ProblemError } from '../../platform/problem'
-import type { Identity } from '../identity'
+import { player, type Identity } from '../identity'
 import { finishedPlays, round } from '../rounds'
 import { playerAchievement } from './tables'
 
@@ -48,6 +48,51 @@ export async function awardAfterRound(db: Db, roundId: string) {
   const [r] = await db.select({ playerId: round.playerId }).from(round).where(eq(round.id, roundId))
   if (!r) return { skipped: 'round not found' }
   return { awarded: (await awardAchievements(db, r.playerId)).length }
+}
+
+/** Players read at a time in `awardPastPlay`. */
+const PLAYER_PAGE = 200
+
+/**
+ * The weekly `achievements.award_past` job: the award check for everyone with a finished round. Its first run after
+ * the release awards past play, also for players who don't come back. Later ones pick up an achievement added since.
+ */
+export async function awardPastPlay(
+  db: Db,
+  pageSize = PLAYER_PAGE,
+): Promise<{ players: number; awarded: number }> {
+  let after: string | null = null
+  let players = 0
+  let awarded = 0
+  for (;;) {
+    const page: { id: string }[] = await db
+      .select({ id: player.id })
+      .from(player)
+      .where(
+        and(
+          after === null ? undefined : gt(player.id, after),
+          exists(
+            db
+              .select({ id: round.id })
+              .from(round)
+              .where(
+                and(
+                  eq(round.playerId, player.id),
+                  eq(round.status, 'finished'),
+                  eq(round.source, 'live'),
+                ),
+              ),
+          ),
+        ),
+      )
+      .orderBy(asc(player.id))
+      .limit(pageSize)
+    for (const { id } of page) awarded += (await awardAchievements(db, id)).length
+    players += page.length
+    const last = page.at(-1)
+    if (!last || page.length < pageSize) return { players, awarded }
+    after = last.id
+  }
 }
 
 export interface AchievementsDeps {
