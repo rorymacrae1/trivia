@@ -303,3 +303,42 @@ describe('stats and streaks', () => {
     expect(s.rounds).toBe(3)
   })
 })
+
+describe('streaks over any pattern of days (ADR-0044)', () => {
+  /** Longest run of days in a row: the rule before a missed day was covered. */
+  const longestInARow = (days: string[]) => {
+    const played = new Set(days)
+    return Math.max(
+      0,
+      ...days.map((d) => {
+        let n = 0
+        while (played.has(addDays(d, n))) n++
+        return n
+      }),
+    )
+  }
+  /** Every pattern of 12 days, laid over the new year. */
+  const patterns = Array.from({ length: 2 ** 12 }, (_, bits) =>
+    Array.from({ length: 12 }, (_, i) => i)
+      .filter((i) => bits & (1 << i))
+      .map((i) => addDays('2026-12-26', i)),
+  )
+
+  it('never makes a longest streak shorter than under the old rule', () => {
+    for (const days of patterns)
+      expect(computeStreakRecord(days).longestLength).toBeGreaterThanOrEqual(longestInARow(days))
+  })
+
+  it('shows a streak today exactly when playing today would carry it on, and says why', () => {
+    const today = addDays('2026-12-26', 12)
+    for (const days of patterns) {
+      const record = computeStreakRecord(days)
+      const shown = displayedStreak(record, today)
+      const after = computeStreakRecord([...days, today])
+      expect(after.currentLength).toBe(shown + 1)
+      const missedYesterday = !days.includes(addDays(today, -1))
+      expect(restedYesterday(record, today)).toBe(shown > 0 && missedYesterday)
+      expect(restedYesterday(after, today)).toBe(shown > 0 && missedYesterday)
+    }
+  })
+})
