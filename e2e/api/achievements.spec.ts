@@ -36,7 +36,7 @@ test('one round: announced once in results, then on Stats and the achievements p
   await news.getByRole('link', { name: /^And \d more$/ }).click()
 
   await expect(page.getByRole('heading', { level: 1, name: 'Achievements' })).toBeVisible()
-  await expect(page.getByText(/^[45] of 20 earned$/)).toBeVisible()
+  await expect(page.getByText(/^[45] of 32 earned$/)).toBeVisible()
   await expect(page.getByText('Earned 20 Dec 2026').first()).toBeVisible()
   await expect(page.getByText('6 of 10 places')).toBeVisible()
   await expect(page.getByText('1 of 5 days')).toBeVisible()
@@ -50,7 +50,7 @@ test('one round: announced once in results, then on Stats and the achievements p
   await expect(news).toHaveCount(0)
 
   await page.goto('/stats')
-  const stats = page.getByRole('region', { name: /^Achievements: [45] of 20$/ })
+  const stats = page.getByRole('region', { name: /^Achievements: [45] of 32$/ })
   await expect(stats.getByRole('listitem')).toHaveCount(3)
   await stats.getByRole('link', { name: 'See all achievements' }).click()
   await expect(page).toHaveURL(/\/achievements$/)
@@ -62,7 +62,7 @@ test('the page is accessible and fits a small phone, before and after the first 
 }) => {
   await openAt(page, request)
   await page.goto('/achievements')
-  await expect(page.getByText('0 of 20 earned')).toBeVisible()
+  await expect(page.getByText('0 of 32 earned')).toBeVisible()
   await page.goto('/')
   await startDaily(page, 'Easy')
   await playRound(page, [10, 'skip', 'skip', 'skip', 'skip', 'skip'])
@@ -71,7 +71,7 @@ test('the page is accessible and fits a small phone, before and after the first 
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= 320)
   expect(await fits()).toBe(true)
   await page.goto('/achievements')
-  await expect(page.getByText('2 of 20 earned')).toBeVisible()
+  await expect(page.getByText('2 of 32 earned')).toBeVisible()
   expect(await fits()).toBe(true)
   await page.clock.resume() // axe hangs on a paused clock
   const axe = await new AxeBuilder({ page })
