@@ -100,6 +100,8 @@ const ConfigSchema = z
       .optional(),
     // ADR-0019: weekly leagues. Off by default; other players see the names of those who join.
     LEAGUES_ENABLED: z.stringbool().default(false),
+    // ADR-0045: achievements. Off hides them and stops awarding; what players have earned is kept.
+    ACHIEVEMENTS_ENABLED: z.stringbool().default(false),
     // ADR-0010 §3: a late SUBMIT/EXPIRE within this many ms of endsAt still scores. Estimate; tune from beta telemetry.
     SUBMIT_GRACE_MS: z.coerce.number().int().min(0).max(30_000).default(2000),
     // ADR-0010 §4 sweeper period. 0 disables it (integration tests drive sweep() directly).

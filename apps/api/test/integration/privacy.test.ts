@@ -422,6 +422,11 @@ describe.skipIf(templateUrl === null)(
           group,
           at,
         ])
+        // An achievement (ADR-0045).
+        await owner.query(`insert into player_achievement values ($1, 'ten-pointer', $2)`, [
+          me.playerId,
+          at,
+        ])
         // A private league (ADR-0040).
         const privateId = randomUUID()
         await owner.query(

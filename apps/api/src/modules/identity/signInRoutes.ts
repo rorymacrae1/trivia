@@ -58,6 +58,7 @@ export interface SignInRoutesDeps {
   /** Null when a provider has no credentials configured. */
   providers: Record<OidcProviderName, OidcSignIn | null>
   leagues: boolean
+  achievements: boolean
   /** ADR-0028: the public VAPID key when Daily reminders are on, else null. */
   reminderKey: string | null
   /** ADR-0009 §4: callbacks per IP. Each one costs a call to the provider. */
@@ -74,6 +75,7 @@ export function signInRoutes({
   botCheck,
   providers,
   leagues,
+  achievements,
   reminderKey,
   limit,
   email,
@@ -114,6 +116,7 @@ export function signInRoutes({
         reply.header('cache-control', 'no-store')
         return {
           leagues,
+          achievements,
           reminderKey,
           signIn: [
             ...OidcProviderName.options.filter((name) => providers[name]),

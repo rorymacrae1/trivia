@@ -1,0 +1,119 @@
+import { and, eq, inArray, isNull } from 'drizzle-orm'
+import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { Achievements } from '@t10/contracts'
+import {
+  ACHIEVEMENTS,
+  achievementProgress,
+  earnedAchievements,
+  type AchievementId,
+  type FinishedPlay,
+} from '@t10/domain'
+import type { Clock } from '../../platform/clock'
+import type { Database, Db } from '../../platform/db'
+import { ProblemError } from '../../platform/problem'
+import type { Identity } from '../identity'
+import { finishedPlays, round } from '../rounds'
+import { playerAchievement } from './tables'
+
+/** Stores what these rounds earned and isn't stored yet. Safe to repeat and to run twice at once. */
+async function store(
+  db: Db,
+  playerId: string,
+  plays: readonly FinishedPlay[],
+): Promise<AchievementId[]> {
+  const earned = [...earnedAchievements(plays)]
+  if (earned.length === 0) return []
+  const rows = await db
+    .insert(playerAchievement)
+    .values(earned.map(([id, at]) => ({ playerId, achievementId: id, earnedAt: new Date(at) })))
+    .onConflictDoNothing()
+    .returning({ id: playerAchievement.achievementId })
+  return rows.map((r) => r.id as AchievementId)
+}
+
+/** The award check (ADR-0045): everything the player's rounds have earned so far. Returns the new ones. */
+export async function awardAchievements(db: Db, playerId: string): Promise<AchievementId[]> {
+  return store(db, playerId, await finishedPlays(db, playerId))
+}
+
+/** The `achievements.award` job, after a finished round. */
+export async function awardAfterRound(db: Db, roundId: string) {
+  const [r] = await db.select({ playerId: round.playerId }).from(round).where(eq(round.id, roundId))
+  if (!r) return { skipped: 'round not found' }
+  return { awarded: (await awardAchievements(db, r.playerId)).length }
+}
+
+export interface AchievementsDeps {
+  database: Database | null
+  clock: Clock
+  identity: Identity
+  /** ACHIEVEMENTS_ENABLED. Off: both routes answer 404 achievements_off. */
+  enabled: boolean
+}
+
+export interface PlayerAchievements {
+  /** GET /me/achievements. Runs the award check first, so results never wait for the job. Never creates a player. */
+  view(request: FastifyRequest, reply: FastifyReply): Promise<Achievements>
+  /** POST /me/achievements/seen. The first time counts. Without a session, or for an id not earned, does nothing. */
+  markSeen(request: FastifyRequest, reply: FastifyReply, ids: readonly string[]): Promise<void>
+}
+
+const listOrder = new Map<string, number>(ACHIEVEMENTS.map((a, i) => [a.id, i]))
+
+export function createAchievements({
+  database,
+  clock,
+  identity,
+  enabled,
+}: AchievementsDeps): PlayerAchievements {
+  const db = () => {
+    if (!enabled) throw new ProblemError(404, 'achievements_off', 'Achievements are not available')
+    if (!database) throw new ProblemError(503, 'service_unavailable', 'Service unavailable')
+    return database.db
+  }
+
+  return {
+    async view(request, reply) {
+      const d = db()
+      const session = await identity.currentSession(request, reply)
+      if (!session) return { earned: [], progress: achievementProgress([]) }
+      const plays = await finishedPlays(d, session.playerId)
+      await store(d, session.playerId, plays)
+      const rows = await d
+        .select()
+        .from(playerAchievement)
+        .where(eq(playerAchievement.playerId, session.playerId))
+      const order = (id: string) => listOrder.get(id) ?? ACHIEVEMENTS.length
+      return {
+        earned: rows
+          .sort(
+            (a, b) =>
+              a.earnedAt.getTime() - b.earnedAt.getTime() ||
+              order(a.achievementId) - order(b.achievementId),
+          )
+          .map((r) => ({
+            id: r.achievementId,
+            earnedAt: r.earnedAt.toISOString(),
+            seen: r.seenAt !== null,
+          })),
+        progress: achievementProgress(plays),
+      }
+    },
+
+    async markSeen(request, reply, ids) {
+      const d = db()
+      const session = await identity.currentSession(request, reply)
+      if (!session) return
+      await d
+        .update(playerAchievement)
+        .set({ seenAt: new Date(clock.now()) })
+        .where(
+          and(
+            eq(playerAchievement.playerId, session.playerId),
+            inArray(playerAchievement.achievementId, [...ids]),
+            isNull(playerAchievement.seenAt),
+          ),
+        )
+    },
+  }
+}

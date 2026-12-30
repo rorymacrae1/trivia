@@ -330,6 +330,20 @@
       "when": 1798633235858,
       "tag": "0046_streak_rest_day_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798634335857,
+      "tag": "0047_player_achievements",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798634337032,
+      "tag": "0048_player_achievements_grants",
+      "breakpoints": true
     }
   ]
 }
