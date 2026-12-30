@@ -85,6 +85,10 @@ export function HowToPlay() {
             Daily gives everyone the same three rounds, once. Missed one? Play the last 3 days for
             practice. Unlimited lets you pick and replay.
           </p>
+          <p className={styles.body}>
+            Play a Daily each day to keep a streak. Miss one day and it carries on, up to once in
+            any seven days.
+          </p>
         </section>
         <LinkButton to="/daily" size="lg" needsConnection>
           Play today's Daily

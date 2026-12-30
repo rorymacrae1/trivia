@@ -371,7 +371,8 @@ describe('dates and stats', () => {
       currentStreak: 2,
       playedToday: false,
     })
-    expect(computeStats(h, '2026-12-08').daily.currentStreak).toBe(0)
+    expect(computeStats(h, '2026-12-08').daily.currentStreak).toBe(2)
+    expect(computeStats(h, '2026-12-09').daily.currentStreak).toBe(0)
   })
 
   it('aggregates scores and excludes relaxed rounds from score stats', () => {

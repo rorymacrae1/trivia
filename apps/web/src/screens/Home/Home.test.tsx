@@ -185,3 +185,53 @@ describe('Home: the last Daily (ADR-0026)', () => {
     expect(screen.queryByRole('link', { name: /How everyone did/ })).toBeNull()
   })
 })
+
+describe('Home streak: one missed day is covered (ADR-0044)', () => {
+  const NOTE = 'You missed yesterday, and your streak is safe.'
+  const onDay = (dateKey: string): RoundResult => ({
+    ...played('easy', HITS, 0),
+    roundId: `daily-${dateKey}`,
+    dateKey,
+  })
+
+  it('says so the day after a missed day, before and after playing', async () => {
+    await play([onDay('2026-12-05'), onDay('2026-12-06')])
+    const { unmount } = home()
+    expect(await screen.findByText('2-day streak')).toBeInTheDocument()
+    expect(screen.getByText(NOTE)).toBeInTheDocument()
+    unmount()
+
+    await play([played('easy', HITS, 0)])
+    home()
+    expect(await screen.findByText('3-day streak')).toBeInTheDocument()
+    expect(screen.getByText(NOTE)).toBeInTheDocument()
+  })
+
+  it('says nothing when no day was missed, or when two were', async () => {
+    await play([onDay('2026-12-07')])
+    const { unmount } = home()
+    expect(await screen.findByText('1-day streak')).toBeInTheDocument()
+    expect(screen.queryByText(NOTE)).toBeNull()
+    unmount()
+
+    window.localStorage.clear()
+    await play([onDay('2026-12-05')])
+    home()
+    expect(await screen.findByText('Finish a Daily to start a streak.')).toBeInTheDocument()
+    expect(screen.queryByText(NOTE)).toBeNull()
+  })
+
+  it('the Daily summary says so too', async () => {
+    await play([onDay('2026-12-06'), played('easy', HITS, 0)])
+    render(
+      <AppContext.Provider value={services}>
+        <MemoryRouter initialEntries={[`/daily/${TODAY}/summary`]}>
+          <Routes>
+            <Route path="/daily/:date/summary" element={<DailySummary />} />
+          </Routes>
+        </MemoryRouter>
+      </AppContext.Provider>,
+    )
+    expect(await screen.findByText(NOTE)).toBeInTheDocument()
+  })
+})

@@ -220,7 +220,7 @@ describe.skipIf(templateUrl === null)(
           medium: { published: true, status: 'finished', roundId: medium.roundId, score: 0 },
           hard: { published: true, status: 'not-played', roundId: null, score: null },
         },
-        streak: { current: 1, longest: 1 },
+        streak: { current: 1, longest: 1, rested: false },
       })
     })
 
@@ -285,6 +285,34 @@ describe.skipIf(templateUrl === null)(
         { d: TODAY, difficulty: 'hard', score: 59, players: 0 },
         { d: '2026-12-12', difficulty: 'easy', score: 10, players: 9 },
       ])
+    })
+
+    it('the reconcile job re-derives streaks stored under an older rule, as t10_app (ADR-0044)', async () => {
+      const app = await make()
+      const a = await guest(app)
+      const b = await guest(app)
+      for (const date of [TODAY, '2026-12-11']) {
+        now = noon(date)
+        await playDaily(app, a.token)
+      }
+      await playDaily(app, b.token)
+      const right = await streakRow(b.playerId)
+      await owner.query(
+        `update player_streak set current_length = 1, current_rest_date = null, longest_length = 1
+         where player_id = $1`,
+        [a.playerId],
+      )
+      now = noon('2026-12-12')
+      await app.jobs.schedulePeriodic()
+      while ((await app.jobs.runDue()).claimed > 0);
+      expect(await streakRow(a.playerId)).toEqual({
+        current_length: 2,
+        current_end_date: '2026-12-11',
+        longest_length: 2,
+        longest_end_date: '2026-12-11',
+      })
+      expect(await streakRow(b.playerId)).toEqual(right)
+      expect((await today(app, a.token)).streak).toEqual({ current: 2, longest: 2, rested: false })
     })
 
     const distribution = (app: FastifyInstance, query: string, token?: string) =>
@@ -551,7 +579,7 @@ describe.skipIf(templateUrl === null)(
         roundId: null,
         score: null,
       })
-      expect(t.streak).toEqual({ current: 0, longest: 0 })
+      expect(t.streak).toEqual({ current: 0, longest: 0, rested: false })
       expect(await count('player')).toBe(0)
     })
 
@@ -596,7 +624,7 @@ describe.skipIf(templateUrl === null)(
       expect(await count('player_streak')).toBe(0)
     })
 
-    it('streak: consecutive dates, a one-day gap, and the display rule (alive until the end of the next day)', async () => {
+    it('streak: consecutive dates, a covered day, a two-day gap, and the display rule (alive until the end of the next day)', async () => {
       const app = await make()
       const { playerId, token } = await guest(app)
       for (const date of [TODAY, '2026-12-10', '2026-12-11']) {
@@ -609,22 +637,26 @@ describe.skipIf(templateUrl === null)(
         longest_length: 3,
         longest_end_date: '2026-12-11',
       })
+      // One missed day is covered and not counted (ADR-0044).
       now = noon('2026-12-13')
+      expect((await today(app, token)).streak).toEqual({ current: 3, longest: 3, rested: true })
       await playDaily(app, token)
       expect(await streakRow(playerId)).toEqual({
-        current_length: 1,
+        current_length: 4,
         current_end_date: '2026-12-13',
-        longest_length: 3,
-        longest_end_date: '2026-12-11',
+        longest_length: 4,
+        longest_end_date: '2026-12-13',
       })
+      expect((await today(app, token)).streak).toEqual({ current: 4, longest: 4, rested: true })
       // A second difficulty on the same date doesn't lengthen the run.
       await playDaily(app, token, 'hard')
-      expect(await streakRow(playerId)).toMatchObject({ current_length: 1 })
+      expect(await streakRow(playerId)).toMatchObject({ current_length: 4 })
 
       now = noon('2026-12-14')
-      expect((await today(app, token)).streak).toEqual({ current: 1, longest: 3 })
+      expect((await today(app, token)).streak).toEqual({ current: 4, longest: 4, rested: false })
+      // The 14th can't be covered too: it is two days after the 12th.
       now = noon('2026-12-15')
-      expect((await today(app, token)).streak).toEqual({ current: 0, longest: 3 })
+      expect((await today(app, token)).streak).toEqual({ current: 0, longest: 4, rested: false })
     })
 
     it('out of order: a round started before London midnight that finishes after the next day’s round still counts', async () => {
@@ -674,7 +706,7 @@ describe.skipIf(templateUrl === null)(
         dateKey: '2027-03-29',
         // Next London midnight in BST is 23:00 UTC.
         nextResetAt: '2027-03-29T23:00:00.000Z',
-        streak: { current: 3, longest: 3 },
+        streak: { current: 3, longest: 3, rested: false },
       })
     })
 

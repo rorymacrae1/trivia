@@ -15,6 +15,7 @@ import {
   type Difficulty,
 } from '@t10/domain'
 import { DATA_SOURCE, type DataSource } from '../../data/source'
+import { STREAK_RESTED } from '../../components/streakRested'
 import { StreakFlame } from '../../components/StreakFlame'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
@@ -114,6 +115,7 @@ export function Home({ source = DATA_SOURCE }: { source?: DataSource }) {
             <>
               <StreakFlame lit={done > 0} />
               {streak}-day streak
+              {data?.streak.rested ? <span className={styles.rested}>{STREAK_RESTED}</span> : null}
             </>
           ) : !data && !online ? (
             'Reconnect to see your streak.'

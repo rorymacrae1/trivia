@@ -349,10 +349,12 @@ export const DailyToday = z
       medium: DailyDifficultyStatus,
       hard: DailyDifficultyStatus,
     }),
-    /** ADR-0010 §6: `current` is 0 once a whole London day has passed without a finished Daily round. */
+    /** ADR-0010 §6: `current` is 0 once playing today can't carry the streak on (ADR-0044). */
     streak: z.object({
       current: z.number().int().min(0),
       longest: z.number().int().min(0),
+      /** Yesterday was missed and the streak carries over it (ADR-0044). Absent from an older server. */
+      rested: z.boolean().optional(),
     }),
   })
   .meta({ id: 'DailyToday' })

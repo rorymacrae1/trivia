@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, inArray, lte, sql } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type {
   CatchUp,
@@ -25,6 +25,7 @@ import {
   dailyKeyFromInstant,
   displayedStreak,
   nextDailyResetAt,
+  restedYesterday,
   type Difficulty,
   type StreakRecord,
 } from '@t10/domain'
@@ -117,6 +118,60 @@ export async function reconcileScoreBuckets(
     )
     select count(*)::int as fixed from fixed`)
   return { drift: res.rows[0]?.fixed ?? 0, days: dates.length }
+}
+
+/** Players per transaction in `reconcileStreaks`. */
+const STREAK_BATCH = 200
+
+/**
+ * ADR-0044: re-derives every stored streak from daily_progress and corrects any difference. It brings rows written
+ * under an earlier rule up to date and heals drift. Each batch holds its streak rows' locks, the same ones a
+ * finishing Daily takes, so no round can land in between. Returns how many streaks differed.
+ */
+export async function reconcileStreaks(
+  db: Db,
+  now: number,
+): Promise<{ streaksFixed: number; players: number }> {
+  let after: string | null = null
+  let streaksFixed = 0
+  let players = 0
+  for (;;) {
+    const last: string | undefined = await db.transaction(async (tx) => {
+      const stored = await tx
+        .select()
+        .from(playerStreak)
+        .where(after === null ? undefined : gt(playerStreak.playerId, after))
+        .orderBy(asc(playerStreak.playerId))
+        .limit(STREAK_BATCH)
+        .for('update')
+      if (stored.length === 0) return undefined
+      const rows = await tx
+        .select({ playerId: dailyProgress.playerId, date: dailyProgress.dailyDate })
+        .from(dailyProgress)
+        .where(
+          inArray(
+            dailyProgress.playerId,
+            stored.map((s) => s.playerId),
+          ),
+        )
+      const dates = new Map<string, string[]>()
+      for (const r of rows) dates.set(r.playerId, [...(dates.get(r.playerId) ?? []), r.date])
+      for (const s of stored) {
+        const right = computeStreakRecord(dates.get(s.playerId) ?? [])
+        const same = (Object.keys(right) as (keyof StreakRecord)[]).every((k) => right[k] === s[k])
+        if (same) continue
+        await tx
+          .update(playerStreak)
+          .set({ ...right, updatedAt: new Date(now) })
+          .where(eq(playerStreak.playerId, s.playerId))
+        streaksFixed++
+      }
+      players += stored.length
+      return stored.at(-1)?.playerId
+    })
+    if (last === undefined) return { streaksFixed, players }
+    after = last
+  }
 }
 
 /**
@@ -278,7 +333,11 @@ export function createProgress({
       serverNow: iso(now),
       nextResetAt: iso(nextDailyResetAt(now)),
       difficulties: difficultiesOf(published, attempts),
-      streak: { current: displayedStreak(streak, dateKey), longest: streak.longestLength },
+      streak: {
+        current: displayedStreak(streak, dateKey),
+        longest: streak.longestLength,
+        rested: restedYesterday(streak, dateKey),
+      },
     }
   }
 

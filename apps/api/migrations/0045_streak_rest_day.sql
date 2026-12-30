@@ -1,0 +1,2 @@
+ALTER TABLE "player_streak" ADD COLUMN "current_rest_date" date;--> statement-breakpoint
+ALTER TABLE "player_streak" ADD CONSTRAINT "player_streak_rest_check" CHECK ("player_streak"."current_rest_date" is null or "player_streak"."current_rest_date" < "player_streak"."current_end_date");

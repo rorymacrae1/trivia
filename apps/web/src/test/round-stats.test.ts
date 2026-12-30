@@ -3,6 +3,9 @@ import { seedQuestions } from '../data/seedQuestions'
 import {
   addDays,
   computeDailyStats,
+  computeStreakRecord,
+  displayedStreak,
+  restedYesterday,
   computeStats,
   createRound,
   dailyKeyFromInstant,
@@ -177,11 +180,82 @@ describe('stats and streaks', () => {
     expect(computeDailyStats(h, '2027-01-01').currentStreak).toBe(3)
   })
 
-  it('stays alive on the day after the last play and resets after a missed day', () => {
+  it('stays alive through one missed day and ends after two', () => {
     const h = days('2026-12-05', '2026-12-06')
     expect(computeDailyStats(h, '2026-12-07').currentStreak).toBe(2)
-    expect(computeDailyStats(h, '2026-12-08').currentStreak).toBe(0)
-    expect(computeDailyStats(h, '2026-12-08').longestStreak).toBe(2)
+    expect(computeDailyStats(h, '2026-12-08').currentStreak).toBe(2)
+    expect(computeDailyStats(h, '2026-12-09')).toMatchObject({ currentStreak: 0, longestStreak: 2 })
+  })
+
+  it('carries on after one missed day, which adds nothing to the count (ADR-0044)', () => {
+    const h = days('2026-12-05', '2026-12-06', '2026-12-08')
+    expect(computeDailyStats(h, '2026-12-08')).toMatchObject({
+      currentStreak: 3,
+      longestStreak: 3,
+    })
+    expect(computeDailyStats(h, '2026-12-09').currentStreak).toBe(3)
+  })
+
+  it('says yesterday was covered, before and after playing today', () => {
+    const rested = (today: string, ...played: string[]) =>
+      restedYesterday(computeStreakRecord(played), today)
+    expect(rested('2026-12-07', '2026-12-05', '2026-12-06')).toBe(false)
+    expect(rested('2026-12-08', '2026-12-05', '2026-12-06')).toBe(true)
+    expect(rested('2026-12-08', '2026-12-05', '2026-12-06', '2026-12-08')).toBe(true)
+    expect(rested('2026-12-09', '2026-12-05', '2026-12-06', '2026-12-08')).toBe(false)
+    expect(rested('2026-12-09', '2026-12-05', '2026-12-06')).toBe(false)
+    expect(rested('2026-12-08')).toBe(false)
+  })
+
+  it('covers a second missed day only from seven days after the first', () => {
+    // Missed the 2nd, then the 8th (six days on) or the 9th (seven).
+    const from = (to: number) =>
+      ['2026-12-01'].concat(
+        Array.from({ length: to - 2 }, (_, i) => `2026-12-${String(i + 3).padStart(2, '0')}`),
+      )
+    expect(computeDailyStats([...from(7), '2026-12-09'], '2026-12-09')).toMatchObject({
+      currentStreak: 1,
+      longestStreak: 6,
+    })
+    expect(computeDailyStats(from(7), '2026-12-09').currentStreak).toBe(0)
+    expect(computeDailyStats([...from(8), '2026-12-10'], '2026-12-10')).toMatchObject({
+      currentStreak: 8,
+      longestStreak: 8,
+    })
+  })
+
+  it('a new streak starts with its own missed day to spend', () => {
+    // The 2nd is covered; the 4th and 5th end the streak; the 7th is covered in the next one.
+    const h = days('2026-12-01', '2026-12-03', '2026-12-06', '2026-12-08')
+    expect(computeDailyStats(h, '2026-12-08').currentStreak).toBe(2)
+  })
+
+  it('a summary of an earlier day shows the streak as it was then', () => {
+    const h = days('2026-12-01', '2026-12-02', '2026-12-03')
+    expect(computeDailyStats(h, '2026-12-02')).toMatchObject({ currentStreak: 2, longestStreak: 3 })
+  })
+
+  it.each([
+    ['clocks forward', ['2027-03-27', '2027-03-29'], '2027-03-29'],
+    ['clocks back', ['2026-10-24', '2026-10-26'], '2026-10-26'],
+  ])('covers the missed day when it is the one the %s', (_, played, today) => {
+    expect(computeDailyStats(played, today).currentStreak).toBe(2)
+  })
+
+  it('the stored record and the page agree on every day of any month of play', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      let x = seed
+      const next = () => (x = (x * 48271) % 2147483647) / 2147483647
+      const all = Array.from({ length: 30 }, (_, i) => `2026-11-${String(i + 1).padStart(2, '0')}`)
+      const played = all.filter(() => next() < 0.75)
+      for (const today of all) {
+        const until = played.filter((d) => d <= today)
+        const record = computeStreakRecord(until)
+        const page = computeDailyStats(until, today)
+        expect(displayedStreak(record, today)).toBe(page.currentStreak)
+        expect(record.longestLength).toBe(page.longestStreak)
+      }
+    }
   })
 
   it('longest streak survives a gap and a later shorter run', () => {

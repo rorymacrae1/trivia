@@ -73,6 +73,8 @@ export const playerStreak = pgTable(
       .references(() => player.id, { onDelete: 'cascade' }),
     currentLength: integer('current_length').notNull(),
     currentEndDate: date('current_end_date', { mode: 'string' }),
+    /** The last missed day the current streak carried over (ADR-0044). */
+    currentRestDate: date('current_rest_date', { mode: 'string' }),
     longestLength: integer('longest_length').notNull(),
     longestEndDate: date('longest_end_date', { mode: 'string' }),
     updatedAt: timestamptz('updated_at').notNull(),
@@ -85,6 +87,10 @@ export const playerStreak = pgTable(
     check(
       'player_streak_dates_check',
       sql`(${t.currentLength} = 0) = (${t.currentEndDate} is null) and (${t.longestLength} = 0) = (${t.longestEndDate} is null)`,
+    ),
+    check(
+      'player_streak_rest_check',
+      sql`${t.currentRestDate} is null or ${t.currentRestDate} < ${t.currentEndDate}`,
     ),
   ],
 )

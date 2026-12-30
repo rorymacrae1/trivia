@@ -12,6 +12,7 @@ import { DayRevealList } from '../../components/DayRevealList'
 import { ReminderCard } from '../../components/ReminderCard'
 import { ScoreCurve } from '../../components/ScoreCurve'
 import { ChallengeLine } from '../../components/ChallengeLine'
+import { STREAK_RESTED } from '../../components/streakRested'
 import { StreakFlame } from '../../components/StreakFlame'
 import { ShareResult } from '../../components/ShareResult'
 import {
@@ -114,6 +115,7 @@ export function DailySummary() {
             {streak}-day streak
           </p>
         ) : null}
+        {streak > 0 && data.streak.rested ? <p className={styles.rested}>{STREAK_RESTED}</p> : null}
         <p className={styles.streak}>
           {formatDuration(DAILY_TOTAL_MS)} on the clock <span aria-hidden="true">·</span> Best
           streak: {best} {best === 1 ? 'day' : 'days'}

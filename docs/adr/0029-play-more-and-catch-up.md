@@ -1,6 +1,6 @@
 # ADR-0029: Play more, and catching up on missed Dailies
 
-Status: Proposed · Date: 2026-12-23 · Amends: [ADR-0007](0007-daily-reset-europe-london-and-any-order.md) (a Daily is playable only on its day), ADR-0010 §2 (round modes) · Related: [ADR-0019](0019-sign-in-and-weekly-leagues.md), [ADR-0026](0026-day-reveal.md)
+Status: Proposed · Date: 2026-12-23 · Amends: [ADR-0007](0007-daily-reset-europe-london-and-any-order.md) (a Daily is playable only on its day), ADR-0010 §2 (round modes) · Related: [ADR-0044](0044-streaks-cover-one-missed-day.md) (a missed day), [ADR-0019](0019-sign-in-and-weekly-leagues.md), [ADR-0026](0026-day-reveal.md)
 
 ## Context
 

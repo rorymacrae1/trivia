@@ -77,10 +77,16 @@
 
 .streak {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
   color: var(--text-muted);
   font-weight: 600;
+}
+
+.rested {
+  flex: 0 0 100%;
+  font-weight: 400;
 }
 
 .daily {
