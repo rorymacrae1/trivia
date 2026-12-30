@@ -40,12 +40,15 @@ try {
   // A medal's name holds a word that is also an answer. Only the whole name is excused, never the word alone.
   const medalNames = /Geography guru/g
 
+  // The operator's address in the legal pages holds a city that is also an answer. Only the whole address is excused.
+  const operatorAddress = /33 Gillespie Road, Edinburgh/g
+
   const problems = []
   for (const file of files(out)) {
     const rel = file.slice(out.length + 1)
     if (/seed|dailySchedule/i.test(rel)) problems.push(`${rel}: a local data chunk`)
     if (!/\.(js|html|json|map|txt)$/.test(file)) continue
-    const text = readFileSync(file, 'utf8').replace(medalNames, '')
+    const text = readFileSync(file, 'utf8').replace(medalNames, '').replace(operatorAddress, '')
     for (const n of needles) {
       if (text.includes(n) && !allowed(rel, n))
         problems.push(`${rel}: contains ${JSON.stringify(n)}`)
