@@ -26,7 +26,8 @@ const MESSAGE: Record<
   busy: "That's a lot of new names. Try again in an hour.",
   shuffle: "Couldn't get a new name just now. Try again.",
   choose: "Couldn't save that name just now. Try again.",
-  format: 'Use 3 to 16 letters and numbers, starting with a letter, with 3 numbers at most.',
+  format:
+    'Use 3 to 16 letters and numbers, starting with a letter, with 3 numbers at most. No spaces.',
   taken: 'Someone already has that name. Try another.',
   refused: "That name isn't allowed. Try another.",
   'made-up-only':
@@ -160,8 +161,8 @@ export function NamePicker({ label, name }: { label: string; name: string }) {
           />
           {message}
           <p id={`${id}-hint`} className={styles.hint}>
-            3 to 16 letters and numbers. Other players will see it, so keep it friendly. Don't use
-            your full name, age, school or anything else that says who you are.
+            3 to 16 letters and numbers. No spaces. Other players will see it, so keep it friendly.
+            Don't use your full name, age, school or anything else that says who you are.
           </p>
           <div className={styles.actions}>
             <Button type="submit" aria-disabled={saving}>

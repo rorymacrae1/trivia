@@ -93,6 +93,15 @@ describe('NamePicker', () => {
     expect(chooseName).not.toHaveBeenCalled()
   })
 
+  it('says that names have no spaces, before and after one is typed', async () => {
+    const chooseName = vi.fn<(name: string) => Promise<NameChoice>>()
+    open(shuffled, chooseName)
+    await typeName('Quiz Fox')
+    expect(screen.getByText(/keep it friendly/)).toHaveTextContent('No spaces')
+    expect(screen.getByRole('alert')).toHaveTextContent('No spaces')
+    expect(chooseName).not.toHaveBeenCalled()
+  })
+
   it.each([
     ['taken', 'already has that name'],
     ['refused', "isn't allowed"],
