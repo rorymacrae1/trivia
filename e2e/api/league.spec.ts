@@ -239,13 +239,13 @@ test('a guest signs in, keeps their round, joins a league and starts a new week 
   await page.goto('/league')
   await expect(page.getByRole('heading', { name: 'Bronze League' })).toBeVisible()
   await expect(page.getByText(/^Last week you came \S+ with 53 points\.$/)).toBeVisible()
-  // Until this week's first Daily, last week's table stays to look at (ADR-0047).
-  await expect(page.getByRole('heading', { name: "Last week's table" })).toBeVisible()
-  await expect(you).toContainText('53')
+  // On the new table before playing, with 0 (ADR-0050).
+  await expect(page.getByText("You haven't played this week.")).toBeVisible()
+  await expect(you).toContainText('0 days played')
   await axe(page)
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /^Bronze League/ })).toContainText(
-    "Play a Daily to enter this week's league.",
+  await expect(page.getByRole('link', { name: /in Bronze League/ })).toContainText(
+    'Play a Daily to get your first points this week.',
   )
 
   await page.getByRole('link', { name: `Settings for ${name}` }).click()

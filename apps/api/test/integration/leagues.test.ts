@@ -404,7 +404,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       expect((await post(app, '/api/v1/league/join', undefined, g.token)).statusCode).toBe(403)
     })
 
-    it('a place comes with the first Daily after joining; points are Daily scores only', async () => {
+    it('a place comes with joining; points are Daily scores only', async () => {
       const app = await make()
       const { token = '' } = await signIn(app, 'a')
       const { username } = (await me(app, token)).profile
@@ -414,16 +414,16 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         lastDate: '2027-01-10',
         endsAt: '2027-01-11T00:00:00.000Z',
       }
-      expect(await join(app, token)).toEqual({
-        status: 'waiting',
-        reason: 'play',
+      expect(await join(app, token)).toMatchObject({
+        status: 'active',
         tier: 'bronze',
         week,
+        standings: [{ rank: 1, username, points: 0, daysPlayed: 0, you: true }],
         lastWeek: null,
         firstWeek: true,
       })
       await playDaily(app, token, 7)
-      expect(await league(app, token)).toMatchObject({ status: 'waiting', reason: 'placing' })
+      expect(table(await league(app, token))).toMatchObject([{ points: 7, daysPlayed: 1 }])
       await runJobs(app)
       await playDaily(app, token, 4, 'hard')
       const unlimited = await post(
@@ -690,6 +690,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         expect(table(together).map((s) => [s.points, s.you])).toEqual([
           [7, false],
           [4, true],
+          [0, false],
         ])
         expect(
           await one(`select count(*)::int as n from league_player where tier <> 'bronze'`),
@@ -781,8 +782,8 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         expect(held()).toEqual([['league-review', { held: 1 }]])
         expect(await tierOf(bot)).toBe('bronze')
         expect(await tierOf(next)).toBe('silver')
-        expect((await league(app, bot.token)).status).toBe('waiting')
         expect(await league(app, bot.token)).toMatchObject({
+          tier: 'bronze',
           lastWeek: { rank: 1, points: 54, outcome: 'stayed', review: 'held' },
         })
         expect(await league(app, next.token)).toMatchObject({
@@ -833,7 +834,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         await playDaily(app, bot.token, 3)
         await runJobs(app)
         expect(await league(app, bot.token)).toMatchObject({
-          records: { allTime: [{ value: 3, daysPlayed: 1, you: true }] },
+          records: { allTime: [{ value: 3, daysPlayed: 1, you: true }, { value: 1 }] },
         })
       })
     })
@@ -891,26 +892,14 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         standings: [{ points: 3, you: true }],
         lastWeek: { tier: 'bronze', rank: 1, points: 9, outcome: 'promoted' },
       })
+      // Nobody has to play first to be on the new week's table.
       expect(await league(app, b.token)).toMatchObject({
-        status: 'waiting',
-        reason: 'play',
+        status: 'active',
         tier: 'bronze',
+        week: { firstDate: NEXT_SEASON },
+        standings: [{ points: 0, daysPlayed: 0 }, { points: 0 }],
         lastWeek: { rank: 2, points: 5, outcome: 'stayed' },
-        lastTable: {
-          final: true,
-          tier: 'bronze',
-          standings: [
-            { points: 9, you: false, outcome: 'promoted' },
-            { points: 5, you: true, outcome: 'stayed' },
-            { points: 0, outcome: 'stayed' },
-          ],
-        },
       })
-      expect(await league(app, b.token)).not.toHaveProperty('resultsAt')
-
-      // Someone who sat last week out has no table to be shown.
-      const d = await leaguePlayer(app, 'd')
-      expect(await league(app, d.token)).not.toHaveProperty('lastTable')
 
       now += 3_600_000
       await runJobs(app)
@@ -920,6 +909,38 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       expect(
         await one('select tier from league_player where player_id = $1', [a.playerId]),
       ).toEqual({ tier: 'silver' })
+    })
+
+    it('someone who has not played is on the table with 0, and the week changes nothing for them', async () => {
+      const app = await make({ ACHIEVEMENTS_ENABLED: 'true' })
+      const idle = await leaguePlayer(app, 'idle')
+      const [a, b] = [await leaguePlayer(app, 'a'), await leaguePlayer(app, 'b')]
+      await playDaily(app, a.token, 9)
+      await playDaily(app, b.token, 5)
+      expect(table(await league(app, a.token)).map((s) => [s.points, s.daysPlayed])).toEqual([
+        [9, 1],
+        [5, 1],
+        [0, 0],
+      ])
+      // Two played: too few to win against or to move up from, whoever else has joined.
+      now = Date.parse(`${NEXT_SEASON}T00:10:00Z`)
+      await runJobs(app)
+      expect(await one('select count(*)::int as n from league_win')).toEqual({ n: 0 })
+      expect(await league(app, a.token)).toMatchObject({
+        tier: 'bronze',
+        lastWeek: { rank: 1, points: 9, outcome: 'stayed' },
+      })
+      // They are on the new table too, and aren't told how they came in a week they didn't play.
+      const theirs = await league(app, idle.token)
+      expect(theirs).toMatchObject({ status: 'active', lastWeek: null, firstWeek: false })
+      expect(table(theirs)).toHaveLength(3)
+      // The challenger is for finishing a week you played.
+      const earned = await owner.query(
+        `select player_id from player_achievement where achievement_id = 'the-challenger'`,
+      )
+      expect(earned.rows.map((r) => r.player_id).toSorted()).toEqual(
+        [a.playerId, b.playerId].toSorted(),
+      )
     })
 
     it('shows the medals a player chose to private leagues only, once chosen (ADR-0048 §8)', async () => {
@@ -1014,7 +1035,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         ...cookies(a.token),
       })
       expect(left.statusCode).toBe(204)
-      expect(await one('select count(*)::int as n from league_member')).toEqual({ n: 2 })
+      expect(await one('select count(*)::int as n from league_member')).toEqual({ n: 4 })
       expect(await wins()).toBe(1)
     })
 
@@ -1042,8 +1063,8 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       now = Date.parse('2026-12-28T01:00:00Z')
       await runJobs(app)
       expect(await league(app, a.token)).toMatchObject({
-        status: 'waiting',
-        reason: 'play',
+        status: 'active',
+        standings: [{ points: 0, daysPlayed: 0, you: true }],
         tier: 'silver',
         week: { firstDate: '2026-12-28', lastDate: '2027-01-03' },
         lastWeek: { tier: 'bronze', rank: 1, points: 9, outcome: 'promoted' },
@@ -1051,7 +1072,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       expect(await league(app, b.token)).toMatchObject({
         status: 'active',
         tier: 'bronze',
-        standings: [{ points: 10, daysPlayed: 1, you: true }],
+        standings: [{ points: 10, daysPlayed: 1, you: true }, { points: 0 }],
         lastWeek: { rank: 2, points: 5, outcome: 'stayed' },
       })
     })
@@ -1105,7 +1126,8 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       now = Date.parse(`${NEXT_SEASON}T01:00:00Z`)
       await runJobs(app)
       expect(await league(app, p.token)).toMatchObject({
-        status: 'waiting',
+        status: 'active',
+        standings: [{ points: 0 }],
         lastWeek: { points: 8, rank: 1 },
       })
     })
@@ -1174,35 +1196,26 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         expect((await choose(app, 'QuizFox7', a.token)).statusCode).toBe(200)
       })
 
-      it("a name on last week's table can be reported while it is shown, and not after", async () => {
+      it("a name on last week's table can be reported while it is shown", async () => {
         const app = await make({ RATE_LIMIT_NAME_REPORT_PER_DAY: '10' })
         const [a, b] = [await leaguePlayer(app, 'a'), await leaguePlayer(app, 'b')]
         await playDaily(app, a.token, 5)
         await playDaily(app, b.token, 4)
         await runJobs(app)
         await choose(app, 'QuizFox7', b.token)
-        now = Date.parse(`${NEXT_SEASON}T09:00:00Z`)
-        await runJobs(app)
+        now = Date.parse(`${NEXT_SEASON}T00:05:00Z`)
         expect(await league(app, a.token)).toMatchObject({
           status: 'waiting',
           lastTable: { reportableNames: ['QuizFox7'] },
         })
         expect((await report(app, 'QuizFox7', a.token)).statusCode).toBe(204)
         expect(await nameOf(app, b.token)).toMatch(/^([A-Z][a-z]+){2}\d{2,4}$/)
-
-        // On this week's table, last week's players are out of sight.
-        await choose(app, 'OtherFox7', b.token)
-        await playDaily(app, a.token, 5)
-        await runJobs(app)
-        expect(await league(app, a.token)).toMatchObject({ status: 'active' })
-        expect((await report(app, 'OtherFox7', a.token)).statusCode).toBe(204)
-        expect(await nameOf(app, b.token)).toBe('OtherFox7')
       })
 
       it('nobody can report a name they cannot see, a made-up one or their own', async () => {
         const app = await make({ RATE_LIMIT_NAME_REPORT_PER_DAY: '10' })
         const [a, b] = [await leaguePlayer(app, 'a'), await leaguePlayer(app, 'b')]
-        const outsider = await leaguePlayer(app, 'c')
+        const outsider = await signIn(app, 'c')
         await playDaily(app, a.token, 5)
         await playDaily(app, b.token, 4)
         await runJobs(app)
@@ -1419,18 +1432,21 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       ]
       const code = codeOf(await create(app, ann.token))
       // Starting one does the same.
-      expect(await league(app, ann.token)).toMatchObject({ status: 'waiting', reason: 'play' })
+      expect(await league(app, ann.token)).toMatchObject({
+        status: 'active',
+        standings: [{ username: ann.name, points: 0 }],
+      })
       expect((await joinWith(app, bob.token, '22223333')).statusCode).toBe(404)
       expect((await league(app, bob.token)).status).toBe('not-joined')
       expect((await joinWith(app, bob.token, code)).statusCode).toBe(200)
-      expect(await league(app, bob.token)).toMatchObject({ status: 'waiting', reason: 'play' })
+      expect(table(await league(app, bob.token)).map((s) => s.points)).toEqual([0, 0])
 
       // A Daily played just before accepting counts, and gives a place at once.
       await playDaily(app, cat.token, 9)
       expect((await joinWith(app, cat.token, code)).statusCode).toBe(200)
       expect(await league(app, cat.token)).toMatchObject({
         status: 'active',
-        standings: [{ username: cat.name, points: 9 }],
+        standings: [{ username: cat.name, points: 9 }, { points: 0 }, { points: 0 }],
       })
 
       // Leaving the main league keeps the private one, and opening the invite again doesn't undo it.
@@ -1771,7 +1787,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         expect(await names(app, dan.token)).toEqual(['Danny', 'Danny'])
         for (const [p, status] of [
           [ann, 'waiting'],
-          [bob, 'waiting'],
+          [bob, 'active'],
           [cat, 'waiting'],
           [dan, 'not-joined'],
         ] as const)

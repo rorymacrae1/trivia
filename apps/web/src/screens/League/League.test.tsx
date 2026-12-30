@@ -233,6 +233,19 @@ describe('League', () => {
       )
     })
 
+    it("asks you to play when you haven't at all this week", async () => {
+      const standings = [
+        standing(1, { username: 'Ada', points: 100 }),
+        standing(2, { username: 'Bo', points: 0, daysPlayed: 0, you: true }),
+      ]
+      open([active({ standings })])
+      expect(await screen.findByText(/haven't played/)).toHaveTextContent(
+        "You haven't played this week. Play today's Daily to get your first points.",
+      )
+      expect(screen.queryByText(/to pass Ada/)).not.toBeInTheDocument()
+      expect(screen.getByText('Bo (you)')).toBeInTheDocument()
+    })
+
     it('keeps the choice when the league reloads', async () => {
       open([active(), active({ standings: [standing(1, { you: true, username: 'Bo' })] })])
       await userEvent.click(await screen.findByRole('radio', { name: 'Medium' }))
