@@ -22,6 +22,7 @@ import {
   DIFFICULTIES,
   formatPoints,
   isTopVerdict,
+  questionValues,
   roundVerdict,
   scorecardLink,
 } from '@t10/domain'
@@ -44,8 +45,8 @@ import styles from './RoundResults.module.css'
 
 function outcome(rec: AnswerRecord): { short: string; long: string } {
   const r = rec.result
-  const missed = rec.lost ? `Missed, −${rec.lost}` : 'Missed'
-  const cost = rec.lost ? `. Cost you ${formatPoints(rec.lost)}` : ''
+  const missed = rec.lost ? 'Missed, back to 0' : 'Missed'
+  const cost = rec.lost ? `. Back to 0 from ${rec.lost}` : ''
   switch (r.kind) {
     case 'ranked':
       return {
@@ -108,10 +109,7 @@ function Score({
   /** Only rounds played before ADR-0035 end this way. */
   const wiped = result.endReason === 'busted'
   const lost = result.records.reduce((sum, r) => sum + (r.lost ?? 0), 0)
-  const { done, total, shown } = useScoreBuildUp(
-    result.records.map((r) => r.points),
-    play,
-  )
+  const { done, total, shown } = useScoreBuildUp(questionValues(result), play)
   useEffect(() => {
     if (!play || total === 0) return
     if (!done) playCue({ type: 'point', total })
@@ -144,7 +142,7 @@ function Score({
         {wiped
           ? "One miss wiped the round. You don't have to answer every question: skip when you're not sure."
           : verdict}
-        {lost > 0 ? ` Misses cost you ${formatPoints(lost)}.` : ''}
+        {lost > 0 ? ` Going back to 0 cost you ${formatPoints(lost)}.` : ''}
       </p>
       <AchievementNews ready={done} />
       <ScoreStacks

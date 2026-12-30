@@ -7,6 +7,7 @@
 
 .column {
   display: grid;
+  align-content: start;
   gap: var(--s-2);
 }
 
@@ -80,6 +81,12 @@
   color: var(--text-muted);
   font-size: var(--fs-xs);
   letter-spacing: -0.02em;
+}
+
+/* "Back to 0" takes two lines: their room is there from the start, so nothing below moves when it shows. */
+.reset .label {
+  min-height: 2.4em;
+  text-wrap: balance;
 }
 
 @keyframes drop {
