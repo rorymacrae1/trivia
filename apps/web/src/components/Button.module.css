@@ -27,6 +27,11 @@
   transition-duration: 40ms;
 }
 
+.button[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
 .lg {
   min-height: 3.75rem;
   padding: 0 var(--s-6);

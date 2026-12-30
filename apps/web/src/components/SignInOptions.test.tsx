@@ -130,6 +130,25 @@ describe('SignInOptions (ADR-0022)', () => {
     expect(press('Continue with Google')).toBeInTheDocument()
   })
 
+  it('shows it is working, and takes no second press, while the code is sent', async () => {
+    let answer: (result: { ok: true }) => void = () => {}
+    const sendEmailCode = vi.fn(() => new Promise<{ ok: true }>((done) => (answer = done)))
+    const { user } = open({ sendEmailCode })
+    await user.click(press('Continue with email'))
+    await user.type(screen.getByRole('textbox'), 'ada@example.com{Enter}')
+    const sending = press('Sending…')
+    expect(sending).toBeDisabled()
+    expect(sending).toHaveAttribute('aria-busy', 'true')
+    await user.click(sending)
+    expect(sendEmailCode).toHaveBeenCalledTimes(1)
+    answer({ ok: true })
+    expect(await screen.findByRole('textbox', { name: 'Code' })).toBeInTheDocument()
+    expect(press('Sign in')).toBeEnabled()
+    await user.click(press('Send a new code'))
+    expect(press('Sending…')).toBeDisabled()
+    expect(press('Sign in')).toBeDisabled()
+  })
+
   it('says when too many codes were asked for', async () => {
     const { user } = open({ sendEmailCode: async () => ({ ok: false, reason: 'busy' }) })
     await user.click(press('Continue with email'))

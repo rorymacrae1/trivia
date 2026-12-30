@@ -46,3 +46,25 @@
   font-size: var(--fs-sm);
   font-weight: 600;
 }
+
+/* A ring that turns while the server answers. With reduced motion it stands still, and the words say it. */
+.spinner {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

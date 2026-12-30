@@ -33,12 +33,14 @@ export function EmailSignIn({ returnTo, link, onBack }: Props) {
   const [step, setStep] = useState<'address' | 'code'>('address')
   const [address, setAddress] = useState('')
   const [code, setCode] = useState('')
-  const [busy, setBusy] = useState(false)
+  /** What is on its way to the server, so its button can say so. */
+  const [pending, setPending] = useState<'send' | 'verify' | null>(null)
+  const busy = pending !== null
   const [error, setError] = useState<string | null>(null)
   const [sentAgain, setSentAgain] = useState(false)
 
   const send = async () => {
-    setBusy(true)
+    setPending('send')
     setError(null)
     setSentAgain(false)
     try {
@@ -50,7 +52,7 @@ export function EmailSignIn({ returnTo, link, onBack }: Props) {
     } catch {
       setError(MESSAGE.failed)
     } finally {
-      setBusy(false)
+      setPending(null)
     }
   }
 
@@ -61,7 +63,7 @@ export function EmailSignIn({ returnTo, link, onBack }: Props) {
       return send()
     }
     if (!/^\d{6}$/.test(code)) return setError(MESSAGE.digits)
-    setBusy(true)
+    setPending('verify')
     setError(null)
     setSentAgain(false)
     try {
@@ -72,8 +74,12 @@ export function EmailSignIn({ returnTo, link, onBack }: Props) {
     } catch {
       setError(MESSAGE.failed)
     }
-    setBusy(false)
+    setPending(null)
   }
+
+  const sendingFirst = step === 'address' && pending === 'send'
+  const sendingAgain = step === 'code' && pending === 'send'
+  const verifying = pending === 'verify'
 
   const field = {
     'aria-invalid': error ? true : undefined,
@@ -134,12 +140,24 @@ export function EmailSignIn({ returnTo, link, onBack }: Props) {
         </p>
       ) : null}
       {sentAgain ? <p role="status">We sent a new code.</p> : null}
-      <Button type="submit" fullWidth disabled={busy}>
-        {step === 'address' ? 'Send me a code' : link ? 'Add email' : 'Sign in'}
+      <Button type="submit" fullWidth disabled={busy} aria-busy={sendingFirst || verifying}>
+        {sendingFirst || verifying ? <span className={styles.spinner} aria-hidden="true" /> : null}
+        {step === 'address'
+          ? sendingFirst
+            ? 'Sending…'
+            : 'Send me a code'
+          : verifying
+            ? link
+              ? 'Adding email…'
+              : 'Signing in…'
+            : link
+              ? 'Add email'
+              : 'Sign in'}
       </Button>
       {step === 'code' ? (
-        <Button variant="ghost" onClick={send} disabled={busy}>
-          Send a new code
+        <Button variant="ghost" onClick={send} disabled={busy} aria-busy={sendingAgain}>
+          {sendingAgain ? <span className={styles.spinner} aria-hidden="true" /> : null}
+          {sendingAgain ? 'Sending…' : 'Send a new code'}
         </Button>
       ) : null}
       <Button
