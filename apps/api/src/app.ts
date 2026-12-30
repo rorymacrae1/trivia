@@ -53,6 +53,7 @@ import {
   dailyProgressFinaliser,
   progressRoutes,
   reconcileScoreBuckets,
+  reconcileStreaks,
 } from './modules/progress'
 import {
   createRoundHistory,
@@ -240,6 +241,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         return { partitionsCreated: res.rows[0]?.created ?? 0 }
       },
       'progress.reconcile_buckets': (_j, { db, now }) => reconcileScoreBuckets(db, now),
+      'progress.reconcile_streaks': (_j, { db, now }) => reconcileStreaks(db, now),
       'league.place': async (j, { db, now }) => {
         const roundId = (j.payload as { roundId?: unknown }).roundId
         if (typeof roundId !== 'string') throw new Error('league.place without a roundId')
@@ -276,6 +278,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       { name: 'retention.private_leagues', every: 'day' },
       { name: 'round_action.partitions', every: 'week' },
       { name: 'progress.reconcile_buckets', every: 'day' },
+      { name: 'progress.reconcile_streaks', every: 'day' },
       { name: 'jobs.purge_failed', every: 'day' },
       ...(config.ALERT_MIN_DAILY_DAYS > 0
         ? [{ name: 'content.daily_horizon', every: 'day' } as const]

@@ -9,8 +9,8 @@ test('a missed level is caught up once, as practice, from Play more (ADR-0029)',
   await openAt(page, DAY1, '/')
   await startDaily(page, 'Easy')
   await playRound(page, [1, 'skip', 'skip', 'skip', 'skip', 'skip'])
-  // Two days on, the streak is gone.
-  await page.clock.fastForward(2 * DAY)
+  // Three days on, the streak is gone.
+  await page.clock.fastForward(3 * DAY)
   await page.goto('/')
   await page.getByRole('link', { name: 'Play more' }).last().click()
   await expect(page).toHaveURL(/\/play-more$/)

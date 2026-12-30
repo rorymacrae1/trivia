@@ -50,7 +50,8 @@ export interface DailyView {
   summary: DailySummaryData
   /** Difficulties with a round in progress on the server. Local mode reads its active round itself: []. */
   playing: readonly Difficulty[]
-  streak: { current: number; longest: number }
+  /** `rested`: yesterday was missed and the streak carries over it (ADR-0044). */
+  streak: { current: number; longest: number; rested?: boolean }
 }
 
 /** One level of a past Daily (ADR-0029). `score` is set once played, on the day or since. */

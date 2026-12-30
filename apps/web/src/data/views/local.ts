@@ -2,6 +2,8 @@ import {
   buildRoundHistory,
   catchUpDates,
   computeDailyStats,
+  computeStreakRecord,
+  restedYesterday,
   computeStats,
   DIFFICULTIES,
   roundBreakdown,
@@ -69,12 +71,17 @@ export class LocalViews implements PlayerViews {
 
   async daily(dateKey: string) {
     const done = await this.progress.getDaily(dateKey)
-    const streak = computeDailyStats(await this.playedDays(), dateKey)
+    const days = await this.playedDays()
+    const streak = computeDailyStats(days, dateKey)
     return {
       dateKey,
       summary: summarizeDaily(done),
       playing: [],
-      streak: { current: streak.currentStreak, longest: streak.longestStreak },
+      streak: {
+        current: streak.currentStreak,
+        longest: streak.longestStreak,
+        rested: restedYesterday(computeStreakRecord(days.filter((d) => d <= dateKey)), dateKey),
+      },
     }
   }
 

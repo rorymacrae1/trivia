@@ -327,9 +327,10 @@ Examples:
 | Completes Hard | Maintained |
 | Completes all three | Maintained |
 | Plays Unlimited only | Not maintained |
-| Completes no Daily Challenge | Broken |
+| Completes no Daily Challenge for one day | Maintained, at most once in any seven days; the day isn't counted |
+| Completes no Daily Challenge for two days in a row | Broken |
 
-A player does not need to complete the same difficulty each day.
+A player does not need to complete the same difficulty each day. A missed day is covered automatically: nothing is spent, bought or earned ([ADR-0044](docs/adr/0044-streaks-cover-one-missed-day.md)).
 
 ## 5.3 Streak achievements
 

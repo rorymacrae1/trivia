@@ -306,7 +306,9 @@ test.describe('Daily streak and midnight rollover', () => {
     await expect(page.getByRole('link', { name: /^Medium, ready/ })).toBeVisible()
   })
 
-  test('streak counts one Daily round a day and resets after a missed day', async ({ page }) => {
+  test('streak counts one Daily round a day and carries over one missed day, not two', async ({
+    page,
+  }) => {
     await openAt(page, DAY1, '/')
     await expect(page.getByText('Finish a Daily to start a streak.')).toBeVisible()
 
@@ -324,8 +326,14 @@ test.describe('Daily streak and midnight rollover', () => {
     await page.goto('/')
     await expect(page.getByText('2-day streak')).toBeVisible()
 
-    // Skip a whole day: streak is gone but the best is kept.
+    // Skip one whole day: the streak carries on (ADR-0044).
     await page.clock.fastForward(2 * DAY)
+    await page.reload()
+    await expect(page.getByText('2-day streak')).toBeVisible()
+    await expect(page.getByText('You missed yesterday, and your streak is safe.')).toBeVisible()
+
+    // Skip a second: streak is gone but the best is kept.
+    await page.clock.fastForward(DAY)
     await page.reload()
     await expect(page.getByText('Finish a Daily to start a streak.')).toBeVisible()
     await page.goto('/stats')

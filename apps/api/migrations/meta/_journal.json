@@ -316,6 +316,20 @@
       "when": 1798625603149,
       "tag": "0044_private_players_join_main",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798633234825,
+      "tag": "0045_streak_rest_day",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798633235858,
+      "tag": "0046_streak_rest_day_grants",
+      "breakpoints": true
     }
   ]
 }

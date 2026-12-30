@@ -6,6 +6,7 @@ export {
   createProgress,
   dailyProgressFinaliser,
   reconcileScoreBuckets,
+  reconcileStreaks,
   type Progress,
 } from './service'
 export { progressRoutes } from './routes'

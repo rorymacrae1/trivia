@@ -158,6 +158,8 @@ The reveal after each answer is a rest: the clock stops until the player continu
 
 ### 6. Streaks by London date
 
+> Amended by [ADR-0044](0044-streaks-cover-one-missed-day.md): one missed day no longer ends a run, and the display rule allows for it.
+
 - Rule (PRD §5.2, ADR-0007): a London date counts if the player **finished** at least one live Daily round bound to it (`completed`, `expired` or `ended`). Unlimited, Relaxed and imported rounds never count.
 - Rounds stay bound to their start date, so a round started at 23:59 London can finish after a later date's round. To stay order-independent, finalisation **recomputes** the current run from `daily_progress` (walk back from the latest played date with a gaps-and-islands query; bounded by run length) and stores `current_length`, `current_end_date`, `longest_length`.
 - Display: `currentStreak = current_end_date ≥ yesterday(today) ? current_length : 0`, where `today = dailyKeyFromInstant(serverNow)`. Same rule as `computeDailyStats` today.

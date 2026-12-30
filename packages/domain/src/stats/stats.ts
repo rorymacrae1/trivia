@@ -1,6 +1,7 @@
-import { addDays, daysBetween, isDateKey } from '../dateKey'
+import { isDateKey } from '../dateKey'
 import { DIFFICULTIES, type Difficulty } from '../question'
 import type { RoundResult } from '../round/types'
+import { computeStreakRecord, displayedStreak } from './streak'
 
 export interface DifficultyStats {
   rounds: number
@@ -76,25 +77,13 @@ export function computeDailyStats(
   const days = [...new Set(keys.filter(isDateKey))].sort()
   const played = new Set(days)
 
-  let longest = 0
-  let run = 0
-  let prev: string | null = null
-  for (const day of days) {
-    run = prev !== null && daysBetween(prev, day) === 1 ? run + 1 : 1
-    longest = Math.max(longest, run)
-    prev = day
-  }
-
-  // A streak stays alive until the end of the day after the last play.
-  const yesterday = addDays(today, -1)
-  const anchor = played.has(today) ? today : played.has(yesterday) ? yesterday : null
-  let current = 0
-  for (let d = anchor; d !== null && played.has(d); d = addDays(d, -1)) current++
+  // `streak.ts` holds the only definition of a streak. The current one is as it stood on `today`, maybe a past day.
+  const record = computeStreakRecord(days.filter((d) => d <= today))
 
   return {
     daysPlayed: days.length,
-    currentStreak: current,
-    longestStreak: longest,
+    currentStreak: displayedStreak(record, today),
+    longestStreak: computeStreakRecord(days).longestLength,
     playedToday: played.has(today),
     lastPlayedOn: days.at(-1) ?? null,
   }
