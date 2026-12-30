@@ -69,6 +69,9 @@ export interface LeagueEntry {
   lastFinishedAt: number | null
 }
 
+export const hasPlayed = (e: Pick<LeagueEntry, 'lastFinishedAt'>): boolean =>
+  e.lastFinishedAt !== null
+
 export type RankedLeagueEntry<T extends LeagueEntry> = T & { rank: number; outcome: LeagueOutcome }
 
 /** Points, then the best single day, then who finished their last round first, then id: never a shared place. */
@@ -145,8 +148,9 @@ export function rankRecords<T extends LeagueRecord>(
 /**
  * Orders a league: points, then the best single day, then who finished their last round first, then id, so a
  * place is never shared and never changes between reads. Nobody is promoted on 0 points. A `held` player keeps the
- * place but doesn't move, and the next player moves in their stead (ADR-0024 §3). With `moves` false nobody does: there
- * is only Bronze (ADR-0049).
+ * place but doesn't move, and the next player moves in their stead (ADR-0024 §3). Those who haven't played come last, stay
+ * where they are and don't count towards the places that move (ADR-0050). With `moves` false nobody does: there is only
+ * Bronze (ADR-0049).
  */
 export function rankLeague<T extends LeagueEntry>(
   entries: readonly T[],
@@ -154,13 +158,14 @@ export function rankLeague<T extends LeagueEntry>(
   held: ReadonlySet<string> = new Set(),
   moves = true,
 ): RankedLeagueEntry<T>[] {
-  const moving = entries.filter((e) => !held.has(e.id)).length
+  const playing = entries.filter(hasPlayed)
+  const moving = playing.filter((e) => !held.has(e.id)).length
   const { promoted, relegated } = moves
-    ? leagueZones(entries.length, tier)
+    ? leagueZones(playing.length, tier)
     : { promoted: 0, relegated: 0 }
   let place = 0
   return [...entries].sort(byStanding).map((entry, i) => {
-    if (held.has(entry.id)) return { ...entry, rank: i + 1, outcome: 'stayed' }
+    if (held.has(entry.id) || !hasPlayed(entry)) return { ...entry, rank: i + 1, outcome: 'stayed' }
     const p = place++
     const outcome: LeagueOutcome =
       p < promoted && entry.points > 0
@@ -207,7 +212,8 @@ export function leagueTarget(rows: readonly TargetRow[]): LeagueTarget | null {
   const above = sorted[i - 1]
   const pass = above ? { name: above.username, points: gap(above) } : null
   if (me.outcome === 'relegated') {
-    const safe = sorted.filter((r) => r.outcome !== 'relegated').at(-1)
+    // Not the last who stays: those who haven't played are below the drop zone, and stay.
+    const safe = sorted[sorted.findIndex((r) => r.outcome === 'relegated') - 1]
     return { kind: 'escape', pass, safety: safe ? gap(safe) : 1 }
   }
   if (me.outcome === 'promoted') {

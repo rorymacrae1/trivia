@@ -198,6 +198,7 @@ function Content({
                   : 'Finding your league. This can take a moment.'}
             </p>
           ) : (
+            // Only from a server from before ADR-0050: everyone in leagues now has a place.
             <EmptyState
               level="h2"
               title="Play a Daily to enter this week's league."
@@ -307,10 +308,12 @@ function Week({ league, level }: { league: ActiveLeague; level: LevelId }) {
 
   return (
     <>
-      <Target rows={league.standings} />
-      {name !== null && mine?.daysPlayed === 0 ? (
+      {me?.daysPlayed === 0 ? null : <Target rows={league.standings} />}
+      {mine?.daysPlayed === 0 ? (
         <p role="status">
-          You haven't played {name} this week. Play today's Daily to get on this board.{' '}
+          {name === null
+            ? "You haven't played this week. Play today's Daily to get your first points."
+            : `You haven't played ${name} this week. Play today's Daily to get on this board.`}{' '}
           <Link to="/daily">Go to the Daily</Link>
         </p>
       ) : null}

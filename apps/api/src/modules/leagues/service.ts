@@ -8,6 +8,7 @@ import {
   PLAYERS_TO_OPEN_TIERS,
   addDays,
   dailyKeyFromInstant,
+  hasPlayed,
   isLeagueWin,
   leagueSeasonEndsAt,
   leagueSeasonLastDate,
@@ -31,6 +32,7 @@ import { dailyProgress } from '../progress'
 import { round } from '../rounds'
 import { perLevel, recordColumns, weekColumns, type Level } from './points'
 import { reasonsToHold } from './review'
+import { playedThatWeek } from './results'
 import { leagueGroup, leagueMember, leaguePlayer, leagueWeek, leagueWin } from './tables'
 
 /**
@@ -185,17 +187,7 @@ export const recordBoards = <T extends Ranked>(rows: readonly T[], isYou: (row: 
   average: recordBoard(rows, 'average', isYou),
 })
 
-/**
- * A finished Daily of the week, since joining. Table names are written out: inside a one-table select, Drizzle
- * drops them from column references, and `player_id = player_id` would match everyone.
- */
-const playedInWeek = (week: string) => sql`exists (
-  select 1 from daily_progress d
-  where d.player_id = league_player.player_id
-    and d.daily_date between greatest(${week}::date, league_player.joined_date)
-      and ${leagueSeasonLastDate(week)}::date)`
-
-export type Placement = 'placed' | 'not-joined' | 'not-played' | 'closed' | 'after-settling'
+export type Placement = 'placed' | 'not-joined' | 'closed' | 'after-settling'
 
 /** The oldest league of the week and tier with room, else a new one. The caller holds the week's row. */
 async function groupWithRoom(tx: Tx, week: string, tier: LeagueTier, now: number): Promise<string> {
@@ -254,7 +246,7 @@ async function backToBronze(db: Db, week: string, now: number): Promise<number> 
 
 /**
  * Gives the player a place in the week's league of their tier, or of Bronze while that is the only one. Idempotent.
- * Placing starts with the first finished Daily, so a league holds only people who are playing that week.
+ * Everyone who has joined gets one, whether or not they have played yet (ADR-0050).
  */
 export async function place(
   db: Db,
@@ -266,12 +258,16 @@ export async function place(
   if (now >= settlesAt(week)) return 'closed'
   const at = new Date(now)
   return db.transaction(async (tx) => {
-    const [eligible] = await tx
-      .select({ played: playedInWeek(week).mapWith(Boolean) })
+    const [joined] = await tx
+      .select({ playerId: leaguePlayer.playerId })
       .from(leaguePlayer)
-      .where(eq(leaguePlayer.playerId, playerId))
-    if (!eligible) return 'not-joined'
-    if (!eligible.played) return 'not-played'
+      .where(
+        and(
+          eq(leaguePlayer.playerId, playerId),
+          lte(leaguePlayer.joinedDate, leagueSeasonLastDate(week)),
+        ),
+      )
+    if (!joined) return 'not-joined'
 
     // Last week decides this week's tier, so it goes first. The `league.settle` job places whoever waited.
     const [unsettled] = await tx
@@ -329,7 +325,7 @@ export async function placeAfterRound(db: Db, roundId: string, now: number, tier
   return { placement: await place(db, r.playerId, leagueSeasonOf(r.dailyDate), now, tiersOpen) }
 }
 
-/** Settles one league, or returns null when none is left. Weeks that need a person's look are held (ADR-0024 §3). */
+/** Settles one league and gives those who played in it, or null when none is left. Weeks that need a person's look are held (ADR-0024 §3). */
 async function settleGroup(
   tx: Tx,
   week: string,
@@ -348,6 +344,7 @@ async function settleGroup(
   const entries = await entriesOf(tx, group.id, week)
   const held = await reasonsToHold(tx, group.id, week)
   const ranked = rankLeague(entries, tier, new Set(held.keys()), tiersOpen)
+  const played = ranked.filter(hasPlayed)
   for (const m of ranked) {
     await tx
       .update(leagueMember)
@@ -358,7 +355,7 @@ async function settleGroup(
         ...(held.has(m.id) && { reviewStatus: 'held', reviewReasons: held.get(m.id) }),
       })
       .where(and(eq(leagueMember.playerId, m.id), eq(leagueMember.weekStart, week)))
-    if (!held.has(m.id) && isLeagueWin({ rank: m.rank, points: m.points, size: ranked.length }))
+    if (!held.has(m.id) && isLeagueWin({ rank: m.rank, points: m.points, size: played.length }))
       await tx.insert(leagueWin).values({ playerId: m.id, weekStart: week, wonAt: now })
     if (m.outcome !== 'stayed') {
       await tx
@@ -368,12 +365,12 @@ async function settleGroup(
     }
   }
   await tx.update(leagueGroup).set({ settledAt: now }).where(eq(leagueGroup.id, group.id))
-  return { players: ranked.map((m) => m.id), held: held.size }
+  return { players: played.map((m) => m.id), held: held.size }
 }
 
 /**
  * The `league.settle` job, every ten minutes (ADR-0047). Settles every week that is over, oldest first, one league per
- * transaction, then places players whose first Daily of this week came before last week was settled. Safe to
+ * transaction, then gives everyone who has joined a place in this week (ADR-0050). Safe to
  * repeat and to stop half-way: a settled league is skipped. `onSettled` gets the players of each league once its
  * results are saved.
  */
@@ -426,10 +423,8 @@ export async function settleLeagues(
     .select({ playerId: leaguePlayer.playerId })
     .from(leaguePlayer)
     .where(
-      and(
-        playedInWeek(thisWeek),
-        sql`not exists (select 1 from league_member m where m.player_id = league_player.player_id and m.week_start = ${thisWeek}::date)`,
-      ),
+      // Written out: inside a one-table select, Drizzle drops the table names, and every player would match.
+      sql`not exists (select 1 from league_member m where m.player_id = league_player.player_id and m.week_start = ${thisWeek}::date)`,
     )
     .orderBy(asc(leaguePlayer.playerId))
   let placed = 0
@@ -502,6 +497,7 @@ export function createLeagues({
         points: leagueMember.finalPoints,
         outcome: leagueMember.outcome,
         review: leagueMember.reviewStatus,
+        played: playedThatWeek.mapWith(Boolean),
       })
       .from(leagueMember)
       .innerJoin(leagueGroup, eq(leagueGroup.id, leagueMember.groupId))
@@ -516,7 +512,7 @@ export function createLeagues({
     if (!row) return null
     const tier = tierOf(row.tier)
     const result: LastLeagueWeek | null =
-      row.rank === null || row.points === null || row.outcome === null
+      !row.played || row.rank === null || row.points === null || row.outcome === null
         ? null
         : {
             tier,
@@ -587,7 +583,6 @@ export function createLeagues({
       .select({
         tier: leaguePlayer.tier,
         joinedDate: leaguePlayer.joinedDate,
-        played: playedInWeek(weekStart).mapWith(Boolean),
         groupId: leagueMember.groupId,
         groupTier: leagueGroup.tier,
       })
@@ -615,7 +610,7 @@ export function createLeagues({
       const due = await resultsDue(weekStart)
       return {
         status: 'waiting',
-        reason: mine.played ? 'placing' : 'play',
+        reason: 'placing',
         tier: tierOf(mine.tier),
         week,
         lastWeek,

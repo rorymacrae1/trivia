@@ -42,7 +42,7 @@ export function leagueTargetText(rows: readonly TargetRow[]): string | null {
 
 type Waiting = Extract<LeagueView, { status: 'waiting' }>
 
-/** Home's line for a player with no place yet this week. */
+/** Home's line for a player with no place yet this week. A server from before ADR-0050 asks for a Daily first. */
 function waitingLine({ reason, resultsAt }: Waiting): string {
   if (reason === 'play') return "Play a Daily to enter this week's league."
   return resultsAt === undefined
@@ -74,7 +74,10 @@ export async function leagueLine(
     if (!me) return null
     return {
       place: `${ordinal(me.rank)} in ${TIER[league.tier]} League`,
-      target: leagueTargetText(league.standings),
+      target:
+        me.daysPlayed === 0
+          ? 'Play a Daily to get your first points this week.'
+          : leagueTargetText(league.standings),
     }
   } catch {
     return null

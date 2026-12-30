@@ -21,5 +21,5 @@ These fields are additive and optional. An installed app that doesn't know them 
 ## Consequences
 
 - The job runs 144 times a day instead of 24. With nothing to settle it is two short queries.
-- Someone who doesn't play sees last week's table all week, above it a request to play a Daily.
+- Since [ADR-0050](0050-a-place-comes-with-joining.md) everyone has a place as soon as last week is settled, so last week's table goes at 00:10 on Monday for everyone.
 - Opening Settings asks for the league once more, to know whether there is anything to leave.

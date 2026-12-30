@@ -66,6 +66,20 @@ describe('league week (ADR-0046)', () => {
 })
 
 describe('promotion and relegation (ADR-0019 §4)', () => {
+  it('counts only those who played, and leaves the others where they are', () => {
+    const idle = Array.from({ length: 30 }, (_, i) =>
+      entry(`idle${i}`, 0, { bestDay: 0, lastFinishedAt: null }),
+    )
+    const ranked = rankLeague([...idle, ...league(30)], 'silver')
+    const outcomes = ranked.map((r) => r.outcome)
+    expect(outcomes.filter((o) => o === 'promoted')).toHaveLength(7)
+    expect(outcomes.slice(25, 30)).toEqual(Array(5).fill('relegated'))
+    expect(outcomes.slice(30)).toEqual(Array(30).fill('stayed'))
+    // The way out of the drop zone is past the last player above it, not one below who hasn't played.
+    const rows = ranked.map((r) => ({ ...r, username: r.id, you: r.id === 'p29' }))
+    expect(leagueTarget(rows)).toMatchObject({ kind: 'escape', safety: 6 })
+  })
+
   it.each([
     [1, [0, 0]],
     [2, [0, 0]],
@@ -318,6 +332,17 @@ describe("Home's league card between two weeks (ADR-0047)", () => {
     ],
   ])('%j stays, and says what is happening', async (over, target) => {
     expect(await line(over)).toEqual({ place: 'Gold League', target })
+  })
+
+  it('asks someone on the table to play when they have not yet', async () => {
+    const standings = [
+      { rank: 1, username: 'Ada', avatarId: 'default', points: 9, daysPlayed: 1, you: false },
+      { rank: 2, username: 'Bo', avatarId: 'default', points: 0, daysPlayed: 0, you: true },
+    ].map((s) => ({ ...s, outcome: 'stayed' }))
+    expect(await line({ status: 'active', standings })).toEqual({
+      place: '2nd in Gold League',
+      target: 'Play a Daily to get your first points this week.',
+    })
   })
 
   it('is not there for someone outside leagues', async () => {
