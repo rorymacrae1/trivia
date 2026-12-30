@@ -4761,7 +4761,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "food-grape-producing-countries",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 grape-producing countries by grape production (2022).",
@@ -4774,14 +4774,15 @@
       "unit": "tonnes",
       "order": "desc",
       "rankingEffectiveDate": "2022",
-      "methodology": "Grape production in tonnes for 2022 per FAO figures as listed on Wikipedia, retrieved in 2026. Countries only. No ties near the top-10 boundary."
+      "methodology": "Grape production in tonnes for 2022 from FAOSTAT, the UN Food and Agriculture Organization database, retrieved in December 2026. China means mainland China. Countries only. 10th and 11th were about 6,600 tonnes apart."
     },
     "answers": [
       {
         "rank": 1,
-        "canonical": "France",
-        "aliases": ["French Republic"],
-        "value": "≈12,600,000 t"
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China", "Mainland China", "China (mainland)"],
+        "value": "≈15,377,900 t",
+        "fuzzy": "off"
       },
       {
         "rank": 2,
@@ -4791,28 +4792,27 @@
       },
       {
         "rank": 3,
-        "canonical": "Spain",
-        "aliases": ["España"],
+        "canonical": "France",
+        "aliases": ["French Republic"],
         "value": "≈6,199,950 t"
       },
       {
         "rank": 4,
-        "canonical": "United States",
-        "aliases": ["USA", "US", "America", "United States of America", "U.S.", "The States"],
+        "canonical": "Spain",
+        "aliases": ["España"],
         "value": "≈5,902,040 t"
       },
       {
         "rank": 5,
-        "canonical": "China",
-        "aliases": ["PRC", "People's Republic of China", "Mainland China", "China (mainland)"],
-        "value": "≈5,372,800 t",
-        "fuzzy": "off"
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "United States of America", "U.S.", "The States"],
+        "value": "≈5,409,090 t"
       },
       {
         "rank": 6,
         "canonical": "Turkey",
         "aliases": ["Turkiye", "Türkiye", "Republic of Turkey", "Tuerkiye"],
-        "value": "≈4,170,000 t"
+        "value": "≈4,165,000 t"
       },
       {
         "rank": 7,
@@ -4824,7 +4824,7 @@
         "rank": 8,
         "canonical": "Chile",
         "aliases": [],
-        "value": "≈2,402,686 t",
+        "value": "≈2,657,340 t",
         "fuzzy": "off"
       },
       {
@@ -4843,43 +4843,43 @@
     "extraAnswers": [
       {
         "rank": 11,
-        "canonical": "Uzbekistan",
-        "aliases": [],
-        "value": "≈1,760,559 t"
+        "canonical": "Australia",
+        "aliases": ["Aus", "Oz"],
+        "value": "≈1,930,185 t"
       },
       {
         "rank": 12,
         "canonical": "Egypt",
         "aliases": [],
-        "value": "≈1,571,989 t"
+        "value": "≈1,790,734 t"
       },
       {
         "rank": 13,
-        "canonical": "Brazil",
-        "aliases": ["Brasil"],
-        "value": "≈1,450,805 t"
+        "canonical": "Uzbekistan",
+        "aliases": [],
+        "value": "≈1,760,559 t"
       },
       {
         "rank": 14,
-        "canonical": "Iran",
-        "aliases": ["Persia", "Islamic Republic of Iran"],
-        "value": "≈1,417,944 t"
+        "canonical": "Brazil",
+        "aliases": ["Brasil"],
+        "value": "≈1,450,738 t"
       },
       {
         "rank": 15,
-        "canonical": "Australia",
-        "aliases": ["Aus", "Oz"],
-        "value": "≈1,228,829 t"
+        "canonical": "Iran",
+        "aliases": ["Persia", "Islamic Republic of Iran"],
+        "value": "≈1,417,944 t"
       }
     ],
     "sources": [
       {
-        "title": "List of countries by grape production (Wikipedia)",
-        "url": "https://en.wikipedia.org/wiki/List_of_countries_by_grape_production",
-        "sourceRetrievedOn": "2026-12-11"
+        "title": "FAOSTAT: Crops and livestock products",
+        "url": "https://www.fao.org/faostat/en/#data/QCL",
+        "sourceRetrievedOn": "2026-12-30"
       }
     ],
-    "explanation": "France led grape production in 2022 with 12.6 million tonnes, ahead of Italy at 8.4 million and Spain at 6.2 million.",
+    "explanation": "China grew about 15.4 million tonnes of grapes in 2022, far ahead of Italy at 8.4 million and France at 6.2 million.",
     "verification": {
       "approvalStatus": "draft",
       "lastVerifiedOn": null
@@ -6480,10 +6480,10 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "lit-most-translated-authors",
     "contentType": "objective",
-    "prompt": "Name one of the 10 most translated authors in UNESCO's Index Translationum (2024).",
+    "prompt": "Name one of the 10 most translated authors in UNESCO's Index Translationum.",
     "rankHint": "Ranked by total translations recorded, most first. #10 scores 10.",
     "explainer": "UNESCO's Index Translationum is a database of books translated around the world; this counts how many translations of each author it records. This asks for the top 10 by total translations recorded.",
     "categoryId": "literature",
@@ -7718,7 +7718,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "music-spotify-monthly-listeners",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 artists with the most Spotify monthly listeners (2026).",
@@ -7731,110 +7731,110 @@
       "unit": "million listeners",
       "order": "desc",
       "rankingEffectiveDate": "2026",
-      "methodology": "Spotify monthly listeners as of 10 December 2026, as listed by the source. Monthly listeners fluctuate daily, so rankings can change. No ties near the top-10 boundary."
+      "methodology": "Spotify monthly listeners as of 20 December 2026, as listed by the source. Monthly listeners fluctuate daily, so rankings can change. 10th and 11th were 0.1 million apart."
     },
     "answers": [
       {
         "rank": 1,
         "canonical": "Justin Bieber",
         "aliases": ["Bieber", "Beiber", "Justin Beiber", "JB", "Justin", "Biebs"],
-        "value": "123.3 million"
+        "value": "127.4 million"
       },
       {
         "rank": 2,
         "canonical": "Bruno Mars",
         "aliases": ["Mars", "Bruno"],
-        "value": "122.8 million"
+        "value": "122 million"
       },
       {
         "rank": 3,
-        "canonical": "The Weeknd",
-        "aliases": ["Weeknd", "The Weekend", "Abel Tesfaye"],
-        "value": "118.3 million"
+        "canonical": "Ariana Grande",
+        "aliases": ["Ariana", "Grande"],
+        "value": "121.5 million"
       },
       {
         "rank": 4,
-        "canonical": "Rihanna",
-        "aliases": ["Rhianna", "Riri"],
-        "value": "114.6 million"
+        "canonical": "The Weeknd",
+        "aliases": ["Weeknd", "The Weekend", "Abel Tesfaye"],
+        "value": "120.3 million"
       },
       {
         "rank": 5,
-        "canonical": "Ariana Grande",
-        "aliases": ["Ariana", "Grande"],
-        "value": "113.9 million"
+        "canonical": "Rihanna",
+        "aliases": ["Rhianna", "Riri"],
+        "value": "114 million"
       },
       {
         "rank": 6,
         "canonical": "Taylor Swift",
         "aliases": ["Swift", "Taylor"],
-        "value": "98.9 million"
+        "value": "99.8 million"
       },
       {
         "rank": 7,
         "canonical": "Drake",
         "aliases": [],
-        "value": "96 million"
+        "value": "96.2 million"
       },
       {
         "rank": 8,
         "canonical": "Lady Gaga",
         "aliases": ["Gaga"],
-        "value": "94.5 million"
+        "value": "93.8 million"
       },
       {
         "rank": 9,
-        "canonical": "Bad Bunny",
-        "aliases": ["Bunny", "Benito"],
-        "value": "92.2 million"
+        "canonical": "Ed Sheeran",
+        "aliases": ["Sheeran", "Ed"],
+        "value": "92.9 million"
       },
       {
         "rank": 10,
-        "canonical": "Coldplay",
+        "canonical": "Sia",
         "aliases": [],
-        "value": "90.3 million"
+        "value": "92.7 million"
       }
     ],
     "extraAnswers": [
       {
         "rank": 11,
-        "canonical": "Ed Sheeran",
-        "aliases": ["Sheeran", "Ed"],
-        "value": "89.3 million"
+        "canonical": "Bad Bunny",
+        "aliases": ["Bunny", "Benito"],
+        "value": "92.6 million"
       },
       {
         "rank": 12,
-        "canonical": "Katy Perry",
-        "aliases": ["Perry", "Katie Perry", "Katy"],
-        "value": "86.5 million"
+        "canonical": "Mariah Carey",
+        "aliases": ["Mariah"],
+        "value": "90.6 million"
       },
       {
         "rank": 13,
-        "canonical": "Sia",
+        "canonical": "Coldplay",
         "aliases": [],
-        "value": "85.4 million"
+        "value": "89.1 million"
       },
       {
         "rank": 14,
-        "canonical": "SZA",
-        "aliases": [],
-        "value": "84.1 million"
+        "canonical": "Katy Perry",
+        "aliases": ["Perry", "Katie Perry", "Katy"],
+        "value": "88 million"
       },
       {
         "rank": 15,
-        "canonical": "Shakira",
+        "canonical": "SZA",
         "aliases": [],
-        "value": "80.5 million"
+        "value": "86.6 million"
       }
     ],
     "sources": [
       {
         "title": "List of most-streamed artists on Spotify (Wikipedia)",
         "url": "https://en.wikipedia.org/wiki/List_of_most-streamed_artists_on_Spotify",
-        "sourceRetrievedOn": "2026-12-11"
+        "sourceRetrievedOn": "2026-12-30"
       }
     ],
-    "explanation": "Justin Bieber tops the list with 123.3 million monthly listeners, just 0.5 million ahead of Bruno Mars.",
+    "explanation": "Justin Bieber topped the list with 127.4 million monthly listeners on 20 December 2026, 5.4 million ahead of Bruno Mars.",
     "verification": {
       "approvalStatus": "draft",
       "lastVerifiedOn": null
@@ -9993,12 +9993,12 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "sci-elements-by-melting-point",
     "contentType": "objective",
-    "prompt": "Name one of the 10 chemical elements with the highest melting point (2026).",
+    "prompt": "Name one of the 10 metals with the highest melting point (2026).",
     "rankHint": "Ranked by melting point, highest first. #10 scores 10.",
-    "explainer": "A melting point is the temperature at which a solid turns into a liquid. This asks for the top 10 by melting point, in K.",
+    "explainer": "A melting point is the temperature at which a solid turns into a liquid. This asks for the 10 metals with the highest melting point, in K.",
     "categoryId": "science",
     "difficulty": "hard",
     "ranking": {
@@ -10006,7 +10006,7 @@
       "unit": "K",
       "order": "desc",
       "rankingEffectiveDate": "2026",
-      "methodology": "Melting point in kelvin at standard pressure, using the recommended values on Wikipedia in 2026. Carbon is excluded because it sublimes rather than melts at normal pressure. No ties near the top-10 boundary."
+      "methodology": "Melting point in kelvin at standard pressure, using the recommended values on Wikipedia in 2026. Metals only, so carbon and boron are not counted. No ties near the top-10 boundary."
     },
     "answers": [
       {
@@ -10073,30 +10073,24 @@
     "extraAnswers": [
       {
         "rank": 11,
-        "canonical": "Boron",
-        "aliases": ["B"],
-        "value": "≈2,349 K"
-      },
-      {
-        "rank": 12,
         "canonical": "Rhodium",
         "aliases": ["Rh"],
         "value": "≈2,237 K"
       },
       {
-        "rank": 13,
+        "rank": 12,
         "canonical": "Vanadium",
         "aliases": ["V"],
         "value": "≈2,183 K"
       },
       {
-        "rank": 14,
+        "rank": 13,
         "canonical": "Chromium",
         "aliases": ["Chrome", "Cr"],
         "value": "≈2,180 K"
       },
       {
-        "rank": 15,
+        "rank": 14,
         "canonical": "Zirconium",
         "aliases": ["Zr"],
         "value": "≈2,128 K"
