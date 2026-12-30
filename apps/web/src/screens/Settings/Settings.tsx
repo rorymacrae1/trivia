@@ -13,6 +13,7 @@ import { LeaveLeagues } from '../../components/LeaveLeagues'
 import { NamePicker } from '../../components/NamePicker'
 import { ReminderCard } from '../../components/ReminderCard'
 import { ReportLink } from '../../components/ReportLink'
+import { ShownMedals } from '../../components/ShownMedals'
 import { SignInOptions } from '../../components/SignInOptions'
 import { METHOD_LABEL } from '../../components/signInMethods'
 import { UsageSwitch } from '../../components/UsageSwitch'
@@ -143,6 +144,7 @@ function Account() {
               name={account.privateName}
             />
           ) : null}
+          {features?.leagues && features.achievements ? <ShownMedals /> : null}
           <Logins logins={account.logins} />
         </Card>
       ) : account && features?.signIn.length ? (

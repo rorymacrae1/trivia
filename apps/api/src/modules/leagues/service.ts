@@ -148,7 +148,16 @@ async function recordsOf(db: Reader, groupId: string, today: string) {
     .groupBy(leagueMember.playerId, playerProfile.username, playerProfile.avatarId)
 }
 
-type Ranked = LeagueRecord & { username: string; avatarId: string }
+type Ranked = LeagueRecord & {
+  username: string
+  avatarId: string
+  /** Only ever set for a private league (ADR-0048 §8). */
+  medals?: ShownMedal[] | undefined
+}
+export interface ShownMedal {
+  id: string
+  tier: string
+}
 
 /** One view as it is sent. `isYou` instead of an id: no player id leaves the server. */
 export function recordBoard<T extends Ranked>(
@@ -163,6 +172,7 @@ export function recordBoard<T extends Ranked>(
     value: r.value,
     daysPlayed: view === 'today' ? (r.todayFinishedAt === null ? 0 : 1) : r.daysPlayed,
     you: isYou(r),
+    ...(r.medals && { medals: r.medals }),
   }))
 }
 

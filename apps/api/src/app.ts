@@ -44,6 +44,7 @@ import {
   awardAfterRound,
   awardPastPlay,
   createAchievements,
+  shownMedalsOf,
 } from './modules/achievements'
 import {
   createLeagues,
@@ -498,6 +499,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         identity,
         enabled: config.LEAGUES_ENABLED,
         nameReportLimit,
+        shownMedals: config.ACHIEVEMENTS_ENABLED ? shownMedalsOf : undefined,
       }),
     ),
   )

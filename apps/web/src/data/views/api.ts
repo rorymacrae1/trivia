@@ -426,7 +426,7 @@ export class ApiViews implements PlayerViews {
       if (notFound(error)) return null
       throw error
     }
-    const { earned, progress, medals = [] } = answer
+    const { earned, progress, medals = [], shownMedals } = answer
     const seen = (e: { id: string; seen: boolean }) => e.seen || this.shown.has(e.id)
     return {
       earned: earned.flatMap((e) => {
@@ -452,12 +452,21 @@ export class ApiViews implements PlayerViews {
           },
         ]
       }),
+      ...(shownMedals && {
+        shownMedals: MEDALS.map((m) => m.id)
+          .filter((id) => shownMedals.includes(id))
+          .toSorted((a, b) => shownMedals.indexOf(a) - shownMedals.indexOf(b)),
+      }),
     }
   }
 
   async achievementsSeen(ids: readonly string[]) {
     for (const id of ids) this.shown.add(id)
     await this.api.achievementsSeen(ids).catch(() => {})
+  }
+
+  async showMedals(ids: readonly string[]) {
+    await this.api.showMedals(ids)
   }
 
   async account(): Promise<AccountView> {

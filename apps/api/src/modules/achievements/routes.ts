@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
-import { Achievements, AchievementsSeen } from '@t10/contracts'
+import { Achievements, AchievementsSeen, ShownMedalsRequest } from '@t10/contracts'
 import { UNSAFE_PROBLEMS, problemResponses } from '../../platform/problem'
 import type { PlayerAchievements } from './service'
 
-/** ADR-0045. Both answer 404 achievements_off until ACHIEVEMENTS_ENABLED. */
+/** ADR-0045. All answer 404 achievements_off until ACHIEVEMENTS_ENABLED. */
 export function achievementRoutes(achievements: PlayerAchievements): FastifyPluginAsyncZod {
   return async (app) => {
     app.get(
@@ -41,6 +41,27 @@ export function achievementRoutes(achievements: PlayerAchievements): FastifyPlug
       },
       async (request, reply) => {
         await achievements.markSeen(request, reply, request.body.ids)
+        return reply.code(204).send(null)
+      },
+    )
+
+    app.put(
+      '/api/v1/me/medals/shown',
+      {
+        schema: {
+          tags: ['achievements'],
+          summary:
+            "Choose up to three medals to show beside the player's name in private leagues, or none (ADR-0048 §8). " +
+            'Replaces the last choice. 403 registration_required for guests, 422 medal_not_earned, 404 achievements_off.',
+          body: ShownMedalsRequest,
+          response: {
+            204: z.null().describe('Saved'),
+            ...problemResponses([400, 404, 422, ...UNSAFE_PROBLEMS]),
+          },
+        },
+      },
+      async (request, reply) => {
+        await achievements.showMedals(request, reply, request.body.ids)
         return reply.code(204).send(null)
       },
     )

@@ -842,6 +842,64 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       ).toEqual({ tier: 'silver' })
     })
 
+    it('shows the medals a player chose to private leagues only, once chosen (ADR-0048 §8)', async () => {
+      const app = await make({ ACHIEVEMENTS_ENABLED: 'true' })
+      const a = await leaguePlayer(app, 'a')
+      const b = await leaguePlayer(app, 'b')
+      await playDaily(app, a.token, 9)
+      await playDaily(app, b.token, 5)
+      const made = PrivateLeague.parse(
+        (await post(app, '/api/v1/private-leagues', {}, a.token)).json(),
+      )
+      await post(app, '/api/v1/private-leagues/join', { code: made.organiser?.code }, b.token)
+      for (const id of ['medal-dailies-bronze', 'medal-dailies-gold', 'medal-film-bronze'])
+        await owner.query('insert into player_achievement values ($1, $2, $3)', [
+          a.playerId,
+          id,
+          new Date(T0),
+        ])
+      const show = (ids: string[], token?: string) =>
+        app.inject({
+          method: 'PUT',
+          url: '/api/v1/me/medals/shown',
+          headers: JSON_SAME_ORIGIN,
+          payload: JSON.stringify({ ids }),
+          ...cookies(token),
+        })
+      const url = `/api/v1/private-leagues/${made.id}`
+      const seen = async (on = app) => (await get(on, url, b.token)).body
+      const chosen = async () =>
+        Achievements.parse((await get(app, '/api/v1/me/achievements', a.token)).json()).shownMedals
+
+      expect(await seen()).not.toContain('"medals"')
+      expect(await chosen()).toEqual([])
+      expect((await show(['film', 'dailies'], a.token)).statusCode).toBe(204)
+      expect(await chosen()).toEqual(['film', 'dailies'])
+      const { boards, levels } = PrivateLeague.parse(JSON.parse(await seen()))
+      for (const board of [boards.season, boards.today, boards.allTime, levels?.easy.average]) {
+        expect(board?.find((r) => r.value > 5)?.medals).toEqual([
+          { id: 'film', tier: 'bronze' },
+          { id: 'dailies', tier: 'gold' },
+        ])
+        expect(board?.find((r) => r.you)?.medals).toBeUndefined()
+      }
+      // Never to strangers.
+      await runJobs(app)
+      expect((await get(app, '/api/v1/league', b.token)).body).not.toContain('"medals"')
+      // Not while achievements are off.
+      expect(await seen(await make())).not.toContain('"medals"')
+
+      // Not one they haven't earned, one twice, four, or without an account.
+      expect((await show(['film', 'science'], a.token)).statusCode).toBe(422)
+      expect((await show(['film', 'film'], a.token)).statusCode).toBe(400)
+      expect((await show(['film', 'dailies', 'art', 'music'], a.token)).statusCode).toBe(400)
+      expect((await show(['film'])).statusCode).toBe(403)
+      expect(await chosen()).toEqual(['film', 'dailies'])
+
+      expect((await show([], a.token)).statusCode).toBe(204)
+      expect(await seen()).not.toContain('"medals"')
+    })
+
     it('settling awards the league achievements at once, and a win outlasts leaving (ADR-0048)', async () => {
       const app = await make({ ACHIEVEMENTS_ENABLED: 'true' })
       const a = await leaguePlayer(app, 'a')

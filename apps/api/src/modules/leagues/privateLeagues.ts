@@ -20,7 +20,14 @@ import { ProblemError } from '../../platform/problem'
 import { isMadeUpName, isNameDisallowed, playerProfile, shownPrivately } from '../identity'
 import { dailyProgress } from '../progress'
 import { perLevel, recordColumns, weekColumns, type Level } from './points'
-import { enterMainLeague, notVoided, place, recordBoards, type LeaguesDeps } from './service'
+import {
+  enterMainLeague,
+  notVoided,
+  place,
+  recordBoards,
+  type LeaguesDeps,
+  type ShownMedal,
+} from './service'
 import { privateLeague, privateLeagueMember } from './tables'
 
 /**
@@ -140,6 +147,11 @@ export async function deleteEmptyPrivateLeagues(db: Db) {
   return { privateLeaguesDeleted: gone.length }
 }
 
+export interface PrivateLeaguesDeps extends LeaguesDeps {
+  /** The medals each player chose to show here (ADR-0048 §8). Absent while achievements are off. */
+  shownMedals?: ((db: Db, playerIds: string[]) => Promise<Map<string, ShownMedal[]>>) | undefined
+}
+
 const noLeague = () => new ProblemError(404, 'league_not_found', 'No such league')
 const noInvite = () =>
   new ProblemError(404, 'invite_not_found', 'No such invite', 'The code is wrong or was replaced.')
@@ -150,7 +162,8 @@ export function createPrivateLeagues({
   identity,
   enabled,
   nameReportLimit,
-}: LeaguesDeps) {
+  shownMedals,
+}: PrivateLeaguesDeps) {
   const db = () => {
     if (!database) throw new ProblemError(503, 'service_unavailable', 'Service unavailable')
     return database.db
@@ -173,12 +186,17 @@ export function createPrivateLeagues({
 
   async function show(playerId: string, leagueId: string): Promise<PrivateLeague> {
     const [league] = await db().select().from(privateLeague).where(eq(privateLeague.id, leagueId))
-    const members = league ? await membersOf(db(), [leagueId], today()) : []
+    const found = league ? await membersOf(db(), [leagueId], today()) : []
     // The same answer whether or not the league exists.
-    if (!league || !members.some((m) => m.playerId === playerId)) throw noLeague()
+    if (!league || !found.some((m) => m.playerId === playerId)) throw noLeague()
+    const medals = await shownMedals?.(
+      db(),
+      found.map((m) => m.playerId),
+    )
+    const members = found.map((m) => ({ ...m, medals: medals?.get(m.playerId) }))
     const season = leagueSeasonOf(today())
     const isYou = (m: { playerId: string }) => m.playerId === playerId
-    const boardsOf = (rows: Omit<Member, Level>[]) => ({
+    const boardsOf = (rows: (Omit<Member, Level> & { medals?: ShownMedal[] | undefined })[]) => ({
       season: rankBoard(rows).map((m) => ({
         rank: m.rank,
         username: m.username,
@@ -186,6 +204,7 @@ export function createPrivateLeagues({
         value: m.points,
         daysPlayed: m.weekDays,
         you: isYou(m),
+        ...(m.medals && { medals: m.medals }),
       })),
       ...recordBoards(rows, isYou),
     })

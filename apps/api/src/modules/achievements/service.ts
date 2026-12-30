@@ -1,4 +1,4 @@
-import { and, asc, eq, exists, gt, inArray, isNull } from 'drizzle-orm'
+import { and, asc, eq, exists, gt, inArray, isNull, like } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { Achievements } from '@t10/contracts'
 import {
@@ -6,9 +6,12 @@ import {
   achievementProgress,
   earnedAchievements,
   leagueAchievements,
+  MEDAL_TIERS,
+  medalAwardOf,
   medalsFrom,
   type FinishedPlay,
   type LeagueWeekResult,
+  type MedalTier,
 } from '@t10/domain'
 import type { Clock } from '../../platform/clock'
 import { isForeignKeyViolation, type Database, type Db } from '../../platform/db'
@@ -16,7 +19,7 @@ import { ProblemError } from '../../platform/problem'
 import { player, type Identity } from '../identity'
 import { leagueResults } from '../leagues'
 import { finishedPlays, round } from '../rounds'
-import { playerAchievement } from './tables'
+import { playerAchievement, playerShownMedals } from './tables'
 
 /** Everything the rules read about a player. */
 interface Past {
@@ -113,11 +116,57 @@ export async function awardPastPlay(
   }
 }
 
+/** The highest tier of each medal, by player. */
+async function medalTiersOf(db: Db, playerIds: readonly string[]) {
+  const rows = await db
+    .select({ playerId: playerAchievement.playerId, id: playerAchievement.achievementId })
+    .from(playerAchievement)
+    .where(
+      and(
+        inArray(playerAchievement.playerId, [...playerIds]),
+        like(playerAchievement.achievementId, 'medal-%'),
+      ),
+    )
+  const tiers = new Map<string, Map<string, MedalTier>>(playerIds.map((id) => [id, new Map()]))
+  for (const { playerId, id } of rows) {
+    const award = medalAwardOf(id)
+    const mine = tiers.get(playerId)
+    if (!award || !mine) continue
+    const best = mine.get(award.medal.id)
+    if (!best || MEDAL_TIERS.indexOf(award.tier) > MEDAL_TIERS.indexOf(best))
+      mine.set(award.medal.id, award.tier)
+  }
+  return tiers
+}
+
+/** What each of these players chose to show in private leagues (ADR-0048 §8). Players who show none are left out. */
+export async function shownMedalsOf(db: Db, playerIds: readonly string[]) {
+  const chosen = await db
+    .select()
+    .from(playerShownMedals)
+    .where(inArray(playerShownMedals.playerId, [...playerIds]))
+  const showing = chosen.filter((c) => c.medalIds.length > 0)
+  if (showing.length === 0) return new Map<string, { id: string; tier: MedalTier }[]>()
+  const tiers = await medalTiersOf(
+    db,
+    showing.map((c) => c.playerId),
+  )
+  return new Map(
+    showing.map(({ playerId, medalIds }) => [
+      playerId,
+      medalIds.flatMap((id) => {
+        const tier = tiers.get(playerId)?.get(id)
+        return tier ? [{ id, tier }] : []
+      }),
+    ]),
+  )
+}
+
 export interface AchievementsDeps {
   database: Database | null
   clock: Clock
   identity: Identity
-  /** ACHIEVEMENTS_ENABLED. Off: both routes answer 404 achievements_off. */
+  /** ACHIEVEMENTS_ENABLED. Off: every route answers 404 achievements_off. */
   enabled: boolean
 }
 
@@ -126,6 +175,8 @@ export interface PlayerAchievements {
   view(request: FastifyRequest, reply: FastifyReply): Promise<Achievements>
   /** POST /me/achievements/seen. The first time counts. Without a session, or for an id not earned, does nothing. */
   markSeen(request: FastifyRequest, reply: FastifyReply, ids: readonly string[]): Promise<void>
+  /** PUT /me/medals/shown. Registered players only, and only medals they have. */
+  showMedals(request: FastifyRequest, reply: FastifyReply, ids: readonly string[]): Promise<void>
 }
 
 const listOrder = new Map<string, number>(ACHIEVEMENTS.map((a, i) => [a.id, i]))
@@ -147,13 +198,22 @@ export function createAchievements({
       const d = db()
       const session = await identity.currentSession(request, reply)
       if (!session)
-        return { earned: [], progress: achievementProgress([]), medals: medalsFrom([]).counts }
+        return {
+          earned: [],
+          progress: achievementProgress([]),
+          medals: medalsFrom([]).counts,
+          shownMedals: [],
+        }
       const past = await pastOf(d, session.playerId)
       await store(d, session.playerId, past)
       const rows = await d
         .select()
         .from(playerAchievement)
         .where(eq(playerAchievement.playerId, session.playerId))
+      const [shown] = await d
+        .select({ ids: playerShownMedals.medalIds })
+        .from(playerShownMedals)
+        .where(eq(playerShownMedals.playerId, session.playerId))
       const order = (id: string) => listOrder.get(id) ?? ACHIEVEMENTS.length
       return {
         earned: rows
@@ -169,6 +229,7 @@ export function createAchievements({
           })),
         progress: achievementProgress(past.plays),
         medals: medalsFrom(past.plays, past.wins).counts,
+        shownMedals: shown?.ids ?? [],
       }
     },
 
@@ -186,6 +247,21 @@ export function createAchievements({
             isNull(playerAchievement.seenAt),
           ),
         )
+    },
+
+    async showMedals(request, reply, ids) {
+      const d = db()
+      const playerId = await identity.registeredPlayer(request, reply)
+      if (playerId === null)
+        throw new ProblemError(403, 'registration_required', 'Sign in to show medals')
+      const mine = (await medalTiersOf(d, [playerId])).get(playerId)
+      if (!ids.every((id) => mine?.has(id)))
+        throw new ProblemError(422, 'medal_not_earned', 'Not a medal this player has')
+      const medalIds = [...ids]
+      await d
+        .insert(playerShownMedals)
+        .values({ playerId, medalIds })
+        .onConflictDoUpdate({ target: playerShownMedals.playerId, set: { medalIds } })
     },
   }
 }

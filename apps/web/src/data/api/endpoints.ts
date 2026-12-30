@@ -128,6 +128,7 @@ export function createApi(client: ApiClient = new ApiClient()) {
     achievements: () => client.get('/me/achievements', Achievements),
     achievementsSeen: (ids: readonly string[]) =>
       client.sendBody('POST', '/me/achievements/seen', { ids }),
+    showMedals: (ids: readonly string[]) => client.sendBody('PUT', '/me/medals/shown', { ids }),
     startSignIn: (provider: Exclude<SignInMethod, 'email'>, body: SignInStartRequest) =>
       client.send('POST', `/auth/${provider}/start`, body, SignInStartResponse),
     /** Longer than the server's own wait for the email vendor. */

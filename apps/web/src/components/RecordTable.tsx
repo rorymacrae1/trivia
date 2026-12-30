@@ -1,4 +1,4 @@
-import type { LeagueRecordStanding } from '@t10/contracts'
+import type { PrivateLeagueStanding } from '@t10/contracts'
 import { LeagueTable } from './LeagueTable'
 import { RECORD_TEXT, type LevelId, type RecordId } from './leaguePeriods'
 
@@ -8,7 +8,7 @@ export function RecordTable({
   view,
   level = 'overall',
 }: {
-  rows: readonly LeagueRecordStanding[]
+  rows: readonly PrivateLeagueStanding[]
   view: RecordId
   level?: LevelId
 }) {

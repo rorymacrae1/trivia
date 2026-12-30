@@ -29,6 +29,12 @@ Rory asked for medals that go on counting, in five tiers, one of them for each o
 - Leaving the leagues deletes a player's places, so each win is also written to `league_win` with the result, and kept. The migration adds wins from weeks already settled.
 - Private leagues don't count: they are never settled, and two friends could make one to win.
 
+**8. Shown in private leagues, by choice.** A player with an account can show up to three of their medals beside their name in all their private leagues (Settings). None until they choose, and never in the main league, which strangers see.
+
+- The choice is one row in `player_shown_medals`, replaced whole by `PUT /api/v1/me/medals/shown`. Only a medal they have can be chosen.
+- The tier isn't stored with it: a table shows the highest one earned when it is read.
+- `PrivateLeagueStanding` is the only place `medals` can be sent about another player. `LeagueRecordStanding`, for the main league, has no such field.
+
 ## Alternatives considered
 
 - **A counter for each medal.** Rejected for the reason in ADR-0045: every rule change needs a backfill, and a repeated job could count twice.

@@ -57,7 +57,7 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
                 <strong>Your game.</strong> When you first play, we create a guest account with a
                 made-up name. We keep your rounds, the answers you type, scores, times and streak.
                 {features?.achievements
-                  ? ' We also keep which achievements and medals you have earned, worked out from those rounds and your league results, and when you were shown them. Only you can see them.'
+                  ? ' We also keep which achievements and medals you have earned, worked out from those rounds and your league results, and when you were shown them. Only you can see them, unless you choose to show medals in your private leagues.'
                   : ''}{' '}
                 We need this to run the game you asked to play. After a Daily is over, the players
                 who finished it see totals for that day, such as how many people found each answer.
@@ -89,9 +89,12 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
               <li>
                 <strong>Private leagues, if you start or join one.</strong> Only players with the
                 invite can join, and only players in the league see who's in it: your private league
-                name, points and days played since you joined. We don't list private leagues
-                anywhere. You can leave at any time, and the player who runs the league can remove
-                you.
+                name, points and days played since you joined
+                {features?.achievements
+                  ? ', and up to three medals if you choose to show them'
+                  : ''}
+                . We don't list private leagues anywhere. You can leave at any time, and the player
+                who runs the league can remove you.
               </li>
               <li>
                 <strong>Reminders, if you turn them on.</strong> We keep the address your browser

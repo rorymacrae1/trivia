@@ -25,3 +25,18 @@ export const playerAchievement = pgTable(
     check('player_achievement_id_check', sql`${t.achievementId} ~ '^[a-z0-9-]{1,40}$'`),
   ],
 )
+
+/**
+ * The medals a player chose to show beside their name in private leagues (ADR-0048 §8), in their order. No row: none.
+ * One row a player, so a choice replaces the last one whole.
+ */
+export const playerShownMedals = pgTable(
+  'player_shown_medals',
+  {
+    playerId: uuid('player_id')
+      .primaryKey()
+      .references(() => player.id, { onDelete: 'cascade' }),
+    medalIds: text('medal_ids').array().notNull(),
+  },
+  (t) => [check('player_shown_medals_count_check', sql`cardinality(${t.medalIds}) <= 3`)],
+)

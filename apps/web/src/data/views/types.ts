@@ -163,6 +163,8 @@ export interface AchievementsView {
   progress: Partial<Record<AchievementId, { current: number; target: number }>>
   /** Empty from an older server, which has none. */
   medals: MedalView[]
+  /** The ones private leagues see beside the player's name (ADR-0048 §8). Absent from an older server. */
+  shownMedals?: MedalId[]
 }
 
 /** How far a player has got with one medal (ADR-0048). */
@@ -210,6 +212,8 @@ export interface PlayerViews {
   achievements(): Promise<AchievementsView | null>
   /** They have been shown, so no screen announces them again. A failure is ignored: they are shown once more. */
   achievementsSeen(ids: readonly string[]): Promise<void>
+  /** Replaces the medals private leagues see. Throws when it isn't saved. */
+  showMedals(ids: readonly MedalId[]): Promise<void>
   account(): Promise<AccountView>
   /** The address at the provider to send the browser to. */
   startSignIn(

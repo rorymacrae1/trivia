@@ -50,6 +50,16 @@
   display: inline-flex;
 }
 
+.input:disabled {
+  cursor: default;
+}
+
+.input:disabled + .face {
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
 .input:focus-visible + .face {
   outline: 3px solid var(--focus);
   outline-offset: 3px;

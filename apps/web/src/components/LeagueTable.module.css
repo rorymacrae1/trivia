@@ -66,6 +66,17 @@
   overflow-wrap: anywhere;
 }
 
+.medals {
+  display: inline-flex;
+  gap: var(--s-1);
+  vertical-align: middle;
+}
+
+.medal {
+  position: relative;
+  display: inline-flex;
+}
+
 .days {
   color: var(--text-muted);
   font-size: var(--fs-xs);
