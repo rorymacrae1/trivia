@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { parseInviteCode } from '@t10/domain'
+import { formatInviteCode, parseInviteCode } from '@t10/domain'
 import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { EmptyState } from '../../components/EmptyState'
@@ -58,6 +58,16 @@ function SignInFirst({ code }: { code: string }) {
       <h1 className={styles.title}>You're invited to a private league</h1>
       <p>Sign in to see it. Your rounds and streak are saved too.</p>
       <SignInOptions returnTo="league" />
+      <section className={styles.elsewhere} aria-labelledby="elsewhere-title">
+        <h2 id="elsewhere-title" className={styles.h2}>
+          Already signed in somewhere else?
+        </h2>
+        <p className={styles.muted}>
+          Links can open in a different browser from the one you play in. Open Tengle where you
+          usually play, go to League, then Private leagues, and enter this code:
+        </p>
+        <p className={styles.code}>{formatInviteCode(code)}</p>
+      </section>
     </Card>
   )
 }
@@ -89,7 +99,11 @@ function Join({ code, name, players }: { code: string; name: string; players: nu
       </div>
       <p>
         Players in it will see your name, your Daily points and how many days you've played, from
-        today on. Only join if you know who sent you the invite. You can leave at any time.
+        today on. Only join if you know who sent you the invite.
+      </p>
+      <p>
+        You'll join the main Tengle league too, if you're not in it yet. The players there, who you
+        may not know, will see the same. You can leave either league at any time.
       </p>
       {username !== null ? <NamePicker label="Your name in the league" name={username} /> : null}
       <div className={styles.actions}>

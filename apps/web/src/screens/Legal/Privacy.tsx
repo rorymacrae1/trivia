@@ -68,9 +68,10 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
                 is how you sign in.
               </li>
               <li>
-                <strong>Leagues, if you join one.</strong> Other players in your league see your
-                player name, points and days played. We look for scores that seem automated. A
-                person checks them before anything happens.
+                <strong>Leagues, if you join one.</strong> Accepting an invite to a private league
+                joins the main league too. Other players in your league see your player name, points
+                and days played. We look for scores that seem automated. A person checks them before
+                anything happens.
               </li>
               <li>
                 <strong>Your player name.</strong> You start with a made-up name. If you sign in,

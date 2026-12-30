@@ -135,6 +135,7 @@ it('takes a typed code to the invite, and joins from there', async () => {
   await userEvent.type(code, 'bcdf 2346{Enter}')
   expect(await screen.findByRole('heading', { name: 'Join Happy Otters?' })).toBeVisible()
   expect(router.state.location.hash).toBe('#BCDF-2346')
+  expect(screen.getByText(/You'll join the main Tengle league too/)).toBeVisible()
   await userEvent.click(screen.getByRole('button', { name: 'Join' }))
   expect(join).toHaveBeenCalledWith('BCDF2346')
   expect(await screen.findByRole('table')).toBeVisible()
@@ -156,6 +157,10 @@ it('keeps the invite while a guest signs in, then opens it once', async () => {
   const invite = vi.fn(async () => ({ status: 'sign-in' as const }))
   open('/league/invite#BCDF-2346', { privateLeagueInvite: invite }, 'guest')
   expect(await screen.findByRole('button', { name: 'Continue with Google' })).toBeVisible()
+  // For someone signed in elsewhere, such as in the Home Screen app, which a link doesn't open.
+  expect(
+    screen.getByRole('region', { name: 'Already signed in somewhere else?' }),
+  ).toHaveTextContent('BCDF-2346')
   await waitFor(async () =>
     expect(await defaultServices.progress.getLeagueInvite()).toBe('BCDF2346'),
   )

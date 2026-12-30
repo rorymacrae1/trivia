@@ -87,6 +87,7 @@ describe('returnToFor', () => {
     ['/stats', 'stats'],
     ['/settings', 'settings'],
     ['/league', 'league'],
+    ['/beat/2026-12-27/e34', 'challenge'],
   ] as const)('%s → %s', (path, returnTo) => {
     expect(returnToFor(path)).toBe(returnTo)
   })

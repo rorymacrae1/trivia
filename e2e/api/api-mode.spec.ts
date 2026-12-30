@@ -136,7 +136,13 @@ test.describe('API mode', () => {
       if (r.url().endsWith('/api/v1/usage')) counted.push(r.postDataJSON())
     })
     await openAt(page, request, '/beat/2026-12-20/e6m30')
-    await expect.poll(() => counted).toEqual([{ event: 'visit', detail: 'new_challenge' }])
+    await expect
+      .poll(() => counted)
+      .toEqual([
+        { event: 'visit', detail: 'new_challenge' },
+        // The page offers sign-in to anyone who arrives signed out.
+        { event: 'sign_in', detail: 'offered' },
+      ])
     await expect(page.getByRole('heading', { level: 1, name: 'Can you beat 36?' })).toBeVisible()
     await page.getByRole('link', { name: 'Play Easy' }).click()
     await expect(page.getByText("Your friend's score to beat: 6")).toBeVisible()

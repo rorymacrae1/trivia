@@ -200,7 +200,12 @@ export type Placement = 'placed' | 'not-joined' | 'not-played' | 'closed' | 'aft
  * Gives the player a place in the week's league of their tier: the oldest with room, else a new one. Idempotent.
  * Placing starts with the first finished Daily, so a league holds only people who are playing that week.
  */
-async function place(db: Db, playerId: string, week: string, now: number): Promise<Placement> {
+export async function place(
+  db: Db,
+  playerId: string,
+  week: string,
+  now: number,
+): Promise<Placement> {
   if (now >= settlesAt(week)) return 'closed'
   const at = new Date(now)
   return db.transaction(async (tx) => {
@@ -259,6 +264,15 @@ async function place(db: Db, playerId: string, week: string, now: number): Promi
     await tx.insert(leagueMember).values({ playerId, weekStart: week, groupId, placedAt: at })
     return 'placed'
   })
+}
+
+/** Joins the main league from today; the place comes from `place`. Idempotent: the first day of joining stays. */
+export async function enterMainLeague(db: Pick<Db, 'insert'>, playerId: string, now: number) {
+  const at = new Date(now)
+  await db
+    .insert(leaguePlayer)
+    .values({ playerId, joinedDate: dailyKeyFromInstant(now), createdAt: at, updatedAt: at })
+    .onConflictDoNothing()
 }
 
 /** The `league.place` job: after a finished Daily, bound to the date the round started on. */
@@ -523,18 +537,9 @@ export function createLeagues({
       )
     }
     const now = clock.now()
-    const today = dailyKeyFromInstant(now)
-    await db()
-      .insert(leaguePlayer)
-      .values({
-        playerId: me.playerId,
-        joinedDate: today,
-        createdAt: new Date(now),
-        updatedAt: new Date(now),
-      })
-      .onConflictDoNothing()
+    await enterMainLeague(db(), me.playerId, now)
     // Today's Daily counts even when it was played just before joining.
-    await place(db(), me.playerId, leagueSeasonOf(today), now)
+    await place(db(), me.playerId, leagueSeasonOf(dailyKeyFromInstant(now)), now)
     return view(request, reply)
   }
 
