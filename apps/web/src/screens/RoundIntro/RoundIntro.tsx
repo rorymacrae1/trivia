@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
 import { Countdown } from '../../components/Countdown'
 import { EmptyState } from '../../components/EmptyState'
@@ -57,8 +57,15 @@ export function RoundIntro() {
   const challenge = useChallenge(meta.mode === 'daily' ? today : meta.catchUpDate)
   const toBeat =
     meta.difficulty && meta.difficulty !== 'mixed' ? challenge?.scores[meta.difficulty] : undefined
-  const inspected = useAsync(() => app.rounds.inspect(roundId), roundId)
-  const inspection = inspected.data
+  const inspected = useAsync(async () => {
+    const inspection = await app.rounds.inspect(roundId)
+    if (inspection.kind !== 'played' || meta.mode !== 'daily') return { inspection, doneDay: null }
+    // Only decides where a played level leads, so a failure here must not hide that it's played.
+    const day = await app.views.dailyLevels(today).catch(() => null)
+    const done = day !== null && day.levels.every((l) => l.state === 'played')
+    return { inspection, doneDay: done ? day.dateKey : null }
+  }, roundId)
+  const inspection = inspected.data?.inspection
   useDocumentTitle(meta.valid ? `${meta.eyebrow} · Tengle` : 'Round not found · Tengle')
 
   // The connection went during the 3-2-1. The round isn't created yet, so nothing is lost: back to Start.
@@ -84,6 +91,15 @@ export function RoundIntro() {
     )
   }
   if (!inspection) return <Loading />
+  // Every level is done: the summary, as on the Daily page.
+  if (inspected.data?.doneDay) {
+    return (
+      <>
+        <Navigate replace to={`/daily/${inspected.data.doneDay}/summary`} />
+        <Loading />
+      </>
+    )
+  }
 
   const catchUp = meta.mode === 'catchup'
   if (catchUp && (inspection.kind === 'played' || inspection.kind === 'unavailable')) {

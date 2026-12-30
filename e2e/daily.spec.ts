@@ -76,10 +76,25 @@ test.describe('Daily', () => {
     await page.getByRole('button', { name: 'Close' }).click()
     await expect(page.getByText('1-day streak').first()).toBeVisible()
 
-    await page.goto('/daily')
-    await expect(page.getByText('All three rounds complete. Come back tomorrow.')).toBeVisible()
+    // With nothing left to play, the Daily and its levels lead to the summary, and Back doesn't get stuck there.
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Daily', exact: true }).click()
+    await expect(page).toHaveURL(/\/daily\/2026-12-08\/summary$/)
     await expect(page.getByText(/Next Daily in \d\d:\d\d:\d\d/)).toBeVisible()
     await expect(page.getByText('21 points')).toHaveCount(3)
+    await expect(page.getByRole('link', { name: 'Play the last 3 Dailies' })).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(/:\d+\/$/)
+    for (const path of ['/daily', '/play/daily-easy/intro', '/play/daily-easy']) {
+      await page.goto(path)
+      await expect(page).toHaveURL(/\/daily\/2026-12-08\/summary$/)
+    }
+
+    // The next day there is something to play again.
+    await page.clock.fastForward(DAY)
+    await page.goto('/daily')
+    await expect(page.getByRole('link', { name: /^Easy, ready/ })).toBeVisible()
+    await expect(page).toHaveURL(/\/daily$/)
   })
 
   test('a finished round cannot be replayed, by link, URL or the browser back button', async ({

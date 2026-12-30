@@ -1,8 +1,9 @@
-import { Link } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { Card } from '../../components/Card'
 import { Chip } from '../../components/Chip'
 import { LinkButton } from '../../components/Button'
 import { LoadFailed } from '../../components/LoadFailed'
+import { Loading } from '../../components/Loading'
 import { NextDaily } from '../../components/NextDaily'
 import { ScoringExample } from '../../components/ScoringExample'
 import { useApp } from '../../hooks/useApp'
@@ -31,6 +32,7 @@ const RULE: Record<Difficulty, string> = {
 export function Daily() {
   useDocumentTitle('Daily · Tengle')
   const app = useApp()
+  const { search } = useLocation()
   const online = useOnline()
   const today = useToday()
   const tick = useStorageTick()
@@ -50,8 +52,16 @@ export function Daily() {
   // A round in progress has its clock running: nothing goes in the way of it.
   const idle = loaded.data !== undefined && loaded.data.levels.every((l) => l.state !== 'playing')
 
-  const allDone = Boolean(data?.levels.every((l) => l.state === 'played'))
-  const dateKey = data?.dateKey ?? today
+  // Nothing left to play: today's summary takes this page's place until the next Daily. The query goes along, because
+  // signing in can end here and its message is read from there.
+  if (data?.levels.every((l) => l.state === 'played')) {
+    return (
+      <>
+        <Navigate replace to={{ pathname: `/daily/${data.dateKey}/summary`, search }} />
+        <Loading />
+      </>
+    )
+  }
 
   return (
     <div className={styles.page}>
@@ -65,15 +75,6 @@ export function Daily() {
       </header>
 
       {loaded.error ? <LoadFailed level="h2" onRetry={loaded.reload} /> : null}
-
-      {allDone ? (
-        <>
-          <p className={styles.banner} role="status">
-            All three rounds complete. Come back tomorrow.
-          </p>
-          <LinkButton to={`/daily/${dateKey}/summary`}>View summary</LinkButton>
-        </>
-      ) : null}
 
       <ol className={styles.rounds}>
         {DIFFICULTIES.map((d, i) => {
