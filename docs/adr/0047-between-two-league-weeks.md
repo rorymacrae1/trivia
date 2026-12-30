@@ -14,8 +14,9 @@ Last week's results decide this week's league, so nobody has a table until they 
 - **A name on last week's table can be reported** while that table is the one shown (ADR-0041).
 - **Leave leagues is in Settings**, next to Sign out and Delete account.
 - **Home's league card stays** for everyone in leagues, with a line on what is happening.
+- **A first league week has its own line** (amendment 2026-12-30). `firstWeek` says the player joined this week. Seven players who joined from 28 to 30 December, before weeks went live, had been put in December's league and were told they came 8th to 14th "last week" with 0 points. A league that ended before the player joined is now never shown as theirs.
 
-Both fields are additive and optional. An installed app that doesn't know them works as before, and the new app against an older server shows only the message.
+These fields are additive and optional. An installed app that doesn't know them works as before, and the new app against an older server shows only the message.
 
 ## Consequences
 

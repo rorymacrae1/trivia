@@ -2801,6 +2801,9 @@
                   }
                 ]
               },
+              "firstWeek": {
+                "type": "boolean"
+              },
               "resultsAt": {
                 "type": "string",
                 "format": "date-time",
@@ -4338,6 +4341,9 @@
                     "type": "null"
                   }
                 ]
+              },
+              "firstWeek": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -8644,6 +8650,9 @@
                   }
                 ]
               },
+              "firstWeek": {
+                "type": "boolean"
+              },
               "resultsAt": {
                 "type": "string",
                 "format": "date-time",
@@ -10229,6 +10238,9 @@
                     "type": "null"
                   }
                 ]
+              },
+              "firstWeek": {
+                "type": "boolean"
               }
             },
             "required": [
