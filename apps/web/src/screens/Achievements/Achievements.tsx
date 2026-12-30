@@ -26,6 +26,7 @@ const GROUPS: readonly { id: Achievement['group']; label: string }[] = [
   { id: 'answers', label: 'Great answers' },
   { id: 'rounds', label: 'Great rounds' },
   { id: 'days', label: 'Turning up' },
+  { id: 'distance', label: 'Going the distance' },
 ]
 
 /** What each total counts. One without a word here shows no progress. */
@@ -34,9 +35,13 @@ const UNITS: Partial<Record<AchievementId, string>> = {
   'all-rounder': 'categories',
   'all-ten-strands': 'places',
   'hundred-up': 'answers',
+  'thousand-club': 'answers',
   'high-five': 'days',
   regular: 'days',
   'old-hand': 'days',
+  'the-centurion': 'rounds',
+  'tengle-veteran': 'rounds',
+  'tengle-immortal': 'rounds',
 }
 
 function Item({ achievement, view }: { achievement: Achievement; view: AchievementsView }) {
@@ -55,7 +60,7 @@ function Item({ achievement, view }: { achievement: Achievement; view: Achieveme
             <p className={styles.date}>Earned {formatDate(dailyKeyFromInstant(earned.earnedAt))}</p>
           ) : so && so.current > 0 && unit ? (
             <p className={styles.so}>
-              {so.current} of {so.target} {unit}
+              {so.current.toLocaleString('en-GB')} of {so.target.toLocaleString('en-GB')} {unit}
             </p>
           ) : null}
         </div>

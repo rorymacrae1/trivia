@@ -5,7 +5,7 @@ import { QUESTIONS_PER_ROUND, type RoundMode, type RoundTiming } from './round/t
 /**
  * Achievements (ADR-0045). Ids are stored for each player, so an id never changes or gets a new meaning, and the
  * thresholds below are fixed: they don't follow the verdicts or the category list. Reward what a player knew or tried,
- * never time spent, and nothing for sharing, signing in or paying.
+ * never time spent in a round, and nothing for sharing, signing in or paying.
  */
 export const ACHIEVEMENTS = [
   {
@@ -65,6 +65,13 @@ export const ACHIEVEMENTS = [
     message: "That's 100 Top 10 answers found.",
   },
   {
+    id: 'thousand-club',
+    group: 'answers',
+    name: 'Thousand club',
+    how: 'Find 1,000 Top 10 answers',
+    message: 'A thousand Top 10 answers. Welcome to the club.',
+  },
+  {
     id: 'second-time-lucky',
     group: 'answers',
     name: 'Second time lucky',
@@ -77,6 +84,20 @@ export const ACHIEVEMENTS = [
     name: 'Six for six',
     how: 'Score on all six questions in a round',
     message: 'Six questions, six scoring answers.',
+  },
+  {
+    id: 'unstoppable',
+    group: 'rounds',
+    name: 'Unstoppable',
+    how: 'Score on all six questions in 3 rounds in a row',
+    message: 'Three rounds in a row, and every question scored.',
+  },
+  {
+    id: 'consistent-genius',
+    group: 'rounds',
+    name: 'Consistent genius',
+    how: 'Score on all six questions in 5 rounds in a row',
+    message: 'Five rounds in a row, and every question scored.',
   },
   {
     id: 'easy-does-it',
@@ -100,11 +121,25 @@ export const ACHIEVEMENTS = [
     message: 'A brilliant Hard round.',
   },
   {
+    id: 'perfect-ten',
+    group: 'rounds',
+    name: 'Perfect ten',
+    how: 'Find the #10 answer on all six questions',
+    message: 'Six questions, and number ten on every one.',
+  },
+  {
     id: 'bounce-back',
     group: 'rounds',
     name: 'Bounce back',
     how: 'On Hard, win points after a miss takes your score to 0',
     message: 'Back to 0, and you still finished with points.',
+  },
+  {
+    id: 'redemption',
+    group: 'rounds',
+    name: 'Redemption',
+    how: 'Score on all six questions in the round after one that scored 0',
+    message: 'From 0 to six for six.',
   },
   {
     id: 'high-five',
@@ -142,21 +177,81 @@ export const ACHIEVEMENTS = [
     message: 'A seven-day streak.',
   },
   {
+    id: 'blazing',
+    group: 'days',
+    name: 'Blazing',
+    how: 'Reach a 14-day streak',
+    message: 'A fourteen-day streak.',
+  },
+  {
     id: 'in-full-flow',
     group: 'days',
     name: 'In full flow',
     how: 'Reach a 30-day streak',
     message: 'A thirty-day streak.',
   },
+  {
+    id: 'inferno',
+    group: 'days',
+    name: 'Inferno',
+    how: 'Reach a 60-day streak',
+    message: 'A sixty-day streak.',
+  },
+  {
+    id: 'eternal-flame',
+    group: 'days',
+    name: 'Eternal flame',
+    how: 'Reach a 100-day streak',
+    message: 'A hundred-day streak.',
+  },
+  {
+    id: 'full-circle',
+    group: 'days',
+    name: 'Full circle',
+    how: 'Reach a 365-day streak',
+    message: 'A 365-day streak: once round the sun.',
+  },
+  {
+    id: 'the-centurion',
+    group: 'distance',
+    name: 'The centurion',
+    how: 'Score in 100 rounds',
+    message: "You've scored in a hundred rounds.",
+  },
+  {
+    id: 'tengle-veteran',
+    group: 'distance',
+    name: 'Tengle veteran',
+    how: 'Score in 500 rounds',
+    message: "You've scored in five hundred rounds.",
+  },
+  {
+    id: 'tengle-immortal',
+    group: 'distance',
+    name: 'Tengle immortal',
+    how: 'Score in 1,000 rounds',
+    message: "You've scored in a thousand rounds.",
+  },
 ] as const
 
 export type Achievement = (typeof ACHIEVEMENTS)[number]
 export type AchievementId = Achievement['id']
 
-/** From the fewest holders to the most when achievements were scoped, to pick which of several to name. */
+/** From the fewest holders to the most, as counted when each was scoped or else expected, to pick which of several to name. */
 const RAREST_FIRST: readonly AchievementId[] = [
+  'full-circle',
+  'tengle-immortal',
+  'perfect-ten',
+  'thousand-club',
+  'tengle-veteran',
+  'eternal-flame',
+  'inferno',
+  'consistent-genius',
   'old-hand',
+  'the-centurion',
+  'unstoppable',
   'in-full-flow',
+  'blazing',
   'regular',
   'second-time-lucky',
   'hundred-up',
@@ -164,6 +259,7 @@ const RAREST_FIRST: readonly AchievementId[] = [
   'all-rounder',
   'all-ten-strands',
   'high-five',
+  'redemption',
   'bounce-back',
   'warming-up',
   'happy-medium',
@@ -220,16 +316,30 @@ const TOTALS: readonly { id: AchievementId; target: number; of: (t: Tally) => nu
   },
   { id: 'all-ten-strands', target: 10, of: (t) => t.ranks.size },
   { id: 'hundred-up', target: 100, of: (t) => t.hits },
+  { id: 'thousand-club', target: 1000, of: (t) => t.hits },
   { id: 'high-five', target: 5, of: (t) => t.days.size },
   { id: 'regular', target: 25, of: (t) => t.days.size },
   { id: 'old-hand', target: 100, of: (t) => t.days.size },
+  { id: 'the-centurion', target: 100, of: (t) => t.scoringRounds },
+  { id: 'tengle-veteran', target: 500, of: (t) => t.scoringRounds },
+  { id: 'tengle-immortal', target: 1000, of: (t) => t.scoringRounds },
 ]
 
 /** Players never see how far along these are: "6 of 7" is a push to come back tomorrow. */
 const STREAKS: readonly { id: AchievementId; days: number }[] = [
   { id: 'warming-up', days: 3 },
   { id: 'on-a-roll', days: 7 },
+  { id: 'blazing', days: 14 },
   { id: 'in-full-flow', days: 30 },
+  { id: 'inferno', days: 60 },
+  { id: 'eternal-flame', days: 100 },
+  { id: 'full-circle', days: 365 },
+]
+
+/** Rounds in a row with all six questions scored. No progress for these either: they start again after a miss. */
+const RUNS: readonly { id: AchievementId; rounds: number }[] = [
+  { id: 'unstoppable', rounds: 3 },
+  { id: 'consistent-genius', rounds: 5 },
 ]
 
 export interface AchievementAnswer {
@@ -257,6 +367,12 @@ interface Tally {
   categories: Set<string>
   ranks: Set<number>
   hits: number
+  /** Rounds with a scoring answer: one opened and left adds nothing. */
+  scoringRounds: number
+  /** Latest rounds in a row with all six questions scored. */
+  sixesInARow: number
+  /** The round before scored 0. */
+  afterZero: boolean
   missed: Set<string>
   /** Daily date → levels finished on the day. */
   days: Map<string, Set<string>>
@@ -266,6 +382,9 @@ const newTally = (): Tally => ({
   categories: new Set(),
   ranks: new Set(),
   hits: 0,
+  scoringRounds: 0,
+  sixesInARow: 0,
+  afterZero: false,
   missed: new Set(),
   days: new Map(),
 })
@@ -288,7 +407,16 @@ function add(tally: Tally, play: FinishedPlay): AchievementId[] {
   }
   for (const a of play.answers) if (a.rank === null) tally.missed.add(a.questionId)
 
-  if (scoring.length === QUESTIONS_PER_ROUND) earned.push('six-for-six')
+  if (scoring.length > 0) tally.scoringRounds++
+  const six = scoring.length === QUESTIONS_PER_ROUND
+  tally.sixesInARow = six ? tally.sixesInARow + 1 : 0
+  if (six) {
+    earned.push('six-for-six')
+    if (scoring.every((a) => a.rank === 10)) earned.push('perfect-ten')
+    if (tally.afterZero) earned.push('redemption')
+    for (const r of RUNS) if (tally.sixesInARow >= r.rounds) earned.push(r.id)
+  }
+  tally.afterZero = play.score === 0
   for (const b of BRILLIANT)
     if (play.difficulty === b.difficulty && play.score >= b.score) earned.push(b.id)
   // A miss takes the whole score, so points at the end were won after it.
@@ -298,24 +426,47 @@ function add(tally: Tally, play: FinishedPlay): AchievementId[] {
   // Only a Daily played on its day counts for days and streaks, not a catch-up (ADR-0029).
   if (play.mode === 'daily' && play.dateKey !== null) {
     const levels = tally.days.get(play.dateKey) ?? new Set()
-    const newDay = levels.size === 0
     tally.days.set(play.dateKey, levels.add(play.difficulty))
     if (levels.size === 3) earned.push('daily-triple')
-    if (newDay) {
-      const { longestLength } = computeStreakRecord(tally.days.keys())
-      for (const s of STREAKS) if (longestLength >= s.days) earned.push(s.id)
-    }
   }
   for (const t of TOTALS) if (t.of(tally) >= t.target) earned.push(t.id)
   return earned
+}
+
+/**
+ * When each streak was reached. Adding a streak up reads every day, so this looks for the day that did it instead of
+ * adding up again after each one: that took a quarter of a second for a year of Dailies.
+ * Days hardly ever finish out of order, so a longer list of days never has a shorter longest streak in practice.
+ */
+function streaksReached(plays: readonly FinishedPlay[]): [AchievementId, number][] {
+  const days = new Map<string, number>()
+  for (const p of plays)
+    if (p.mode === 'daily' && p.dateKey !== null && !days.has(p.dateKey))
+      days.set(p.dateKey, p.finishedAt)
+  const order = [...days]
+  const longestAfter = (count: number) =>
+    computeStreakRecord(order.slice(0, count).map(([dateKey]) => dateKey)).longestLength
+  const longest = longestAfter(order.length)
+  return STREAKS.filter((s) => longest >= s.days).map((s) => {
+    let low = s.days
+    let high = order.length
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2)
+      if (longestAfter(middle) >= s.days) high = middle
+      else low = middle + 1
+    }
+    return [s.id, order[low - 1]![1]]
+  })
 }
 
 /** Everything a player's rounds have earned, with the finish time of the round that earned it. */
 export function earnedAchievements(plays: readonly FinishedPlay[]): Map<AchievementId, number> {
   const earned = new Map<AchievementId, number>()
   const tally = newTally()
-  for (const play of counted(plays))
+  const rounds = counted(plays)
+  for (const play of rounds)
     for (const id of add(tally, play)) if (!earned.has(id)) earned.set(id, play.finishedAt)
+  for (const [id, at] of streaksReached(rounds)) earned.set(id, at)
   return earned
 }
 

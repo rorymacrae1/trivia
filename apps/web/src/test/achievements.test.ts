@@ -42,10 +42,10 @@ const run = (from: string, days: number) =>
   Array.from({ length: days }, (_, i) => daily(addDays(from, i)))
 
 describe('the list', () => {
-  it('has 20, each with its own id and name', () => {
-    expect(ACHIEVEMENTS).toHaveLength(20)
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(20)
-    expect(new Set(ACHIEVEMENTS.map((a) => a.name)).size).toBe(20)
+  it('has 32, each with its own id and name', () => {
+    expect(ACHIEVEMENTS).toHaveLength(32)
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(32)
+    expect(new Set(ACHIEVEMENTS.map((a) => a.name)).size).toBe(32)
   })
 
   it('never says a player should hurry, come back or lose out', () => {
@@ -57,7 +57,7 @@ describe('the list', () => {
 describe('rarestAchievement', () => {
   it('ranks every achievement', () => {
     for (const { id } of ACHIEVEMENTS) expect(rarestAchievement([id])).toBe(id)
-    expect(rarestAchievement(ACHIEVEMENTS.map((a) => a.id))).toBe('old-hand')
+    expect(rarestAchievement(ACHIEVEMENTS.map((a) => a.id))).toBe('full-circle')
     expect(rarestAchievement([])).toBeUndefined()
   })
 })
@@ -164,12 +164,71 @@ describe('Great rounds', () => {
     expect(has([round([hit(1)], { difficulty: 'mixed', score })], id)).toBe(false)
   })
 
+  const six = (rank = 1) => Array.from({ length: 6 }, () => hit(rank))
+  const five = () => [...six().slice(1), miss()]
+  const times = (count: number, answers = six) =>
+    Array.from({ length: count }, () => round(answers()))
+
+  it('Perfect ten: the #10 on all six questions', () => {
+    expect(has([round([...six(10).slice(1), hit(9)])], 'perfect-ten')).toBe(false)
+    expect(has([round(six(10).slice(1))], 'perfect-ten')).toBe(false)
+    expect(has([round(six(10))], 'perfect-ten')).toBe(true)
+  })
+
+  it.each([
+    ['unstoppable', 3],
+    ['consistent-genius', 5],
+  ] as const)('%s: six for six in %i rounds in a row', (id, count) => {
+    expect(has(times(count - 1), id)).toBe(false)
+    expect(has([...times(count - 1), round(five()), round(six())], id)).toBe(false)
+    expect(has(times(count), id)).toBe(true)
+  })
+
+  it('a Relaxed round neither adds to a run of rounds nor breaks it', () => {
+    const relaxed = round(five(), { timing: 'relaxed' })
+    expect(has([...times(2), relaxed, ...times(1)], 'unstoppable')).toBe(true)
+    expect(has([...times(2), { ...relaxed, answers: six() }], 'unstoppable')).toBe(false)
+  })
+
+  it('Redemption: six for six in the round straight after one that scored 0', () => {
+    const zero = () => round([miss()])
+    expect(has([round(six())], 'redemption')).toBe(false)
+    expect(has([zero(), round(five()), round(six())], 'redemption')).toBe(false)
+    expect(has([round(six()), zero()], 'redemption')).toBe(false)
+    expect(has([zero(), zero(), round(six())], 'redemption')).toBe(true)
+  })
+
   it('Bounce back: points on Hard after a miss took the score to 0', () => {
     const hard = { difficulty: 'hard' } as const
     expect(has([round([hit(5), miss({ lost: 5 })], hard)], 'bounce-back')).toBe(false)
     // A miss with no points to lose takes nothing.
     expect(has([round([miss(), hit(5)], hard)], 'bounce-back')).toBe(false)
     expect(has([round([hit(5), miss({ lost: 5 }), hit(2)], hard)], 'bounce-back')).toBe(true)
+  })
+})
+
+describe('Going the distance', () => {
+  it.each([
+    ['the-centurion', 100],
+    ['tengle-veteran', 500],
+    ['tengle-immortal', 1000],
+  ] as const)('%s: %i rounds with a scoring answer', (id, count) => {
+    const plays = Array.from({ length: count - 1 }, () => round([hit(3), miss()]))
+    expect(has([...plays, round([miss()])], id)).toBe(false)
+    expect(has([...plays, round([hit(3)])], id)).toBe(true)
+  })
+
+  it('a round whose score a miss on Hard took still counts: they answered', () => {
+    const plays = Array.from({ length: 100 }, () =>
+      round([hit(5), miss({ lost: 5 })], { difficulty: 'hard' }),
+    )
+    expect(has(plays, 'the-centurion')).toBe(true)
+  })
+
+  it('Thousand club: 1,000 Top 10 answers', () => {
+    const plays = Array.from({ length: 199 }, () => round([1, 2, 3, 4, 5].map((r) => hit(r))))
+    expect(has([...plays, round([1, 2, 3, 4].map((r) => hit(r)))], 'thousand-club')).toBe(false)
+    expect(has([...plays, round([1, 2, 3, 4, 5].map((r) => hit(r)))], 'thousand-club')).toBe(true)
   })
 })
 
@@ -239,7 +298,11 @@ describe('Turning up', () => {
   it.each([
     ['warming-up', 3],
     ['on-a-roll', 7],
+    ['blazing', 14],
     ['in-full-flow', 30],
+    ['inferno', 60],
+    ['eternal-flame', 100],
+    ['full-circle', 365],
   ] as const)('%s: a %i-day streak', (id, days) => {
     expect(has(run(DAY, days - 1), id)).toBe(false)
     expect(has(run(DAY, days), id)).toBe(true)
@@ -263,9 +326,14 @@ describe('achievementProgress', () => {
       'all-rounder': [2, 13],
       'all-ten-strands': [2, 10],
       'hundred-up': [3, 100],
+      'thousand-club': [3, 1000],
       'high-five': [5, 5],
       regular: [6, 25],
       'old-hand': [6, 100],
+      // The six Dailies scored nothing.
+      'the-centurion': [1, 100],
+      'tengle-veteran': [1, 500],
+      'tengle-immortal': [1, 1000],
     })
   })
 })

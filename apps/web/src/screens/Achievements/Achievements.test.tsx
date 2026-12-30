@@ -13,7 +13,11 @@ const VIEW: AchievementsView = {
     { id: 'off-the-mark', earnedAt: Date.UTC(2026, 11, 9, 12), seen: true },
     { id: 'ten-pointer', earnedAt: Date.UTC(2026, 11, 20, 12), seen: false },
   ],
-  progress: { 'all-rounder': { current: 8, target: 13 }, 'high-five': { current: 0, target: 5 } },
+  progress: {
+    'all-rounder': { current: 8, target: 13 },
+    'high-five': { current: 0, target: 5 },
+    'tengle-immortal': { current: 40, target: 1000 },
+  },
 }
 
 function open(view: AchievementsView | null, kind: AccountView['kind'] = 'guest') {
@@ -50,16 +54,22 @@ describe('Achievements page (ADR-0045)', () => {
     expect(later.querySelectorAll('svg clipPath')).toHaveLength(0)
   })
 
-  it('lists all 20 in four groups, with how to earn each', async () => {
+  it('lists all 32 in five groups, with how to earn each', async () => {
     open(VIEW)
-    expect(await screen.findByText('2 of 20 earned')).toBeInTheDocument()
+    expect(await screen.findByText('2 of 32 earned')).toBeInTheDocument()
     expect(
       screen
         .getAllByRole('heading', { level: 2 })
         .map((h) => h.textContent)
-        .slice(0, 4),
-    ).toEqual(['Getting going', 'Great answers', 'Great rounds', 'Turning up'])
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(20)
+        .slice(0, 5),
+    ).toEqual([
+      'Getting going',
+      'Great answers',
+      'Great rounds',
+      'Turning up',
+      'Going the distance',
+    ])
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(32)
     expect(await row('Six for six')).toHaveTextContent('Score on all six questions in a round')
   })
 
@@ -67,11 +77,12 @@ describe('Achievements page (ADR-0045)', () => {
     open(VIEW)
     expect(await row('Ten-pointer')).toHaveTextContent('Earned 20 Dec 2026')
     expect(await row('All-rounder')).toHaveTextContent('8 of 13 categories')
+    expect(await row('Tengle immortal')).toHaveTextContent('40 of 1,000 rounds')
   })
 
   it('never counts towards a streak, and says nothing about a total not started', async () => {
     open(VIEW)
-    for (const name of ['Warming up', 'On a roll', 'In full flow', 'High five'])
+    for (const name of ['Warming up', 'On a roll', 'In full flow', 'Full circle', 'High five'])
       expect(within(await row(name)).queryByText(/\d+ of \d+/)).toBeNull()
   })
 
@@ -98,7 +109,7 @@ describe('Achievements page (ADR-0045)', () => {
 
   it('offers a guest nothing to keep before the first one', async () => {
     open({ earned: [], progress: {} })
-    expect(await screen.findByText('0 of 20 earned')).toBeInTheDocument()
+    expect(await screen.findByText('0 of 32 earned')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Keep your achievements' })).toBeNull()
   })
 
