@@ -216,7 +216,7 @@ describe('daily determinism', () => {
         "hard": [
           "film-biggest-worldwide-opening-weekends",
           "tech-most-stolen-cars-uk-2025",
-          "music-most-streamed-albums-1960s-uk",
+          "music-most-streamed-albums-1970s-uk",
           "sci-countries-tallest-people",
           "geo-canadian-municipalities-by-population-2021",
           "food-avocado-producing-countries-2023",

@@ -82,6 +82,14 @@ const sequels = asking('Name one of the 10 biggest films.', [
   'Fear Street',
 ])
 
+const places = asking('Name one of the 10 biggest places.', [
+  'Indonesia',
+  'Kyiv',
+  'Black Panther',
+  'Iran',
+  'Slovenia',
+])
+
 const near = (text: string) => ({ kind: 'near', text })
 const vague = { kind: 'vague' }
 
@@ -143,6 +151,20 @@ describe('suggestAnswer', () => {
     ['bete davis', 'Bette Davis Eyes'],
   ])('numbers, extra words and slips in short words: %s', (typed, text) => {
     expect(suggestAnswer(typed, sequels)).toEqual(near(text))
+  })
+
+  it.each([
+    ['idinesia', 'Indonesia'],
+    ['vlack panther', 'Black Panther'],
+    ['kyvi', null],
+    ['slovakia', null],
+    ['iron', null],
+  ])('a worse slip, without taking another name for it: %s', (typed, text) => {
+    expect(suggestAnswer(typed, places)).toEqual(text === null ? null : near(text))
+  })
+
+  it('takes one slip in a five-letter word', () => {
+    expect(suggestAnswer('lyvov', asking('Name a city.', ['Lvov']))).toEqual(near('Lvov'))
   })
 
   it.each([
