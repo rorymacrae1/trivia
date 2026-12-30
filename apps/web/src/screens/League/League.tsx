@@ -351,7 +351,7 @@ function Leave({ onLeft }: { onLeft: () => void }) {
         </h2>
         <p className={styles.dialogBody}>
           Your name comes off the board and your league results are deleted. If you join again, you
-          start in Bronze. Your rounds and streak stay.
+          start in Bronze. Your rounds, streak and anything you've earned stay.
         </p>
         {failed ? <p role="alert">Couldn't leave just now. Try again.</p> : null}
         <div className={styles.dialogActions}>

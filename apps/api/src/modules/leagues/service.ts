@@ -7,6 +7,7 @@ import {
   MONTH_SEASON,
   addDays,
   dailyKeyFromInstant,
+  isLeagueWin,
   leagueSeasonEndsAt,
   leagueSeasonLastDate,
   leagueSeasonOf,
@@ -29,7 +30,7 @@ import { dailyProgress } from '../progress'
 import { round } from '../rounds'
 import { perLevel, recordColumns, weekColumns, type Level } from './points'
 import { reasonsToHold } from './review'
-import { leagueGroup, leagueMember, leaguePlayer, leagueWeek } from './tables'
+import { leagueGroup, leagueMember, leaguePlayer, leagueWeek, leagueWin } from './tables'
 
 /**
  * A season is a week, Monday to Sunday (ADR-0046); `week` is its first day. December 2026 is the exception, a month cut
@@ -270,7 +271,7 @@ async function settleGroup(
   tx: Tx,
   week: string,
   now: Date,
-): Promise<{ players: number; held: number } | null> {
+): Promise<{ players: string[]; held: number } | null> {
   const [group] = await tx
     .select({ id: leagueGroup.id, tier: leagueGroup.tier })
     .from(leagueGroup)
@@ -293,6 +294,8 @@ async function settleGroup(
         ...(held.has(m.id) && { reviewStatus: 'held', reviewReasons: held.get(m.id) }),
       })
       .where(and(eq(leagueMember.playerId, m.id), eq(leagueMember.weekStart, week)))
+    if (!held.has(m.id) && isLeagueWin({ rank: m.rank, points: m.points, size: ranked.length }))
+      await tx.insert(leagueWin).values({ playerId: m.id, weekStart: week, wonAt: now })
     if (m.outcome !== 'stayed') {
       await tx
         .update(leaguePlayer)
@@ -301,15 +304,20 @@ async function settleGroup(
     }
   }
   await tx.update(leagueGroup).set({ settledAt: now }).where(eq(leagueGroup.id, group.id))
-  return { players: ranked.length, held: held.size }
+  return { players: ranked.map((m) => m.id), held: held.size }
 }
 
 /**
  * The hourly `league.settle` job (ADR-0019 §5). Settles every week that is over, oldest first, one league per
  * transaction, then places players whose first Daily of this week came before last week was settled. Safe to
- * repeat and to stop half-way: a settled league is skipped.
+ * repeat and to stop half-way: a settled league is skipped. `onSettled` gets the players of each league once its
+ * results are saved.
  */
-export async function settleLeagues(db: Db, now: number) {
+export async function settleLeagues(
+  db: Db,
+  now: number,
+  onSettled: (playerIds: readonly string[]) => Promise<void> = async () => {},
+) {
   const at = new Date(now)
   let leagues = 0
   let players = 0
@@ -325,8 +333,9 @@ export async function settleLeagues(db: Db, now: number) {
       const settled = await db.transaction((tx) => settleGroup(tx, week, at))
       if (settled === null) break
       leagues++
-      players += settled.players
+      players += settled.players.length
       held += settled.held
+      await onSettled(settled.players)
     }
     // Not while another instance still holds one of its leagues.
     const done = await db

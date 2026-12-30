@@ -117,6 +117,22 @@ export const leagueMember = pgTable(
   ],
 )
 
+/**
+ * Each week a player finished first in the main league (ADR-0047 §7), for their medal. Written with the result, and
+ * kept when they leave the leagues, which deletes their places.
+ */
+export const leagueWin = pgTable(
+  'league_win',
+  {
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => player.id, { onDelete: 'cascade' }),
+    weekStart: day('week_start').notNull(),
+    wonAt: timestamptz('won_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.playerId, t.weekStart] })],
+)
+
 /** ADR-0040. Holds no player: the organiser is whoever has been a member longest, so it passes on by itself. */
 export const privateLeague = pgTable('private_league', {
   id: uuid('id').primaryKey(),

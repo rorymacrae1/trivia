@@ -42,10 +42,10 @@ const earned = (plays: FinishedPlay[]) => [...medalsFrom(plays).earned.keys()]
 const many = (length: number, make: () => FinishedPlay) => Array.from({ length }, make)
 
 describe('the medals', () => {
-  it('one for each category, and three that count over all of them', () => {
+  it('one for each category, and four about none', () => {
     expect(MEDALS.flatMap((m) => m.category ?? [])).toEqual(categories.map((c) => c.id))
-    expect(MEDALS).toHaveLength(16)
-    expect(new Set(MEDALS.map((m) => m.name)).size).toBe(16)
+    expect(MEDALS).toHaveLength(17)
+    expect(new Set(MEDALS.map((m) => m.name)).size).toBe(17)
   })
 
   it('every tier takes more than the last, and is stored under an id the database accepts', () => {
@@ -119,6 +119,12 @@ describe('medalsFrom', () => {
       round([miss()], { mode, dateKey })
     const plays = [on(DAY), on(DAY), on(addDays(DAY, 1)), on(addDays(DAY, 2), 'catchup')]
     expect(count(plays, 'dailies')).toBe(2)
+  })
+
+  it('League wins: one for each, earned when the week was final', () => {
+    const { counts, earned: tiers } = medalsFrom([], [9, 5])
+    expect(counts).toContainEqual({ id: 'league-wins', count: 2 })
+    expect([...tiers]).toEqual([['medal-league-wins-bronze', 9]])
   })
 
   it('one round past two targets earns both tiers', () => {

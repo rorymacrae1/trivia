@@ -40,6 +40,7 @@ import {
 } from './modules/identity'
 import {
   achievementRoutes,
+  awardAchievements,
   awardAfterRound,
   awardPastPlay,
   createAchievements,
@@ -265,7 +266,10 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
           ? awardPastPlay(db)
           : Promise.resolve({ skipped: 'achievements off' }),
       'league.settle': async (_j, { db, now }) => {
-        const settled = await settleLeagues(db, now)
+        const settled = await settleLeagues(db, now, async (playerIds) => {
+          if (!config.ACHIEVEMENTS_ENABLED) return
+          for (const id of playerIds) await awardAchievements(db, id)
+        })
         if (settled.scoresHeld > 0)
           reporter.alert('league-review', 'League scores are waiting for review', {
             held: settled.scoresHeld,

@@ -42,10 +42,10 @@ const run = (from: string, days: number) =>
   Array.from({ length: days }, (_, i) => daily(addDays(from, i)))
 
 describe('the list', () => {
-  it('has 32, each with its own id and name', () => {
-    expect(ACHIEVEMENTS).toHaveLength(32)
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(32)
-    expect(new Set(ACHIEVEMENTS.map((a) => a.name)).size).toBe(32)
+  it('has 37, each with its own id and name', () => {
+    expect(ACHIEVEMENTS).toHaveLength(37)
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(37)
+    expect(new Set(ACHIEVEMENTS.map((a) => a.name)).size).toBe(37)
   })
 
   it('never says a player should hurry, come back or lose out', () => {

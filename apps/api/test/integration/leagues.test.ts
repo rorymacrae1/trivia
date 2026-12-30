@@ -4,6 +4,7 @@ import pg from 'pg'
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import {
+  Achievements,
   LeagueView,
   MeResponse,
   PlayerExport,
@@ -733,6 +734,14 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         expect('lastWeek' in view && view.lastWeek).not.toHaveProperty('review')
       })
 
+      it('a held first place is a win only once it is cleared (ADR-0047)', async () => {
+        const { bot } = await heldWeek()
+        const wins = async () => (await owner.query('select player_id from league_win')).rows
+        expect(await wins()).toEqual([])
+        await decide(bot.playerId, 'cleared')
+        expect(await wins()).toEqual([{ player_id: bot.playerId }])
+      })
+
       it('upholding leaves the player where they were and says so', async () => {
         const { app, bot } = await heldWeek()
         expect((await decide(bot.playerId, 'upheld')).decided).toBe(true)
@@ -808,6 +817,44 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       expect(
         await one('select tier from league_player where player_id = $1', [a.playerId]),
       ).toEqual({ tier: 'silver' })
+    })
+
+    it('settling awards the league achievements at once, and a win outlasts leaving (ADR-0047)', async () => {
+      const app = await make({ ACHIEVEMENTS_ENABLED: 'true' })
+      const a = await leaguePlayer(app, 'a')
+      const b = await leaguePlayer(app, 'b')
+      const c = await leaguePlayer(app, 'c')
+      await playDaily(app, a.token, 9)
+      await playDaily(app, b.token, 5)
+      await playDaily(app, c.token, 1)
+      await runJobs(app)
+      now = Date.parse(`${NEXT_SEASON}T01:00:00Z`)
+      await runJobs(app)
+      const earned = async (playerId: string) =>
+        (
+          await owner.query<{ id: string }>(
+            `select achievement_id as id from player_achievement
+             where player_id = $1 and achievement_id in ('the-challenger', 'league-legend') order by 1`,
+            [playerId],
+          )
+        ).rows.map((r) => r.id)
+      expect(await earned(a.playerId)).toEqual(['league-legend', 'the-challenger'])
+      expect(await earned(b.playerId)).toEqual(['the-challenger'])
+
+      const wins = async () =>
+        Achievements.parse(
+          (await get(app, '/api/v1/me/achievements', a.token)).json(),
+        ).medals?.find((m) => m.id === 'league-wins')?.count
+      expect(await wins()).toBe(1)
+      const left = await app.inject({
+        method: 'DELETE',
+        url: '/api/v1/league',
+        headers: { 'sec-fetch-site': 'same-origin' },
+        ...cookies(a.token),
+      })
+      expect(left.statusCode).toBe(204)
+      expect(await one('select count(*)::int as n from league_member')).toEqual({ n: 2 })
+      expect(await wins()).toBe(1)
     })
 
     it('December 2026 settles on its days before weeks began, and no day counts twice (ADR-0046)', async () => {
