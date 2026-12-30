@@ -206,7 +206,7 @@ The timer covers the whole round. Its duration is set by difficulty:
 | Mixed difficulty (Unlimited only) | 180 seconds |
 | Relaxed (Unlimited only) | Untimed |
 
-The levels also play differently (ADR-0020), and Easy uses only questions labelled easy (ADR-0032):
+The levels also play differently (ADR-0020), and in the Daily each level uses only questions labelled with its own difficulty (ADR-0051):
 
 - **Easy:** one second guess on every question, after a miss (ADR-0035). Also one help per round: 30 more seconds or a clue (the first letter of the #5 answer).
 - **Medium:** one second guess per round, after a miss.
@@ -989,7 +989,7 @@ The following items still require decisions before or during implementation.
 | Branding | Final logo, typography and visual identity |
 | Categories | Which categories launch initially? |
 | Question library | ~~How many verified questions are required for launch?~~ Recommended: 540 verified for closed beta, 1,080 for public launch (ADR-0014 §8); confirm |
-| Difficulty | Rules decided in ADR-0020 (§3.5). Easy uses only questions labelled easy (ADR-0032). Open: what separates Medium from Hard. |
+| Difficulty | Rules decided in ADR-0020 (§3.5). Each Daily level uses only questions with its own label (ADR-0051); in Unlimited only Easy does (ADR-0032). |
 | Social privacy | Are player profiles public by default or private by default? |
 | Leaderboards | Should Unlimited leaderboards rank by total points or average score as well? |
 | Monetisation | Advertising, premium subscription or both? (In store apps, subscriptions and ad removal must use App Store / Play billing, ADR-0013 §5) |

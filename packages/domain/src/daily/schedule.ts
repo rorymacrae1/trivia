@@ -1,6 +1,6 @@
 import { DAILY_TIME_ZONE, addDays, isDateKey } from '../dateKey'
 import { DIFFICULTIES, type Difficulty, type Question } from '../question'
-import { DAILY_ROUND_SIZE, DAILY_SALT, dailyPoolOf, selectDailyIds, type DailyPool } from './select'
+import { DAILY_ROUND_SIZE, DAILY_SALT, selectDailyIds } from './select'
 
 export interface ScheduleRef {
   id: string
@@ -39,11 +39,6 @@ export interface ExtendOptions {
 export const NO_REPEAT_MAX_DAYS = 60
 /** A pool that can't keep its questions out this long gets a warning: it needs more content. */
 export const NO_REPEAT_TARGET_DAYS = 30
-/** Questions a Daily uses from each pool: one Easy round, and Medium plus Hard (ADR-0032). */
-export const DAILY_QUESTIONS_PER_DAY: Record<DailyPool, number> = {
-  easy: DAILY_ROUND_SIZE,
-  other: DAILY_ROUND_SIZE * 2,
-}
 
 /**
  * Days a question stays out of the Daily after it is used, for a pool of `poolSize` eligible questions that
@@ -106,35 +101,48 @@ export function extendSchedule(
   const entries = { ...file.entries }
   let key = latest ? addDays(latest, 1) : options.today
 
-  // ADR-0007 §4a with ADR-0032: each pool has its own window, the longest its size allows.
+  // ADR-0007 §4a with ADR-0051: each difficulty has its own window, the longest its size allows.
   const eligible = bank.filter((q) =>
     (statuses as readonly string[]).includes(q.verification.approvalStatus),
   )
-  const windowOf = (pool: DailyPool): number => {
-    const size = eligible.filter((q) => dailyPoolOf(q.difficulty) === pool).length
-    const perDay = DAILY_QUESTIONS_PER_DAY[pool]
-    const days = noRepeatDays(size, perDay, options.noRepeatMaxDays)
+  const windowOf = (d: Difficulty): number => {
+    const size = eligible.filter((q) => q.difficulty === d).length
+    const days = noRepeatDays(size, DAILY_ROUND_SIZE, options.noRepeatMaxDays)
     if (options.days > 0 && days < NO_REPEAT_TARGET_DAYS) {
       options.warn?.(
-        `${size} eligible questions for ${pool === 'easy' ? 'Easy' : 'Medium and Hard'}, ` +
-          `so a question can return after ${days + 1} days ` +
-          `(${perDay * (NO_REPEAT_TARGET_DAYS + 1)} needed for ${NO_REPEAT_TARGET_DAYS})`,
+        `${size} eligible questions for ${d}, so a question can return after ${days + 1} days ` +
+          `(${DAILY_ROUND_SIZE * (NO_REPEAT_TARGET_DAYS + 1)} needed for ${NO_REPEAT_TARGET_DAYS})`,
       )
     }
     return days
   }
-  const windows: Record<DailyPool, number> = { easy: windowOf('easy'), other: windowOf('other') }
+  const windows: Record<Difficulty, number> = {
+    easy: windowOf('easy'),
+    medium: windowOf('medium'),
+    hard: windowOf('hard'),
+  }
   // When each question last appeared, from the existing entries (oldest first) and then each new one.
   const lastUsed = new Map<string, string>()
   const remember = (dateKey: string, entry: ScheduleEntry) => {
     for (const d of DIFFICULTIES) for (const ref of entry[d]) lastUsed.set(ref.id, dateKey)
   }
   for (const k of Object.keys(entries).sort()) remember(k, entries[k] as ScheduleEntry)
+  /**
+   * Questions still inside their window. If that leaves a difficulty less than a round of rested questions
+   * (after a rule change, or questions retired), the ones used longest ago are let back in first.
+   */
   const resting = (dateKey: string) => {
     const out = new Set<string>()
-    for (const [id, last] of lastUsed) {
-      const q = byId.get(id)
-      if (q && daysBetween(last, dateKey) <= windows[dailyPoolOf(q.difficulty)]) out.add(id)
+    for (const d of DIFFICULTIES) {
+      const used = eligible
+        .filter((q) => q.difficulty === d)
+        .map((q) => ({ id: q.id, last: lastUsed.get(q.id) }))
+      const held = used
+        .filter((u): u is { id: string; last: string } => u.last !== undefined)
+        .filter((u) => daysBetween(u.last, dateKey) <= windows[d])
+        .sort((x, y) => x.last.localeCompare(y.last) || x.id.localeCompare(y.id))
+      const short = Math.max(0, DAILY_ROUND_SIZE - (used.length - held.length))
+      for (const u of held.slice(short)) out.add(u.id)
     }
     return out
   }
@@ -159,9 +167,10 @@ export function extendSchedule(
     }
     for (const id of all) {
       const last = lastUsed.get(id)
-      if (exclude.has(id) && last) {
+      const window = windows[(byId.get(id) as Question).difficulty]
+      if (last && daysBetween(last, key) <= window) {
         options.warn?.(
-          `${key}: ${id} repeats after ${daysBetween(last, key)} days (pool too small)`,
+          `${key}: ${id} repeats after ${daysBetween(last, key)} days (its rest is ${window} days)`,
         )
       }
     }

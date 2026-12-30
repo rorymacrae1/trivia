@@ -1,6 +1,7 @@
 # ADR-0018: Difficulty is the clock, not the question
 
 - Status: Accepted (2026-12-21), interim until difficulty can be measured. The shared pool still holds; [ADR-0020](0020-three-games-easy-medium-hard.md) adds different rules per level, so difficulty is no longer only the clock
+- Amended by [ADR-0051](0051-medium-and-hard-have-their-own-questions.md) (2026-12-30): in the Daily, Medium and Hard have their own questions too
 - Amended by [ADR-0032](0032-easy-uses-easy-questions.md) (2026-12-24): Easy draws only from questions labelled easy. §1 to §3 below no longer hold for Easy
 - Amends: ADR-0007 §4 and §4a (Daily selection), ADR-0011 (schedule pins), Unlimited selection
 
