@@ -3,6 +3,7 @@ import { OPERATOR } from '../../app/operator'
 import { AdSwitch } from '../../components/AdSwitch'
 import { DATA_SOURCE, type DataSource } from '../../data/source'
 import { UsageSwitch } from '../../components/UsageSwitch'
+import { useAccount } from '../../hooks/useAccount'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { adUnit } from '../../lib/ads'
 import { Contact, LegalPage, List, Section } from './LegalPage'
@@ -14,6 +15,7 @@ import { Contact, LegalPage, List, Section } from './LegalPage'
 export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
   useDocumentTitle('Privacy · Tengle')
   const server = source === 'api'
+  const { features } = useAccount()
   const advertising = adUnit() !== null
   return (
     <LegalPage title="Privacy notice">
@@ -54,6 +56,9 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
               <li>
                 <strong>Your game.</strong> When you first play, we create a guest account with a
                 made-up name. We keep your rounds, the answers you type, scores, times and streak.
+                {features?.achievements
+                  ? ' We also keep which achievements you have earned, worked out from those rounds, and when you were shown them. Only you can see them.'
+                  : ''}{' '}
                 We need this to run the game you asked to play. After a Daily is over, the players
                 who finished it see totals for that day, such as how many people found each answer.
                 Totals never include your name or what you typed. We also use rounds to improve the

@@ -162,6 +162,13 @@ export class LocalViews implements PlayerViews {
     return { leagues: false, signIn: [] }
   }
 
+  /** ADR-0045: awarded by the server, from rounds it keeps. */
+  async achievements() {
+    return null
+  }
+
+  async achievementsSeen() {}
+
   async account(): Promise<AccountView> {
     return { kind: 'none', name: null, streak: 0, logins: [] }
   }

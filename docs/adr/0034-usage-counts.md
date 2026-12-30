@@ -14,16 +14,17 @@ Saved rounds already answer who comes back, who runs out of time and which quest
 
 **3. What is counted.**
 
-| Event | Detail | When |
-| --- | --- | --- |
-| `visit` | `new` or `returning`, and `share`, `challenge` ([ADR-0036](0036-beat-my-score-links.md)), `reminder`, `app` or `other` | Once per page load, when it is known whether this browser has a player |
-| `visit_played` | The same as its visit | The first round started in that visit |
-| `score_shared` | `text`, `image`, `challenge` | After sharing, copying or saving worked |
-| `reminder` | `offered`, `set`, `blocked`, `stopped` | The card is on the page; the player's choice |
-| `install` | `offered`, `installed` | The card is on the page; the browser says it was installed (never on iPhone) |
-| `sign_in` | `offered`, `google`, `apple`, `email` | The card is on the page; the player picked a way |
-| `more_info` | Question id | "More info" opened, once per question and page load |
-| `question_flagged` | Question id | "Report a mistake" on the results |
+| Event              | Detail                                                                                                                 | When                                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `visit`            | `new` or `returning`, and `share`, `challenge` ([ADR-0036](0036-beat-my-score-links.md)), `reminder`, `app` or `other` | Once per page load, when it is known whether this browser has a player                           |
+| `visit_played`     | The same as its visit                                                                                                  | The first round started in that visit                                                            |
+| `score_shared`     | `text`, `image`, `challenge`                                                                                           | After sharing, copying or saving worked                                                          |
+| `reminder`         | `offered`, `set`, `blocked`, `stopped`                                                                                 | The card is on the page; the player's choice                                                     |
+| `install`          | `offered`, `installed`                                                                                                 | The card is on the page; the browser says it was installed (never on iPhone)                     |
+| `sign_in`          | `offered`, `google`, `apple`, `email`                                                                                  | The card is on the page; the player picked a way                                                 |
+| `achievements`     | `shown`, `opened`                                                                                                      | An earned one was announced; the achievements page was opened ([ADR-0045](0045-achievements.md)) |
+| `more_info`        | Question id                                                                                                            | "More info" opened, once per question and page load                                              |
+| `question_flagged` | Question id                                                                                                            | "Report a mistake" on the results                                                                |
 
 **4. Where a visit came from.** Shared scores link to `/?from=score` and reminders open `/daily?from=reminder`. The mark says nothing about who shared, and it is taken off the address before the router reads it. Coming back from Google or Apple isn't a new visit.
 
@@ -33,11 +34,11 @@ Saved rounds already answer who comes back, who runs out of time and which quest
 
 ## Options considered
 
-| Option | Why not |
-| --- | --- |
-| PostHog or Plausible | Worth another look at hundreds of players a week. Following one visitor through steps would need its own privacy review |
-| Vercel custom events | Paid plan, and kept apart from the rounds the report reads |
-| Events stored with the player id | Answers more, but it is tracking individuals, which the UK exception for statistics doesn't cover |
+| Option                           | Why not                                                                                                                 |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| PostHog or Plausible             | Worth another look at hundreds of players a week. Following one visitor through steps would need its own privacy review |
+| Vercel custom events             | Paid plan, and kept apart from the rounds the report reads                                                              |
+| Events stored with the player id | Answers more, but it is tracking individuals, which the UK exception for statistics doesn't cover                       |
 
 ## Consequences
 

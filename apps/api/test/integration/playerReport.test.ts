@@ -212,6 +212,28 @@ describe.skipIf(templateUrl === null)('player report (Postgres, as t10_app)', ()
     expect(formatPlayerReport(r)).toContain('| 2026-12-14 | 1 of 4 (25%) | – | 3 | 0 |')
   })
 
+  it('says what share of players hold each achievement, leaving out scripted ones', async () => {
+    await player([{ day: '2026-12-14' }])
+    await player([{ day: '2026-12-14' }])
+    await player([{ day: '2026-12-14', seconds: 3 }])
+    expect(formatPlayerReport(await report())).toContain('None earned yet.')
+    await owner.query(
+      `insert into player_achievement (player_id, achievement_id, earned_at)
+       select id, 'off-the-mark', now() from player`,
+    )
+    await owner.query(
+      `insert into player_achievement (player_id, achievement_id, earned_at)
+       select player_id, 'ten-pointer', now() from round
+       where finished_at - started_at > interval '10 seconds' limit 1`,
+    )
+    const r = await report()
+    expect(r.achievements).toEqual([
+      { id: 'off-the-mark', holders: 2, players: 2 },
+      { id: 'ten-pointer', holders: 1, players: 2 },
+    ])
+    expect(formatPlayerReport(r)).toContain('| Ten-pointer | 1 of 2 (50%) |')
+  })
+
   it('scores categories without wiped-out rounds', async () => {
     await player([
       { day: '2026-12-14', scored: 2 },

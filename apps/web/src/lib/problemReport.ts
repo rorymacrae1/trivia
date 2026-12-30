@@ -7,6 +7,7 @@ const SECTIONS = new Map<string, ReportPage>(
     'play-more': 'play_more',
     unlimited: 'play_more',
     stats: 'stats',
+    achievements: 'stats',
     league: 'league',
     settings: 'settings',
   } as const),

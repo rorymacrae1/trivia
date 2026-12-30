@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { ScoringExample } from '../../components/ScoringExample'
+import { useAccount } from '../../hooks/useAccount'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { DAILY_TOTAL_MS, durationFor } from '@t10/domain'
 import { formatDuration } from '../../lib/format'
@@ -36,6 +38,7 @@ const steps = [
 
 export function HowToPlay() {
   useDocumentTitle('How to play · Tengle')
+  const { features } = useAccount()
   const [example, setExample] = useState(false)
   return (
     <div className={styles.page}>
@@ -89,6 +92,12 @@ export function HowToPlay() {
             Play a Daily each day to keep a streak. Miss one day and it carries on, up to once in
             any seven days.
           </p>
+          {features?.achievements ? (
+            <p className={styles.body}>
+              <Link to="/achievements">Achievements</Link> mark things you've done, like finding a
+              #10 answer. They never change your score.
+            </p>
+          ) : null}
         </section>
         <LinkButton to="/daily" size="lg" needsConnection>
           Play today's Daily

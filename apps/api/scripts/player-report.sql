@@ -110,6 +110,14 @@ usage_weeks as (
       where (a.created_at at time zone 'Europe/London')::date between w.week and w.last_day) as logins_added
   from weeks w
 ),
+-- ADR-0045. Out of everyone who has finished a round that counts. Empty while achievements are off.
+achievements as (
+  select a.achievement_id as id, count(*) as holders,
+    (select count(distinct player_id) from plays where status = 'finished' and timing = 'timed') as players
+  from player_achievement a
+  where exists (select 1 from plays p where p.player_id = a.player_id)
+  group by 1
+),
 -- What players told us about, over four weeks: reports first, then the explainers opened most.
 question_signals as (
   select u.detail as question_id, v.prompt,
@@ -133,6 +141,8 @@ select json_build_object(
   'categories', coalesce(
     (select json_agg(c order by c.scored::numeric / c.answers, c.category) from categories c), '[]'),
   'usage', coalesce((select json_agg(u order by u.week desc) from usage_weeks u), '[]'),
+  'achievements', coalesce(
+    (select json_agg(a order by a.holders desc, a.id) from achievements a), '[]'),
   'questions', coalesce(
     (select json_agg(q order by q.flagged desc, q.more_info desc, q.question_id) from question_signals q), '[]')
 ) as report

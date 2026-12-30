@@ -22,6 +22,10 @@ Rory approved a scope of 20 achievements on 30 December 2026. Children are likel
 
 **7. Off by default.** `ACHIEVEMENTS_ENABLED` turns on the job, both routes and `achievements` in `GET /api/v1/features`. Turning it off hides them and keeps what players earned. Browser-only play has none.
 
+**8. On screen.** The results page has one line under the verdict once the score has finished building up. It names the rarest new achievement and links to the rest. Today's Daily summary shows the same line to a player who skipped the results. There is no pop-up or sound, and each achievement is announced once, on whichever device comes first. The first visit after release gets one message for all past play instead. Stats shows how many and the latest three. `/achievements` lists all 20 and says that Relaxed rounds don't count. The FAQs, How to play, the privacy notice and the delete warning mention achievements only while they are on.
+
+**9. Measuring.** Two anonymous totals, announced and opened ([ADR-0034](0034-usage-counts.md)). The weekly player report also gives the share of players holding each achievement.
+
 ## Alternatives considered
 
 - **Award inside the finishing transaction.** Rejected: a mistake in a rule could fail a round.
