@@ -93,7 +93,7 @@ Rules:
 - Round cards: `Easy` / `Medium` / `Hard`, each with state: `Ready`, `Locked`, or `{score} / 60`.
 - Locked helper: `Finish {Previous} first.`
 - Time to reset: `Next Daily in {hh:mm:ss}`
-- All done banner: `All three rounds complete. Come back tomorrow.`
+- All done: goes to today's summary until the next Daily.
 - Page title (14): `Daily · Tengle`
 
 ### 3. Unlimited setup (`/unlimited`)

@@ -183,6 +183,11 @@ export function DailySummary() {
         <ReminderCard />
         <InstallCard />
         <NextDaily className={styles.reset} />
+        {date === today ? (
+          <p className={styles.reset}>
+            Missed a day? <Link to="/play-more">Play the last 3 Dailies</Link>
+          </p>
+        ) : null}
         <AdSlot />
       </div>
     </div>
