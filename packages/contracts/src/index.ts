@@ -712,6 +712,11 @@ export const Achievements = z
         target: z.number().int().min(1),
       }),
     ),
+    /**
+     * How far each medal has got (ADR-0048). The tiers earned are in `earned`, as `medal-<medal>-<tier>`. Absent from
+     * older servers.
+     */
+    medals: z.array(z.object({ id: z.string(), count: z.number().int().min(0) })).optional(),
   })
   .meta({ id: 'Achievements' })
 export type Achievements = z.infer<typeof Achievements>

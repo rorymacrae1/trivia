@@ -45,7 +45,7 @@ describe('pages mention achievements only while they are on (ADR-0045)', () => {
   it.each([
     ['the FAQs', <Faqs key="f" source="api" />, "you can't lose one"],
     ['How to play', <HowToPlay key="h" />, 'Achievements mark things'],
-    ['the privacy notice', <Privacy key="p" source="api" />, 'which achievements you have earned'],
+    ['the privacy notice', <Privacy key="p" source="api" />, 'which achievements and medals you have earned'],
     ['deleting a guest', dialog('guest'), 'streak, achievements and guest account'],
     ['deleting an account', dialog('account'), 'streak, achievements, league place and account'],
   ])('%s', (_, page, said) => {

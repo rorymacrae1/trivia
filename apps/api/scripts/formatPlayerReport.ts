@@ -1,6 +1,12 @@
-import { achievementOf } from '@t10/domain'
+import { achievementOf, medalAwardOf } from '@t10/domain'
 
 /** What `player-report.sql` returns. Counts only. */
+/** An achievement, or a medal with its tier (ADR-0048). */
+function awardName(id: string): string {
+  const award = medalAwardOf(id)
+  return award ? `${award.medal.name} (${award.tier} medal)` : (achievementOf(id)?.name ?? id)
+}
+
 export interface PlayerReport {
   today: string
   automatedPlayersLeftOut: number
@@ -153,10 +159,7 @@ export function formatPlayerReport(r: PlayerReport): string {
       ? 'None earned yet.'
       : table(
           ['Achievement', 'Players who have it'],
-          r.achievements.map((a) => [
-            achievementOf(a.id)?.name ?? a.id,
-            share(a.holders, a.players),
-          ]),
+          r.achievements.map((a) => [awardName(a.id), share(a.holders, a.players)]),
         ),
     '## Questions players told us about, last 4 weeks',
     r.questions.length === 0

@@ -18,6 +18,7 @@ const VIEW: AchievementsView = {
     'high-five': { current: 0, target: 5 },
     'tengle-immortal': { current: 40, target: 1000 },
   },
+  medals: [],
 }
 
 function open(view: AchievementsView | null, kind: AccountView['kind'] = 'guest') {
@@ -108,9 +109,36 @@ describe('Achievements page (ADR-0045)', () => {
   })
 
   it('offers a guest nothing to keep before the first one', async () => {
-    open({ earned: [], progress: {} })
+    open({ earned: [], progress: {}, medals: [] })
     expect(await screen.findByText('0 of 32 earned')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Keep your achievements' })).toBeNull()
+  })
+
+  it('medals: the tier, the count and what the next one takes', async () => {
+    const seen = open({
+      ...VIEW,
+      medals: [
+        { id: 'top-10-answers', count: 5204, tier: 'diamond', fresh: [] },
+        { id: 'geography', count: 131, tier: 'silver', fresh: ['medal-geography-silver'] },
+        { id: 'music', count: 1, tier: null, fresh: [] },
+      ],
+    })
+    expect(await row('Geography guru')).toHaveTextContent(
+      'Find Top 10 answers about geographySilver medal131 answers · 250 for Gold',
+    )
+    expect(await row('Music maestro')).toHaveTextContent('music1 answer · 25 for Bronze')
+    expect(await row('Top 10 answers')).toHaveTextContent(/Diamond medal5,204 answers$/)
+    expect(screen.getByRole('link', { name: '2 of 3 medals' })).toHaveAttribute('href', '#medals')
+    await waitFor(() =>
+      expect(seen).toHaveBeenCalledExactlyOnceWith(['ten-pointer', 'medal-geography-silver']),
+    )
+  })
+
+  it('leaves medals out while the server has none', async () => {
+    open(VIEW)
+    await row('Ten-pointer')
+    expect(screen.queryByRole('heading', { name: 'Medals' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /medals/ })).toBeNull()
   })
 
   it('is not a page while achievements are off', async () => {

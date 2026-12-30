@@ -16,6 +16,8 @@ import type {
   DailySummaryData,
   DistributionKey,
   Difficulty,
+  MedalId,
+  MedalTier,
   Question,
   RoundMode,
   RoundResult,
@@ -159,6 +161,18 @@ export interface AchievementsView {
   earned: { id: AchievementId; earnedAt: number; seen: boolean }[]
   /** Totals only, never streaks. */
   progress: Partial<Record<AchievementId, { current: number; target: number }>>
+  /** Empty from an older server, which has none. */
+  medals: MedalView[]
+}
+
+/** How far a player has got with one medal (ADR-0048). */
+export interface MedalView {
+  id: MedalId
+  count: number
+  /** The highest tier earned. It stays, even if the count is later worked out lower. */
+  tier: MedalTier | null
+  /** What to send to `achievementsSeen` for the tiers not shown to the player yet. */
+  fresh: string[]
 }
 
 export interface PlayerViews {
@@ -195,7 +209,7 @@ export interface PlayerViews {
   /** Null when achievements are off, and in local mode. Throws when they can't be loaded. */
   achievements(): Promise<AchievementsView | null>
   /** They have been shown, so no screen announces them again. A failure is ignored: they are shown once more. */
-  achievementsSeen(ids: readonly AchievementId[]): Promise<void>
+  achievementsSeen(ids: readonly string[]): Promise<void>
   account(): Promise<AccountView>
   /** The address at the provider to send the browser to. */
   startSignIn(

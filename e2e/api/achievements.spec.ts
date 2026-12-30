@@ -79,3 +79,16 @@ test('the page is accessible and fits a small phone, before and after the first 
     .analyze()
   expect(axe.violations).toEqual([])
 })
+
+test('medals: a link leads down to them, with how far along each is', async ({ page, request }) => {
+  await openAt(page, request)
+  await startDaily(page, 'Easy')
+  await playRound(page, [10, 1, 2, 3, 4, 5])
+  await page.goto('/achievements')
+  await page.getByRole('link', { name: '0 of 16 medals' }).click()
+  await expect(page.getByRole('heading', { name: 'Medals', exact: true })).toBeInViewport()
+  const medal = (name: string) =>
+    page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) })
+  await expect(medal('Top 10 answers')).toContainText('6 answers · 50 for Bronze')
+  await expect(medal('Dailies')).toContainText('1 day · 10 for Bronze')
+})

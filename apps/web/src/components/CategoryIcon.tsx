@@ -25,6 +25,9 @@ const PATHS: Record<string, string> = {
 /** A new category works without a drawing or a colour: it gets this one and `--cat-other`. */
 const OTHER = 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.200L12 17l-5.6 3.1 1.2-6.200L3 9.600l6.3-.800z'
 
+/** The drawing alone, on the 24px grid, for something that sets it in a frame of its own. */
+export const categoryDrawing = (id: string): string => PATHS[id] ?? OTHER
+
 /** Sets `--cat`, the category's colour, for everything inside. */
 export const categoryColour = (id: string): CSSProperties =>
   ({ '--cat': `var(--cat-${id}, var(--cat-other))` }) as CSSProperties
@@ -44,7 +47,7 @@ export function CategoryIcon({ id, size = 20 }: { id: string; size?: number }) {
       aria-hidden="true"
       focusable="false"
     >
-      <path d={PATHS[id] ?? OTHER} />
+      <path d={categoryDrawing(id)} />
     </svg>
   )
 }

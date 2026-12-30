@@ -68,6 +68,7 @@ describe('Stats: achievements (ADR-0045)', () => {
         at('high-five', 4),
       ],
       progress: {},
+      medals: [],
     })
     const section = await screen.findByRole('region', { name: 'Achievements: 4 of 32' })
     expect([...section.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
@@ -82,7 +83,7 @@ describe('Stats: achievements (ADR-0045)', () => {
   })
 
   it('says how to start when there are none', async () => {
-    await open(3, GUEST, { earned: [], progress: {} })
+    await open(3, GUEST, { earned: [], progress: {}, medals: [] })
     expect(
       await screen.findByText('Finish a timed round to earn your first achievement.'),
     ).toBeInTheDocument()

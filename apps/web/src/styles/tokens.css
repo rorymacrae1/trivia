@@ -64,6 +64,13 @@
   --rung-9: #fda95a;
   --rung-10: var(--gold-500);
 
+  /* Medals (ADR-0048). Diamond takes all ten strand colours instead. */
+  --medal-bronze: #d9925f;
+  --medal-silver: #c5cde2;
+  --medal-gold: var(--gold-500);
+  --medal-platinum: #8fe0dc;
+  --medal-unlit: #343a52;
+
   /* Timer states */
   --timer-normal: var(--blue-500);
   --timer-amber: var(--amber-500);
