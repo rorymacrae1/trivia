@@ -55,22 +55,23 @@ describe('Achievements page (ADR-0045)', () => {
     expect(later.querySelectorAll('svg clipPath')).toHaveLength(0)
   })
 
-  it('lists all 32 in five groups, with how to earn each', async () => {
+  it('lists all 37 in six groups, with how to earn each', async () => {
     open(VIEW)
-    expect(await screen.findByText('2 of 32 earned')).toBeInTheDocument()
+    expect(await screen.findByText('2 of 37 earned')).toBeInTheDocument()
     expect(
       screen
         .getAllByRole('heading', { level: 2 })
         .map((h) => h.textContent)
-        .slice(0, 5),
+        .slice(0, 6),
     ).toEqual([
       'Getting going',
       'Great answers',
       'Great rounds',
       'Turning up',
       'Going the distance',
+      'In the league',
     ])
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(32)
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(37)
     expect(await row('Six for six')).toHaveTextContent('Score on all six questions in a round')
   })
 
@@ -110,7 +111,7 @@ describe('Achievements page (ADR-0045)', () => {
 
   it('offers a guest nothing to keep before the first one', async () => {
     open({ earned: [], progress: {}, medals: [] })
-    expect(await screen.findByText('0 of 32 earned')).toBeInTheDocument()
+    expect(await screen.findByText('0 of 37 earned')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Keep your achievements' })).toBeNull()
   })
 

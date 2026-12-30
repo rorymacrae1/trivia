@@ -5,19 +5,41 @@ import {
   ACHIEVEMENTS,
   achievementProgress,
   earnedAchievements,
+  leagueAchievements,
   medalsFrom,
   type FinishedPlay,
+  type LeagueWeekResult,
 } from '@t10/domain'
 import type { Clock } from '../../platform/clock'
 import { isForeignKeyViolation, type Database, type Db } from '../../platform/db'
 import { ProblemError } from '../../platform/problem'
 import { player, type Identity } from '../identity'
+import { leagueResults } from '../leagues'
 import { finishedPlays, round } from '../rounds'
 import { playerAchievement } from './tables'
 
-/** Stores the achievements and medal tiers (ADR-0048) these rounds earned and aren't stored yet. Safe to repeat and to run twice at once. */
-async function store(db: Db, playerId: string, plays: readonly FinishedPlay[]): Promise<string[]> {
-  const earned: [string, number][] = [...earnedAchievements(plays), ...medalsFrom(plays).earned]
+/** Everything the rules read about a player. */
+interface Past {
+  plays: FinishedPlay[]
+  weeks: LeagueWeekResult[]
+  wins: number[]
+}
+
+async function pastOf(db: Db, playerId: string): Promise<Past> {
+  const [plays, league] = await Promise.all([
+    finishedPlays(db, playerId),
+    leagueResults(db, playerId),
+  ])
+  return { plays, ...league }
+}
+
+/** Stores what has been earned and isn't stored yet, medal tiers too (ADR-0048). Safe to repeat, or run twice at once. */
+async function store(db: Db, playerId: string, { plays, weeks, wins }: Past): Promise<string[]> {
+  const earned: [string, number][] = [
+    ...earnedAchievements(plays),
+    ...leagueAchievements(weeks, wins),
+    ...medalsFrom(plays, wins).earned,
+  ]
   if (earned.length === 0) return []
   let rows: { id: string }[]
   try {
@@ -34,9 +56,9 @@ async function store(db: Db, playerId: string, plays: readonly FinishedPlay[]): 
   return rows.map((r) => r.id)
 }
 
-/** The award check (ADR-0045): everything the player's rounds have earned so far. Returns the new ones. */
+/** The award check (ADR-0045): everything the player has earned so far. Returns the new ones. */
 export async function awardAchievements(db: Db, playerId: string): Promise<string[]> {
-  return store(db, playerId, await finishedPlays(db, playerId))
+  return store(db, playerId, await pastOf(db, playerId))
 }
 
 /** The `achievements.award` job, after a finished round. */
@@ -126,8 +148,8 @@ export function createAchievements({
       const session = await identity.currentSession(request, reply)
       if (!session)
         return { earned: [], progress: achievementProgress([]), medals: medalsFrom([]).counts }
-      const plays = await finishedPlays(d, session.playerId)
-      await store(d, session.playerId, plays)
+      const past = await pastOf(d, session.playerId)
+      await store(d, session.playerId, past)
       const rows = await d
         .select()
         .from(playerAchievement)
@@ -145,8 +167,8 @@ export function createAchievements({
             earnedAt: r.earnedAt.toISOString(),
             seen: r.seenAt !== null,
           })),
-        progress: achievementProgress(plays),
-        medals: medalsFrom(plays).counts,
+        progress: achievementProgress(past.plays),
+        medals: medalsFrom(past.plays, past.wins).counts,
       }
     },
 

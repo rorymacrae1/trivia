@@ -1,5 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm'
 import {
+  isLeagueWin,
   leagueSeasonLastDate,
   leagueZones,
   nextLeagueTier,
@@ -9,7 +10,7 @@ import {
   type ReviewAnswer,
 } from '@t10/domain'
 import type { Db } from '../../platform/db'
-import { leagueMember, leaguePlayer } from './tables'
+import { leagueMember, leaguePlayer, leagueWin } from './tables'
 
 type Reader = Pick<Db, 'execute'>
 
@@ -133,6 +134,8 @@ export function decideReview(
         ...(movesUp && { outcome: 'promoted' }),
       })
       .where(and(eq(leagueMember.playerId, held.player_id), eq(leagueMember.weekStart, week)))
+    if (decision === 'cleared' && isLeagueWin(held))
+      await tx.insert(leagueWin).values({ playerId: held.player_id, weekStart: week, wonAt: at })
     if (movesUp) {
       // Only from the league it was earned in: a later week may have moved the player already.
       await tx

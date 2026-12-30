@@ -36,7 +36,7 @@ export function LeaveLeagues() {
           </h2>
           <p className={styles.body}>
             Your name comes off the board and your league results are deleted. If you join again,
-            you start in Bronze. Your rounds and streak stay.
+            you start in Bronze. Your rounds, streak and anything you've earned stay.
           </p>
           {state === 'failed' ? <p role="alert">Couldn't leave just now. Try again.</p> : null}
           <div className={styles.actions}>

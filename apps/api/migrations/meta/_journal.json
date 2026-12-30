@@ -344,6 +344,20 @@
       "when": 1798634337032,
       "tag": "0048_player_achievements_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1798645291489,
+      "tag": "0049_league_wins",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798645292545,
+      "tag": "0050_league_wins_grants",
+      "breakpoints": true
     }
   ]
 }

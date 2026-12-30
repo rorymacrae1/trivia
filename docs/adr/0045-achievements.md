@@ -50,5 +50,6 @@ Rory asked for more achievements and medals and approved a reviewed version of t
 - **A run of rounds** (Unstoppable, Consistent genius) is six for six in consecutive timed rounds of any kind. A Relaxed or imported round neither adds to it nor breaks it. No progress is shown, as for streaks.
 - **Rounds are counted only with a scoring answer**, so opening rounds and leaving them earns nothing. These three reward playing a lot, which the first 20 avoided. Rory accepted that; there are still no reminders and no countdowns.
 - **Perfect ten** is worded by its answers, because scores are shown without the maximum. Nobody had done it in the first 263 timed rounds, where the best score was 50.
+- **For the main league:** five more, described with the medals in [ADR-0048](0048-medals.md) §7.
 - **Left out:** a round under 20 seconds (only scripts had managed it, and it rewards what ADR-0024 looks for), and a second All-rounder. Achievements for friends wait until there are friends.
 - **Streaks are added up once for each check**, not after every day, which took a quarter of a second for a year of Dailies. The day that reached one is then searched for.

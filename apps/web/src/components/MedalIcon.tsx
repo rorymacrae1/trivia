@@ -8,6 +8,8 @@ const DRAWINGS: Partial<Record<MedalId, string>> = {
   'six-for-six': 'M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM8.5 12l2.5 2.5 4.5-5',
   dailies:
     'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4M8.5 15.5l2.5 2.5 4.5-5',
+  'league-wins':
+    'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5a3.5 3.5 0 0 0 3.8 4M16 6h3.5a3.5 3.5 0 0 1-3.8 4M12 14v4M8.5 20h7',
 }
 
 const RING =

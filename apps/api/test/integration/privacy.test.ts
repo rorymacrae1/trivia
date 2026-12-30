@@ -422,6 +422,7 @@ describe.skipIf(templateUrl === null)(
           group,
           at,
         ])
+        await owner.query('insert into league_win values ($1, $2, $3)', [me.playerId, week, at])
         // An achievement (ADR-0045).
         await owner.query(`insert into player_achievement values ($1, 'ten-pointer', $2)`, [
           me.playerId,

@@ -57,7 +57,7 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
                 <strong>Your game.</strong> When you first play, we create a guest account with a
                 made-up name. We keep your rounds, the answers you type, scores, times and streak.
                 {features?.achievements
-                  ? ' We also keep which achievements and medals you have earned, worked out from those rounds, and when you were shown them. Only you can see them.'
+                  ? ' We also keep which achievements and medals you have earned, worked out from those rounds and your league results, and when you were shown them. Only you can see them.'
                   : ''}{' '}
                 We need this to run the game you asked to play. After a Daily is over, the players
                 who finished it see totals for that day, such as how many people found each answer.

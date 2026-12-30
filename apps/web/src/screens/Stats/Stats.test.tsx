@@ -70,7 +70,7 @@ describe('Stats: achievements (ADR-0045)', () => {
       progress: {},
       medals: [],
     })
-    const section = await screen.findByRole('region', { name: 'Achievements: 4 of 32' })
+    const section = await screen.findByRole('region', { name: 'Achievements: 4 of 37' })
     expect([...section.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
       expect.stringContaining('High five'),
       expect.stringContaining('Six for six'),

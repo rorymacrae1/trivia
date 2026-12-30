@@ -31,6 +31,7 @@ const GROUPS: readonly { id: Achievement['group']; label: string }[] = [
   { id: 'rounds', label: 'Great rounds' },
   { id: 'days', label: 'Turning up' },
   { id: 'distance', label: 'Going the distance' },
+  { id: 'league', label: 'In the league' },
 ]
 
 /** What each total counts. One without a word here shows no progress. */

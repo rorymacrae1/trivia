@@ -29,7 +29,7 @@ const category = <Id extends string>(id: Id, name: string, about: string): Medal
   category: id,
 })
 
-/** None of the targets of the first three is one that already earns an achievement. */
+/** None of the targets of the first four is one that already earns an achievement. */
 export const MEDALS = [
   medal({
     id: 'top-10-answers',
@@ -51,6 +51,13 @@ export const MEDALS = [
     how: 'Play the Daily, on any days',
     unit: 'day',
     targets: [10, 50, 150, 365, 730],
+  }),
+  medal({
+    id: 'league-wins',
+    name: 'League wins',
+    how: 'Finish first in a league of 3 or more',
+    unit: 'win',
+    targets: [2, 5, 10, 20, 40],
   }),
   category('geography', 'Geography guru', 'geography'),
   category('science', 'Science specialist', 'science'),
@@ -98,8 +105,11 @@ export interface MedalCount {
   count: number
 }
 
-/** Every medal's count, and each tier earned (by `medalAwardId`) with the finish time of the round that earned it. */
-export function medalsFrom(plays: readonly FinishedPlay[]): {
+/** `leagueWins`: when each won league week was final. Every medal's count, and each tier earned (by `medalAwardId`) with the finish time of the round that earned it. */
+export function medalsFrom(
+  plays: readonly FinishedPlay[],
+  leagueWins: readonly number[] = [],
+): {
   counts: MedalCount[]
   earned: Map<string, number>
 } {
@@ -140,5 +150,6 @@ export function medalsFrom(plays: readonly FinishedPlay[]): {
       if (byId.get(categoryId)?.category) add(categoryId, 1, at)
     }
   }
+  for (const at of leagueWins.toSorted((a, b) => a - b)) add('league-wins', 1, at)
   return { counts: [...counts].map(([id, count]) => ({ id, count })), earned }
 }
