@@ -12,6 +12,7 @@ import {
   DayReveal,
   ScoreDistribution,
 } from '@t10/contracts'
+import { START_WAIT_MAX_MS } from '@t10/domain'
 import { buildApp } from '../../src/app'
 import { loadConfig } from '../../src/platform/config'
 import { createDatabase, type Database } from '../../src/platform/db'
@@ -600,7 +601,7 @@ describe.skipIf(templateUrl === null)(
         roundId: v.roundId,
         score: null,
       })
-      now = T0 + EASY_MS + GRACE + 1
+      now = T0 + EASY_MS + START_WAIT_MAX_MS + GRACE + 1
       const t = await today(app, token)
       expect(t.difficulties.easy).toMatchObject({ status: 'finished', score: 0 })
       expect(t.streak.current).toBe(1)
@@ -618,7 +619,7 @@ describe.skipIf(templateUrl === null)(
       const u = await start(app, token, body)
       await act(app, u.roundId, { type: 'FINISH' }, token)
       await start(app, token, body)
-      now = T0 + EASY_MS + GRACE + 1
+      now = T0 + EASY_MS + START_WAIT_MAX_MS + GRACE + 1
       expect(await app.rounds.sweep()).toBe(1)
       expect(await count('daily_progress')).toBe(0)
       expect(await count('player_streak')).toBe(0)

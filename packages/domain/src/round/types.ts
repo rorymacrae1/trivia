@@ -15,6 +15,11 @@ export const ROUND_DURATION_MS = {
  * continues, for at most this long.
  */
 export const REST_MAX_MS = 15_000
+/**
+ * Longest wait for the first question (ADR-0052): the server creates a timed round with its clock stopped, and it
+ * starts when the player's app has the questions on screen, or after this long.
+ */
+export const START_WAIT_MAX_MS = 30_000
 
 /** Easy + Medium + Hard. */
 export const DAILY_TOTAL_MS = 540_000
@@ -76,7 +81,7 @@ export interface RoundState {
   endsAt: number | null
   /** Start of the running rest after an answer (ADR-0010 §3a), or null. */
   pausedAt: number | null
-  /** Rest credited so far, at most REST_MAX_MS per answer. */
+  /** Rest credited so far: at most START_WAIT_MAX_MS before the first question and REST_MAX_MS per answer. */
   pausedMs: number
   finishedAt: number | null
   endReason: EndReason | null

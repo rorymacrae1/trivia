@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { RoundActionRequest } from '@t10/contracts'
 import {
   REST_MAX_MS,
+  START_WAIT_MAX_MS,
   createRound,
   mulberry32,
   remainingMs,
@@ -442,6 +443,28 @@ describe('a title two answers share (ADR-0025)', () => {
       matchedRank: 1,
       via: 'shared',
       points: 1,
+    })
+  })
+})
+
+describe('waiting for the first question (ADR-0052)', () => {
+  const waiting = () => ({ ...started(), pausedAt: T0 })
+  const deadline = T0 + 120_000 + START_WAIT_MAX_MS
+
+  it('is overdue only after the longest wait and the grace, and expires at that deadline', () => {
+    expect(isOverdue(waiting(), deadline + GRACE, GRACE)).toBe(false)
+    expect(isOverdue(waiting(), deadline + GRACE + 1, GRACE)).toBe(true)
+    expect(expireAtDeadline(waiting())).toMatchObject({
+      endReason: 'expired',
+      finishedAt: deadline,
+      pausedMs: START_WAIT_MAX_MS,
+    })
+  })
+
+  it('an answer in the grace period is scored at the moved deadline', () => {
+    expect(decide(waiting(), submit(rank3), deadline + 1, GRACE)).toMatchObject({
+      outcome: 'grace',
+      state: { finishedAt: deadline },
     })
   })
 })

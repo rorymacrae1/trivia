@@ -6,6 +6,8 @@ Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.1 §3
 
 > **Amendment 2026-12-18 (rest after an answer, §3a).** The per-answer reveal and Continue dialog stop the clock, as the prototype does, but the server owns the pause and caps it at `REST_MAX_MS = 15 s` per answer. Decided by the user over "clock keeps running, short reveal" (no server change) and "uncapped pause" (lets a player look up skipped questions with the clock stopped).
 
+> **Amendment 2026-12-30 (loading is free).** A timed round is created with its clock stopped, for at most `START_WAIT_MAX_MS = 30 s`, until the questions are on screen: [ADR-0052](0052-the-clock-waits-for-the-questions.md).
+
 ## Context
 
 In the prototype the browser owns the clock, the answers and the score. PRD §12.4 moves round start and expiry, answer validation, scoring, daily attempts and streaks to the backend. The round reducer (`packages/domain`, today `src/domain/round/reducer.ts`) is pure and takes `now` as input, so the server can run it unchanged against a persisted state.
@@ -136,6 +138,8 @@ The reveal after each answer is a rest: the clock stops until the player continu
 - Columns: `round.paused_at`, `round.paused_ms` (`0 … 6 × REST_MAX_MS`). The invariant becomes `ends_at = started_at + duration_ms + paused_ms`. `t10_app` may update `ends_at`, `paused_at`, `paused_ms`; the CHECKs bound what it can write.
 - Answer times (`at_ms`) and `timeUsedMs` are play time, excluding rests. `RoundResult` gains optional `pausedMs` (absent = 0, so stored prototype results still parse).
 - The client shows the reveal while the `SUBMIT` is in flight ("Checking the rankings…"), auto-continues at the cap, and sends `CONTINUE` when the player taps Continue. Cost: one small action per answer; no change to storage growth or contention (ADR-0012).
+
+The same mechanism holds the clock before the first question, with its own cap ([ADR-0052](0052-the-clock-waits-for-the-questions.md)).
 
 ### 4. Expiry and abandoned rounds
 

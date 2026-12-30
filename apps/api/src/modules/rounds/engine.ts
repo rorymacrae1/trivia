@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto'
 import type { RoundActionRequest } from '@t10/contracts'
 import {
-  REST_MAX_MS,
   deadlineAt,
   droppedAtDeadline,
   endRest,
   missResets,
   matchAnswer,
+  restMaxMs,
   roundReducer,
   suggestionFor,
   type AnswerResult,
@@ -156,10 +156,10 @@ export function slotColumns(slot: QuestionSlot, answeredAt: Date) {
 
 /**
  * Reducer EXPIRE at the deadline: scores `draft` (if any) on the current question and finishes as expired.
- * A round can only pass its deadline during a rest once the rest has run its full REST_MAX_MS (ADR-0010 §3a).
+ * A round can only pass its deadline during a rest once the rest has run its full `restMaxMs` (ADR-0010 §3a).
  */
 export function expireAtDeadline(state: RoundState, draft?: string): RoundState {
-  const rested = state.pausedAt === null ? state : endRest(state, state.pausedAt + REST_MAX_MS)
+  const rested = state.pausedAt === null ? state : endRest(state, state.pausedAt + restMaxMs(state))
   if (rested.endsAt === null) return state
   return roundReducer(rested, {
     type: 'EXPIRE',
@@ -170,14 +170,14 @@ export function expireAtDeadline(state: RoundState, draft?: string): RoundState 
 
 /** A Hard answer locked in during the grace period: scored at the deadline, where a miss still resets the score. */
 function submitAtDeadline(state: RoundState, text: string): RoundState {
-  const rested = state.pausedAt === null ? state : endRest(state, state.pausedAt + REST_MAX_MS)
+  const rested = state.pausedAt === null ? state : endRest(state, state.pausedAt + restMaxMs(state))
   if (rested.endsAt === null) return state
   return roundReducer(rested, { type: 'SUBMIT', text, now: rested.endsAt })
 }
 
 /** True when a timed, playing round is past its deadline (rest included) plus grace: nothing can score any more. */
 export function isOverdue(
-  state: Pick<RoundState, 'phase' | 'endsAt' | 'pausedAt'>,
+  state: Pick<RoundState, 'phase' | 'startedAt' | 'endsAt' | 'pausedAt'>,
   t: number,
   graceMs: number,
 ): boolean {

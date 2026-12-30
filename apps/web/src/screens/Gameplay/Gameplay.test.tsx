@@ -573,3 +573,47 @@ describe('Gameplay: revisits', () => {
     expect(screen.getByRole('img', { name: 'Question 4, not answered yet' })).toBeInTheDocument()
   })
 })
+
+describe('Gameplay: the clock waits for the first question (ADR-0052)', () => {
+  async function openSession(state: RoundState) {
+    const act = vi.fn()
+    const status = { state, checking: false, offline: false, settled: false }
+    const session = {
+      routeId: state.config.roundId,
+      resultsPath: '/',
+      status: () => status,
+      subscribe: () => () => {},
+      connect: () => () => {},
+      act,
+      submit: () => Promise.resolve(null),
+    }
+    const rounds = Object.assign(new LocalRounds({ questions, progress, clock: services.clock }), {
+      open: () => Promise.resolve({ kind: 'playing' as const, session }),
+    })
+    render(
+      <AppContext.Provider value={{ ...services, rounds }}>
+        <MemoryRouter initialEntries={['/play/unl-easy']}>
+          <Routes>
+            <Route path="/play/:roundId" element={<Gameplay />} />
+          </Routes>
+        </MemoryRouter>
+      </AppContext.Provider>,
+    )
+    await screen.findByRole('textbox', { name: 'Your answer' })
+    return act
+  }
+
+  it('starts the clock once the question is on screen', async () => {
+    const s = started(config())
+    const act = await openSession({ ...s, pausedAt: s.startedAt })
+    expect(act).toHaveBeenCalledExactlyOnceWith({ type: 'CONTINUE', now: NOW })
+  })
+
+  it('sends nothing for a round whose clock is running, or resting after an answer', async () => {
+    expect(await openSession(started(config()))).not.toHaveBeenCalled()
+    cleanup()
+    const resting = submit(started(config()), 'Alaska')
+    expect(resting.pausedAt).not.toBeNull()
+    expect(await openSession(resting)).not.toHaveBeenCalled()
+  })
+})

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   REST_MAX_MS,
+  START_WAIT_MAX_MS,
   createRound,
   deadlineAt,
   remainingMs,
@@ -9,6 +10,7 @@ import {
   timeUsedMs,
   toRoundResult,
   toSnapshot,
+  waitingToStart,
   type RoundAction,
   type RoundState,
   durationFor,
@@ -146,5 +148,55 @@ describe('rest after an answer (ADR-0010 §3a)', () => {
     const result = toRoundResult(s)
     expect(result).not.toHaveProperty('pausedMs')
     expect(result && timeUsedMs(result)).toBe(40_000)
+  })
+})
+
+describe('waiting for the first question (ADR-0052)', () => {
+  /** As the server creates it: the clock is stopped from the first moment. */
+  const waiting = () => ({ ...start(), pausedAt: 0 })
+
+  it('is a clock stopped since the start, not a rest after an answer', () => {
+    expect(waitingToStart(waiting())).toBe(true)
+    expect(waitingToStart(start())).toBe(false)
+    expect(waitingToStart(run(start(), submit(hit, 5000)))).toBe(false)
+  })
+
+  it.each([
+    [400, 400],
+    [22_000, 22_000],
+    [START_WAIT_MAX_MS, START_WAIT_MAX_MS],
+    [60_000, START_WAIT_MAX_MS],
+  ])('questions on screen after %i ms: %i ms are not counted', (after, credited) => {
+    const s = run(waiting(), { type: 'CONTINUE', now: after })
+    expect(s).toMatchObject({
+      current: 0,
+      pausedAt: null,
+      pausedMs: credited,
+      endsAt: DURATION + credited,
+    })
+    expect(remainingMs(s, after)).toBe(DURATION - (after - credited))
+  })
+
+  it('an answer that arrives first ends the wait too, and its time is play time', () => {
+    const s = run(waiting(), submit(hit, 22_000))
+    expect(s).toMatchObject({ pausedAt: 22_000, pausedMs: 22_000, endsAt: DURATION + 22_000 })
+    expect(s.slots[0]?.record?.atMs).toBe(0)
+  })
+
+  it('an answer in the same millisecond as the start is a rest, not a wait', () => {
+    const s = run(start(), submit(hit, 0))
+    expect(s.pausedAt).not.toBeNull()
+    expect(waitingToStart(s)).toBe(false)
+    expect(remainingMs(s, 0)).toBe(DURATION)
+    expect(run(s, { type: 'CONTINUE', now: 60_000 }).pausedMs).toBe(REST_MAX_MS)
+  })
+
+  it('a round nobody opened expires after the longest wait', () => {
+    const at = DURATION + START_WAIT_MAX_MS
+    expect(roundReducer(waiting(), { type: 'EXPIRE', now: at - 1 }).phase).toBe('playing')
+    expect(roundReducer(waiting(), { type: 'EXPIRE', now: at })).toMatchObject({
+      phase: 'finished',
+      finishedAt: at,
+    })
   })
 })

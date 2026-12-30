@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
 import { Countdown } from '../../components/Countdown'
@@ -53,6 +53,11 @@ export function RoundIntro() {
   const [starting, setStarting] = useState(false)
   const [counting, setCounting] = useState(false)
   const [failed, setFailed] = useState<StartFailure | null>(null)
+  // Fetched while the player reads the rules, so nothing but the questions is left to load after the 3-2-1. A
+  // failure is ignored here: the route asks again.
+  useEffect(() => {
+    void import('../Gameplay/Gameplay').catch(() => {})
+  }, [])
   const today = useToday()
   const challenge = useChallenge(meta.mode === 'daily' ? today : meta.catchUpDate)
   const toBeat =
@@ -214,7 +219,7 @@ export function RoundIntro() {
         <p className={styles.note}>
           {relaxed
             ? 'Relaxed round: there is no clock.'
-            : "The clock starts after the countdown. It doesn't pause."}
+            : "The clock starts when you see the first question. It doesn't pause."}
         </p>
         {catchUp ? (
           <p className={styles.note}>

@@ -2,6 +2,7 @@ import { countPlayed } from '../../lib/usage'
 import type { RoundActionRequest, RoundView, StartRoundRequest } from '@t10/contracts'
 import { lostOf } from '../../data/api/lost'
 import {
+  START_WAIT_MAX_MS,
   remainingMs,
   roundReducer,
   type AnswerRecord,
@@ -442,7 +443,18 @@ const problemType = (error: unknown) => (error instanceof ApiError ? error.type 
 
 /** Rounds on the server (plan M5f). Play URLs carry the server's round id, so a reload resumes the round. */
 export class ApiRounds implements RoundGateway {
+  /** The round `start` just created, questions included, so opening it needs no second request (ADR-0052). */
+  private started: RoundView | null = null
+
   constructor(private readonly api: Api) {}
+
+  /** Used once, and only while it is new: after that the server knows better. */
+  private takeStarted(roundId: string): RoundView | null {
+    const view = this.started
+    this.started = null
+    if (view?.roundId !== roundId) return null
+    return this.api.clock.now() - ms(view.serverNow) <= START_WAIT_MAX_MS ? view : null
+  }
 
   async inspect(routeId: string): Promise<RoundInspection> {
     const meta = parseRoundId(routeId)
@@ -483,6 +495,7 @@ export class ApiRounds implements RoundGateway {
     try {
       const view = await this.api.startRound(body, crypto.randomUUID())
       countPlayed()
+      this.started = view
       return view.status === 'playing'
         ? { kind: 'started', playPath: `/play/${view.roundId}` }
         : { kind: 'failed', reason: 'played' }
@@ -512,7 +525,7 @@ export class ApiRounds implements RoundGateway {
     }
     let view: RoundView
     try {
-      view = await this.api.round(playId)
+      view = this.takeStarted(playId) ?? (await this.api.round(playId))
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) return { kind: 'invalid' }
       throw error

@@ -196,8 +196,9 @@ export const RoundView = z
     /** Deadline including credited rests. While `pausedAt` is set the clock is stopped (ADR-0010 §3a). */
     endsAt: z.iso.datetime().nullable(),
     /**
-     * Start of the running rest after an answer, or null. The deadline is `endsAt` plus the rest so far, which
-     * counts for at most `restMaxMs`.
+     * Start of the running rest, or null: after an answer, or, when it equals `startedAt`, while the round waits for
+     * its questions to be shown (CONTINUE starts the clock; ADR-0052). The deadline is `endsAt` plus the rest so far,
+     * which counts for at most `restMaxMs`.
      */
     pausedAt: z.iso.datetime().nullable(),
     restMaxMs: z.number().int().positive(),

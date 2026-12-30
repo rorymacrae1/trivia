@@ -36,6 +36,7 @@ import {
   missedToRevisit,
   REVISIT_LOOKBACK_ANSWERS,
   mulberry32,
+  restMaxMs,
   roundReducer,
   roundScore,
   selectUnlimited,
@@ -429,7 +430,10 @@ function viewOf(
     startedAt: iso(r.startedAt),
     endsAt: r.endsAt ? iso(r.endsAt) : null,
     pausedAt: r.pausedAt ? iso(r.pausedAt) : null,
-    restMaxMs: REST_MAX_MS,
+    restMaxMs: restMaxMs({
+      startedAt: r.startedAt.getTime(),
+      pausedAt: r.pausedAt?.getTime() ?? null,
+    }),
     serverNow: iso(new Date(serverNow)),
     status: r.status as RoundView['status'],
     endReason: r.endReason as RoundView['endReason'],
@@ -707,6 +711,8 @@ export function createRounds({
       durationMs,
       startedAt,
       endsAt: durationMs === null ? null : new Date(now + durationMs),
+      // The clock waits for the questions to reach the player's screen (ADR-0052).
+      pausedAt: durationMs === null ? null : startedAt,
       lastActionAt: startedAt,
       startIdempotencyKey: key,
     })
@@ -791,9 +797,10 @@ export function createRounds({
     if (!view) throw notFound()
     const endsAt = view.endsAt === null ? null : Date.parse(view.endsAt)
     const pausedAt = view.pausedAt === null ? null : Date.parse(view.pausedAt)
+    const startedAt = Date.parse(view.startedAt)
     if (
       !isOverdue(
-        { phase: view.status === 'playing' ? 'playing' : 'finished', endsAt, pausedAt },
+        { phase: view.status === 'playing' ? 'playing' : 'finished', startedAt, endsAt, pausedAt },
         clock.now(),
         submitGraceMs,
       )
@@ -925,7 +932,8 @@ export function createRounds({
           eq(round.status, 'playing'),
           or(
             // Same rule as isOverdue: t > deadline + grace, where a resting round's deadline can move by up to
-            // REST_MAX_MS (ADR-0010 §3a). Both branches use the ends_at index.
+            // REST_MAX_MS (ADR-0010 §3a), or START_WAIT_MAX_MS before the first question (ADR-0052; finaliseDue
+            // checks which). Both branches use the ends_at index.
             and(isNull(round.pausedAt), lt(round.endsAt, new Date(t - submitGraceMs))),
             and(
               isNotNull(round.pausedAt),
@@ -1180,6 +1188,7 @@ export function createRounds({
           roundId: dailyAttempt.roundId,
           status: round.status,
           score: round.score,
+          startedAt: round.startedAt,
           endsAt: round.endsAt,
           pausedAt: round.pausedAt,
         })
@@ -1192,6 +1201,7 @@ export function createRounds({
       isOverdue(
         {
           phase: r.status === 'playing' ? 'playing' : 'finished',
+          startedAt: r.startedAt.getTime(),
           endsAt: r.endsAt?.getTime() ?? null,
           pausedAt: r.pausedAt?.getTime() ?? null,
         },
