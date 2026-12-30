@@ -81,11 +81,13 @@ export function createConnection(reach: () => Promise<boolean> = probe): Connect
     checking = null
     clearTimeout(timer)
     misses = reached ? 0 : misses + 1
+    // It may have got through just as the network went, and nothing else would check again.
+    const confirm = reached && !navigator.onLine && !vouched
     update(() => {
       down = !reached
       vouched = reached && !navigator.onLine
     })
-    if (!reached) schedule()
+    if (!reached || confirm) schedule()
     return reached
   }
 
