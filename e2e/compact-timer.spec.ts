@@ -58,6 +58,8 @@ test.describe('timer on a phone', () => {
   test('a thumb resting on the line does not make it flicker', async ({ page }) => {
     await startUnlimited(page)
     await scrollTo(page, 0)
+    // The round opens scrolled down. Until the timer is back in its place, the line below would keep it carried.
+    await expect(ring(page)).toHaveAttribute('data-docked', 'false')
     const top = (await ring(page).boundingBox())?.y ?? 0
     // Carried 20px past its place: between the two thresholds, so it counts as wherever it was.
     const line = top - 8 + 20
