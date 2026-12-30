@@ -9,15 +9,21 @@ import { QuestionFlag } from '../../components/QuestionFlag'
 import { RankBadge } from '../../components/RankBadge'
 import { ResultBreakdown } from '../../components/ResultBreakdown'
 import { ScoreCurve } from '../../components/ScoreCurve'
-import { ChallengeAction } from '../../components/ChallengeAction'
 import { ChallengeLine } from '../../components/ChallengeLine'
-import { ShareAction } from '../../components/ShareAction'
+import { ShareResult } from '../../components/ShareResult'
 import { ScoreStacks } from '../../components/ScoreStacks'
 import { DailyScores } from '../../components/DailyScores'
 import { ProgressDots } from '../../components/ProgressDots'
 import type { RevealQuestion } from '../../data/views/types'
 import type { AnswerRecord, RoundResult } from '@t10/domain'
-import { buildShareText, DIFFICULTIES, formatPoints, isTopVerdict, roundVerdict } from '@t10/domain'
+import {
+  buildShareText,
+  DIFFICULTIES,
+  formatPoints,
+  isTopVerdict,
+  roundVerdict,
+  scorecardLink,
+} from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -26,6 +32,7 @@ import { useToday } from '../../hooks/useToday'
 import { cx } from '../../components/cx'
 import { playCue } from '../../lib/cues'
 import { throwConfetti } from '../../lib/confetti'
+import { roundScorecard } from '../../lib/shareCard'
 import { shareUrl } from '../../lib/usage'
 import { isJustFinished } from '../../lib/justFinished'
 import { prefersInstantReveal } from '../../lib/motion'
@@ -218,11 +225,17 @@ export function RoundResults() {
     result.dateKey && result.difficulty !== 'mixed'
       ? { dateKey: result.dateKey, scores: { [result.difficulty]: result.score } }
       : null
+  const path = scorecardLink(result.dateKey, [{ difficulty: result.difficulty, result }], today)
+  const challengeUrl = path && `${window.location.origin}${path}`
+  const placing = {
+    topPercent: placed?.you?.topPercent ?? null,
+    isToday: result.dateKey === today,
+  }
   const shareText = buildShareText({
     kind: `${meta.mode}-round`,
     result,
-    url: shareUrl(),
-    topPercent: placed?.you?.topPercent ?? null,
+    url: challengeUrl ?? shareUrl(),
+    ...placing,
   })
 
   return (
@@ -300,11 +313,12 @@ export function RoundResults() {
               </LinkButton>
             </>
           )}
-          {dated ? <ChallengeAction {...dated} /> : null}
-          <ShareAction
-            text={shareText}
+          <ShareResult
             title={meta.mode === 'daily' ? 'Tengle Daily' : 'Tengle'}
-            revealOnFailure
+            text={shareText}
+            card={roundScorecard(result, placing)}
+            challengeUrl={challengeUrl}
+            fileName={`tengle-${result.dateKey ?? 'unlimited'}-${result.difficulty}.png`}
             variant="secondary"
           />
         </div>

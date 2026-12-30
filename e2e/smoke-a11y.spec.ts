@@ -174,8 +174,12 @@ test.describe('axe', () => {
       await playRound(page, ['skip', 'skip', 'skip', 'skip', 'skip', 'skip'])
     }
     await page.getByRole('link', { name: 'See Daily summary' }).click()
-    await expect(page.getByLabel('Share text preview')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
     await scan(page, 'daily summary')
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
+    await scan(page, 'share as image')
+    await page.getByRole('button', { name: 'Text', exact: true }).click()
+    await scan(page, 'share as text')
     await page.goto('/stats')
     await expect(page.getByText('Rounds played')).toBeVisible()
     await scan(page, 'stats with data')

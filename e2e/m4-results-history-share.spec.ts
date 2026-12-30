@@ -8,6 +8,7 @@ import {
   input,
   isUiWord,
   openAt,
+  openShareText,
   playRound,
   startDaily,
   test,
@@ -47,12 +48,16 @@ async function stubClipboard(page: Page) {
 }
 
 async function shareAndRead(page: Page): Promise<string> {
-  await page.getByRole('button', { name: 'Share result' }).click()
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
+  await page.getByRole('button', { name: 'Text', exact: true }).click()
+  await page.getByRole('button', { name: 'Share text' }).click()
   await expect(page.getByText('Copied to clipboard.')).toBeVisible()
   return page.evaluate(() => (window as unknown as { __copied: string }).__copied)
 }
 
-function expectSpoilerFree(text: string) {
+function expectSpoilerFree(shared: string) {
+  // Without the points at the end of the link: six digits in a row can look like a year that is an answer.
+  const text = shared.replace(/\/[0-9tx]+$/, '')
   const lower = text.toLowerCase()
   const leaked = new Set<string>()
   for (const q of bank) {
@@ -200,10 +205,9 @@ test.describe('M4e share card', () => {
     expect(text).toContain('Tengle')
     expect(text).toContain('Unlimited')
     expect(text).toContain('Medium')
-    expect(text).toContain('Relaxed (untimed)')
+    expect(text).toContain('(untimed)')
     expect(text).toContain('8 Dec 2026')
-    expect(text).toMatch(/^21 · Finished/m)
-    expect(text).toContain('Finished')
+    expect(text).toMatch(/: 21$/m)
     expect(text).toContain('http://localhost:4317')
     expectSpoilerFree(text)
   })
@@ -221,9 +225,9 @@ test.describe('M4e share card', () => {
     expect(text).toContain('Daily')
     expect(text).toContain('Hard')
     expect(text).toContain('8 Dec 2026')
-    expect(text).toMatch(/^4 · /m)
+    expect(text).toMatch(/: 4$/m)
     expect(text).toContain('http://localhost:4317')
-    expect(text).not.toContain('Relaxed')
+    expect(text).not.toContain('untimed')
     expectSpoilerFree(text)
   })
 
@@ -242,10 +246,9 @@ test.describe('M4e share card', () => {
     const text = await shareAndRead(page)
 
     expect(text).toBe(await page.getByLabel('Share text preview').innerText())
-    expect(text).toContain('Tengle · Daily · 8 Dec 2026')
-    expect(text).toMatch(/^Total 23 ·/m)
-    expect(text).toMatch(/^Easy 21$/m)
-    expect(text).toMatch(/^Hard 2$/m)
+    expect(text).toContain('Tengle, 8 Dec 2026: 23')
+    expect(text).toMatch(/ Easy 21$/m)
+    expect(text).toMatch(/ Hard 2$/m)
     expect(text).toContain('http://localhost:4317')
     expectSpoilerFree(text)
   })
@@ -293,7 +296,6 @@ test.describe('M4f Not played', () => {
     await expect(page.getByText('0', { exact: true })).toBeVisible()
     await expect(page.getByText('· 1 of 3 played', { exact: true })).toBeVisible()
     await expect(page.getByRole('listitem').filter({ hasText: /^Easy/ })).toContainText('0 points')
-    await expect(page.getByLabel('Share text preview')).toContainText(/Medium\s+Not played/)
-    await expect(page.getByLabel('Share text preview')).toContainText(/Hard\s+Not played/)
+    expect(await openShareText(page)).toContain('Medium not played\nHard not played')
   })
 })

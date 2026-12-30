@@ -112,7 +112,7 @@ describe('Daily summary: Not played', () => {
     expect(await screen.findByText(/1 of 3 played/, { selector: 'span' })).toBeInTheDocument()
     expect(screen.getByText('30', { selector: 'span' })).toBeInTheDocument()
     expect(screen.getAllByText('Not played')).toHaveLength(2)
-    expect(screen.getByLabelText('Share text preview').textContent).toMatch(/Easy\s+Not played/)
+    expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument()
   })
 
   it('3 played: no Not played, with a played 0 shown as 0', async () => {

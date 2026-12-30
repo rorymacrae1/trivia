@@ -5,6 +5,7 @@ import {
   expect,
   expectNoHorizontalOverflow,
   openAt,
+  openShareText,
   playRound,
   startDaily,
   test,
@@ -34,10 +35,10 @@ test('a score is sent as a link, and a friend plays the same Daily to beat it (A
   await openAt(page, DAY1, '/')
   await startDaily(page, 'Easy')
   await playRound(page, [1, 2, 3, 'skip', 'skip', 'skip'])
-  const text = await sendChallenge(page)
-  expect(text).toContain('Beat my score on Tengle: 6 points')
+  const text = await openShareText(page)
+  expect(text).toContain('Tengle Daily Easy, 8 Dec 2026: 6')
   const link = text.split('\n').at(-1) ?? ''
-  expect(link).toMatch(/:4317\/beat\/2026-12-08\/e6$/)
+  expect(link).toMatch(/:4317\/beat\/2026-12-08\/e6\/123000$/)
 
   // The friend: another browser, so nothing played.
   await page.evaluate(() => window.localStorage.clear())
@@ -76,6 +77,6 @@ test('nothing to challenge with after a 0', async ({ page }) => {
   await openAt(page, DAY1, '/')
   await startDaily(page, 'Easy')
   await playRound(page, ['skip', 'skip', 'skip', 'skip', 'skip', 'skip'])
-  await expect(page.getByRole('button', { name: 'Share result' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Challenge a friend' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible()
+  expect(await openShareText(page)).toMatch(/:4317\/\?from=score$/)
 })

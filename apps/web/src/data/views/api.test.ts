@@ -159,7 +159,7 @@ describe('roundResultOf', () => {
       untimed: false,
     })
     expect(buildShareText({ kind: 'daily-round', result: r, url: 'https://x' })).toContain(
-      '+10 · 0 · 0 · 0 · 0 · +7',
+      '🟨⬛⬛⬛⬛🟧',
     )
   })
 

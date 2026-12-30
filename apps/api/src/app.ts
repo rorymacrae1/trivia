@@ -71,6 +71,7 @@ import {
   type PushSend,
 } from './modules/reminders'
 import { createUsage, usageRoutes } from './modules/usage'
+import { scorecardRoutes } from './modules/scorecard'
 import { createReports, deleteOldReports, reportRoutes } from './modules/reports'
 
 declare module 'fastify' {
@@ -478,6 +479,11 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         3_600_000,
         (r) => r.ip,
       ),
+    ),
+  )
+  await app.register(
+    scorecardRoutes(
+      createLimit(app, 'scorecard', config.RATE_LIMIT_SCORECARD_PER_MINUTE, 60_000, (r) => r.ip),
     ),
   )
   if (clock instanceof ControllableClock) await app.register(testClockRoutes(clock))

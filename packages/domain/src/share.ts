@@ -1,6 +1,7 @@
 import { dailyKeyFromInstant } from './dateKey'
 import type { DailySummaryData, ScoredRound } from './daily/summary'
 import type { RoundResult } from './round/types'
+import { questionValues } from './scorecard'
 
 export const SHARE_BRAND = 'Tengle'
 
@@ -11,6 +12,8 @@ export type ShareInput =
       url: string
       /** ADR-0017: "Top N%" among everyone who played that Daily; leave out when unknown. A number only. */
       topPercent?: number | null
+      /** The Daily being shared is today's. */
+      isToday?: boolean
     }
   | {
       kind: 'daily-summary'
@@ -19,6 +22,8 @@ export type ShareInput =
       streak: number
       url: string
       topPercent?: number | null
+      /** The Daily being shared is today's. */
+      isToday?: boolean
     }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -30,21 +35,17 @@ export function formatShareDate(dateKey: string): string {
   return month ? `${Number(d)} ${month} ${y}` : dateKey
 }
 
-/** What one question did to the score: "+7", "−4" for a miss that cost points on Hard, or "0". */
-export function questionPoints({ points, lost }: ScoredRound['records'][number]): string {
-  if (points > 0) return `+${points}`
-  return lost ? `−${lost}` : '0'
+/** Shades of one idea, like the Scorecard's tiles: the more points, the warmer. Red is points lost on Hard. */
+function square(points: number): string {
+  if (points < 0) return '🟥'
+  if (points === 0) return '⬛'
+  if (points <= 3) return '🟦'
+  if (points <= 6) return '🟪'
+  return points <= 9 ? '🟧' : '🟨'
 }
 
-const pointsLine = (r: ScoredRound) => r.records.map(questionPoints).join(' · ')
+const squares = (r: Pick<ScoredRound, 'records'>) => questionValues(r).map(square).join('')
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
-function completion(r: RoundResult): string {
-  if (r.endReason === 'expired') return "Time's up"
-  if (r.endReason === 'ended') return 'Ended early'
-  if (r.endReason === 'busted') return 'Wiped out'
-  return 'Finished'
-}
 
 const SHARE_MODE = {
   'daily-round': 'Daily',
@@ -52,30 +53,35 @@ const SHARE_MODE = {
   'unlimited-round': 'Unlimited',
 } as const
 
-/** " · Top 12%" for a known placement. Only whole numbers 1–100 are used, whatever the caller passes. */
-function topLine(topPercent: number | null | undefined): string {
-  return typeof topPercent === 'number' &&
-    Number.isInteger(topPercent) &&
-    topPercent >= 1 &&
-    topPercent <= 100
-    ? ` · Top ${topPercent}%`
-    : ''
+const wholePercent = (n: number | null | undefined): n is number =>
+  typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 100
+
+/** "Top 12% today" and "5-day streak", whichever are known. Only whole numbers 1–100 make a placement. */
+export function shareNotes(input: {
+  topPercent?: number | null | undefined
+  isToday?: boolean | undefined
+  streak?: number
+}): string[] {
+  const { topPercent, isToday = false, streak = 0 } = input
+  return [
+    ...(wholePercent(topPercent) ? [`Top ${topPercent}%${isToday ? ' today' : ''}`] : []),
+    ...(streak >= 1 ? [`${streak}-day streak`] : []),
+  ]
 }
 
-/** Spoiler-free: scores and points by question only. Never prompts, answers, ranks or categories. */
+/** Spoiler-free: scores and a coloured square for each question. Never prompts, answers, ranks or categories. */
 export function buildShareText(input: ShareInput): string {
   if (input.kind === 'daily-summary') {
     const { rounds, total } = input.daily
-    const streak = input.streak >= 1 ? ` · ${input.streak}-day streak` : ''
+    const notes = shareNotes(input)
     return [
-      `${SHARE_BRAND} · Daily · ${formatShareDate(input.dateKey)}`,
-      `Total ${total}${topLine(input.topPercent)}${streak}`,
+      `${SHARE_BRAND}, ${formatShareDate(input.dateKey)}: ${total}`,
+      ...(notes.length ? [notes.join(', ')] : []),
       '',
-      // The points go on their own line: beside the score they would wrap in a chat bubble.
-      ...rounds.flatMap(({ difficulty, result }) =>
+      ...rounds.map(({ difficulty, result }) =>
         result
-          ? [`${cap(difficulty)} ${result.score}`, pointsLine(result)]
-          : [`${cap(difficulty)} Not played`],
+          ? `${squares(result)} ${cap(difficulty)} ${result.score}`
+          : `${cap(difficulty)} not played`,
       ),
       '',
       input.url,
@@ -83,15 +89,13 @@ export function buildShareText(input: ShareInput): string {
   }
 
   const r = input.result
-  const mode = SHARE_MODE[input.kind]
   const date = formatShareDate(r.dateKey ?? dailyKeyFromInstant(r.finishedAt))
-  const head = [SHARE_BRAND, mode, cap(r.difficulty)]
-  if (r.timing === 'relaxed') head.push('Relaxed (untimed)')
-  head.push(date)
+  const name = [SHARE_BRAND, SHARE_MODE[input.kind], cap(r.difficulty)].join(' ')
+  const notes = input.kind === 'daily-round' ? shareNotes(input) : []
   return [
-    head.join(' · '),
-    `${r.score} · ${completion(r)}${input.kind === 'daily-round' ? topLine(input.topPercent) : ''}`,
-    pointsLine(r),
+    `${name}${r.timing === 'relaxed' ? ' (untimed)' : ''}, ${date}: ${r.score}`,
+    ...notes,
+    squares(r),
     '',
     input.url,
   ].join('\n')

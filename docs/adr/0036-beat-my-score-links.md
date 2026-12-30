@@ -35,3 +35,7 @@ A player could share a score, but the link only opened Home. A friend had nothin
 ## Amendment 2026-12-29: opened signed out
 
 A link can open in a browser that doesn't have the player's sign-in: iPhones don't open links in the Home Screen app, and some apps open them in a browser of their own. A round played there as a guest isn't added to an existing account (ADR-0019 §2). So while there is something left to play, the page offers a signed-out player sign-in first. Signing in returns to `/beat?signin=…`, which goes on to the challenge this browser remembers (§4), or Home; the server still never receives the challenge.
+
+## Amendment 2026-12-30: points in the link
+
+[ADR-0043](0043-one-share-button-and-the-scorecard.md) adds an optional last part, the points for each question, and a picture for chats drawn from it. It replaces "Challenge a friend" on results and the summary; the button stays on the challenge page itself. Links without the points still work.

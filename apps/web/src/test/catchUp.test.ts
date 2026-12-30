@@ -81,6 +81,6 @@ describe('catch-up on past Dailies (ADR-0029)', () => {
       result: result({ mode: 'catchup', dateKey: '2026-12-19' }),
       url: 'https://example.com',
     })
-    expect(text).toContain('Daily catch-up · Easy · 19 Dec 2026')
+    expect(text).toContain('Tengle Daily catch-up Easy, 19 Dec 2026')
   })
 })

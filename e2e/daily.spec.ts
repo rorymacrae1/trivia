@@ -10,6 +10,7 @@ import {
   input,
   isUiWord,
   openAt,
+  openShareText,
   playRound,
   scoreOf,
   startDaily,
@@ -64,13 +65,15 @@ test.describe('Daily', () => {
     // The day as a picture: saved where the browser can't share files (here, so the test can read it).
     await page.evaluate(() => Reflect.deleteProperty(Navigator.prototype, 'canShare'))
     const download = page.waitForEvent('download')
-    await page.getByRole('button', { name: 'Share as image' }).click()
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
+    await page.getByRole('button', { name: 'Save image' }).click()
     const file = await download
     expect(file.suggestedFilename()).toBe('tengle-daily-2026-12-08.png')
     const png = readFileSync(await file.path())
     expect(png.subarray(1, 4).toString()).toBe('PNG')
     expect(png.readUInt32BE(16)).toBe(1080)
-    expect(png.readUInt32BE(20)).toBe(1245)
+    expect(png.readUInt32BE(20)).toBe(1350)
+    await page.getByRole('button', { name: 'Close' }).click()
     await expect(page.getByText('1-day streak').first()).toBeVisible()
 
     await page.goto('/daily')
@@ -203,13 +206,14 @@ test.describe('Daily share', () => {
   test('share text has a score grid and no answers', async ({ page }) => {
     await openAt(page, DAY1, '/')
     await finishAll(page)
-    const text = (await page.getByLabel('Share text preview').textContent()) ?? ''
-    expect(text).toContain('Tengle · Daily · 8 Dec 2026')
-    expect(text).toContain('Total 24 · 1-day streak')
-    expect(text).toMatch(/Easy 21\n\+\d+( · \+\d+){5}\n/)
-    expect(text).toMatch(/Hard 0\n0 · 0 · 0 · 0 · 0 · 0\n/)
+    const text = await openShareText(page)
+    expect(text).toContain('Tengle, 8 Dec 2026: 24\n1-day streak\n')
+    expect(text).toMatch(/^(🟦|🟪|🟧|🟨){6} Easy 21$/mu)
+    expect(text).toContain('\n⬛⬛🟦⬛⬛⬛ Medium 3\n⬛⬛⬛⬛⬛⬛ Hard 0\n')
+    expect(text).toMatch(/:4317\/beat\/2026-12-08\/e21m3h0\/[1-6]{6}003000000000$/)
 
-    const lower = text.toLowerCase()
+    // Without the points at the end of the link: digits in a row can look like a year that is an answer.
+    const lower = text.replace(/\/[0-9tx]+$/, '').toLowerCase()
     const words = new Set<string>()
     for (const q of bank) {
       for (const a of [...q.answers, ...q.extraAnswers]) {
@@ -234,12 +238,22 @@ test.describe('Daily share', () => {
     })
     await openAt(page, DAY1, '/')
     await finishAll(page)
-    await page.getByRole('button', { name: 'Share result' }).click()
+    const text = await openShareText(page)
+    await page.getByRole('button', { name: 'Share text' }).click()
     await expect(page.getByText('Shared.')).toBeVisible()
     const shared = await page.evaluate(
       () => (window as unknown as { __shared: { text: string } }).__shared,
     )
-    expect(shared.text).toBe(await page.getByLabel('Share text preview').textContent())
+    expect(shared.text).toBe(text)
+
+    // The image goes as the challenge link, which a chat shows as the Scorecard.
+    await page.getByRole('button', { name: 'Image', exact: true }).click()
+    await page.getByRole('button', { name: 'Share image' }).click()
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as unknown as { __shared: { text: string } }).__shared.text),
+      )
+      .toBe(text.split('\n').at(-1))
   })
 
   test('share falls back to the clipboard', async ({ page, context }) => {
@@ -249,11 +263,10 @@ test.describe('Daily share', () => {
     })
     await openAt(page, DAY1, '/')
     await finishAll(page)
-    await page.getByRole('button', { name: 'Share result' }).click()
+    const text = await openShareText(page)
+    await page.getByRole('button', { name: 'Share text' }).click()
     await expect(page.getByText('Copied to clipboard.')).toBeVisible()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      await page.getByLabel('Share text preview').textContent(),
-    )
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text)
   })
 
   test('summary is unavailable until all three rounds are done', async ({ page }) => {

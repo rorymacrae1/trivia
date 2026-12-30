@@ -1,154 +1,109 @@
-import { formatShareDate, questionPoints, SHARE_BRAND, type DailySummaryData } from '@t10/domain'
-import { difficultyLabel } from './roundId'
+import {
+  dailyKeyFromInstant,
+  drawScorecard,
+  formatShareDate,
+  questionValues,
+  SCORECARD_MARK as MARK,
+  shareNotes,
+  type DailySummaryData,
+  type RoundResult,
+  type Scorecard,
+  type ScorecardShape,
+} from '@t10/domain'
 
-/** What the share image shows. Scores and points by question only: never an answer, so it spoils nothing. */
-export interface ShareCardModel {
-  title: string
-  date: string
-  total: string
-  /** e.g. "Top 12%" or "4-day streak"; may be empty. */
-  note: string
-  rows: {
-    level: string
-    score: string | null
-    /** One per question, in order: the points it won, and what is written under its column. */
-    questions: { points: number; label: string }[]
-  }[]
+interface Placing {
+  topPercent: number | null
+  isToday: boolean
 }
 
-export function shareCardModel(
+export function dayScorecard(
   daily: DailySummaryData,
   dateKey: string,
   streak: number,
-  topPercent: number | null,
-): ShareCardModel {
-  const notes = [
-    topPercent !== null ? `Top ${topPercent}%` : null,
-    streak >= 1 ? `${streak}-day streak` : null,
-  ].filter(Boolean)
+  placing: Placing,
+): Scorecard {
   return {
-    title: `${SHARE_BRAND} · Daily`,
     date: formatShareDate(dateKey),
-    total: `${daily.total}`,
-    note: notes.join(' · '),
-    rows: daily.rounds.map(({ difficulty, result }) => ({
-      level: difficultyLabel(difficulty),
-      score: result ? `${result.score}` : null,
-      questions: result
-        ? result.records.map((r) => ({ points: r.points, label: questionPoints(r) }))
-        : [],
+    total: daily.total,
+    notes: shareNotes({ ...placing, streak }),
+    levels: daily.rounds.map(({ difficulty, result }) => ({
+      difficulty,
+      score: result?.score ?? null,
+      points: result ? questionValues(result) : [],
     })),
   }
 }
 
-const WIDTH = 1080
-const HEIGHT = 1245
-const RUNGS = 10
-
-/** The design tokens the card is drawn with, read from the page so the image matches the app. */
-function tokens() {
-  const css = getComputedStyle(document.documentElement)
-  const v = (name: string) => css.getPropertyValue(name).trim()
+export function roundScorecard(result: RoundResult, placing: Placing): Scorecard {
   return {
-    bg: v('--bg'),
-    surface: v('--surface'),
-    border: v('--border-strong'),
-    text: v('--text'),
-    muted: v('--text-muted'),
-    accent: v('--purple-300'),
-    gold: v('--gold-500'),
-    rungs: Array.from({ length: RUNGS }, (_, n) => v(`--rung-${n + 1}`)),
-    unlit: v('--navy-800'),
-    foot: v('--charcoal-500'),
-    display: v('--font-display'),
+    date: formatShareDate(result.dateKey ?? dailyKeyFromInstant(result.finishedAt)),
+    total: result.score,
+    notes: [
+      ...shareNotes(placing),
+      ...(result.mode === 'catchup' ? ['Catch-up'] : []),
+      ...(result.timing === 'relaxed' ? ['Untimed'] : []),
+    ],
+    levels: [
+      { difficulty: result.difficulty, score: result.score, points: questionValues(result) },
+    ],
   }
 }
 
-/** Draws the card as a 1080 × 1245 px PNG. Null when the browser can't draw one. */
-export async function drawShareCard(model: ShareCardModel): Promise<Blob | null> {
-  const canvas = document.createElement('canvas')
-  canvas.width = WIDTH
-  canvas.height = HEIGHT
-  const g = canvas.getContext('2d')
-  if (!g) return null
-  const t = tokens()
-  const font = (weight: number, px: number) => `${weight} ${px}px ${t.display}`
-
-  g.fillStyle = t.bg
-  g.fillRect(0, 0, WIDTH, HEIGHT)
-  const glow = g.createRadialGradient(
-    WIDTH * 0.85,
-    -WIDTH * 0.1,
-    0,
-    WIDTH * 0.85,
-    -WIDTH * 0.1,
-    WIDTH,
-  )
-  glow.addColorStop(0, 'rgb(124 84 255 / 0.35)')
-  glow.addColorStop(1, 'transparent')
-  g.fillStyle = glow
-  g.fillRect(0, 0, WIDTH, HEIGHT)
-
-  const left = 96
-  g.textBaseline = 'alphabetic'
-  g.fillStyle = t.accent
-  g.font = font(800, 34)
-  g.fillText(model.title.toUpperCase(), left, 120)
-  g.fillStyle = t.muted
-  g.font = font(700, 40)
-  g.fillText(model.date, left, 180)
-
-  g.fillStyle = t.gold
-  g.font = font(900, 170)
-  g.fillText(model.total, left, 360)
-  g.fillStyle = t.muted
-  g.font = font(700, 40)
-  if (model.note) g.fillText(model.note, left, 420)
-
-  // One panel per level: its score, then the results screen's columns (`ScoreStacks`), one per question.
-  const panel = { left: 72, top: 455, height: 236, gap: 20 }
-  const right = WIDTH - panel.left
-  const column = { left: 372, width: 88, gap: 14, step: 11, stepGap: 5 }
-  model.rows.forEach((row, i) => {
-    const top = panel.top + i * (panel.height + panel.gap)
-    g.fillStyle = t.surface
-    g.strokeStyle = t.border
-    g.lineWidth = 2
+function paint(g: CanvasRenderingContext2D, s: ScorecardShape, font: string): void {
+  if (s.kind === 'rect') {
     g.beginPath()
-    g.roundRect(panel.left, top, right - panel.left, panel.height, 28)
+    g.roundRect(s.x, s.y, s.width, s.height, s.radius)
+    g.fillStyle = s.fill
     g.fill()
+    if (!s.stroke) return
+    g.strokeStyle = s.stroke
+    g.lineWidth = 4
     g.stroke()
-    g.textAlign = 'left'
-    g.fillStyle = t.text
-    g.font = font(800, 44)
-    g.fillText(row.level, left, top + 108)
-    g.fillStyle = row.score ? t.gold : t.muted
-    g.font = font(row.score ? 900 : 700, 44)
-    g.fillText(row.score ?? 'Not played', left, top + 164)
-    g.textAlign = 'center'
-    row.questions.forEach(({ points, label }, q) => {
-      const x = column.left + q * (column.width + column.gap)
-      const foot = top + 174
-      t.rungs.forEach((tone, n) => {
-        // A question that won nothing keeps a mark at the foot of its column.
-        g.fillStyle = n < points ? tone : n === 0 ? t.foot : t.unlit
-        g.beginPath()
-        g.roundRect(
-          x,
-          foot - n * (column.step + column.stepGap) - column.step,
-          column.width,
-          column.step,
-          4,
-        )
-        g.fill()
-      })
-      g.fillStyle = points > 0 ? t.text : t.muted
-      g.font = font(800, 34)
-      g.fillText(label, x + column.width / 2, top + 215)
-    })
-  })
+    return
+  }
+  if (s.kind === 'text') {
+    g.font = `${s.weight} ${s.size}px ${font}`
+    g.textAlign = s.align
+    g.fillStyle = s.fill
+    g.fillText(s.text, s.x, s.y)
+    return
+  }
+  g.save()
+  g.translate(s.x, s.y)
+  g.scale(s.size / MARK.size, s.size / MARK.size)
+  g.beginPath()
+  g.roundRect(0, 0, MARK.size, MARK.size, MARK.radius)
+  g.clip()
+  g.fillStyle = MARK.ground
+  g.fillRect(0, 0, MARK.size, MARK.size)
+  for (const b of MARK.bars) {
+    g.fillStyle = b.fill
+    g.fillRect(0, b.y, MARK.size, MARK.barHeight)
+  }
+  g.fillStyle = MARK.letterFill
+  g.fill(new Path2D(MARK.letter))
+  g.restore()
+}
 
-  g.textAlign = 'left'
+/** False when the browser can't draw it. */
+export function paintScorecard(
+  canvas: HTMLCanvasElement,
+  card: Scorecard,
+  shape: 'tall' | 'wide',
+): boolean {
+  const { width, height, shapes } = drawScorecard(card, shape)
+  canvas.width = width
+  canvas.height = height
+  const g = canvas.getContext('2d')
+  if (!g) return false
+  const font = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim()
+  for (const s of shapes) paint(g, s, font || 'sans-serif')
+  return true
+}
 
-  return new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'))
+/** The tall card as a PNG. Null when the browser can't make one. */
+export function scorecardPng(card: Scorecard): Promise<Blob | null> {
+  const canvas = document.createElement('canvas')
+  if (!paintScorecard(canvas, card, 'tall')) return Promise.resolve(null)
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
 }

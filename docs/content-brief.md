@@ -28,7 +28,7 @@ Rules:
 
 - Second person, active voice, present tense.
 - No exclamation marks.
-- No emoji in the UI. The share text uses plain glyphs only (see Daily summary).
+- No emoji in the UI. The share text is the one exception: a coloured square for each question (see Daily summary).
 - No childish language: no "yay", "oops", "whoops", "awesome".
 - Numbers as digits. Times as `00:42`. Scores as `34 / 60`.
 - Say "Top 10", "round", "position", "points". Don't mix in "level", "stage" or "rank" for the same thing. "Rank" is for the data, "position" for the player.
@@ -62,7 +62,7 @@ Rules:
 | Replay (Unlimited)             | Play again           |
 | New setup                      | Change categories    |
 | Next Daily round               | Next round: {Medium} |
-| Share                          | Share result         |
+| Share                          | Share                |
 | Copy fallback                  | Copy result          |
 | Done copying                   | Copied               |
 | View stats                     | View stats           |
@@ -185,28 +185,25 @@ Timer milestones (announced politely, not on every second):
 - Total: `{total} / 180`
 - Row per round: `Easy {s} / 60`
 - Streak: `{n}-day streak` / best: `Best: {n} days`
-- Buttons: Share result · View stats
+- Buttons: Share · View stats
 - Next reset: `Next Daily in {hh:mm:ss}`
 
-**Share text format.** Contains scores and the points for each question only. Never questions, answers, or categories.
+**Share** opens a choice of Image or Text ([ADR-0043](adr/0043-one-share-button-and-the-scorecard.md)). Both contain scores and the points for each question only. Never questions, answers, or categories.
 
 ```
-Tengle · Daily · 7 Dec 2026
-Total 84 · 5-day streak
+Tengle, 8 Dec 2026: 65
+Top 12% today, 5-day streak
 
-Easy 41
-+10 · +9 · 0 · +8 · +7 · +7
-Medium 28
-+10 · 0 · 0 · +9 · 0 · +9
-Hard 15
-+8 · −8 · +10 · 0 · +5 · 0
+🟪🟦⬛🟧🟨⬛ Easy 23
+🟨⬛🟪🟧🟦⬛ Medium 27
+🟧🟥🟨🟪⬛⬛ Hard 15
 
-{site URL}
+{challenge link, or the site once nobody can play}
 ```
 
-- One number per question, in question order: `+7` = points won, `−8` = points a miss cost on Hard, `0` = a miss or a skip.
-- `Share as image` draws the same points as the results screen's columns (`src/lib/shareCard.ts`).
-- Omit the streak clause when the streak is 0.
+- One square per question, in question order: ⬛ 0, 🟦 1–3, 🟪 4–6, 🟧 7–9, 🟨 10, 🟥 points a miss cost on Hard.
+- The image is the Scorecard: a tile with the points for each question (`packages/domain/src/scorecard.ts`).
+- Omit the streak when it is 0, and `today` when the Daily isn't today's. A level that wasn't played says `Hard not played`.
 - Page title (22): `Daily summary · Tengle`
 - Web Share API title: `Tengle Daily`. Clipboard fallback toast: `Copied to clipboard.`
 
