@@ -1,4 +1,5 @@
 import type {
+  CatchUp,
   Features,
   HistoryItem,
   ProblemReportRequest,
@@ -28,6 +29,7 @@ import { catchUpRouteId, parseRoundId } from '../../lib/roundId'
 import type {
   AccountView,
   CatchUpDay,
+  DailyLevels,
   DailyView,
   EmailCodeProblem,
   EnterPrivateLeague,
@@ -160,6 +162,24 @@ export function roundResultOf(r: RoundResults): RoundResult {
   }
 }
 
+function levelsOf({ dateKey, difficulties }: CatchUp['days'][number]): CatchUpDay {
+  return {
+    dateKey,
+    levels: DIFFICULTIES.map((difficulty) => {
+      const s = difficulties[difficulty]
+      const state =
+        s.status === 'finished'
+          ? 'played'
+          : s.status === 'playing'
+            ? 'playing'
+            : s.published
+              ? 'ready'
+              : 'unavailable'
+      return { difficulty, state, score: s.score }
+    }),
+  }
+}
+
 const scoredOf = (r: RoundResults): ScoredRound => ({
   score: r.score,
   maxScore: r.questions.length * 10,
@@ -271,23 +291,19 @@ export class ApiViews implements PlayerViews {
     return { dateKey, summary: summarizeDaily(done), playing: [], streak }
   }
 
+  /** One request: the scores come with it, so the results of finished rounds aren't asked for. */
+  async dailyLevels(): Promise<DailyLevels> {
+    return levelsOf(await this.api.dailyToday())
+  }
+
+  knownDailyLevels(today: string): DailyLevels | null {
+    const last = this.api.lastDailyToday()
+    return last?.dateKey === today ? levelsOf(last) : null
+  }
+
   async catchUp(): Promise<CatchUpDay[]> {
     const { days } = await this.api.catchUp()
-    return days.map(({ dateKey, difficulties }) => ({
-      dateKey,
-      levels: DIFFICULTIES.map((difficulty) => {
-        const s = difficulties[difficulty]
-        const state =
-          s.status === 'finished'
-            ? 'played'
-            : s.status === 'playing'
-              ? 'playing'
-              : s.published
-                ? 'ready'
-                : 'unavailable'
-        return { difficulty, state, score: s.score }
-      }),
-    }))
+    return days.map(levelsOf)
   }
 
   async distribution(date: string, difficulty: DistributionKey) {

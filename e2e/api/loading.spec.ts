@@ -41,3 +41,13 @@ test('with reduced motion the loop stands still and the word shows', async ({ pa
   release()
   await expect(loop(page)).toHaveCount(0)
 })
+
+test('Daily opened from Home shows its levels without waiting for the server', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText('Finish a Daily to start a streak.')).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  const release = await slowCalls(page)
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Daily' }).click()
+  await expect(page.getByRole('link', { name: /, ready\. Start round/ })).toHaveCount(3)
+  release()
+})

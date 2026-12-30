@@ -64,6 +64,9 @@ export interface CatchUpDay {
   levels: CatchUpLevel[]
 }
 
+/** Today's Daily, level by level: all the Daily page needs, without each question's points. */
+export type DailyLevels = CatchUpDay
+
 /** One row of the round history list. */
 export interface HistoryRow {
   key: string
@@ -148,6 +151,10 @@ export interface PlayerViews {
   categories(): Promise<CategoryInfo[]>
   countUnlimited(filter: UnlimitedFilter): Promise<number>
   daily(dateKey: string): Promise<DailyView>
+  /** Local mode reads its active round itself, so no level is `playing`. */
+  dailyLevels(today: string): Promise<DailyLevels>
+  /** What is already known of `dailyLevels`, to show while it loads. Null when nothing is, or it may be wrong. */
+  knownDailyLevels(today: string): DailyLevels | null
   /** The past Dailies still open for catch-up, newest first (ADR-0029). */
   catchUp(today: string): Promise<CatchUpDay[]>
   stats(today: string): Promise<StatsView>

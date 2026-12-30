@@ -225,6 +225,23 @@ describe('ApiViews', () => {
     expect(day.summary.rounds[0]?.result?.records[1]).toEqual({ points: 0 })
   })
 
+  it('daily levels: one request, then known at once for that day only', async () => {
+    const { views: v, fetchImpl } = views({ '/daily/today': dailyToday })
+    expect(v.knownDailyLevels(TODAY)).toBeNull()
+    const day = await v.dailyLevels()
+    expect(day).toEqual({
+      dateKey: TODAY,
+      levels: [
+        { difficulty: 'easy', state: 'played', score: 17 },
+        { difficulty: 'medium', state: 'playing', score: null },
+        { difficulty: 'hard', state: 'ready', score: null },
+      ],
+    })
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    expect(v.knownDailyLevels(TODAY)).toEqual(day)
+    expect(v.knownDailyLevels('2026-12-10')).toBeNull()
+  })
+
   it('distribution: the server placement, and null (never an error) when it cannot be read', async () => {
     const placed = {
       date: TODAY,

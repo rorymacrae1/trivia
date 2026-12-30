@@ -36,17 +36,22 @@ export function Daily() {
   const tick = useStorageTick()
   const loaded = useAsync(async () => {
     const active = await app.rounds.settle()
-    return { active, view: await app.views.daily(today) }
+    const { dateKey, levels } = await app.views.dailyLevels(today)
+    return {
+      dateKey,
+      levels: levels.map((l) =>
+        active === `daily-${l.difficulty}` ? { ...l, state: 'playing' } : l,
+      ),
+    }
   }, `${today}|${tick}`)
-  const data = loaded.data
+  // What the app already knows shows at once, and the answer replaces it: usually the same, so nothing changes.
+  const data = loaded.data ?? (loaded.error ? undefined : app.views.knownDailyLevels(today))
   const example = useScoringExample()
   // A round in progress has its clock running: nothing goes in the way of it.
-  const idle = data !== undefined && data.active === null && data.view.playing.length === 0
+  const idle = loaded.data !== undefined && loaded.data.levels.every((l) => l.state !== 'playing')
 
-  const rounds = data?.view.summary.rounds ?? []
-  const resultOf = (d: Difficulty) => rounds.find((r) => r.difficulty === d)?.result ?? null
-  const allDone = data?.view.summary.played === DIFFICULTIES.length
-  const dateKey = data?.view.dateKey ?? today
+  const allDone = Boolean(data?.levels.every((l) => l.state === 'played'))
+  const dateKey = data?.dateKey ?? today
 
   return (
     <div className={styles.page}>
@@ -73,10 +78,10 @@ export function Daily() {
       <ol className={styles.rounds}>
         {DIFFICULTIES.map((d, i) => {
           const label = difficultyLabel(d)
-          const result = resultOf(d)
-          const ready = data !== undefined && !result
-          const inProgress =
-            data?.active === `daily-${d}` || Boolean(data?.view.playing.includes(d))
+          const level = data?.levels.find((l) => l.difficulty === d)
+          const played = level?.state === 'played'
+          const ready = level !== undefined && !played
+          const inProgress = level?.state === 'playing'
           const body = (
             <>
               <span className={styles.num} aria-hidden="true">
@@ -88,8 +93,8 @@ export function Daily() {
                 <span className={styles.roundRule}>{RULE[d]}</span>
               </span>
               <span className={styles.roundState}>
-                {result ? (
-                  <Chip tone="gold">{formatPoints(result.score)}</Chip>
+                {played ? (
+                  <Chip tone="gold">{formatPoints(level.score ?? 0)}</Chip>
                 ) : ready ? (
                   <Chip tone={online ? 'blue' : undefined}>
                     {!online ? 'Offline' : inProgress ? 'In progress' : 'Ready'}
