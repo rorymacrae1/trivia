@@ -84,6 +84,9 @@ test('a friend joins with the invite, and the organiser can take them out', asyn
   await expect(page.getByText(code)).toHaveCount(0)
   await friend.reload()
   await expect(friend.getByText("You're not in this league.")).toBeVisible()
+  // Accepting the invite joined the main league too, and losing the private one doesn't change that.
+  await friend.goto('/league')
+  await expect(friend.getByText("Play a Daily to enter this season's league.")).toBeVisible()
   await theirs.close()
 
   await page.getByRole('button', { name: 'Delete league' }).click()

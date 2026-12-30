@@ -8495,7 +8495,8 @@
                       "daily",
                       "league",
                       "stats",
-                      "settings"
+                      "settings",
+                      "challenge"
                     ]
                   },
                   "link": {
@@ -8693,7 +8694,8 @@
                       "daily",
                       "league",
                       "stats",
-                      "settings"
+                      "settings",
+                      "challenge"
                     ]
                   },
                   "link": {
@@ -8891,7 +8893,8 @@
                       "daily",
                       "league",
                       "stats",
-                      "settings"
+                      "settings",
+                      "challenge"
                     ]
                   },
                   "link": {
@@ -9212,7 +9215,8 @@
                       "daily",
                       "league",
                       "stats",
-                      "settings"
+                      "settings",
+                      "challenge"
                     ]
                   },
                   "link": {
@@ -10869,7 +10873,7 @@
     },
     "/api/v1/private-leagues/join": {
       "post": {
-        "summary": "Join with an invite code. Idempotent. 404 invite_not_found; 409 league_full or too_many_leagues.",
+        "summary": "Join with an invite code, and the main league too. Idempotent. 404 invite_not_found; 409 league_full or too_many_leagues.",
         "tags": [
           "leagues"
         ],

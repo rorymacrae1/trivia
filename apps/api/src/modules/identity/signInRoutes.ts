@@ -47,6 +47,8 @@ const RETURN_PATH: Record<SignInReturnTo, string> = {
   league: '/league',
   stats: '/stats',
   settings: '/settings',
+  // Without the date and scores: the browser remembers which challenge it was (ADR-0036).
+  challenge: '/beat',
 }
 
 /** Where the callback sends the browser back to; home when the attempt cookie is missing. */

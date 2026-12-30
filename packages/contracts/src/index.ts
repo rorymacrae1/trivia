@@ -697,7 +697,7 @@ export type ReminderRemove = z.infer<typeof ReminderRemove>
  * The page to return to after signing in. A fixed list, so the callback can never redirect elsewhere: `home` is
  * `/`, `daily` is `/daily`, and the rest are `/<value>`.
  */
-export const SignInReturnTo = z.enum(['home', 'daily', 'league', 'stats', 'settings'])
+export const SignInReturnTo = z.enum(['home', 'daily', 'league', 'stats', 'settings', 'challenge'])
 export type SignInReturnTo = z.infer<typeof SignInReturnTo>
 
 /**

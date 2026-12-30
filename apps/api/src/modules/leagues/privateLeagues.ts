@@ -21,7 +21,7 @@ import { uuidv7 } from '../../platform/ids'
 import { ProblemError } from '../../platform/problem'
 import { isMadeUpName, isNameDisallowed, playerProfile } from '../identity'
 import { dailyProgress } from '../progress'
-import { notVoided, type LeaguesDeps } from './service'
+import { enterMainLeague, notVoided, place, type LeaguesDeps } from './service'
 import { privateLeague, privateLeagueMember } from './tables'
 
 /**
@@ -377,10 +377,14 @@ export function createPrivateLeagues({
       }
     },
 
-    /** Idempotent. */
+    /**
+     * Joins the main league too, as the invite page says (ADR-0040). Idempotent: someone already in this private
+     * league isn't put back in a main league they have left.
+     */
     async join(request: FastifyRequest, reply: FastifyReply, code: string): Promise<PrivateLeague> {
       const playerId = await player(request, reply)
-      const leagueId = await db().transaction(async (tx) => {
+      const now = clock.now()
+      const { leagueId, isNew } = await db().transaction(async (tx) => {
         const byCode = () =>
           tx
             .select({ id: privateLeague.id })
@@ -389,7 +393,8 @@ export function createPrivateLeagues({
         const [league] = await byCode()
         if (!league) throw noInvite()
         const members = await lockMembers(tx, league.id)
-        if (members.some((m) => m.playerId === playerId)) return league.id
+        if (members.some((m) => m.playerId === playerId))
+          return { leagueId: league.id, isNew: false }
         // Read again under the lock: the organiser may just have replaced the code. An empty league is about to be
         // deleted.
         if (members.length === 0 || (await byCode()).length === 0) throw noInvite()
@@ -399,8 +404,11 @@ export function createPrivateLeagues({
         await tx
           .insert(privateLeagueMember)
           .values({ id: randomUUID(), leagueId: league.id, playerId, joinedDate: today() })
-        return league.id
+        await enterMainLeague(tx, playerId, now)
+        return { leagueId: league.id, isNew: true }
       })
+      // Today's Daily counts even when it was played just before joining.
+      if (isNew) await place(db(), playerId, leagueSeasonOf(today()), now)
       return show(playerId, leagueId)
     },
 
@@ -456,7 +464,10 @@ export function createPrivateLeagues({
         .select({ id: privateLeagueMember.id })
         .from(privateLeagueMember)
         .where(
-          and(eq(privateLeagueMember.leagueId, leagueId), eq(privateLeagueMember.playerId, playerId)),
+          and(
+            eq(privateLeagueMember.leagueId, leagueId),
+            eq(privateLeagueMember.playerId, playerId),
+          ),
         )
         .limit(1)
       if (!member) throw noLeague()

@@ -14,6 +14,7 @@ export function returnToFor(pathname: string): SignInReturnTo {
   if (pathname.startsWith('/league')) return 'league'
   if (pathname.startsWith('/daily')) return 'daily'
   if (pathname.startsWith('/settings')) return 'settings'
+  if (pathname.startsWith('/beat')) return 'challenge'
   return 'home'
 }
 

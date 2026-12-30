@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useParams } from 'react-router'
 import {
   challengeLevels,
+  challengePath,
   challengeStanding,
   challengeTotal,
   isChallengeOpen,
@@ -16,6 +17,7 @@ import { ChallengeAction } from '../../components/ChallengeAction'
 import { EmptyState } from '../../components/EmptyState'
 import { LoadFailed } from '../../components/LoadFailed'
 import { Loading } from '../../components/Loading'
+import { SaveProgressCard } from '../../components/SaveProgressCard'
 import { useApp, type AppServices } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -134,6 +136,15 @@ function OpenChallenge({ challenge, today }: { challenge: Challenge; today: stri
         ) : null}
       </header>
 
+      {next ? (
+        <SaveProgressCard
+          returnTo="challenge"
+          className={styles.signIn}
+          title="Already play Tengle?"
+          body="Links can open in a browser where you're not signed in. Sign in before you play, so this score goes on your account."
+        />
+      ) : null}
+
       <Card className={styles.board}>
         <table className={styles.table}>
           <thead>
@@ -196,4 +207,19 @@ export function Beat() {
     )
   }
   return <OpenChallenge challenge={challenge} today={today} />
+}
+
+/**
+ * Where signing in from a challenge comes back to. The server is never told which challenge it was (ADR-0036), so this
+ * goes on to the one this browser remembers, or Home when there is none left to play.
+ */
+export function BeatAgain() {
+  const { progress } = useApp()
+  const today = useToday()
+  // With the query, which says how signing in went.
+  const { search } = useLocation()
+  const { data, error } = useAsync(() => progress.getChallenge(), 'challenge')
+  if (data === undefined && !error) return <Loading />
+  const pathname = data && isChallengeOpen(data.dateKey, today) ? challengePath(data) : '/'
+  return <Navigate to={{ pathname, search }} replace />
 }
