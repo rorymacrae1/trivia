@@ -1981,11 +1981,11 @@
         },
         {
           "id": "music-spotify-monthly-listeners",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
-          "id": "sport-countries-hosted-most-olympics",
-          "contentVersion": 1
+          "id": "sport-olympic-summer-all-time-medals",
+          "contentVersion": 2
         },
         {
           "id": "art-most-visited-theme-parks-north-america-2024",
@@ -2037,7 +2037,7 @@
         },
         {
           "id": "sci-elements-by-melting-point",
-          "contentVersion": 1
+          "contentVersion": 2
         },
         {
           "id": "tech-best-selling-wii-u-games",
@@ -2063,7 +2063,7 @@
         },
         {
           "id": "food-grape-producing-countries",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "film-tom-cruise-highest-grossing",
@@ -2088,8 +2088,8 @@
           "contentVersion": 1
         },
         {
-          "id": "nature-heaviest-fish-by-maximum-mass",
-          "contentVersion": 2
+          "id": "nature-countries-most-pigs-2024",
+          "contentVersion": 1
         },
         {
           "id": "food-fruit-producing-countries-2020",
@@ -2130,8 +2130,8 @@
           "contentVersion": 2
         },
         {
-          "id": "lit-magazines-highest-circulation-uk-2024",
-          "contentVersion": 2
+          "id": "lit-le-monde-100-books-of-the-century",
+          "contentVersion": 3
         }
       ]
     },
@@ -2141,7 +2141,7 @@
       "easy": [
         {
           "id": "lit-most-translated-authors",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "econ-countries-with-most-billionaires-2026",
@@ -5605,7 +5605,7 @@
         },
         {
           "id": "music-spotify-monthly-listeners",
-          "contentVersion": 2
+          "contentVersion": 3
         }
       ],
       "medium": [
@@ -5679,7 +5679,7 @@
         },
         {
           "id": "food-grape-producing-countries",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "sport-countries-hosted-most-olympics",
@@ -5753,7 +5753,7 @@
         },
         {
           "id": "lit-most-translated-authors",
-          "contentVersion": 2
+          "contentVersion": 3
         },
         {
           "id": "tech-most-common-car-makes-britain-2026",
@@ -6539,7 +6539,7 @@
       "hard": [
         {
           "id": "sci-elements-by-melting-point",
-          "contentVersion": 1
+          "contentVersion": 2
         },
         {
           "id": "econ-highest-mean-wealth-per-adult",
