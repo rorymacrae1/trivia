@@ -300,7 +300,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       ...(config.ALERT_MIN_DAILY_DAYS > 0
         ? [{ name: 'content.daily_horizon', every: 'day' } as const]
         : []),
-      ...(config.LEAGUES_ENABLED ? [{ name: 'league.settle', every: 'hour' } as const] : []),
+      ...(config.LEAGUES_ENABLED ? [{ name: 'league.settle', every: 'ten-minutes' } as const] : []),
       ...(config.ACHIEVEMENTS_ENABLED
         ? [{ name: 'achievements.award_past', every: 'week' } as const]
         : []),

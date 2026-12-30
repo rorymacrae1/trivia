@@ -1,5 +1,4 @@
-import { and, asc, eq, isNull, lt, ne, sql } from 'drizzle-orm'
-import { alias } from 'drizzle-orm/pg-core'
+import { and, asc, desc, eq, isNull, lt, ne, sql } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { LastLeagueWeek, LeagueView } from '@t10/contracts'
 import {
@@ -45,6 +44,9 @@ type Reader = Pick<Db, 'select'>
  */
 export const SETTLE_AFTER_MS = 10 * 60_000
 
+/** The job looks every ten minutes from the hour, so on the minute a week can be settled; the rest is its own time. */
+const SETTLE_WITHIN_MS = 5 * 60_000
+
 const settlesAt = (week: string) => leagueSeasonEndsAt(week) + SETTLE_AFTER_MS
 // Column CHECKs hold these to the domain's values.
 const tierOf = (value: string) => value as LeagueTier
@@ -60,6 +62,7 @@ async function entriesOf(db: Reader, groupId: string, week: string) {
       id: leagueMember.playerId,
       username: playerProfile.username,
       avatarId: playerProfile.avatarId,
+      settled: leagueMember.outcome,
       ...weekColumns('overall'),
       easy: weekColumns('easy'),
       medium: weekColumns('medium'),
@@ -76,7 +79,12 @@ async function entriesOf(db: Reader, groupId: string, week: string) {
       ),
     )
     .where(eq(leagueMember.groupId, groupId))
-    .groupBy(leagueMember.playerId, playerProfile.username, playerProfile.avatarId)
+    .groupBy(
+      leagueMember.playerId,
+      leagueMember.outcome,
+      playerProfile.username,
+      playerProfile.avatarId,
+    )
 }
 
 type Row = Awaited<ReturnType<typeof entriesOf>>[number]
@@ -196,7 +204,7 @@ export async function place(
     if (!eligible) return 'not-joined'
     if (!eligible.played) return 'not-played'
 
-    // Last week decides this week's tier, so it goes first. The hourly job places whoever waited.
+    // Last week decides this week's tier, so it goes first. The `league.settle` job places whoever waited.
     const [unsettled] = await tx
       .select({ week: leagueWeek.weekStart })
       .from(leagueWeek)
@@ -305,7 +313,7 @@ async function settleGroup(
 }
 
 /**
- * The hourly `league.settle` job (ADR-0019 §5). Settles every week that is over, oldest first, one league per
+ * The `league.settle` job, every ten minutes (ADR-0047). Settles every week that is over, oldest first, one league per
  * transaction, then places players whose first Daily of this week came before last week was settled. Safe to
  * repeat and to stop half-way: a settled league is skipped.
  */
@@ -403,9 +411,13 @@ export function createLeagues({
     return me?.kind === 'registered' ? me : null
   }
 
+  /** The league the player was in the week before, and how it ended once that is settled. */
   async function lastWeekOf(playerId: string, thisWeek: string) {
+    const week = leagueSeasonOf(addDays(thisWeek, -1))
     const [row] = await db()
       .select({
+        groupId: leagueGroup.id,
+        settledAt: leagueGroup.settledAt,
         tier: leagueGroup.tier,
         rank: leagueMember.finalRank,
         points: leagueMember.finalPoints,
@@ -414,19 +426,67 @@ export function createLeagues({
       })
       .from(leagueMember)
       .innerJoin(leagueGroup, eq(leagueGroup.id, leagueMember.groupId))
-      .where(
-        and(
-          eq(leagueMember.playerId, playerId),
-          eq(leagueMember.weekStart, leagueSeasonOf(addDays(thisWeek, -1))),
-        ),
-      )
-    if (!row || row.rank === null || row.points === null || row.outcome === null) return null
+      .where(and(eq(leagueMember.playerId, playerId), eq(leagueMember.weekStart, week)))
+    if (!row) return null
+    const tier = tierOf(row.tier)
+    const result: LastLeagueWeek | null =
+      row.rank === null || row.points === null || row.outcome === null
+        ? null
+        : {
+            tier,
+            rank: row.rank,
+            points: row.points,
+            outcome: outcomeOf(row.outcome),
+            ...reviewOf(row.review),
+          }
+    return { week, groupId: row.groupId, tier, final: row.settledAt !== null, result }
+  }
+
+  /** When the results still being added up are due, or null when every week before this one is settled. */
+  async function resultsDue(thisWeek: string): Promise<number | null> {
+    const [open] = await db()
+      .select({ week: leagueWeek.weekStart })
+      .from(leagueWeek)
+      .where(and(lt(leagueWeek.weekStart, thisWeek), isNull(leagueWeek.settledAt)))
+      .orderBy(desc(leagueWeek.weekStart))
+      .limit(1)
+    return open ? settlesAt(open.week) + SETTLE_WITHIN_MS : null
+  }
+
+  /** Every table of one league, as this player sees it. */
+  async function tablesOf(
+    groupId: string,
+    tier: LeagueTier,
+    week: string,
+    today: string,
+    you: string,
+  ) {
+    const rows = await entriesOf(db(), groupId, week)
+    const records = await recordsOf(db(), groupId, today)
+    const isYou = (r: { id: string }) => r.id === you
     return {
-      tier: tierOf(row.tier),
-      rank: row.rank,
-      points: row.points,
-      outcome: outcomeOf(row.outcome),
-      ...reviewOf(row.review),
+      tier,
+      boards: perLevel((level) => boardOf(rows, level, you)),
+      records: recordBoards(records, isYou),
+      levelRecords: perLevel((level) =>
+        recordBoards(
+          records.map((r) => ({ ...r, ...r[level] })),
+          isYou,
+        ),
+      ),
+      standings: rankLeague(rows, tier).map((r) => ({
+        rank: r.rank,
+        username: r.username,
+        avatarId: r.avatarId,
+        points: r.points,
+        daysPlayed: r.weekDays,
+        you: isYou(r),
+        // Once settled, what did happen: a week held for review can change who moved (ADR-0024 §3).
+        outcome: r.settled === null ? r.outcome : outcomeOf(r.settled),
+      })),
+      reportableNames: rows
+        .filter((r) => !isYou(r) && !isMadeUpName(r.username))
+        .map((r) => r.username),
     }
   }
 
@@ -460,45 +520,29 @@ export function createLeagues({
       lastDate: leagueSeasonLastDate(weekStart),
       endsAt: new Date(leagueSeasonEndsAt(weekStart)).toISOString(),
     }
-    const lastWeek = await lastWeekOf(me.playerId, weekStart)
+    const last = await lastWeekOf(me.playerId, weekStart)
+    const lastWeek = last?.result ?? null
     if (mine.groupId === null || mine.groupTier === null) {
+      const due = await resultsDue(weekStart)
       return {
         status: 'waiting',
         reason: mine.played ? 'placing' : 'play',
         tier: tierOf(mine.tier),
         week,
         lastWeek,
+        ...(due !== null && { resultsAt: new Date(due).toISOString() }),
+        ...(last && {
+          lastTable: {
+            final: last.final,
+            ...(await tablesOf(last.groupId, last.tier, last.week, today, me.playerId)),
+          },
+        }),
       }
     }
-    const tier = tierOf(mine.groupTier)
-    const rows = await entriesOf(db(), mine.groupId, weekStart)
-    const records = await recordsOf(db(), mine.groupId, today)
-    const ranked = rankLeague(rows, tier)
-    const isYou = (r: { id: string }) => r.id === me.playerId
     return {
       status: 'active',
-      tier,
       week,
-      boards: perLevel((level) => boardOf(rows, level, me.playerId)),
-      records: recordBoards(records, isYou),
-      levelRecords: perLevel((level) =>
-        recordBoards(
-          records.map((r) => ({ ...r, ...r[level] })),
-          isYou,
-        ),
-      ),
-      standings: ranked.map(({ id, rank, username, avatarId, points, weekDays, outcome }) => ({
-        rank,
-        username,
-        avatarId,
-        points,
-        daysPlayed: weekDays,
-        you: id === me.playerId,
-        outcome,
-      })),
-      reportableNames: rows
-        .filter((r) => r.id !== me.playerId && !isMadeUpName(r.username))
-        .map((r) => r.username),
+      ...(await tablesOf(mine.groupId, tierOf(mine.groupTier), weekStart, today, me.playerId)),
       lastWeek,
     }
   }
@@ -526,18 +570,25 @@ export function createLeagues({
     if (session) await db().delete(leaguePlayer).where(eq(leaguePlayer.playerId, session.playerId))
   }
 
-  /** The other player with this name in the reporter's own league this week, so only a name they can see. */
+  /**
+   * The other player with this name on the table the reporter is shown: this week's league, or last week's until they
+   * have a place (ADR-0047).
+   */
   async function sharesLeagueWith(playerId: string, username: string): Promise<string | null> {
-    const mine = alias(leagueMember, 'mine')
+    const thisWeek = leagueSeasonOf(dailyKeyFromInstant(clock.now()))
+    const [mine] = await db()
+      .select({ groupId: leagueMember.groupId })
+      .from(leagueMember)
+      .where(and(eq(leagueMember.playerId, playerId), eq(leagueMember.weekStart, thisWeek)))
+    const groupId = mine?.groupId ?? (await lastWeekOf(playerId, thisWeek))?.groupId
+    if (groupId === undefined) return null
     const [row] = await db()
       .select({ playerId: leagueMember.playerId })
-      .from(mine)
-      .innerJoin(leagueMember, eq(leagueMember.groupId, mine.groupId))
+      .from(leagueMember)
       .innerJoin(playerProfile, eq(playerProfile.playerId, leagueMember.playerId))
       .where(
         and(
-          eq(mine.playerId, playerId),
-          eq(mine.weekStart, leagueSeasonOf(dailyKeyFromInstant(clock.now()))),
+          eq(leagueMember.groupId, groupId),
           ne(leagueMember.playerId, playerId),
           eq(playerProfile.username, username),
         ),

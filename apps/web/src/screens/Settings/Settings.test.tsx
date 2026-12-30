@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router'
@@ -191,6 +191,40 @@ describe('Settings', () => {
     // Nothing of the player's stays on a shared device.
     expect(await progress.getLeaguePlace()).toBeNull()
     expect((await progress.loadSettings()).reminderHour).toBeNull()
+  })
+
+  it('leaves leagues only after confirming, and offers it only to players in them', async () => {
+    const { progress } = defaultServices
+    await progress.saveLeaguePlace(place)
+    const leaveLeague = vi.fn(async () => {})
+    const week = {
+      firstDate: '2026-12-28',
+      lastDate: '2027-01-03',
+      endsAt: '2027-01-04T00:00:00.000Z',
+    }
+    const league = vi.fn(async () => ({
+      status: 'waiting',
+      reason: 'play',
+      tier: 'gold',
+      week,
+      lastWeek: null,
+    }))
+    open(signed, ON, { league, leaveLeague })
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave leagues' }))
+    expect(dialog().getByText(/your league results are deleted/)).toBeInTheDocument()
+    expect(leaveLeague).not.toHaveBeenCalled()
+    await userEvent.click(dialog().getByRole('button', { name: 'Leave' }))
+    expect(await screen.findByText("You've left leagues.")).toBeInTheDocument()
+    expect(leaveLeague).toHaveBeenCalledOnce()
+    expect(await progress.getLeaguePlace()).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Leave leagues' })).not.toBeInTheDocument()
+    cleanup()
+
+    const outside = vi.fn(async () => ({ status: 'not-joined', username: 'Quiz_Rory' }))
+    open(signed, ON, { league: outside })
+    await waitFor(() => expect(outside).toHaveBeenCalled())
+    await act(async () => {})
+    expect(screen.queryByRole('button', { name: 'Leave leagues' })).not.toBeInTheDocument()
   })
 
   it('deletes the account only after confirming, and forgets the reminder and league place', async () => {
