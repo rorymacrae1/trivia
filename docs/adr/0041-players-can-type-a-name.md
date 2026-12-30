@@ -1,6 +1,6 @@
 # ADR-0041: Signed-in players can type a name, and a report removes it at once
 
-Status: Proposed · Date: 2026-12-29 · Amends: [ADR-0031](0031-made-up-names-only.md)
+Status: Proposed, amended by [ADR-0042](0042-a-name-for-each-league.md) (a separate name for private leagues) · Date: 2026-12-29 · Amends: [ADR-0031](0031-made-up-names-only.md)
 
 ## Context
 

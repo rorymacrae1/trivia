@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import pg from 'pg'
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
@@ -1091,13 +1092,12 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         status: 'ready',
         leagues: [{ id: made.id, name: made.name, players: 2, rank: 2 }],
       })
-      // Starting a private league doesn't join the main one. No player id is in anything sent.
-      expect((await league(app, ann.token)).status).toBe('not-joined')
+      // No player id is in anything sent.
       const body = (await get(app, `${URL_}/${made.id}`, ann.token)).body
       for (const p of [ann, bob]) expect(body).not.toContain(p.playerId)
     })
 
-    it('accepting an invite joins the main league too, once', async () => {
+    it('starting a private league, or accepting an invite, joins the main league too, once', async () => {
       const app = await make()
       const [ann, bob, cat] = [
         await player(app, 'ann'),
@@ -1105,6 +1105,8 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         await player(app, 'cat'),
       ]
       const code = codeOf(await create(app, ann.token))
+      // Starting one does the same.
+      expect(await league(app, ann.token)).toMatchObject({ status: 'waiting', reason: 'play' })
       expect((await joinWith(app, bob.token, '22223333')).statusCode).toBe(404)
       expect((await league(app, bob.token)).status).toBe('not-joined')
       expect((await joinWith(app, bob.token, code)).statusCode).toBe(200)
@@ -1303,6 +1305,165 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
       expect(
         (await post(app, `${URL_}/name-reports`, { username: 'Bobby' }, g.token)).statusCode,
       ).toBe(403)
+    })
+
+    describe('a name for each league (ADR-0042)', () => {
+      const MADE_UP = /^([A-Z][a-z]+){2}\d{2,4}$/
+      const choose = (app: FastifyInstance, token: string, username: string, in_?: string) =>
+        app.inject({
+          method: 'PUT',
+          url: '/api/v1/me/name',
+          headers: JSON_SAME_ORIGIN,
+          payload: JSON.stringify({ username, ...(in_ && { league: in_ }) }),
+          ...cookies(token),
+        })
+      const shuffle = (app: FastifyInstance, token: string, in_?: string) =>
+        post(app, '/api/v1/me/name', in_ ? { league: in_ } : {}, token)
+      const names = async (app: FastifyInstance, token: string) => {
+        const { username, privateName } = (await me(app, token)).profile
+        return [username, privateName]
+      }
+      /** Ann's private league with Bob in it; both have played, so they share a main league too. */
+      const together = async (app: FastifyInstance) => {
+        const [ann, bob] = [await player(app, 'ann'), await player(app, 'bob')]
+        const made = await create(app, ann.token)
+        await joinWith(app, bob.token, codeOf(made))
+        await playDaily(app, ann.token, 5)
+        await playDaily(app, bob.token, 4)
+        await runJobs(app)
+        const main = async () => {
+          const v = await league(app, ann.token)
+          if (v.status !== 'active') throw new Error(v.status)
+          return v
+        }
+        return { ann, bob, made, main, inPrivate: () => open(app, ann.token, made.id) }
+      }
+
+      it('shows the private name in private leagues and the other in the main league', async () => {
+        const app = await make()
+        const { bob, main, inPrivate } = await together(app)
+        expect(await names(app, bob.token)).toEqual([bob.name, bob.name])
+        expect((await choose(app, bob.token, 'Bobby', 'private')).statusCode).toBe(200)
+        expect(await names(app, bob.token)).toEqual([bob.name, 'Bobby'])
+
+        const league_ = await inPrivate()
+        expect(league_.boards.season.map((r) => r.username)).toContain('Bobby')
+        expect(league_.organiser?.members.map((m) => m.username)).toEqual(['Bobby'])
+        expect(league_.reportableNames).toEqual(['Bobby'])
+        expect(JSON.stringify(league_)).not.toContain(bob.name)
+        const board = await main()
+        expect(board.standings.map((r) => r.username)).toContain(bob.name)
+        expect(board.reportableNames).toEqual([])
+        expect(JSON.stringify(board)).not.toContain('Bobby')
+      })
+
+      it('changing the main league name leaves the private one as it was', async () => {
+        const app = await make()
+        const bob = await player(app, 'bob')
+        await owner.query(`update player_profile set username = 'Bobby' where player_id = $1`, [
+          bob.playerId,
+        ])
+        expect((await shuffle(app, bob.token)).statusCode).toBe(200)
+        expect(await names(app, bob.token)).toEqual([expect.stringMatching(MADE_UP), 'Bobby'])
+        expect((await choose(app, bob.token, 'QuizFox7', 'main')).statusCode).toBe(200)
+        expect(await names(app, bob.token)).toEqual(['QuizFox7', 'Bobby'])
+        expect((await shuffle(app, bob.token, 'private')).statusCode).toBe(200)
+        expect(await names(app, bob.token)).toEqual(['QuizFox7', expect.stringMatching(MADE_UP)])
+      })
+
+      it('a name belongs to one player, whichever league it is for', async () => {
+        const app = await make()
+        const [ann, bob] = [await player(app, 'ann'), await player(app, 'bob')]
+        await choose(app, ann.token, 'QuizFox7', 'private')
+        for (const which of ['main', 'private'])
+          expect((await choose(app, bob.token, 'quizfox7', which)).json()).toMatchObject({
+            status: 409,
+            type: 'username_taken',
+          })
+        await choose(app, ann.token, 'OtherFox', 'main')
+        expect((await choose(app, bob.token, 'OtherFox', 'private')).statusCode).toBe(409)
+        // Her own name in the other league is hers to use.
+        expect((await choose(app, ann.token, 'QuizFox7', 'main')).statusCode).toBe(200)
+        expect(await names(app, ann.token)).toEqual(['QuizFox7', 'QuizFox7'])
+        expect((await choose(app, bob.token, 'Sh1tHead', 'private')).statusCode).toBe(422)
+      })
+
+      it('a report replaces the name only where the reporter could see it', async () => {
+        const app = await make({ RATE_LIMIT_NAME_REPORT_PER_DAY: '10' })
+        const { ann, bob } = await together(app)
+        await choose(app, bob.token, 'QuizFox7', 'main')
+        await choose(app, bob.token, 'Bobby', 'private')
+        // Each name is unknown to the other league.
+        await post(app, `${URL_}/name-reports`, { username: 'QuizFox7' }, ann.token)
+        await post(app, '/api/v1/league/name-reports', { username: 'Bobby' }, ann.token)
+        expect(await names(app, bob.token)).toEqual(['QuizFox7', 'Bobby'])
+
+        await post(app, `${URL_}/name-reports`, { username: 'Bobby' }, ann.token)
+        expect(await names(app, bob.token)).toEqual(['QuizFox7', expect.stringMatching(MADE_UP)])
+        for (const which of ['main', 'private'])
+          expect((await choose(app, bob.token, 'Bobby', which)).statusCode).toBe(422)
+
+        // The same name in both goes from both.
+        await choose(app, bob.token, 'QuizFox7', 'private')
+        await post(app, '/api/v1/league/name-reports', { username: 'QuizFox7' }, ann.token)
+        const after = await names(app, bob.token)
+        for (const name of after) expect(name).toMatch(MADE_UP)
+      })
+
+      it('a name used for both is reported in the main league without a private name set', async () => {
+        const app = await make()
+        const { ann, bob, inPrivate } = await together(app)
+        await owner.query(`update player_profile set username = 'Bobby' where player_id = $1`, [
+          bob.playerId,
+        ])
+        await post(app, '/api/v1/league/name-reports', { username: 'Bobby' }, ann.token)
+        expect((await inPrivate()).reportableNames).toEqual([])
+      })
+
+      it('the migration adds private league players to the main league, hiding typed names there', async () => {
+        const app = await make()
+        const [ann, bob, cat, dan] = [
+          await player(app, 'ann'),
+          await player(app, 'bob'),
+          await player(app, 'cat'),
+          await player(app, 'dan'),
+        ]
+        const made = await create(app, ann.token)
+        for (const p of [bob, cat]) await joinWith(app, p.token, codeOf(made))
+        // Ann and Cat are only in the private league, as before this change. Bob chose his name for both.
+        await owner.query('delete from league_player where player_id = any($1)', [
+          [ann.playerId, cat.playerId],
+        ])
+        for (const [p, name] of [
+          [ann, 'Annie'],
+          [bob, 'Bobby'],
+          [dan, 'Danny'],
+        ] as const)
+          await owner.query('update player_profile set username = $2 where player_id = $1', [
+            p.playerId,
+            name,
+          ])
+        const migration = readFileSync(
+          new URL('../../migrations/0044_private_players_join_main.sql', import.meta.url),
+          'utf8',
+        )
+        // Twice: running it again changes nothing.
+        await owner.query(migration)
+        const once = await names(app, ann.token)
+        await owner.query(migration)
+        expect(await names(app, ann.token)).toEqual(once)
+        expect(once).toEqual([expect.stringMatching(MADE_UP), 'Annie'])
+        expect(await names(app, bob.token)).toEqual(['Bobby', 'Bobby'])
+        expect(await names(app, cat.token)).toEqual([cat.name, cat.name])
+        expect(await names(app, dan.token)).toEqual(['Danny', 'Danny'])
+        for (const [p, status] of [
+          [ann, 'waiting'],
+          [bob, 'waiting'],
+          [cat, 'waiting'],
+          [dan, 'not-joined'],
+        ] as const)
+          expect((await league(app, p.token)).status).toBe(status)
+      })
     })
   })
 })

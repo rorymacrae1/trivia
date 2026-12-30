@@ -14,6 +14,7 @@ import { RecordTable } from '../../components/RecordTable'
 import { ReportName } from '../../components/ReportName'
 import { ShareAction } from '../../components/ShareAction'
 import { PRIVATE_NOTE, type PeriodId } from '../../components/leaguePeriods'
+import { useAccount } from '../../hooks/useAccount'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -58,6 +59,7 @@ function Board({
   onReload: () => void
 }) {
   const { clock } = useApp()
+  const privateName = useAccount().account?.privateName
   const [period, setPeriod] = useState<PeriodId>('season')
   const { boards, organiser } = league
   const players = boards.season.length
@@ -84,6 +86,11 @@ function Board({
         <RecordTable rows={boards[period]} view={period} />
       )}
       <p className={styles.muted}>{PRIVATE_NOTE[period]}</p>
+      {privateName !== undefined ? (
+        <p className={styles.muted}>
+          Players here see you as {privateName}. <Link to="/settings">Change your name</Link>
+        </p>
+      ) : null}
       {organiser && players > 1 ? (
         <>
           <Invite league={league} code={organiser.code} onChange={onChange} />

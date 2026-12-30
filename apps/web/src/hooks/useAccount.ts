@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import type { Features } from '@t10/contracts'
+import type { Features, NameLeague } from '@t10/contracts'
 import type { AccountView } from '../data/views/types'
 import { countVisit } from '../lib/usage'
 import { useApp } from './useApp'
@@ -14,7 +14,7 @@ export interface AccountState {
   /** Null while loading. */
   features: Features | null
   /** Shows a new name everywhere at once, after a save. */
-  setName: (name: string) => void
+  setName: (name: string, league: NameLeague) => void
 }
 
 const NONE: AccountState = { account: null, features: null, setName: () => {} }
@@ -54,6 +54,10 @@ export function useAccountState(): AccountState {
       cancelled = true
     }
   }, [views, online])
-  const setName = useCallback((name: string) => setAccount((a) => (a ? { ...a, name } : a)), [])
+  const setName = useCallback(
+    (name: string, league: NameLeague) =>
+      setAccount((a) => (a ? { ...a, [league === 'main' ? 'name' : 'privateName']: name } : a)),
+    [],
+  )
   return { account, failed, features, setName }
 }

@@ -429,7 +429,12 @@ describe('ApiViews: account (ADR-0019)', () => {
   const ME = {
     playerId: '01a25a3f-fe28-76a3-b0d0-d07e8e3d3499',
     kind: 'registered',
-    profile: { username: 'Quiz_Rory', playerCode: 'ABCD2345', avatarId: 'default' },
+    profile: {
+      username: 'Quiz_Rory',
+      privateName: 'Rory',
+      playerCode: 'ABCD2345',
+      avatarId: 'default',
+    },
     streak: { current: 4, longest: 9 },
   }
   const problem = (status: number, type: string) =>
@@ -455,6 +460,7 @@ describe('ApiViews: account (ADR-0019)', () => {
     expect(await v.account()).toEqual({
       kind: 'registered',
       name: 'Quiz_Rory',
+      privateName: 'Rory',
       streak: 4,
       logins: [],
     })
@@ -465,17 +471,28 @@ describe('ApiViews: account (ADR-0019)', () => {
       () =>
         new Response(JSON.stringify({ ...ME, profile: { ...ME.profile, username: 'LuckyYak77' } })),
     )
-    expect(await v.shuffleName()).toEqual({ ok: true, name: 'LuckyYak77' })
+    expect(await v.shuffleName('main')).toEqual({ ok: true, name: 'LuckyYak77' })
+  })
+
+  it('answers with the private name when that is the one that changed (ADR-0042)', async () => {
+    const { v } = withShuffle(
+      () =>
+        new Response(
+          JSON.stringify({ ...ME, profile: { ...ME.profile, privateName: 'LuckyYak77' } }),
+        ),
+    )
+    expect(await v.shuffleName('private')).toEqual({ ok: true, name: 'LuckyYak77' })
+    expect(await v.chooseName('LuckyYak77', 'private')).toEqual({ ok: true, name: 'LuckyYak77' })
   })
 
   it('says when there were too many shuffles', async () => {
     const { v } = withShuffle(() => problem(429, 'rate_limited'))
-    expect(await v.shuffleName()).toEqual({ ok: false, reason: 'busy' })
+    expect(await v.shuffleName('main')).toEqual({ ok: false, reason: 'busy' })
   })
 
   it('throws on anything else, for the page to say "try again"', async () => {
     const { v } = withShuffle(() => problem(403, 'csrf'))
-    await expect(v.shuffleName()).rejects.toThrow()
+    await expect(v.shuffleName('main')).rejects.toThrow()
   })
 
   it('returns a typed name once saved (ADR-0041)', async () => {
@@ -483,7 +500,7 @@ describe('ApiViews: account (ADR-0019)', () => {
       () =>
         new Response(JSON.stringify({ ...ME, profile: { ...ME.profile, username: 'QuizFox7' } })),
     )
-    expect(await v.chooseName('QuizFox7')).toEqual({ ok: true, name: 'QuizFox7' })
+    expect(await v.chooseName('QuizFox7', 'main')).toEqual({ ok: true, name: 'QuizFox7' })
   })
 
   it.each([
@@ -493,11 +510,13 @@ describe('ApiViews: account (ADR-0019)', () => {
     [403, 'made_up_names_only', 'made-up-only'],
   ])('turns %i %s into %s', async (status, type, reason) => {
     const { v } = withShuffle(() => problem(status, type))
-    expect(await v.chooseName('QuizFox7')).toEqual({ ok: false, reason })
+    expect(await v.chooseName('QuizFox7', 'main')).toEqual({ ok: false, reason })
   })
 
   it('throws on anything else, and reports a full report limit as false', async () => {
-    await expect(withShuffle(() => problem(403, 'csrf')).v.chooseName('QuizFox7')).rejects.toThrow()
+    await expect(
+      withShuffle(() => problem(403, 'csrf')).v.chooseName('QuizFox7', 'main'),
+    ).rejects.toThrow()
     const limited = withShuffle(() => problem(429, 'rate_limited')).v
     expect(await limited.reportName('QuizFox7')).toBe(false)
   })

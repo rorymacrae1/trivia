@@ -47,7 +47,8 @@ function open(
   )
   function Host() {
     const [state, setState] = useState(account)
-    const setName = (name: string) => setState((a) => (a ? { ...a, name } : a))
+    const setName = (name: string, league: 'main' | 'private') =>
+      setState((a) => (a ? { ...a, [league === 'main' ? 'name' : 'privateName']: name } : a))
     return (
       <AccountContext.Provider value={{ account: state, failed, features, setName }}>
         <Settings />
@@ -132,6 +133,18 @@ describe('Settings', () => {
     open(none)
     expect(screen.queryByRole('button', { name: /Delete/ })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Played before?' })).toBeInTheDocument()
+  })
+
+  it('has a name for the main league and one for private leagues (ADR-0042)', async () => {
+    const shuffleName = vi.fn(async () => ({ ok: true as const, name: 'LuckyYak77' }))
+    open({ ...signed, privateName: 'Rory' }, ON, { shuffleName })
+    const inPrivate = within(screen.getByRole('group', { name: 'Name in private leagues' }))
+    expect(inPrivate.getByRole('status')).toHaveTextContent('Rory')
+    const inMain = within(screen.getByRole('group', { name: 'Name in the main league' }))
+    await userEvent.click(inMain.getByRole('button', { name: 'Shuffle name' }))
+    await vi.waitFor(() => expect(inMain.getByRole('status')).toHaveTextContent('LuckyYak77'))
+    expect(inPrivate.getByRole('status')).toHaveTextContent('Rory')
+    expect(shuffleName).toHaveBeenCalledWith('main')
   })
 
   it('shows the signed-in name and shuffles it everywhere, with nothing to type in until asked', async () => {

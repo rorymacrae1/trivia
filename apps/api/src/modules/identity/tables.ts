@@ -73,19 +73,30 @@ export const playerProfile = pgTable(
     playerId: uuid('player_id')
       .primaryKey()
       .references(() => player.id, { onDelete: 'cascade' }),
+    // Shown in the main league, to strangers.
     username: text('username').notNull(),
+    // Shown in private leagues (ADR-0042). Null: the same as `username`, until one of the two is changed.
+    privateName: text('private_name'),
     playerCode: text('player_code').notNull(),
     avatarId: text('avatar_id').notNull().default('default'),
     updatedAt: timestamptz('updated_at').notNull(),
   },
   (t) => [
     uniqueIndex('player_profile_username_lower_key').on(sql`lower(${t.username})`),
+    uniqueIndex('player_profile_private_name_lower_key').on(sql`lower(${t.privateName})`),
     uniqueIndex('player_profile_player_code_key').on(t.playerCode),
     check('player_profile_username_length_check', sql`length(${t.username}) between 3 and 20`),
+    check(
+      'player_profile_private_name_length_check',
+      sql`length(${t.privateName}) between 3 and 20`,
+    ),
     // 8 chars of Crockford base32 (no I, L, O, U).
     check('player_profile_player_code_check', sql`${t.playerCode} ~ '^[0-9A-HJKMNP-TV-Z]{8}$'`),
   ],
 )
+
+/** The name others see in private leagues (ADR-0042). */
+export const shownPrivately = sql<string>`coalesce(${playerProfile.privateName}, ${playerProfile.username})`
 
 /**
  * A typed name another player reported (ADR-0041), in lower case. Its owner got a made-up name and can't take this one

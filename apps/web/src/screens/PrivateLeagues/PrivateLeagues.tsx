@@ -9,6 +9,7 @@ import { LeagueTabs } from '../../components/LeagueTabs'
 import { LoadFailed } from '../../components/LoadFailed'
 import { Loading } from '../../components/Loading'
 import { SignInOptions } from '../../components/SignInOptions'
+import { useAccount } from '../../hooks/useAccount'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -93,6 +94,7 @@ function Start({ first }: { first: boolean }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [name, setName] = useState('')
+  const username = useAccount().account?.name ?? null
   const start = async () => {
     setBusy(true)
     setError(null)
@@ -137,6 +139,13 @@ function Start({ first }: { first: boolean }) {
         </div>
         <p className={styles.muted}>Leave it blank and the app picks a made-up name.</p>
       </form>
+      <p className={styles.muted}>
+        Starting a league joins the main Tengle league too, if you're not in it yet.
+        {username !== null
+          ? ` Players there, who you may not know, see you as ${username}.`
+          : ''}{' '}
+        <Link to="/settings">Change your names in Settings</Link>
+      </p>
       {error ? (
         <p className={styles.error} role="alert">
           {error}

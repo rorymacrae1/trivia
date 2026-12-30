@@ -7641,6 +7641,9 @@
                         "username": {
                           "type": "string"
                         },
+                        "privateName": {
+                          "type": "string"
+                        },
                         "playerCode": {
                           "type": "string"
                         },
@@ -7834,6 +7837,9 @@
                         "username": {
                           "type": "string"
                         },
+                        "privateName": {
+                          "type": "string"
+                        },
                         "playerCode": {
                           "type": "string"
                         },
@@ -7953,10 +7959,30 @@
     },
     "/api/v1/me/name": {
       "post": {
-        "summary": "Swap the username for another made-up one, picked by the server (ADR-0031). Needs a session; never creates a player.",
+        "summary": "Swap the name shown in the main league, or in private leagues (ADR-0042), for another made-up one, picked by the server (ADR-0031). Needs a session; never creates a player.",
         "tags": [
           "identity"
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "league": {
+                    "type": "string",
+                    "enum": [
+                      "main",
+                      "private"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Default Response",
@@ -7981,6 +8007,9 @@
                       "type": "object",
                       "properties": {
                         "username": {
+                          "type": "string"
+                        },
+                        "privateName": {
                           "type": "string"
                         },
                         "playerCode": {
@@ -8049,6 +8078,16 @@
               }
             }
           },
+          "400": {
+            "description": "Request validation failed (`validation_failed`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "401": {
             "description": "No session (`no_session`)",
             "content": {
@@ -8100,7 +8139,7 @@
         }
       },
       "put": {
-        "summary": "Save a username the player typed (ADR-0041). 403 registration_required for guests, 403 made_up_names_only after too many reported names, 409 username_taken, 422 name_not_allowed.",
+        "summary": "Save a name the player typed (ADR-0041), for the main league or private ones (ADR-0042). 403 registration_required for guests, 403 made_up_names_only after too many reported names, 409 username_taken, 422 name_not_allowed.",
         "tags": [
           "identity"
         ],
@@ -8116,6 +8155,13 @@
                     "minLength": 3,
                     "maxLength": 16,
                     "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+                  },
+                  "league": {
+                    "type": "string",
+                    "enum": [
+                      "main",
+                      "private"
+                    ]
                   }
                 },
                 "required": [
@@ -8150,6 +8196,9 @@
                       "type": "object",
                       "properties": {
                         "username": {
+                          "type": "string"
+                        },
+                        "privateName": {
                           "type": "string"
                         },
                         "playerCode": {

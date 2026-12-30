@@ -1,4 +1,4 @@
-import type { ProblemReportRequest, ReminderRequest } from '@t10/contracts'
+import type { NameLeague, ProblemReportRequest, ReminderRequest } from '@t10/contracts'
 import {
   CategoriesResponse,
   CatchUp,
@@ -97,9 +97,10 @@ export function createApi(client: ApiClient = new ApiClient()) {
       }),
     deleteMe: () => client.sendEmpty('DELETE', '/me'),
     /** ADR-0031: the server picks another made-up name. */
-    shuffleName: () => client.send('POST', '/me/name', {}, MeResponse),
+    shuffleName: (league: NameLeague) => client.send('POST', '/me/name', { league }, MeResponse),
     /** ADR-0041: a name the player typed. */
-    chooseName: (username: string) => client.send('PUT', '/me/name', { username }, MeResponse),
+    chooseName: (username: string, league: NameLeague) =>
+      client.send('PUT', '/me/name', { username, league }, MeResponse),
     /** ADR-0041: a typed name in the player's own league. */
     reportName: (username: string) => client.sendBody('POST', '/league/name-reports', { username }),
     reportPrivateName: (username: string) =>

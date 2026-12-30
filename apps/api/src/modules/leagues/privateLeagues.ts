@@ -19,7 +19,7 @@ import {
 import type { Db } from '../../platform/db'
 import { uuidv7 } from '../../platform/ids'
 import { ProblemError } from '../../platform/problem'
-import { isMadeUpName, isNameDisallowed, playerProfile } from '../identity'
+import { isMadeUpName, isNameDisallowed, playerProfile, shownPrivately } from '../identity'
 import { dailyProgress } from '../progress'
 import { enterMainLeague, notVoided, place, type LeaguesDeps } from './service'
 import { privateLeague, privateLeagueMember } from './tables'
@@ -107,7 +107,7 @@ async function membersOf(db: Reader, leagueIds: string[], today: string) {
       id: privateLeagueMember.id,
       leagueId: privateLeagueMember.leagueId,
       playerId: privateLeagueMember.playerId,
-      username: playerProfile.username,
+      username: shownPrivately,
       avatarId: playerProfile.avatarId,
       points: sql<number>`coalesce(sum(${dailyProgress.totalScore}) filter (where ${inSeason}), 0)::int`,
       bestDay: sql<number>`coalesce(max(${dailyProgress.totalScore}) filter (where ${inSeason}), 0)::int`,
@@ -129,7 +129,7 @@ async function membersOf(db: Reader, leagueIds: string[], today: string) {
       ),
     )
     .where(inArray(privateLeagueMember.leagueId, leagueIds))
-    .groupBy(privateLeagueMember.id, playerProfile.username, playerProfile.avatarId)
+    .groupBy(privateLeagueMember.id, playerProfile.playerId)
     .orderBy(asc(privateLeagueMember.joinedOrder))
 }
 
@@ -296,6 +296,7 @@ export function createPrivateLeagues({
       }
     },
 
+    /** Joins the main league too, as the page says (ADR-0040). */
     async create(
       request: FastifyRequest,
       reply: FastifyReply,
@@ -316,7 +317,10 @@ export function createPrivateLeagues({
         await tx
           .insert(privateLeagueMember)
           .values({ id: randomUUID(), leagueId, playerId, joinedDate: today() })
+        await enterMainLeague(tx, playerId, now)
       })
+      // Today's Daily counts even when it was played just before joining.
+      await place(db(), playerId, leagueSeasonOf(today()), now)
       return show(playerId, leagueId)
     },
 
@@ -341,7 +345,7 @@ export function createPrivateLeagues({
           and(
             eq(mine.playerId, reporter),
             ne(privateLeagueMember.playerId, reporter),
-            eq(playerProfile.username, username),
+            eq(shownPrivately, username),
           ),
         )
         .limit(1)

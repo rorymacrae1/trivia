@@ -11,6 +11,7 @@ afterEach(cleanup)
 function open(
   shuffleName: () => Promise<NameShuffle>,
   chooseName: (name: string) => Promise<NameChoice> = async () => ({ ok: false, reason: 'busy' }),
+  league: 'main' | 'private' = 'main',
 ) {
   const setName = vi.fn()
   const views = Object.assign(
@@ -20,7 +21,7 @@ function open(
   render(
     <AppContext.Provider value={{ ...defaultServices, views }}>
       <AccountContext.Provider value={{ account: null, features: null, setName }}>
-        <NamePicker label="Your name" name="BraveOtter42" />
+        <NamePicker league={league} label="Your name" name="BraveOtter42" />
       </AccountContext.Provider>
     </AppContext.Provider>,
   )
@@ -33,7 +34,7 @@ describe('NamePicker', () => {
     const setName = open(async () => ({ ok: true, name: 'LuckyYak77' }))
     await press()
     expect(screen.getByRole('status')).toHaveTextContent(/^LuckyYak77$/)
-    expect(setName).toHaveBeenCalledWith('LuckyYak77')
+    expect(setName).toHaveBeenCalledWith('LuckyYak77', 'main')
     await vi.waitFor(() =>
       expect(screen.getByRole('status').parentElement).toHaveTextContent(/^LuckyYak77$/),
     )
@@ -75,13 +76,28 @@ describe('NamePicker', () => {
     const chooseName = vi.fn(async (name: string): Promise<NameChoice> => ({ ok: true, name }))
     const setName = open(shuffled, chooseName)
     await typeName(' QuizFox7')
-    expect(chooseName).toHaveBeenCalledWith('QuizFox7')
-    expect(setName).toHaveBeenCalledWith('QuizFox7')
+    expect(chooseName).toHaveBeenCalledWith('QuizFox7', 'main')
+    expect(setName).toHaveBeenCalledWith('QuizFox7', 'main')
     expect(screen.getByRole('status')).toHaveTextContent('QuizFox7')
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     await vi.waitFor(() =>
       expect(screen.getByRole('button', { name: 'Choose a name' })).toHaveFocus(),
     )
+  })
+
+  it('saves a name for private leagues only (ADR-0042)', async () => {
+    const chooseName = vi.fn(async (name: string): Promise<NameChoice> => ({ ok: true, name }))
+    const shuffleName = vi.fn(shuffled)
+    const setName = open(shuffleName, chooseName, 'private')
+    expect(screen.getByRole('group', { name: 'Your name' })).toHaveTextContent(
+      'Only players in your private leagues see this',
+    )
+    await press()
+    expect(shuffleName).toHaveBeenCalledWith('private')
+    expect(setName).toHaveBeenCalledWith('LuckyYak77', 'private')
+    await typeName('QuizFox7')
+    expect(chooseName).toHaveBeenCalledWith('QuizFox7', 'private')
+    expect(setName).toHaveBeenLastCalledWith('QuizFox7', 'private')
   })
 
   it('says what fits before asking the server', async () => {

@@ -1,6 +1,12 @@
 import { z } from 'zod'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
-import { MeResponse, NameUpdateRequest, PlayerExport, ProfileUpdateRequest } from '@t10/contracts'
+import {
+  MeResponse,
+  NameShuffleRequest,
+  NameUpdateRequest,
+  PlayerExport,
+  ProfileUpdateRequest,
+} from '@t10/contracts'
 import { ProblemError, UNSAFE_PROBLEMS, problemResponses } from '../../platform/problem'
 import type { Identity } from './service'
 
@@ -54,14 +60,15 @@ export function identityRoutes(identity: Identity): FastifyPluginAsyncZod {
         schema: {
           tags: ['identity'],
           summary:
-            'Swap the username for another made-up one, picked by the server (ADR-0031). Needs a session; never ' +
-            'creates a player.',
-          response: { 200: MeResponse, ...problemResponses([401, ...UNSAFE_PROBLEMS]) },
+            'Swap the name shown in the main league, or in private leagues (ADR-0042), for another made-up one, picked ' +
+            'by the server (ADR-0031). Needs a session; never creates a player.',
+          body: NameShuffleRequest,
+          response: { 200: MeResponse, ...problemResponses([400, 401, ...UNSAFE_PROBLEMS]) },
         },
       },
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
-        return identity.shuffleName(request, reply)
+        return identity.shuffleName(request, reply, request.body.league ?? 'main')
       },
     )
 
@@ -71,7 +78,7 @@ export function identityRoutes(identity: Identity): FastifyPluginAsyncZod {
         schema: {
           tags: ['identity'],
           summary:
-            'Save a username the player typed (ADR-0041). 403 registration_required for guests, 403 made_up_names_only ' +
+            'Save a name the player typed (ADR-0041), for the main league or private ones (ADR-0042). 403 registration_required for guests, 403 made_up_names_only ' +
             'after too many reported names, 409 username_taken, 422 name_not_allowed.',
           body: NameUpdateRequest,
           response: { 200: MeResponse, ...problemResponses([400, 409, 422, ...UNSAFE_PROBLEMS]) },
@@ -79,7 +86,12 @@ export function identityRoutes(identity: Identity): FastifyPluginAsyncZod {
       },
       async (request, reply) => {
         reply.header('cache-control', 'no-store')
-        return identity.chooseName(request, reply, request.body.username)
+        return identity.chooseName(
+          request,
+          reply,
+          request.body.username,
+          request.body.league ?? 'main',
+        )
       },
     )
 
