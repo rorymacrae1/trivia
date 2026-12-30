@@ -69,7 +69,7 @@ function usageRow({ week, complete, counts, logins_added }: PlayerReport['usage'
     share(n('reminder.set'), n('reminder.offered')),
     // The header button installs too, so this can be more than were offered the card.
     n('install.installed'),
-    `${n('sign_in.offered')} offered, ${n('sign_in.google') + n('sign_in.apple') + n('sign_in.email')} started, ${logins_added} done`,
+    `${n('sign_in.offered')} offered, ${n('sign_in.google') + n('sign_in.facebook') + n('sign_in.apple') + n('sign_in.email')} started, ${logins_added} done`,
   ]
 }
 

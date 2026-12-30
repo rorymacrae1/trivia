@@ -82,6 +82,11 @@ describe('usage (ADR-0034)', () => {
     expect(window.location.search).toBe('?signin=ok')
   })
 
+  it('takes off the mark Facebook leaves on the address', async () => {
+    await load('/daily?signin=linked#_=_')
+    expect(window.location.href).toMatch(/\/daily\?signin=linked$/)
+  })
+
   it('sends nothing once turned off, except a report the player chose to send', async () => {
     const usage = await load('/')
     usage.setUsageOn(false)

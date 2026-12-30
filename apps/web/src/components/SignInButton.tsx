@@ -14,7 +14,7 @@ interface Props {
   link?: boolean
 }
 
-/** Leaves for Google or Apple and comes back to `returnTo` with `?signin=` (ADR-0019 §2). */
+/** Leaves for the provider and comes back to `returnTo` with `?signin=` (ADR-0019 §2). */
 export function SignInButton({ method, returnTo, link = false }: Props) {
   const { views } = useApp()
   const [state, setState] = useState<'idle' | 'leaving' | 'failed' | 'bot'>('idle')

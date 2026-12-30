@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import type { APIRequestContext, Page } from '@playwright/test'
 import { expect, playRound, startDaily, test } from '../fixtures'
 
-/** Apple, a code by email, and adding a second way to sign in (ADR-0022). Google is in league.spec.ts. The test plays
+/** Facebook, Apple, a code by email, and adding a second way to sign in (ADR-0022). Google is in league.spec.ts. The test plays
  * the provider; the token exchange and the email vendor are faked in `apps/api/scripts/e2e-server.ts`. */
 test.use({ timezoneId: 'Europe/London', locale: 'en-GB' })
 
@@ -24,6 +24,8 @@ async function playProvider(page: Page, address: string, subject: string) {
     back.searchParams.set('state', asked.get('state') ?? '')
     const code = JSON.stringify({ sub: subject, nonce: asked.get('nonce') })
     back.searchParams.set('code', Buffer.from(code).toString('base64url'))
+    // Facebook ends the address with `#_=_`, which the browser carries on to the page after.
+    if (asked.get('scope') === 'openid') back.hash = '_=_'
     await route.fulfill({ status: 302, headers: { location: back.toString() } })
   })
 }
@@ -60,6 +62,7 @@ test('a guest keeps their round with a code by email, adds Apple, and signs in w
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('button', { name: /^Continue with / })).toHaveText([
     'Continue with Google',
+    'Continue with Facebook',
     'Continue with Apple',
     'Continue with email',
   ])
@@ -107,4 +110,15 @@ test('a guest keeps their round with a code by email, adds Apple, and signs in w
   } finally {
     await other.close()
   }
+})
+
+test('a player signs in with Facebook', async ({ page, request }) => {
+  await setClock(page, request)
+  await playProvider(page, 'https://www.facebook.com/**', `facebook-${randomUUID()}`)
+  await page.goto('/daily')
+  await page.getByRole('banner').getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Continue with Facebook' }).click()
+  await expect(page).toHaveURL('/daily?signin=linked')
+  await page.getByRole('link', { name: /^Settings for / }).click()
+  await expect(page.getByText(/^You sign in with Facebook\./)).toBeVisible()
 })

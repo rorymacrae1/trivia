@@ -38,9 +38,10 @@ const press = (name: string) => screen.getByRole('button', { name })
 
 describe('SignInOptions (ADR-0022)', () => {
   it('offers what the server has, in its order', () => {
-    open({}, ['email', 'apple'])
+    open({}, ['email', 'facebook', 'apple'])
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
       'Continue with email',
+      'Continue with Facebook',
       'Continue with Apple',
     ])
   })

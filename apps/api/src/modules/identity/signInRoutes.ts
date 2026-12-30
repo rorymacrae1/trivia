@@ -32,9 +32,13 @@ export const EMAIL_COOKIE = '__Host-t10_email'
 /** Long enough to pick an account and pass a second factor. */
 const SIGN_IN_SECONDS = 600
 
-const LABEL: Record<OidcProviderName, string> = { google: 'Google', apple: 'Apple' }
+const LABEL: Record<OidcProviderName, string> = {
+  google: 'Google',
+  facebook: 'Facebook',
+  apple: 'Apple',
+}
 
-/** How Google and Apple say that the player pressed Cancel. */
+/** How the providers say that the player pressed Cancel. */
 const CANCELLED = new Set(['access_denied', 'user_cancelled_authorize'])
 
 const RETURN_PATH: Record<SignInReturnTo, string> = {

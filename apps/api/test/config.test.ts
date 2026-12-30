@@ -68,10 +68,18 @@ describe('loadConfig', () => {
     const email = { BREVO_API_KEY: 'k', EMAIL_FROM: 'play@t.example' }
     expect(loadConfig({ ...email, LEAGUES_ENABLED: 'true' }).LEAGUES_ENABLED).toBe(true)
     expect(loadConfig({ ...APPLE, LEAGUES_ENABLED: 'true' }).LEAGUES_ENABLED).toBe(true)
+    const facebook = {
+      PUBLIC_ORIGIN: 'https://t.example',
+      FACEBOOK_APP_ID: '1',
+      FACEBOOK_APP_SECRET: 's',
+    }
+    expect(loadConfig({ ...facebook, LEAGUES_ENABLED: 'true' }).LEAGUES_ENABLED).toBe(true)
   })
 
   it.each([
     ['half the credentials', { GOOGLE_CLIENT_ID: 'id', PUBLIC_ORIGIN: 'https://t.example' }],
+    ['half the Facebook settings', { FACEBOOK_APP_ID: '1', PUBLIC_ORIGIN: 'https://t.example' }],
+    ['Facebook and no public origin', { FACEBOOK_APP_ID: '1', FACEBOOK_APP_SECRET: 's' }],
     ['no public origin', { GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 's' }],
     ['leagues without sign-in', { LEAGUES_ENABLED: 'true' }],
     ['an email key and no sender', { BREVO_API_KEY: 'k' }],

@@ -15,10 +15,15 @@ const HOUR = 3_600_000
 const ORIGIN = 'https://trivia.example'
 const SERVICES_ID = 'example.trivia.web'
 const ADA = 'ada@example.com'
+/** Who answers at each token endpoint, and for which client. */
+const PROVIDER: Record<string, [iss: string, aud: string]> = {
+  'https://appleid.apple.com/auth/token': ['https://appleid.apple.com', SERVICES_ID],
+  'https://graph.facebook.com/v26.0/oauth/access_token': ['https://www.facebook.com', '1234567890'],
+}
 const JSON_SAME_ORIGIN = { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' }
 const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' })
 
-/** Google sign-in on its own is covered in leagues.test.ts; this covers Apple, email and adding a login. */
+/** Google sign-in on its own is covered in leagues.test.ts; this covers Facebook, Apple, email and adding a login. */
 describe.skipIf(templateUrl === null)('more ways to sign in (ADR-0022, as t10_app)', () => {
   let dbName: string
   let role: string
@@ -91,10 +96,10 @@ describe.skipIf(templateUrl === null)('more ways to sign in (ADR-0022, as t10_ap
       return new Response('{}', { status: vendorStatus })
     }
     tokenRequests.push(new URLSearchParams(String(init?.body)))
-    const apple = String(url) === 'https://appleid.apple.com/auth/token'
+    const [iss, aud] = PROVIDER[String(url)] ?? ['https://accounts.google.com', 'google-client']
     const payload = {
-      iss: apple ? 'https://appleid.apple.com' : 'https://accounts.google.com',
-      aud: apple ? SERVICES_ID : 'google-client',
+      iss,
+      aud,
       sub: subject,
       exp: Math.floor(now / 1000) + 3600,
       nonce,
@@ -112,6 +117,8 @@ describe.skipIf(templateUrl === null)('more ways to sign in (ADR-0022, as t10_ap
         PUBLIC_ORIGIN: ORIGIN,
         GOOGLE_CLIENT_ID: 'google-client',
         GOOGLE_CLIENT_SECRET: 'client-secret',
+        FACEBOOK_APP_ID: '1234567890',
+        FACEBOOK_APP_SECRET: 'facebook-secret',
         APPLE_SERVICES_ID: SERVICES_ID,
         APPLE_TEAM_ID: 'TEAM123456',
         APPLE_KEY_ID: 'KEY1234567',
@@ -161,7 +168,7 @@ describe.skipIf(templateUrl === null)('more ways to sign in (ADR-0022, as t10_ap
       MeResponse.parse((await send('PATCH', '/api/v1/me/profile', { avatarId: 'default' })).json())
         .playerId
     /** Leaves for the provider and comes back as `as`. Returns the address at the provider and the page after. */
-    async function provider(name: 'google' | 'apple', as: string, link = false) {
+    async function provider(name: 'google' | 'facebook' | 'apple', as: string, link = false) {
       const started = await send('POST', `/api/v1/auth/${name}/start`, { returnTo: 'stats', link })
       expect(started.statusCode).toBe(200)
       const url = new URL(started.json().url)
@@ -193,8 +200,10 @@ describe.skipIf(templateUrl === null)('more ways to sign in (ADR-0022, as t10_ap
   it('lists what is configured, in the order to offer it', async () => {
     const features = async (env?: Record<string, undefined>) =>
       (await (await make(env)).inject('/api/v1/features')).json().signIn as SignInMethod[]
-    expect(await features()).toEqual(['google', 'apple', 'email'])
+    expect(await features()).toEqual(['google', 'facebook', 'apple', 'email'])
     const noApple = {
+      FACEBOOK_APP_ID: undefined,
+      FACEBOOK_APP_SECRET: undefined,
       APPLE_SERVICES_ID: undefined,
       APPLE_TEAM_ID: undefined,
       APPLE_KEY_ID: undefined,
@@ -205,11 +214,47 @@ describe.skipIf(templateUrl === null)('more ways to sign in (ADR-0022, as t10_ap
     ).toEqual(['email'])
     const b = browser(await make({ ...noApple, BREVO_API_KEY: undefined, EMAIL_FROM: undefined }))
     for (const res of [
+      await b.send('POST', '/api/v1/auth/facebook/start', { returnTo: 'home' }),
       await b.send('POST', '/api/v1/auth/apple/start', { returnTo: 'home' }),
       await b.ask(),
       await b.enter('123456'),
     ])
       expect([res.statusCode, type(res)]).toEqual([404, 'sign_in_off'])
+  })
+
+  describe('Facebook (ADR-0042)', () => {
+    it('asks only who the player is, and keeps only the id', async () => {
+      const b = browser(await make())
+      const { url, location } = await b.provider('facebook', 'fb-1')
+      expect(url.origin + url.pathname).toBe('https://www.facebook.com/v26.0/dialog/oauth')
+      expect(Object.fromEntries(url.searchParams)).toEqual({
+        client_id: '1234567890',
+        redirect_uri: `${ORIGIN}/api/v1/auth/facebook/callback`,
+        response_type: 'code',
+        scope: 'openid',
+        state: expect.stringMatching(/^[\w-]{43}$/),
+        nonce: expect.stringMatching(/^[\w-]{43}$/),
+        code_challenge: expect.stringMatching(/^[\w-]{43}$/),
+        code_challenge_method: 'S256',
+      })
+      expect(tokenRequests[0]?.get('client_secret')).toBe('facebook-secret')
+      expect(tokenRequests[0]?.get('code_verifier')).toMatch(/^[\w-]{43}$/)
+      expect(location).toBe('/stats?signin=linked')
+      expect((await b.me()).logins).toEqual(['facebook'])
+      const { rows } = await owner.query('select provider, provider_subject from account')
+      expect(rows).toEqual([{ provider: 'facebook', provider_subject: 'fb-1' }])
+    })
+
+    it('reports Facebook’s cancel', async () => {
+      const b = browser(await make())
+      const started = await b.send('POST', '/api/v1/auth/facebook/start', { returnTo: 'league' })
+      const state = new URL(started.json().url).searchParams.get('state')
+      const cancelled = await b.send(
+        'GET',
+        `/api/v1/auth/facebook/callback?error_reason=user_denied&error=access_denied&error_description=Permissions+error.&state=${state}`,
+      )
+      expect(cancelled.headers.location).toBe('/league?signin=cancelled')
+    })
   })
 
   describe('Apple (§2)', () => {

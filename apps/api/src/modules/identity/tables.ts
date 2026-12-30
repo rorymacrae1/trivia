@@ -107,7 +107,7 @@ export const nameReport = pgTable(
 )
 
 /**
- * A login attached to a player (ADR-0009 §5, ADR-0019 §2). For Google and Apple, the provider's stable subject id and
+ * A login attached to a player (ADR-0009 §5, ADR-0019 §2). For Google, Facebook and Apple, the provider's stable subject id and
  * nothing else: no email address, no name. For `email` the subject is the address itself, in lower case (ADR-0022 §3).
  * The player id never depends on it.
  */
@@ -125,7 +125,7 @@ export const account = pgTable(
   (t) => [
     primaryKey({ columns: [t.provider, t.providerSubject] }),
     uniqueIndex('account_player_id_provider_key').on(t.playerId, t.provider),
-    check('account_provider_check', sql`${t.provider} in ('google','apple','email')`),
+    check('account_provider_check', sql`${t.provider} in ('google','facebook','apple','email')`),
     check('account_subject_length_check', sql`length(${t.providerSubject}) between 1 and 255`),
   ],
 )

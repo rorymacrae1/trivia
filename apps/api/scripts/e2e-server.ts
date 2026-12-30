@@ -48,7 +48,7 @@ await importContent(db, {
 await pool.end()
 
 /**
- * Google's and Apple's token endpoints, faked: the test plays the provider in the browser and packs who signed in, and
+ * The providers' token endpoints, faked: the test plays the provider in the browser and packs who signed in, and
  * the nonce it was sent, into the authorisation code. The email vendor is faked too, and its last email to each address
  * can be read at `/__test/email`. Everything else on the way is the real code.
  */
@@ -70,7 +70,9 @@ const fakeOutside: typeof fetch = async (url, init) => {
   }
   const iss = String(url).startsWith('https://appleid.apple.com/')
     ? 'https://appleid.apple.com'
-    : 'https://accounts.google.com'
+    : String(url).startsWith('https://graph.facebook.com/')
+      ? 'https://www.facebook.com'
+      : 'https://accounts.google.com'
   const claims = { iss, aud: CLIENT_ID, sub, nonce, exp: 4e9 }
   const payload = Buffer.from(JSON.stringify(claims)).toString('base64url')
   return new Response(JSON.stringify({ id_token: `e30.${payload}.e2e` }), { status: 200 })
@@ -97,6 +99,8 @@ const config = loadConfig({
   PUBLIC_ORIGIN: 'http://localhost:4317',
   GOOGLE_CLIENT_ID: CLIENT_ID,
   GOOGLE_CLIENT_SECRET: 'e2e-secret',
+  FACEBOOK_APP_ID: CLIENT_ID,
+  FACEBOOK_APP_SECRET: 'e2e-secret',
   APPLE_SERVICES_ID: CLIENT_ID,
   APPLE_TEAM_ID: 'E2ETEAM000',
   APPLE_KEY_ID: 'E2EKEY0000',

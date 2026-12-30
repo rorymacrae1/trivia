@@ -2,6 +2,8 @@
 
 Status: Proposed · Date: 2026-12-22 · Implements: [PRD](../../PRD.md) §4.2 · Builds on: [ADR-0009](0009-guest-identity-and-sessions.md) §5 (providers decided: email, Apple, Google), [ADR-0019](0019-sign-in-and-weekly-leagues.md) §2 (Google, built first)
 
+> **Amendment 2026-12-30 ([ADR-0042](0042-facebook-sign-in.md)).** Facebook is added after all (§1).
+
 ## Context
 
 Google was the only way in, so a player without a Google account could not keep a streak or join a league. ADR-0009 had already chosen email, Apple and Google. With several ways in, a player can also end up with two accounts by picking a different one on a new device.

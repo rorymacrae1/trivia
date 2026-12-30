@@ -62,10 +62,10 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
                 name or account.
               </li>
               <li>
-                <strong>Signing in, if you choose to.</strong> With Google or Apple, we keep an ID
-                number they give us for you. Google also tells us your email address, but we don't
-                keep it. If you sign in with a code by email, we keep your email address, because it
-                is how you sign in.
+                <strong>Signing in, if you choose to.</strong> With Google, Facebook or Apple, we
+                keep an ID number they give us for you. Google also tells us your email address, and
+                Facebook your name and picture, but we don't keep them. If you sign in with a code
+                by email, we keep your email address, because it is how you sign in.
               </li>
               <li>
                 <strong>Leagues, if you join one.</strong> Other players in your league see your
@@ -180,8 +180,8 @@ export function Privacy({ source = DATA_SOURCE }: { source?: DataSource }) {
           </li>
           {server ? (
             <li>
-              <strong>Google, Apple or Brevo</strong>, only if you use them to sign in. Brevo sends
-              the email codes.
+              <strong>Google, Facebook, Apple or Brevo</strong>, only if you use them to sign in.
+              Brevo sends the email codes.
             </li>
           ) : null}
           {server ? (

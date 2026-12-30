@@ -5,6 +5,7 @@ export { createIdentity, SESSION_COOKIE, type Identity, type SessionContext } fr
 export { isMadeUpName, isNameDisallowed } from './namePolicy'
 export { identityRoutes } from './routes'
 export { createAppleSignIn } from './apple'
+export { createFacebookSignIn } from './facebook'
 export { createEmailCodes } from './emailCode'
 export { createGoogleSignIn } from './google'
 export { signInRoutes } from './signInRoutes'

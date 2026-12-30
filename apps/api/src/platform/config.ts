@@ -76,6 +76,9 @@ const ConfigSchema = z
     // ADR-0019 §2: Google sign-in is on when both are set. Needs PUBLIC_ORIGIN for the redirect address.
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+    // ADR-0042: Facebook sign-in is on when both are set. Needs PUBLIC_ORIGIN for the redirect address.
+    FACEBOOK_APP_ID: z.string().min(1).optional(),
+    FACEBOOK_APP_SECRET: z.string().min(1).optional(),
     // ADR-0022 §2: Sign in with Apple is on when all four are set. The key is the .p8 file's text; a dashboard that
     // takes one line may have \n for its line breaks.
     APPLE_SERVICES_ID: z.string().min(1).optional(),
@@ -136,6 +139,10 @@ const ConfigSchema = z
     path: ['GOOGLE_CLIENT_SECRET'],
     message: 'GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set together or not at all',
   })
+  .refine((c) => (c.FACEBOOK_APP_ID === undefined) === (c.FACEBOOK_APP_SECRET === undefined), {
+    path: ['FACEBOOK_APP_SECRET'],
+    message: 'FACEBOOK_APP_ID and FACEBOOK_APP_SECRET are set together or not at all',
+  })
   .refine((c) => new Set(APPLE_KEYS.map((k) => c[k] === undefined)).size === 1, {
     path: ['APPLE_SERVICES_ID'],
     message: `${APPLE_KEYS.join(', ')} are set together or not at all`,
@@ -150,11 +157,11 @@ const ConfigSchema = z
   })
   .refine(
     (c) =>
-      (c.GOOGLE_CLIENT_ID === undefined && c.APPLE_SERVICES_ID === undefined) ||
+      [c.GOOGLE_CLIENT_ID, c.FACEBOOK_APP_ID, c.APPLE_SERVICES_ID].every((v) => v === undefined) ||
       c.PUBLIC_ORIGIN !== undefined,
     {
       path: ['PUBLIC_ORIGIN'],
-      message: 'PUBLIC_ORIGIN is required for Google and Apple sign-in',
+      message: 'PUBLIC_ORIGIN is required for Google, Facebook and Apple sign-in',
     },
   )
   .refine(
@@ -170,10 +177,13 @@ const ConfigSchema = z
   .refine(
     (c) =>
       !c.LEAGUES_ENABLED ||
-      [c.GOOGLE_CLIENT_ID, c.APPLE_SERVICES_ID, c.BREVO_API_KEY].some((v) => v !== undefined),
+      [c.GOOGLE_CLIENT_ID, c.FACEBOOK_APP_ID, c.APPLE_SERVICES_ID, c.BREVO_API_KEY].some(
+        (v) => v !== undefined,
+      ),
     {
       path: ['LEAGUES_ENABLED'],
-      message: 'leagues need a way to sign in: configure Google, Apple or email (.env.example)',
+      message:
+        'leagues need a way to sign in: configure Google, Facebook, Apple or email (.env.example)',
     },
   )
 

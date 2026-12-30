@@ -3,14 +3,14 @@ import { z } from 'zod'
 import { SignInReturnTo } from '@t10/contracts'
 import type { Clock } from '../../platform/clock'
 
-// OpenID Connect authorisation code flow, shared by Google and Apple (ADR-0019 §2, ADR-0022). Plain HTTPS: no SDK,
+// OpenID Connect authorisation code flow, shared by Google, Facebook and Apple (ADR-0019 §2, ADR-0022, ADR-0042). Plain HTTPS: no SDK,
 // and no provider script on the page. Only the subject id leaves this file.
 
 const TOKEN_TIMEOUT_MS = 10_000
 /** Providers allow for a little clock difference; so do we. */
 const CLOCK_SKEW_MS = 60_000
 
-export const OidcProviderName = z.enum(['google', 'apple'])
+export const OidcProviderName = z.enum(['google', 'facebook', 'apple'])
 export type OidcProviderName = z.infer<typeof OidcProviderName>
 
 export const callbackPath = (provider: OidcProviderName) =>

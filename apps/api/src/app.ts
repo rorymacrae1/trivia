@@ -27,6 +27,7 @@ import { contentRoutes, createQuestionLoader, dailyDaysAhead } from './modules/c
 import { createBrevoSender } from './platform/email'
 import {
   createAppleSignIn,
+  createFacebookSignIn,
   createEmailCodes,
   createGoogleSignIn,
   createIdentity,
@@ -90,7 +91,7 @@ export interface BuildAppOptions {
   clock?: Clock
   logStream?: LogStream
   logger?: boolean
-  /** Calls to Google's and Apple's token endpoints, the email vendor and the bot check; tests replace it. */
+  /** Calls to the sign-in providers' token endpoints, the email vendor and the bot check; tests replace it. */
   signInFetch?: typeof fetch
   /** Replaces Sentry in tests (ADR-0023). */
   reporter?: Reporter
@@ -356,6 +357,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     nameReportLimit,
   })
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PUBLIC_ORIGIN } = config
+  const { FACEBOOK_APP_ID, FACEBOOK_APP_SECRET } = config
   const { APPLE_SERVICES_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY } = config
   const { BREVO_API_KEY, EMAIL_FROM } = config
   const google =
@@ -363,6 +365,16 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       ? createGoogleSignIn({
           clientId: GOOGLE_CLIENT_ID,
           clientSecret: GOOGLE_CLIENT_SECRET,
+          publicOrigin: PUBLIC_ORIGIN,
+          clock,
+          ...outbound,
+        })
+      : null
+  const facebook =
+    FACEBOOK_APP_ID && FACEBOOK_APP_SECRET && PUBLIC_ORIGIN
+      ? createFacebookSignIn({
+          clientId: FACEBOOK_APP_ID,
+          clientSecret: FACEBOOK_APP_SECRET,
           publicOrigin: PUBLIC_ORIGIN,
           clock,
           ...outbound,
@@ -432,7 +444,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     signInRoutes({
       identity,
       botCheck,
-      providers: { google, apple },
+      providers: { google, facebook, apple },
       leagues: config.LEAGUES_ENABLED,
       reminderKey: vapid?.publicKey ?? null,
       limit: perIp('sign-in'),

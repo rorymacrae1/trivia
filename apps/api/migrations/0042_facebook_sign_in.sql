@@ -1,0 +1,2 @@
+ALTER TABLE "account" DROP CONSTRAINT "account_provider_check";--> statement-breakpoint
+ALTER TABLE "account" ADD CONSTRAINT "account_provider_check" CHECK ("account"."provider" in ('google','facebook','apple','email'));

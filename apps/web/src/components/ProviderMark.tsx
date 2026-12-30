@@ -1,6 +1,6 @@
 import type { SignInMethod } from '@t10/contracts'
 
-/** The mark on a sign-in button. Google's and Apple's rules ask for theirs, unaltered, beside the words. */
+/** The mark on a sign-in button. The providers' rules ask for theirs, unaltered, beside the words. */
 export function ProviderMark({ method }: { method: SignInMethod }) {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -23,6 +23,11 @@ export function ProviderMark({ method }: { method: SignInMethod }) {
             d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
           />
         </>
+      ) : method === 'facebook' ? (
+        <path
+          fill="#0866FF"
+          d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"
+        />
       ) : method === 'apple' ? (
         <path
           fill="currentColor"

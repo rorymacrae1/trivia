@@ -21,7 +21,7 @@ Saved rounds already answer who comes back, who runs out of time and which quest
 | `score_shared` | `text`, `image`, `challenge` | After sharing, copying or saving worked |
 | `reminder` | `offered`, `set`, `blocked`, `stopped` | The card is on the page; the player's choice |
 | `install` | `offered`, `installed` | The card is on the page; the browser says it was installed (never on iPhone) |
-| `sign_in` | `offered`, `google`, `apple`, `email` | The card is on the page; the player picked a way |
+| `sign_in` | `offered`, `google`, `facebook`, `apple`, `email` | The card is on the page; the player picked a way |
 | `more_info` | Question id | "More info" opened, once per question and page load |
 | `question_flagged` | Question id | "Report a mistake" on the results |
 

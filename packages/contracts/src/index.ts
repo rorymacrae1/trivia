@@ -17,7 +17,7 @@ export const PlayerProfile = z.object({
 export type PlayerProfile = z.infer<typeof PlayerProfile>
 
 /** The ways to sign in (ADR-0019 §2, ADR-0022). */
-export const SignInMethod = z.enum(['google', 'apple', 'email'])
+export const SignInMethod = z.enum(['google', 'facebook', 'apple', 'email'])
 export type SignInMethod = z.infer<typeof SignInMethod>
 
 /** GET /api/v1/me (ADR-0009 §1). `streak` is null until streaks ship (M5e) and for players who never finished a Daily. */
@@ -701,7 +701,7 @@ export const SignInReturnTo = z.enum(['home', 'daily', 'league', 'stats', 'setti
 export type SignInReturnTo = z.infer<typeof SignInReturnTo>
 
 /**
- * POST /api/v1/auth/{google,apple}/start. The client then navigates to `url`, at the provider. `link`: add this login
+ * POST /api/v1/auth/{google,facebook,apple}/start. The client then navigates to `url`, at the provider. `link`: add this login
  * to the signed-in player instead of signing in with it.
  */
 export const SignInStartRequest = z.strictObject({
@@ -972,7 +972,7 @@ export const UsageEvent = z
     /** `offered`, or the way a player chose to sign in. */
     z.object({
       event: z.literal('sign_in'),
-      detail: z.enum(['offered', 'google', 'apple', 'email']),
+      detail: z.enum(['offered', 'google', 'facebook', 'apple', 'email']),
     }),
     z.object({ event: z.literal('more_info'), detail: questionDetail }),
     z.object({ event: z.literal('question_flagged'), detail: questionDetail }),

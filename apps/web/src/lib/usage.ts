@@ -67,7 +67,12 @@ export const shareUrl = () => `${window.location.origin}/?from=score`
 export function readArrival(): void {
   const url = new URL(window.location.href)
   const from = url.searchParams.get('from')
-  // Coming back from Google or Apple carries on the visit that left.
+  // Facebook ends the address it sends players back to with this, and the browser carries it on to our page.
+  if (url.hash === '#_=_') {
+    url.hash = ''
+    window.history.replaceState(window.history.state, '', url)
+  }
+  // Coming back from Google, Facebook or Apple carries on the visit that left.
   if (url.searchParams.has('signin')) return
   source = url.pathname.startsWith('/beat/')
     ? 'challenge'

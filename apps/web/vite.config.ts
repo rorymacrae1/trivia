@@ -96,7 +96,7 @@ const serviceWorker = () =>
       navigateFallback: null,
       runtimeCaching: [
         {
-          // Not the API: signing in with Google or Apple comes back through a page address under /api.
+          // Not the API: signing in with Google, Facebook or Apple comes back through a page address under /api.
           urlPattern: ({ request, url, sameOrigin }) =>
             sameOrigin &&
             request.mode === 'navigate' &&
