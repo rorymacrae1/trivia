@@ -272,7 +272,7 @@ describe.skipIf(templateUrl === null)(
       expect(await awardPastPlay(ownerDb.db, 2)).toEqual({ players: 5, awarded: 0 })
     })
 
-    it('medals (ADR-0047): counts, and a tier stored once the way an achievement is', async () => {
+    it('medals (ADR-0048): counts, and a tier stored once the way an achievement is', async () => {
       const app = await make()
       const { playerId, token } = await guest(app)
       const { roundId } = await playDaily(app, token, 'easy', 10)

@@ -8,7 +8,7 @@ afterEach(cleanup)
 const draw = (tier: MedalTier | null) => render(<MedalIcon id="film" tier={tier} />).container
 const drawing = (svg: Element) => svg.querySelector('path[transform]')?.getAttribute('d')
 
-describe('MedalIcon (ADR-0047)', () => {
+describe('MedalIcon (ADR-0048)', () => {
   it.each([
     [null, 0],
     ['bronze', 2],

@@ -1,4 +1,4 @@
-# ADR-0047: Medals
+# ADR-0048: Medals
 
 Status: Proposed · Date: 2026-12-30 · Builds on: [ADR-0045](0045-achievements.md) · Related: [ADR-0027](0027-missed-questions-come-back.md), [ADR-0029](0029-play-more-and-catch-up.md)
 

@@ -165,7 +165,7 @@ export interface AchievementsView {
   medals: MedalView[]
 }
 
-/** How far a player has got with one medal (ADR-0047). */
+/** How far a player has got with one medal (ADR-0048). */
 export interface MedalView {
   id: MedalId
   count: number

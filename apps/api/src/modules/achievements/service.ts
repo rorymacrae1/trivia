@@ -15,7 +15,7 @@ import { player, type Identity } from '../identity'
 import { finishedPlays, round } from '../rounds'
 import { playerAchievement } from './tables'
 
-/** Stores the achievements and medal tiers (ADR-0047) these rounds earned and aren't stored yet. Safe to repeat and to run twice at once. */
+/** Stores the achievements and medal tiers (ADR-0048) these rounds earned and aren't stored yet. Safe to repeat and to run twice at once. */
 async function store(db: Db, playerId: string, plays: readonly FinishedPlay[]): Promise<string[]> {
   const earned: [string, number][] = [...earnedAchievements(plays), ...medalsFrom(plays).earned]
   if (earned.length === 0) return []

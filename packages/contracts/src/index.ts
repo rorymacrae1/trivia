@@ -713,7 +713,7 @@ export const Achievements = z
       }),
     ),
     /**
-     * How far each medal has got (ADR-0047). The tiers earned are in `earned`, as `medal-<medal>-<tier>`. Absent from
+     * How far each medal has got (ADR-0048). The tiers earned are in `earned`, as `medal-<medal>-<tier>`. Absent from
      * older servers.
      */
     medals: z.array(z.object({ id: z.string(), count: z.number().int().min(0) })).optional(),

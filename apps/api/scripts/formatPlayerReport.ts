@@ -1,7 +1,7 @@
 import { achievementOf, medalAwardOf } from '@t10/domain'
 
 /** What `player-report.sql` returns. Counts only. */
-/** An achievement, or a medal with its tier (ADR-0047). */
+/** An achievement, or a medal with its tier (ADR-0048). */
 function awardName(id: string): string {
   const award = medalAwardOf(id)
   return award ? `${award.medal.name} (${award.tier} medal)` : (achievementOf(id)?.name ?? id)
