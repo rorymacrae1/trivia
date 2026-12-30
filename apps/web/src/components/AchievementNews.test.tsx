@@ -46,9 +46,7 @@ describe('AchievementNews (ADR-0045)', () => {
     )
     expect(news()).not.toHaveTextContent('more')
     expect(news().querySelectorAll('svg')).toHaveLength(1)
-    await waitFor(() =>
-      expect(achievementsSeen).toHaveBeenCalledExactlyOnceWith(['ten-pointer']),
-    )
+    await waitFor(() => expect(achievementsSeen).toHaveBeenCalledExactlyOnceWith(['ten-pointer']))
   })
 
   it('names the rarest of several and links to the rest', async () => {
