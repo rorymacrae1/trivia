@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
+import { formatShareDate, levelList, parseScorecard } from '@t10/domain'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import middleware, { challengePreview, config } from './middleware'
 
@@ -11,6 +12,13 @@ const serve = (body: string, init: ResponseInit = { headers: { 'content-type': '
     'fetch',
     vi.fn(() => Promise.resolve(new Response(body, init))),
   )
+
+it('imports nothing, because Vercel does not bundle it and a failed import takes every page down', () => {
+  const source = readFileSync(new URL('./middleware.ts', import.meta.url), 'utf8')
+  expect(source).not.toMatch(
+    /^\s*(?:import|export)\b.*\bfrom\b|^\s*import\s*['"]|\b(?:import|require)\(/m,
+  )
+})
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -108,6 +116,42 @@ describe('What a chat shows for a challenge link (ADR-0043)', () => {
       expect(fetch).not.toHaveBeenCalled()
     },
   )
+
+  it('reads an address exactly as the app does', () => {
+    const months = Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, '0')}-15`)
+    const dates = [
+      ...months,
+      '2026-12-08',
+      '2028-02-29',
+      '2026-02-29',
+      '2026-13-01',
+      '2026-9-1',
+      'x',
+      '2026-05-31',
+    ]
+    const codes = ['e23m27h15', 'e23', 'm0', 'h60', 'e61', 'e5h9', 'm1h2', 'h1e2', 'e', 'e023']
+    const points = ['410', '4108t0', 'x07t500x', '4108t0t06920', '4108t0t069207x07t500', '4108tz']
+    let cards = 0
+    for (const d of dates)
+      for (const c of codes)
+        for (const p of points) {
+          const card = parseScorecard(d, c, p)
+          const preview = challengePreview(`https://tengle.app/beat/${d}/${c}/${p}`)
+          if (!card) {
+            expect(preview, `${d}/${c}/${p}`).toBeNull()
+            continue
+          }
+          cards++
+          const names = levelList(
+            card.levels.flatMap((l) => (l.difficulty === 'mixed' ? [] : [l.difficulty])),
+          )
+          expect(preview?.['og:title']).toBe(`Can you beat ${card.total}?`)
+          expect(preview?.['og:description']).toBe(
+            `${names}, ${formatShareDate(d)}. Same questions, one attempt each.`,
+          )
+        }
+    expect(cards).toBeGreaterThan(10)
+  })
 
   it('names every tag the page has, so none is left with the old words', () => {
     for (const name of Object.keys(challengePreview(`https://tengle.app${PATH}`)!))

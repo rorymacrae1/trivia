@@ -1,5 +1,4 @@
 /// <reference types="node" />
-import { formatShareDate, levelList, parseScorecard } from '@t10/domain'
 
 /**
  * Vercel runs this before it serves a page. It does two things, and nothing for any other page.
@@ -9,6 +8,9 @@ import { formatShareDate, levelList, parseScorecard } from '@t10/domain'
  * With `ADSENSE_SLOT` set, which it isn't by default (ADR-0039 §3), it adds that number to the page, which is what switches adverts on in the app, and replaces the
  * Content-Security-Policy with the only kind Google supports for its ad code: a secret made up for each page load.
  * If anything goes wrong the ordinary page is served, with its strict policy and no adverts.
+ *
+ * Import nothing here. Vercel doesn't bundle this file, so an import of `@t10/domain` (TypeScript source) builds, then
+ * crashes as it loads and takes every page down with it (ADR-0043 §2).
  */
 export const config = {
   // Pages only: not the API, and not files other than index.html (which the service worker stores).
@@ -44,18 +46,46 @@ export function withAds(html: string, slot: string, nonce: string): string {
 }
 
 const BEAT = /^\/beat\/([^/]+)\/([^/]+)\/([^/]+)\/?$/
+const SCORES = /^(?:e(\d{1,2}))?(?:m(\d{1,2}))?(?:h(\d{1,2}))?$/
+const POINTS = /^(?:[0-9t]|x\d\d)+$/
+const LEVELS = ['Easy', 'Medium', 'Hard']
+const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+
+/** "2026-12-08" as "8 Dec 2026", or null when there is no such day. */
+function longDate(date: string): string | null {
+  const day = new Date(`${date}T00:00:00Z`)
+  if (!/^\d{4}-\d\d-\d\d$/.test(date) || Number.isNaN(day.getTime())) return null
+  if (day.toISOString().slice(0, 10) !== date) return null
+  return `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullYear()}`
+}
+
+/** `parseScorecard`, `levelList` and `formatShareDate` in `@t10/domain`, in short. The test holds the two together. */
+function readCard(date: string, scores: string, points: string) {
+  const when = longDate(date)
+  const found = SCORES.exec(scores)?.slice(1) ?? []
+  const played = LEVELS.flatMap((name, i) =>
+    found[i] === undefined ? [] : [{ name, score: Number(found[i]) }],
+  )
+  if (!when || !played.length || played.some((l) => l.score > 60) || !POINTS.test(points))
+    return null
+  if (points.match(/[0-9t]|x\d\d/g)?.length !== played.length * 6) return null
+  const names = played.map((l) => l.name)
+  const last = names.pop() ?? ''
+  return {
+    total: played.reduce((sum, l) => sum + l.score, 0),
+    levels: names.length ? `${names.join(', ')} and ${last}` : last,
+    when,
+  }
+}
 
 /** What a chat shows for this address: null for any page but a challenge with a Scorecard. */
 export function challengePreview(address: string): Record<string, string> | null {
   const { origin, pathname } = new URL(address)
   const [, date = '', scores = '', points = ''] = BEAT.exec(pathname) ?? []
-  const card = parseScorecard(date, scores, points)
+  const card = readCard(date, scores, points)
   if (!card) return null
   const title = `Can you beat ${card.total}?`
-  const levels = levelList(
-    card.levels.flatMap((l) => (l.difficulty === 'mixed' ? [] : [l.difficulty])),
-  )
-  const description = `${levels}, ${formatShareDate(date)}. Same questions, one attempt each.`
+  const description = `${card.levels}, ${card.when}. Same questions, one attempt each.`
   const image = `${origin}/api/v1/scorecards/${date}/${scores}/${points}.png`
   return {
     'og:title': title,
@@ -69,7 +99,7 @@ export function challengePreview(address: string): Record<string, string> | null
   }
 }
 
-/** Every value is a number, a date or fixed words that `parseScorecard` has checked, so none needs escaping. */
+/** Every value is a number, a date or fixed words that `readCard` has checked, so none needs escaping. */
 export function withPreview(html: string, preview: Record<string, string>): string {
   return html.replace(/<meta\s[^>]*>/g, (tag) => {
     const name = /(?:property|name)="([^"]+)"/.exec(tag)?.[1]
@@ -79,12 +109,12 @@ export function withPreview(html: string, preview: Record<string, string>): stri
 }
 
 export default async function middleware(request: Request): Promise<Response | undefined> {
-  const slot = process.env.ADSENSE_SLOT?.trim() ?? ''
-  const ads = /^\d{6,20}$/.test(slot)
-  const preview = challengePreview(request.url)
-  if (!ads && !preview) return
-  if (request.method !== 'GET' || request.headers.has(INNER)) return
   try {
+    const slot = process.env.ADSENSE_SLOT?.trim() ?? ''
+    const ads = /^\d{6,20}$/.test(slot)
+    const preview = challengePreview(request.url)
+    if (!ads && !preview) return
+    if (request.method !== 'GET' || request.headers.has(INNER)) return
     const page = await fetch(new URL('/index.html', request.url), {
       headers: { [INNER]: '1' },
       redirect: 'manual',
