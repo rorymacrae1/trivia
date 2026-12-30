@@ -11,11 +11,9 @@ import { NextDaily } from '../../components/NextDaily'
 import { DayRevealList } from '../../components/DayRevealList'
 import { ReminderCard } from '../../components/ReminderCard'
 import { ScoreCurve } from '../../components/ScoreCurve'
-import { ChallengeAction } from '../../components/ChallengeAction'
 import { ChallengeLine } from '../../components/ChallengeLine'
-import { ShareAction } from '../../components/ShareAction'
 import { StreakFlame } from '../../components/StreakFlame'
-import { ShareImage } from '../../components/ShareImage'
+import { ShareResult } from '../../components/ShareResult'
 import {
   buildShareText,
   DAILY_TOTAL_MS,
@@ -23,6 +21,7 @@ import {
   durationFor,
   formatPoints,
   isDateKey,
+  scorecardLink,
 } from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
@@ -32,7 +31,7 @@ import { useToday } from '../../hooks/useToday'
 import { formatDate, formatDuration } from '../../lib/format'
 import { leagueLine } from '../../lib/leagueTarget'
 import { shareUrl } from '../../lib/usage'
-import { shareCardModel } from '../../lib/shareCard'
+import { dayScorecard } from '../../lib/shareCard'
 import { difficultyLabel } from '../../lib/roundId'
 import styles from './DailySummary.module.css'
 
@@ -84,13 +83,16 @@ export function DailySummary() {
   const scores = Object.fromEntries(
     daily.rounds.flatMap((r) => (r.result ? [[r.difficulty, r.result.score]] : [])),
   )
+  const path = scorecardLink(date, daily.rounds, today)
+  const challengeUrl = path && `${window.location.origin}${path}`
+  const placing = { topPercent: placed?.you?.topPercent ?? null, isToday: date === today }
   const shareText = buildShareText({
     kind: 'daily-summary',
     dateKey: date,
     daily,
     streak,
-    url: shareUrl(),
-    topPercent: placed?.you?.topPercent ?? null,
+    url: challengeUrl ?? shareUrl(),
+    ...placing,
   })
 
   return (
@@ -157,18 +159,14 @@ export function DailySummary() {
       {reveals ? <DayRevealList reveals={reveals} /> : null}
 
       <div className={styles.side}>
-        <Card tone="gold" className={styles.share}>
-          <pre className={styles.shareText} aria-label="Share text preview">
-            {shareText}
-          </pre>
-        </Card>
         <div className={styles.actions}>
-          <ShareAction text={shareText} title="Tengle Daily" />
-          <ShareImage
-            model={shareCardModel(daily, date, streak, placed?.you?.topPercent ?? null)}
+          <ShareResult
+            title="Tengle Daily"
+            text={shareText}
+            card={dayScorecard(daily, date, streak, placing)}
+            challengeUrl={challengeUrl}
             fileName={`tengle-daily-${date}.png`}
           />
-          <ChallengeAction dateKey={date} scores={scores} />
           <LinkButton to="/stats" size="lg" variant="secondary">
             View stats
           </LinkButton>

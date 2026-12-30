@@ -49,6 +49,13 @@ const UI_WORDS = new Set([
   'unlimited',
   'trivia',
 ])
+/** Opens the one Share button, picks Text and returns what would be sent. */
+export async function openShareText(page: Page): Promise<string> {
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
+  await page.getByRole('button', { name: 'Text', exact: true }).click()
+  return (await page.getByLabel('Share text preview').textContent()) ?? ''
+}
+
 export const isUiWord = (s: string) => UI_WORDS.has(s.trim().toLowerCase())
 
 export const DAY1 = Date.parse('2026-12-08T09:00:00Z')

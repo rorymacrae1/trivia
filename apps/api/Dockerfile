@@ -43,6 +43,7 @@ COPY package.json package-lock.json ./
 COPY --from=deps /app/node_modules node_modules
 COPY apps/api/package.json apps/api/
 COPY apps/api/migrations apps/api/migrations
+COPY apps/api/fonts apps/api/fonts
 COPY apps/api/scripts/predeploy-staging.sh apps/api/scripts/predeploy-staging.sh
 COPY --from=build /app/apps/api/dist apps/api/dist
 WORKDIR /app/apps/api

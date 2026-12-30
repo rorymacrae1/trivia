@@ -72,6 +72,7 @@ const ConfigSchema = z
     RATE_LIMIT_IMPORT_PER_DAY: z.coerce.number().int().min(1).default(5),
     RATE_LIMIT_SIGN_IN_PER_HOUR: z.coerce.number().int().min(1).default(20),
     RATE_LIMIT_USAGE_PER_MINUTE: z.coerce.number().int().min(1).default(60),
+    RATE_LIMIT_SCORECARD_PER_MINUTE: z.coerce.number().int().min(1).default(30),
     RATE_LIMIT_PROBLEM_REPORT_PER_HOUR: z.coerce.number().int().min(1).default(5),
     // ADR-0019 §2: Google sign-in is on when both are set. Needs PUBLIC_ORIGIN for the redirect address.
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),

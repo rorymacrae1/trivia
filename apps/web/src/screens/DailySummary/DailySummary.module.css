@@ -109,17 +109,6 @@
   align-content: start;
 }
 
-.shareText {
-  margin: 0;
-  font:
-    500 var(--fs-xs) / 1.7 ui-monospace,
-    'SF Mono',
-    Menlo,
-    monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 .challenge {
   margin-top: var(--s-3);
 }

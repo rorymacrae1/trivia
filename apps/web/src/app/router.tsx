@@ -96,7 +96,7 @@ export const appRoutes: RouteObject[] = [
               { path: 'play/:roundId/results/:startedAt', lazy: RoundResults },
               { path: 'daily/:date/summary', lazy: DailySummary },
               { path: 'beat', lazy: BeatAgain },
-              { path: 'beat/:date/:scores', lazy: Beat },
+              { path: 'beat/:date/:scores/:points?', lazy: Beat },
               { path: 'stats', lazy: Stats },
               { path: 'league', lazy: League },
               { path: 'league/private', lazy: PrivateLeagues },

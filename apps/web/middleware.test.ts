@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import middleware, { config } from './middleware'
+import middleware, { challengePreview, config } from './middleware'
 
 const PAGE = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
 const SLOT = '1234567890'
@@ -66,5 +66,51 @@ describe('Pages with adverts switched on (ADR-0039)', () => {
       expect(path).toMatch(runs)
     for (const path of ['/api/v1/me', '/assets/index-a.js', '/sw.js', '/ads.txt', '/og.png'])
       expect(path).not.toMatch(runs)
+  })
+})
+
+describe('What a chat shows for a challenge link (ADR-0043)', () => {
+  const PATH = '/beat/2026-12-08/e23m27h15/4108t0t069207x07t500'
+  const beat = (path = PATH) => middleware(new Request(`https://tengle.app${path}`))
+  const PAGE_HEADERS = {
+    'content-type': 'text/html',
+    'content-security-policy': "default-src 'self'",
+    etag: '"x"',
+  }
+
+  it('is the Scorecard, on a page that is otherwise the same', async () => {
+    serve(PAGE, { headers: PAGE_HEADERS })
+    const res = await beat()
+    const html = await res!.text()
+    const image = `https://tengle.app/api/v1/scorecards/2026-12-08/e23m27h15/4108t0t069207x07t500.png`
+    expect(html).toContain('<meta property="og:title" content="Can you beat 65?" />')
+    expect(html).toContain(`<meta property="og:image" content="${image}" />`)
+    expect(html).toContain(`<meta name="twitter:image" content="${image}" />`)
+    expect(html).not.toContain('/og.png')
+    expect(html.replace(/<meta[^>]*>/g, '')).toBe(PAGE.replace(/<meta[^>]*>/g, ''))
+    expect(res!.headers.get('content-security-policy')).toBe("default-src 'self'")
+    expect(res!.headers.get('etag')).toBeNull()
+  })
+
+  it('is there with adverts on too', async () => {
+    vi.stubEnv('ADSENSE_SLOT', SLOT)
+    serve(PAGE)
+    const html = await (await beat())!.text()
+    expect(html).toContain('Can you beat 65?')
+    expect(html).toContain('tengle-ad-slot')
+  })
+
+  it.each(['/beat/2026-12-08/e23', '/beat', '/beat/2026-12-08/e23/%3Cb%3E000', '/daily'])(
+    'is the usual one for %s',
+    async (path) => {
+      serve(PAGE)
+      expect(await beat(path)).toBeUndefined()
+      expect(fetch).not.toHaveBeenCalled()
+    },
+  )
+
+  it('names every tag the page has, so none is left with the old words', () => {
+    for (const name of Object.keys(challengePreview(`https://tengle.app${PATH}`)!))
+      expect(PAGE).toContain(`"${name}"`)
   })
 })

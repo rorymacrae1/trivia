@@ -45,7 +45,9 @@ export const questionSchema = z
     answers: z.array(rankedAnswerSchema).length(10),
     extraAnswers: z.array(extraAnswerSchema).default([]),
     sources: z
-      .array(z.object({ title: text, url: z.url({ protocol: /^https?$/ }), sourceRetrievedOn: text }))
+      .array(
+        z.object({ title: text, url: z.url({ protocol: /^https?$/ }), sourceRetrievedOn: text }),
+      )
       .default([]),
     explanation: z.string().optional(),
     verification: z.object({
