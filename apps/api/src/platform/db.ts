@@ -53,14 +53,18 @@ export interface DatabaseCheck {
 const UNDEFINED_TABLE = '42P01'
 const INSUFFICIENT_PRIVILEGE = '42501'
 const UNIQUE_VIOLATION = '23505'
+const FOREIGN_KEY_VIOLATION = '23503'
 
-/** A unique or primary-key violation, raw from pg or wrapped by drizzle. */
-export function isUniqueViolation(err: unknown): boolean {
-  return (
-    (err as { code?: string }).code === UNIQUE_VIOLATION ||
-    (err as { cause?: { code?: string } }).cause?.code === UNIQUE_VIOLATION
-  )
-}
+/** Raw from pg or wrapped by drizzle. */
+const hasCode = (err: unknown, code: string) =>
+  (err as { code?: string }).code === code ||
+  (err as { cause?: { code?: string } }).cause?.code === code
+
+/** A unique or primary-key violation. */
+export const isUniqueViolation = (err: unknown): boolean => hasCode(err, UNIQUE_VIOLATION)
+
+/** The row pointed at doesn't exist, or was deleted at the same moment. */
+export const isForeignKeyViolation = (err: unknown): boolean => hasCode(err, FOREIGN_KEY_VIOLATION)
 
 /** `status` is connectivity only; the caller decides readiness from `migrations`. */
 export async function checkDatabase(pool: pg.Pool, expected: number): Promise<DatabaseCheck> {

@@ -38,6 +38,7 @@ import {
   type Identity,
   type RetentionPolicy,
 } from './modules/identity'
+import { achievementRoutes, awardAfterRound, createAchievements } from './modules/achievements'
 import {
   createLeagues,
   createPrivateLeagues,
@@ -247,6 +248,13 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
         if (typeof roundId !== 'string') throw new Error('league.place without a roundId')
         return placeAfterRound(db, roundId, now)
       },
+      'achievements.award': async (j, { db }) => {
+        // Turned off since the round finished. The next check after it is back on catches up.
+        if (!config.ACHIEVEMENTS_ENABLED) return { skipped: 'achievements off' }
+        const roundId = (j.payload as { roundId?: unknown }).roundId
+        if (typeof roundId !== 'string') throw new Error('achievements.award without a roundId')
+        return awardAfterRound(db, roundId)
+      },
       'league.settle': async (_j, { db, now }) => {
         const settled = await settleLeagues(db, now)
         if (settled.scoresHeld > 0)
@@ -312,6 +320,15 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
           kind: 'league.place',
           payload: { roundId: finished.roundId },
           dedupeKey: `league.place:${finished.roundId}`,
+        })
+      },
+      // ADR-0045: after the round has committed too, so an achievement can't slow or fail a round.
+      async (tx, finished) => {
+        if (!config.ACHIEVEMENTS_ENABLED) return
+        await jobs.enqueue(tx, {
+          kind: 'achievements.award',
+          payload: { roundId: finished.roundId },
+          dedupeKey: `achievements.award:${finished.roundId}`,
         })
       },
     ],
@@ -438,6 +455,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       botCheck,
       providers: { google, apple },
       leagues: config.LEAGUES_ENABLED,
+      achievements: config.ACHIEVEMENTS_ENABLED,
       reminderKey: vapid?.publicKey ?? null,
       limit: perIp('sign-in'),
       email,
@@ -451,6 +469,11 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   await app.register(roundHistoryRoutes(history))
   await app.register(progressRoutes(progress))
   await app.register(leagueRoutes(leagues))
+  await app.register(
+    achievementRoutes(
+      createAchievements({ database, clock, identity, enabled: config.ACHIEVEMENTS_ENABLED }),
+    ),
+  )
   await app.register(
     privateLeagueRoutes(
       createPrivateLeagues({

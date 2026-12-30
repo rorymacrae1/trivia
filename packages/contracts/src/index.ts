@@ -690,9 +690,42 @@ export const Features = z
      * older than reminders, which means off.
      */
     reminderKey: z.string().nullable().optional(),
+    /** Achievements (ADR-0045). Absent from older servers, which means off. */
+    achievements: z.boolean().optional(),
   })
   .meta({ id: 'Features' })
 export type Features = z.infer<typeof Features>
+
+/**
+ * GET /api/v1/me/achievements (ADR-0045). Ids are plain strings: a client skips one it doesn't know, so the server can
+ * gain an achievement first.
+ */
+export const Achievements = z
+  .object({
+    /** Oldest first. `seen`: already shown to the player on some device. */
+    earned: z.array(z.object({ id: z.string(), earnedAt: z.iso.datetime(), seen: z.boolean() })),
+    /** Totals only. Streaks are never here, so no screen can count down to one. */
+    progress: z.array(
+      z.object({
+        id: z.string(),
+        current: z.number().int().min(0),
+        target: z.number().int().min(1),
+      }),
+    ),
+  })
+  .meta({ id: 'Achievements' })
+export type Achievements = z.infer<typeof Achievements>
+
+/** POST /api/v1/me/achievements/seen: the ones just shown. */
+export const AchievementsSeen = z
+  .object({
+    ids: z
+      .array(z.string().regex(/^[a-z0-9-]{1,40}$/))
+      .min(1)
+      .max(100),
+  })
+  .meta({ id: 'AchievementsSeen' })
+export type AchievementsSeen = z.infer<typeof AchievementsSeen>
 
 /** PUT /api/v1/me/reminder (ADR-0028): a browser push subscription and the London hour to be reminded at. */
 export const ReminderRequest = z
