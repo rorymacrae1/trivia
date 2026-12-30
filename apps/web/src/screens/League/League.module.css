@@ -21,6 +21,15 @@
   font-size: var(--fs-xl);
 }
 
+.h3 {
+  font-size: var(--fs-lg);
+}
+
+.lastTable {
+  display: grid;
+  gap: var(--s-4);
+}
+
 .panel {
   display: grid;
   gap: var(--s-4);
@@ -61,40 +70,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-3);
-}
-
-.leave {
-  justify-self: start;
-}
-
-.dialogBody {
-  margin-top: var(--s-3);
-  color: var(--text-muted);
-}
-
-.dialogActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--s-3);
-  margin-top: var(--s-5);
-}
-
-.label {
-  display: block;
-  margin-top: var(--s-4);
-  font-weight: 700;
-}
-
-.select {
-  width: 100%;
-  min-height: 3rem;
-  margin-block: var(--s-2) var(--s-3);
-  padding: var(--s-3) var(--s-4);
-  border: 2px solid var(--charcoal-500);
-  border-radius: var(--r-md);
-  background: var(--navy-900);
-  color: var(--text);
-  font: inherit;
 }
 
 .target {

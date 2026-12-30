@@ -90,7 +90,7 @@ describe('League', () => {
     expect(await look(3)).toBe('Up 1 place since you last looked.')
   })
 
-  it('while placing, polls with a growing wait and then says when the place arrives', async () => {
+  it('while placing, polls with a growing wait and then says the points are safe', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     try {
       const placing: LeagueView = {
@@ -116,7 +116,7 @@ describe('League', () => {
           await vi.advanceTimersByTimeAsync(1)
         })
       }
-      expect(status()).toContain('once last week')
+      expect(status()).toContain('Your points are safe')
     } finally {
       vi.useRealTimers()
     }
@@ -461,20 +461,84 @@ describe('League', () => {
     ).toBeInTheDocument()
   })
 
-  it('leaves only after confirming', async () => {
-    const leaveLeague = vi.fn(async () => {})
-    open(
-      [
-        { status: 'waiting', reason: 'play', tier: 'gold', week, lastWeek: null },
-        { status: 'not-joined', username: 'BraveOtter42' },
+  describe('between two weeks (ADR-0047)', () => {
+    const lastTable = {
+      final: false,
+      tier: 'silver' as const,
+      standings: [
+        standing(1, { username: 'Ada', points: 100, outcome: 'promoted' }),
+        standing(2, { username: 'Bo', points: 80, you: true }),
       ],
-      { leaveLeague },
-    )
-    await userEvent.click(await screen.findByRole('button', { name: 'Leave leagues' }))
-    expect(leaveLeague).not.toHaveBeenCalled()
-    await userEvent.click(screen.getByRole('button', { name: 'Leave' }))
-    await waitFor(() => expect(leaveLeague).toHaveBeenCalledOnce())
-    expect(await screen.findByRole('button', { name: 'Join' })).toBeInTheDocument()
+      records: {
+        today: [
+          { rank: 1, username: 'Bo', avatarId: 'default', value: 12, daysPlayed: 1, you: true },
+          { rank: 2, username: 'Ada', avatarId: 'default', value: 0, daysPlayed: 0, you: false },
+        ],
+        allTime: [],
+        average: [],
+      },
+      reportableNames: ['Ada'],
+    }
+    const waiting = (over: object = {}): LeagueView => ({
+      status: 'waiting',
+      reason: 'placing',
+      tier: 'silver',
+      week,
+      lastWeek: null,
+      resultsAt: new Date(NOW + 10 * 60_000).toISOString(),
+      lastTable,
+      ...over,
+    })
+    const at = new Date(NOW + 10 * 60_000).toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    })
+
+    it("says the points are safe and when the table comes, over last week's table", async () => {
+      open([waiting()])
+      expect((await screen.findByText(/adding up/)).textContent).toBe(
+        `We're adding up last week's results. Your points this week are safe, and your new table will be here by ${at}.`,
+      )
+      expect(screen.getByRole('heading', { name: "Last week's table" })).toBeInTheDocument()
+      expect(screen.getByText('Bo (you)')).toBeInTheDocument()
+      expect(screen.getByText(/aren't final yet/)).toBeInTheDocument()
+      // Advice for a week that is over would be wrong.
+      expect(screen.queryByText(/to pass/)).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Report a name' })).toBeInTheDocument()
+      expect(screen.getByRole('radio', { name: 'Last week' })).toBeChecked()
+
+      await userEvent.click(screen.getByRole('radio', { name: 'Today' }))
+      expect(within(screen.getByRole('table')).getByText('12')).toBeInTheDocument()
+    })
+
+    it('names no time once it has passed', async () => {
+      open([waiting({ resultsAt: new Date(NOW - 1).toISOString() })])
+      expect(await screen.findByText(/adding up/)).toHaveTextContent(
+        'your new table will be here in a few minutes.',
+      )
+    })
+
+    it("asks for a Daily above last week's final table", async () => {
+      open([
+        waiting({
+          reason: 'play',
+          resultsAt: undefined,
+          lastWeek: { tier: 'silver', rank: 2, points: 80, outcome: 'stayed' },
+          lastTable: { ...lastTable, final: true },
+        }),
+      ])
+      expect(
+        await screen.findByRole('heading', { name: "Play a Daily to enter this week's league." }),
+      ).toBeInTheDocument()
+      expect(screen.getByText(/final places/)).toBeInTheDocument()
+      expect(screen.getByText('Bo (you)')).toBeInTheDocument()
+    })
+
+    it('has nothing here that deletes results: leaving is in Settings', async () => {
+      open([waiting()])
+      await screen.findByText(/adding up/)
+      expect(screen.queryByRole('button', { name: /Leave/ })).not.toBeInTheDocument()
+    })
   })
 })
 

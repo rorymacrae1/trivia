@@ -12,6 +12,7 @@ const API = 'http://127.0.0.1:4318'
 const DB = process.env.E2E_DATABASE_URL ?? 'postgres://t10:t10@127.0.0.1:5319/t10_e2e'
 const TUESDAY = '2026-12-22'
 const NOW = Date.parse(`${TUESDAY}T10:00:00Z`)
+const MONDAY = Date.parse('2026-12-28T00:05:00Z')
 const NEXT_WEEK = Date.parse('2026-12-28T09:00:00Z')
 
 async function setClock(page: Page, request: APIRequestContext, time: number) {
@@ -229,6 +230,15 @@ test('a guest signs in, keeps their round, joins a league and moves up next week
   await expect(page.getByText('Stats are kept with your account.')).toBeVisible()
   await expect(page.getByRole('link', { name: `Settings for ${name}` })).toBeVisible()
 
+  // Five past midnight on Monday: last week's results aren't in, and its table is still there (ADR-0047).
+  await setClock(page, request, MONDAY)
+  await runJobs(request)
+  await page.goto('/league')
+  await expect(page.getByRole('heading', { name: "Last week's table" })).toBeVisible()
+  await expect(page.getByText(/^Last week's places aren't final yet\./)).toBeVisible()
+  await expect(you).toContainText('53')
+  await axe(page)
+
   await setClock(page, request, NEXT_WEEK)
   await runJobs(request)
   await page.goto('/league')
@@ -236,8 +246,17 @@ test('a guest signs in, keeps their round, joins a league and moves up next week
   await expect(
     page.getByText(/^Last week you came .+ in Bronze with 53 points and moved up\.$/),
   ).toBeVisible()
+  // Until this week's first Daily, last week's table stays to look at (ADR-0047).
+  await expect(page.getByRole('heading', { name: "Last week's table" })).toBeVisible()
+  await expect(you).toContainText('53')
+  await axe(page)
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: /^Silver League/ })).toContainText(
+    "Play a Daily to enter this week's league.",
+  )
 
   await page.getByRole('link', { name: `Settings for ${name}` }).click()
+  await expect(page.getByRole('button', { name: 'Leave leagues' })).toBeVisible()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page.getByRole('heading', { name: 'Sign out?' })).toBeVisible()
   await page.getByRole('dialog').getByRole('button', { name: 'Sign out' }).click()

@@ -1,0 +1,19 @@
+.stack {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.title {
+  font-size: var(--fs-xl);
+}
+
+.body {
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-3);
+}

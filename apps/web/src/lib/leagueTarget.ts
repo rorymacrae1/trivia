@@ -1,3 +1,4 @@
+import type { LeagueView } from '@t10/contracts'
 import type { PlayerViews } from '../data/views/types'
 import { leagueTarget, type LeagueTier, type TargetRow } from '@t10/domain'
 
@@ -39,13 +40,35 @@ export function leagueTargetText(rows: readonly TargetRow[]): string | null {
   }
 }
 
-/** "4th in Gold League" and what it takes, for a player in an active league; else null. Never throws. */
+type Waiting = Extract<LeagueView, { status: 'waiting' }>
+
+/** Home's line for a player with no place yet this week. */
+function waitingLine({ reason, resultsAt }: Waiting): string {
+  if (reason === 'play') return "Play a Daily to enter this week's league."
+  return resultsAt === undefined
+    ? 'Finding your place. Your points are safe.'
+    : "Adding up last week's results. Your points are safe."
+}
+
+/** What the wait for last week's results is, and until when: the player's own clock, and no time once it has passed. */
+export function resultsText(resultsAt: string, now: number): string {
+  const at = new Date(resultsAt)
+  const when =
+    at.getTime() > now
+      ? `by ${at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`
+      : 'in a few minutes'
+  return `We're adding up last week's results. Your points this week are safe, and your new table will be here ${when}.`
+}
+
+/** "4th in Gold League" and what it takes, or what a player in leagues is waiting for; null outside leagues. Never throws. */
 export async function leagueLine(
   views: Pick<PlayerViews, 'features' | 'league'>,
 ): Promise<{ place: string; target: string | null } | null> {
   try {
     if (!(await views.features()).leagues) return null
     const league = await views.league()
+    if (league.status === 'waiting')
+      return { place: `${TIER[league.tier]} League`, target: waitingLine(league) }
     if (league.status !== 'active') return null
     const me = league.standings.find((s) => s.you)
     if (!me) return null

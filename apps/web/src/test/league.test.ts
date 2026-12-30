@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import type { LeagueView } from '@t10/contracts'
+import { leagueLine } from '../lib/leagueTarget'
 import {
   LEAGUE_SIZE,
   leagueTarget,
@@ -263,5 +265,44 @@ describe('views beyond the week (ADR-0037)', () => {
       ['often', 1, 100],
       ['once', 2, 90],
     ])
+  })
+})
+
+describe("Home's league card between two weeks (ADR-0047)", () => {
+  const line = (over: object) =>
+    leagueLine({
+      features: async () => ({ leagues: true, signIn: [] }),
+      league: async () =>
+        ({
+          status: 'waiting',
+          reason: 'placing',
+          tier: 'gold',
+          week: {
+            firstDate: '2027-01-04',
+            lastDate: '2027-01-10',
+            endsAt: '2027-01-11T00:00:00.000Z',
+          },
+          lastWeek: null,
+          ...over,
+        }) as LeagueView,
+    })
+
+  it.each([
+    [
+      { resultsAt: '2027-01-04T00:15:00.000Z' },
+      "Adding up last week's results. Your points are safe.",
+    ],
+    [{}, 'Finding your place. Your points are safe.'],
+    [{ reason: 'play' }, "Play a Daily to enter this week's league."],
+    [
+      { reason: 'play', resultsAt: '2027-01-04T00:15:00.000Z' },
+      "Play a Daily to enter this week's league.",
+    ],
+  ])('%j stays, and says what is happening', async (over, target) => {
+    expect(await line(over)).toEqual({ place: 'Gold League', target })
+  })
+
+  it('is not there for someone outside leagues', async () => {
+    expect(await line({ status: 'not-joined', username: 'Bo' })).toBeNull()
   })
 })
