@@ -25,6 +25,10 @@ const MIN_SHARE = 0.7
 /** A whole answer misspelt beyond the scoring matcher's bound: letters per edit allowed. */
 const LETTERS_PER_EDIT = 5
 const MIN_MISSPELT = 8
+/** A single shorter word, against a single-word answer, may have one slip from this length: "Kyiev". At four, "Iron" is Iran. */
+const MIN_SHORT_MISSPELT = 5
+/** Two slips are allowed in a shorter answer when the longer spelling has this many letters: "Idinesia". */
+const MIN_TWO_SLIPS = 9
 
 const isNumber = (word: string) =>
   /\d/.test(word) || /^([ivx]+|two|three|four|five|six|seven|eight|nine|ten)$/.test(word)
@@ -177,21 +181,33 @@ function* plainer(norm: string): Generator<string> {
   if (words.length === 1 && /^the.{5}/.test(norm)) yield norm.slice(3)
 }
 
+/** `typed` and `name` (no spaces) are close enough to ask "Did you mean?". */
+function isSlipOf(typed: string, name: string): boolean {
+  const shorter = Math.min(typed.length, name.length)
+  // A wrong first letter is a slip only in a long answer with nothing else wrong: "vlack panther".
+  if (typed[0] !== name[0]) return shorter >= MIN_MISSPELT && osaDistance(typed, name, 1) <= 1
+  const two = shorter >= MIN_MISSPELT && Math.max(typed.length, name.length) >= MIN_TWO_SLIPS
+  const bound = Math.max(Math.floor(shorter / LETTERS_PER_EDIT), two ? 2 : 0)
+  return bound > 0 && osaDistance(typed, name, bound) <= bound
+}
+
 /** Answers this could be a misspelling of, more loosely than scoring allows. */
 function misspelt(norm: string, entries: readonly Entry[]): Entry[] {
-  if (norm.length < MIN_MISSPELT) return []
+  const short = norm.length < MIN_MISSPELT
+  if (short && (norm.length < MIN_SHORT_MISSPELT || norm.includes(' '))) return []
   const typed = compactKey(norm)
   const numbers = numbersIn(norm)
   return entries.filter((e) =>
     [e.canonical, ...e.aliases].some((raw) => {
       const key = normalize(raw)
-      const name = compactKey(key)
-      if (typed[0] !== name[0] || numbersIn(key) !== numbers) return false
+      if (numbersIn(key) !== numbers || (short && key.includes(' '))) return false
       // Two letters apart, but not a typo: "South Africa" and "North Africa", "Eastern" and "Western".
       const other = key.split(' ')
       if (norm.split(' ').some((w) => isCompass(w) && !other.includes(w))) return false
-      const bound = Math.floor(Math.min(typed.length, name.length) / LETTERS_PER_EDIT)
-      return bound > 0 && osaDistance(typed, name, bound) <= bound
+      const name = compactKey(key)
+      return short
+        ? typed[0] === name[0] && osaDistance(typed, name, 1) <= 1
+        : isSlipOf(typed, name)
     }),
   )
 }
