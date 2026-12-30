@@ -3698,6 +3698,26 @@
             "properties": {
               "event": {
                 "type": "string",
+                "const": "achievements"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "shown",
+                  "opened"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
                 "const": "more_info"
               },
               "detail": {
@@ -7575,6 +7595,27 @@
                   "google",
                   "apple",
                   "email"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "achievements"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "shown",
+                  "opened"
                 ]
               }
             },

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
 import { CategoryBadge } from '../../components/CategoryIcon'
 import { Loading } from '../../components/Loading'
@@ -12,7 +13,7 @@ import { InstallCard } from '../../components/InstallCard'
 import { RoundHistoryList } from '../../components/RoundHistoryList'
 import { SaveProgressCard } from '../../components/SaveProgressCard'
 import type { HistoryRow, StatsView } from '../../data/views/types'
-import { DIFFICULTIES, durationFor } from '@t10/domain'
+import { ACHIEVEMENTS, achievementOf, DIFFICULTIES, durationFor } from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -60,20 +61,22 @@ export function Stats() {
   const [confirming, setConfirming] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const loaded = useAsync(async () => {
-    const [view, cats, percentiles, account] = await Promise.all([
+    const [view, cats, percentiles, account, achievements] = await Promise.all([
       app.views.stats(today),
       app.views.categories(),
       app.views.percentiles(),
       app.views.account(),
+      // A nice-to-have: the stats stand without them.
+      app.views.achievements().catch(() => null),
     ])
-    return { view, cats, percentiles, account }
+    return { view, cats, percentiles, account, achievements }
   }, `${today}|${tick}`)
   const [more, setMore] = useState<{ from: StatsView; rows: HistoryRow[] } | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
 
   if (loaded.error) return <LoadFailed onRetry={loaded.reload} />
   if (!loaded.data) return <Loading />
-  const { view, cats, percentiles, account } = loaded.data
+  const { view, cats, percentiles, account, achievements } = loaded.data
   const { stats, dailiesCompleted: completedDays } = view
   const entries = more?.from === view ? [...view.history, ...more.rows] : view.history
 
@@ -193,6 +196,37 @@ export function Stats() {
             How you rank
           </h2>
           <PercentileTrend days={percentiles} />
+        </section>
+      ) : null}
+
+      {achievements ? (
+        <section
+          className={`${styles.section} ${styles.achievements}`}
+          aria-labelledby="achievements"
+        >
+          <h2 id="achievements" className={styles.h2}>
+            Achievements: {achievements.earned.length} of {ACHIEVEMENTS.length}
+          </h2>
+          <Card className={styles.latest}>
+            {achievements.earned.length === 0 ? (
+              <p>Finish a timed round to earn your first achievement.</p>
+            ) : (
+              <ul className={styles.latestList}>
+                {achievements.earned
+                  .slice(-3)
+                  .reverse()
+                  .map(({ id }) => (
+                    <li key={id}>
+                      <strong>{achievementOf(id)?.name}</strong>
+                      <span className={styles.how}>{achievementOf(id)?.how}</span>
+                    </li>
+                  ))}
+              </ul>
+            )}
+            <Link to="/achievements">
+              See all <span className="sr-only">achievements</span>
+            </Link>
+          </Card>
         </section>
       ) : null}
 

@@ -1,3 +1,4 @@
+import { AchievementNews } from '../../components/AchievementNews'
 import { AdSlot } from '../../components/AdSlot'
 import { LinkButton } from '../../components/Button'
 import { CategoryBadge } from '../../components/CategoryIcon'
@@ -145,6 +146,7 @@ function Score({
           : verdict}
         {lost > 0 ? ` Misses cost you ${formatPoints(lost)}.` : ''}
       </p>
+      <AchievementNews ready={done} />
       <ScoreStacks
         records={result.records}
         shown={shown}

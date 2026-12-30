@@ -12,6 +12,7 @@ import type {
   SignInReturnTo,
 } from '@t10/contracts'
 import type {
+  AchievementId,
   DailySummaryData,
   DistributionKey,
   Difficulty,
@@ -152,6 +153,14 @@ export type NameChoice =
 /** `busy`: too many reports for now. `bot`: the bot check failed. Other failures (network, 5xx) throw. */
 export type ReportOutcome = { ok: true } | { ok: false; reason: 'busy' | 'bot' }
 
+/** What a player has earned (ADR-0045). Achievements this build doesn't know are left out. */
+export interface AchievementsView {
+  /** Oldest first. `seen`: already shown to the player, on any device. */
+  earned: { id: AchievementId; earnedAt: number; seen: boolean }[]
+  /** Totals only, never streaks. */
+  progress: Partial<Record<AchievementId, { current: number; target: number }>>
+}
+
 export interface PlayerViews {
   categories(): Promise<CategoryInfo[]>
   countUnlimited(filter: UnlimitedFilter): Promise<number>
@@ -183,6 +192,10 @@ export interface PlayerViews {
   reveal(routeId: string, startedAt: number | null): Promise<RoundReveal | null>
   /** What the server has switched on (ADR-0019). Everything is off in local mode or when it can't be reached. */
   features(): Promise<Features>
+  /** Null when achievements are off, and in local mode. Throws when they can't be loaded. */
+  achievements(): Promise<AchievementsView | null>
+  /** They have been shown, so no screen announces them again. A failure is ignored: they are shown once more. */
+  achievementsSeen(ids: readonly AchievementId[]): Promise<void>
   account(): Promise<AccountView>
   /** The address at the provider to send the browser to. */
   startSignIn(

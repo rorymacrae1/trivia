@@ -153,6 +153,39 @@ export const ACHIEVEMENTS = [
 export type Achievement = (typeof ACHIEVEMENTS)[number]
 export type AchievementId = Achievement['id']
 
+/** From the fewest holders to the most when achievements were scoped, to pick which of several to name. */
+const RAREST_FIRST: readonly AchievementId[] = [
+  'old-hand',
+  'in-full-flow',
+  'regular',
+  'second-time-lucky',
+  'hundred-up',
+  'on-a-roll',
+  'all-rounder',
+  'all-ten-strands',
+  'high-five',
+  'bounce-back',
+  'warming-up',
+  'happy-medium',
+  'hard-to-beat',
+  'easy-does-it',
+  'ten-pointer',
+  'six-for-six',
+  'daily-triple',
+  'top-of-the-list',
+  'branching-out',
+  'off-the-mark',
+]
+
+export function rarestAchievement(ids: readonly AchievementId[]): AchievementId | undefined {
+  return RAREST_FIRST.find((id) => ids.includes(id))
+}
+
+const BY_ID = new Map<string, Achievement>(ACHIEVEMENTS.map((a) => [a.id, a]))
+
+/** Undefined for an id this build doesn't know: the server may be newer. */
+export const achievementOf = (id: string): Achievement | undefined => BY_ID.get(id)
+
 /** The categories at launch. A later one never makes All-rounder harder. */
 const LAUNCH_CATEGORIES = [
   'geography',

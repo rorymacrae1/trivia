@@ -106,6 +106,7 @@ const config = loadConfig({
   BREVO_API_KEY: 'e2e-key',
   EMAIL_FROM: 'play@example.com',
   LEAGUES_ENABLED: 'true',
+  ACHIEVEMENTS_ENABLED: 'true',
   // The frozen test clock drives expiry; background loops would race the tests.
   ROUND_SWEEP_INTERVAL_MS: '0',
   JOB_POLL_INTERVAL_MS: '0',

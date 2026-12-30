@@ -1,0 +1,99 @@
+import { cleanup, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { AccountView, AchievementsView } from '../../data/views/types'
+import { AccountContext } from '../../hooks/useAccount'
+import { AppContext, defaultServices } from '../../hooks/useApp'
+import { Achievements } from './Achievements'
+
+afterEach(cleanup)
+
+const VIEW: AchievementsView = {
+  earned: [
+    { id: 'off-the-mark', earnedAt: Date.UTC(2026, 11, 9, 12), seen: true },
+    { id: 'ten-pointer', earnedAt: Date.UTC(2026, 11, 20, 12), seen: false },
+  ],
+  progress: { 'all-rounder': { current: 8, target: 13 }, 'high-five': { current: 0, target: 5 } },
+}
+
+function open(view: AchievementsView | null, kind: AccountView['kind'] = 'guest') {
+  const account: AccountView = { kind, name: 'BraveOtter42', streak: 6, logins: [] }
+  const achievementsSeen = vi.fn(async () => {})
+  const views = Object.assign(
+    Object.create(defaultServices.views) as typeof defaultServices.views,
+    { achievements: async () => view, account: async () => account, achievementsSeen },
+  )
+  render(
+    <AppContext.Provider value={{ ...defaultServices, views }}>
+      <AccountContext.Provider
+        value={{ account, features: { leagues: false, signIn: ['google'] }, setName: () => {} }}
+      >
+        <MemoryRouter>
+          <Achievements />
+        </MemoryRouter>
+      </AccountContext.Provider>
+    </AppContext.Provider>,
+  )
+  return achievementsSeen
+}
+const row = async (name: string) =>
+  (await screen.findByRole('heading', { name })).closest('li') as HTMLElement
+
+describe('Achievements page (ADR-0045)', () => {
+  it('lists all 20 in four groups, with how to earn each', async () => {
+    open(VIEW)
+    expect(await screen.findByText('2 of 20 earned')).toBeInTheDocument()
+    expect(
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .map((h) => h.textContent)
+        .slice(0, 4),
+    ).toEqual(['Getting going', 'Great answers', 'Great rounds', 'Turning up'])
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(20)
+    expect(await row('Six for six')).toHaveTextContent('Score on all six questions in a round')
+  })
+
+  it('shows the date of an earned one, and how far along a total is', async () => {
+    open(VIEW)
+    expect(await row('Ten-pointer')).toHaveTextContent('Earned 20 Dec 2026')
+    expect(await row('All-rounder')).toHaveTextContent('8 of 13 categories')
+  })
+
+  it('never counts towards a streak, and says nothing about a total not started', async () => {
+    open(VIEW)
+    for (const name of ['Warming up', 'On a roll', 'In full flow', 'High five'])
+      expect(within(await row(name)).queryByText(/\d+ of \d+/)).toBeNull()
+  })
+
+  it('marks what it shows as seen', async () => {
+    const seen = open(VIEW)
+    await row('Ten-pointer')
+    expect(seen).toHaveBeenCalledExactlyOnceWith(['ten-pointer'])
+  })
+
+  it('tells a guest where they are kept, and a signed-in player nothing', async () => {
+    const note = 'These are kept in this browser. Sign in to keep them on any device.'
+    open(VIEW)
+    expect(await screen.findByText(note)).toBeInTheDocument()
+    cleanup()
+    open(VIEW, 'registered')
+    await row('Ten-pointer')
+    expect(screen.queryByText(note)).toBeNull()
+  })
+
+  it('says that Relaxed rounds do not count', async () => {
+    open(VIEW)
+    expect(await screen.findByText("Relaxed rounds don't count towards these.")).toBeInTheDocument()
+  })
+
+  it('offers a guest nothing to keep before the first one', async () => {
+    open({ earned: [], progress: {} })
+    expect(await screen.findByText('0 of 20 earned')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Keep your achievements' })).toBeNull()
+  })
+
+  it('is not a page while achievements are off', async () => {
+    open(null)
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+  })
+})
