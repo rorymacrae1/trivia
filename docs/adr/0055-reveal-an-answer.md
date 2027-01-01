@@ -11,7 +11,7 @@ Easy's clue was the first letter of the #5 answer. In 15 Easy Dailies that used 
 
 1. **The reveal** shows one answer from #1 to #5 with its rank, and the player names another. Medium has one a round, beside its second guess. On Easy it replaces the clue as the other choice for the round's one help. Hard and Mixed have none.
 2. **Which answer:** `revealRankOf(questionId)`, a hash, so a question always reveals the same one and a Daily is the same for everybody. Ranks are spread evenly over 1 to 5.
-3. **It doesn't score.** Typing it, or something that can only mean it, is neither a miss nor an answer: the player is told it is already shown, as often as they type it. In the box when time runs out, it is dropped and the question stays unanswered.
+3. **It doesn't score.** Typing it, or something that can only mean it, is neither a miss nor an answer: the player is told it is already shown, as often as they type it. In the box when time runs out, it is dropped and the question stays unanswered. In the ranking reveal after Lock in, it is already filled in at its position.
 4. **When:** on an open question, before the first guess or during the second. Not while a miss waits for "Guess again".
 5. **API:** `HELP` takes `kind: 'reveal'`; `RoundView.reveal` holds the position, rank and answer, and only once it is used. A server without the field doesn't get the button. `Suggestion` has a third kind, `revealed`. `HELP` still takes `clue`, for apps opened before this.
 6. **Database:** `round.reveal_position` and `reveal_rank`, apart from `help_kind` so Medium can have both. A CHECK keeps Easy to one help, and the trigger from ADR-0020 stops a second reveal.
