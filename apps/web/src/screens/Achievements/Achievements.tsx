@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import {
   ACHIEVEMENTS,
   dailyKeyFromInstant,
@@ -64,7 +64,7 @@ function Item({ achievement, view }: { achievement: Achievement; view: Achieveme
   const so = view.progress[id]
   const unit = UNITS[id]
   return (
-    <li>
+    <li id={id} tabIndex={-1}>
       <Card className={cx(styles.item, earned && styles.earned)}>
         <AchievementIcon id={id} earned={earned !== undefined} />
         <div className={styles.words}>
@@ -90,7 +90,7 @@ function MedalItem({ got }: { got: MedalView }) {
   if (!medal) return null
   const next = nextMedalTier(medal, got.tier)
   return (
-    <li>
+    <li id={`medal-${got.id}`} tabIndex={-1}>
       <Card className={cx(styles.item, got.tier !== null && styles.earned)}>
         <MedalIcon id={got.id} tier={got.tier} />
         <div className={styles.words}>
@@ -124,6 +124,15 @@ export function Achievements() {
     countOnce({ event: 'achievements', detail: 'opened' })
     if (fresh) void views.achievementsSeen(fresh.split(','))
   }, [view, fresh, views])
+
+  // A link to one of them (`LatestAwards`) leads to its place, which isn't there until the list has loaded.
+  const { hash } = useLocation()
+  const ready = Boolean(view)
+  useEffect(() => {
+    const target = ready && hash ? document.getElementById(hash.slice(1)) : null
+    target?.scrollIntoView({ block: 'center' })
+    target?.focus({ preventScroll: true })
+  }, [ready, hash])
 
   if (loaded.error) return <LoadFailed onRetry={loaded.reload} />
   if (view === undefined) return <Loading />

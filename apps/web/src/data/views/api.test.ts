@@ -291,7 +291,13 @@ describe('ApiViews', () => {
       earned: [],
       progress: {},
       medals: [
-        { id: 'film', count: 103, tier: 'silver', fresh: ['medal-film-silver'] },
+        {
+          id: 'film',
+          count: 103,
+          tier: 'silver',
+          earnedAt: Date.parse(earnedAt),
+          fresh: ['medal-film-silver'],
+        },
         { id: 'art', count: 2, tier: null, fresh: [] },
       ],
     })

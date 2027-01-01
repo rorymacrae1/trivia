@@ -51,25 +51,9 @@
   gap: var(--s-4);
 }
 
-.latestList > li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--s-3);
-}
-
-.words {
-  display: grid;
-  gap: var(--s-1);
-}
-
-.how {
-  color: var(--text-muted);
-}
-
 @media (min-width: 640px) {
   .latestList {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

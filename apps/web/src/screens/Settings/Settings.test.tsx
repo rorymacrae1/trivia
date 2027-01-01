@@ -43,6 +43,7 @@ function open(
 ) {
   const views = Object.assign(
     Object.create(defaultServices.views) as typeof defaultServices.views,
+    { achievements: async () => null },
     over,
   )
   function Host() {
@@ -127,6 +128,20 @@ describe('Settings', () => {
     cleanup()
     open(null, null, {}, true)
     expect(screen.getByText(/Your account can't be loaded right now/)).toBeInTheDocument()
+  })
+
+  it('shows the latest achievements with the account (ADR-0045)', async () => {
+    const achievements = async () => ({
+      earned: [{ id: 'high-five', earnedAt: 1, seen: true }],
+      progress: {},
+      medals: [],
+    })
+    open(signed, ON, { achievements })
+    const account = within(screen.getByRole('region', { name: 'Account' }))
+    expect(await account.findByRole('link', { name: /High five/ })).toHaveAttribute(
+      'href',
+      '/achievements#high-five',
+    )
   })
 
   it('gives someone who has not played nothing to delete', () => {

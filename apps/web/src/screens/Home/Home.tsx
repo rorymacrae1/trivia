@@ -3,6 +3,7 @@ import { Card } from '../../components/Card'
 import { DailyScores } from '../../components/DailyScores'
 import { GetAppButton } from '../../components/GetAppButton'
 import { ImportOffer } from '../../components/ImportOffer'
+import { LatestAwards } from '../../components/LatestAwards'
 import { LinkButton } from '../../components/Button'
 import { ProgressDots, type DotStatus } from '../../components/ProgressDots'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -189,6 +190,7 @@ export function Home({ source = DATA_SOURCE }: { source?: DataSource }) {
             {league.target ? <span className={styles.leagueTarget}>{league.target}</span> : null}
           </Link>
         ) : null}
+        <LatestAwards className={styles.awards} />
         <Ladder />
       </div>
     </div>

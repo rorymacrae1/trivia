@@ -21,7 +21,7 @@ const VIEW: AchievementsView = {
   medals: [],
 }
 
-function open(view: AchievementsView | null, kind: AccountView['kind'] = 'guest') {
+function open(view: AchievementsView | null, kind: AccountView['kind'] = 'guest', hash = '') {
   const account: AccountView = { kind, name: 'BraveOtter42', streak: 6, logins: [] }
   const achievementsSeen = vi.fn(async () => {})
   const views = Object.assign(
@@ -33,7 +33,7 @@ function open(view: AchievementsView | null, kind: AccountView['kind'] = 'guest'
       <AccountContext.Provider
         value={{ account, features: { leagues: false, signIn: ['google'] }, setName: () => {} }}
       >
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[`/achievements${hash}`]}>
           <Achievements />
         </MemoryRouter>
       </AccountContext.Provider>
@@ -86,6 +86,19 @@ describe('Achievements page (ADR-0045)', () => {
     open(VIEW)
     for (const name of ['Warming up', 'On a roll', 'In full flow', 'Full circle', 'High five'])
       expect(within(await row(name)).queryByText(/\d+ of \d+/)).toBeNull()
+  })
+
+  it.each([
+    ['#ten-pointer', 'Ten-pointer'],
+    ['#medal-film', 'Film fanatic'],
+  ])('a link to %s leads to it once the list is there', async (hash, name) => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const medals = [{ id: 'film' as const, count: 30, tier: 'bronze' as const, fresh: [] }]
+    open({ ...VIEW, medals }, 'guest', hash)
+    const target = await row(name)
+    await waitFor(() => expect(target).toHaveFocus())
+    expect(scrollIntoView.mock.contexts).toEqual([target])
   })
 
   it('marks what it shows as seen', async () => {

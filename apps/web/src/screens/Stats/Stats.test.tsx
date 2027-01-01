@@ -59,7 +59,7 @@ describe('Stats: achievements (ADR-0045)', () => {
     seen: true,
   })
 
-  it('shows how many and the latest three, newest first', async () => {
+  it('shows how many and the latest three, newest first, then the latest medal', async () => {
     await open(3, GUEST, {
       earned: [
         at('off-the-mark', 1),
@@ -68,13 +68,14 @@ describe('Stats: achievements (ADR-0045)', () => {
         at('high-five', 4),
       ],
       progress: {},
-      medals: [],
+      medals: [{ id: 'film', count: 30, tier: 'bronze', earnedAt: 5, fresh: [] }],
     })
     const section = await screen.findByRole('region', { name: 'Achievements: 4 of 37' })
     expect([...section.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
       expect.stringContaining('High five'),
       expect.stringContaining('Six for six'),
       expect.stringContaining('Top of the list'),
+      'Film fanaticBronze medal',
     ])
     expect(screen.getByRole('link', { name: 'See all achievements' })).toHaveAttribute(
       'href',

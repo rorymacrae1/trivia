@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { AchievementIcon } from '../../components/AchievementIcon'
 import { Button, LinkButton } from '../../components/Button'
 import { CategoryBadge } from '../../components/CategoryIcon'
+import { AwardLinks } from '../../components/LatestAwards'
 import { Loading } from '../../components/Loading'
 import { cx } from '../../components/cx'
 import { Card } from '../../components/Card'
@@ -14,7 +14,7 @@ import { InstallCard } from '../../components/InstallCard'
 import { RoundHistoryList } from '../../components/RoundHistoryList'
 import { SaveProgressCard } from '../../components/SaveProgressCard'
 import type { HistoryRow, StatsView } from '../../data/views/types'
-import { ACHIEVEMENTS, achievementOf, DIFFICULTIES, durationFor } from '@t10/domain'
+import { ACHIEVEMENTS, DIFFICULTIES, durationFor } from '@t10/domain'
 import { useApp } from '../../hooks/useApp'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -212,20 +212,7 @@ export function Stats() {
             {achievements.earned.length === 0 ? (
               <p>Finish a timed round to earn your first achievement.</p>
             ) : (
-              <ul className={styles.latestList}>
-                {achievements.earned
-                  .slice(-3)
-                  .reverse()
-                  .map(({ id }) => (
-                    <li key={id}>
-                      <AchievementIcon id={id} earned size={40} />
-                      <div className={styles.words}>
-                        <strong>{achievementOf(id)?.name}</strong>
-                        <span className={styles.how}>{achievementOf(id)?.how}</span>
-                      </div>
-                    </li>
-                  ))}
-              </ul>
+              <AwardLinks view={achievements} achievements={3} className={styles.latestList} />
             )}
             <Link to="/achievements">
               See all <span className="sr-only">achievements</span>
