@@ -20,6 +20,8 @@ interface Play {
   clock?: number
   /** Of the six answers, how many scored. */
   scored?: number
+  /** The question an answer was revealed on. */
+  reveal?: number
 }
 
 describe.skipIf(templateUrl === null)('player report (Postgres, as t10_app)', () => {
@@ -108,10 +110,16 @@ describe.skipIf(templateUrl === null)('player report (Postgres, as t10_app)', ()
           q.contentVersion,
         ])
         await owner.query(
-          `insert into round_answer (round_id, position, status, input, result_kind) values ($1, $2, 'answered', 'x', $3)`,
-          [roundId, position, position < scored ? 'ranked' : 'none'],
+          `insert into round_answer (round_id, position, status, input, result_kind, points)
+           values ($1, $2, 'answered', 'x', $3, $4)`,
+          [roundId, position, position < scored ? 'ranked' : 'none', position < scored ? 5 : 0],
         )
       }
+      if (p.reveal !== undefined)
+        await owner.query(`update round set reveal_position = $2, reveal_rank = 2 where id = $1`, [
+          roundId,
+          p.reveal,
+        ])
       await owner.query(
         `insert into daily_progress (player_id, daily_date, ${level}_round_id, ${level}_score, first_finished_at, updated_at)
          values ($1, $2, $3, 0, $4, $4)
@@ -168,6 +176,32 @@ describe.skipIf(templateUrl === null)('player report (Postgres, as t10_app)', ()
     expect((await report('2026-12-19')).weeks[0]).toMatchObject({ day1_due: 1, day1: 0 })
     expect((await report('2026-12-30')).weeks.at(-1)).toMatchObject({ day7_due: 0 })
     expect((await report('2026-12-31')).weeks.at(-1)).toMatchObject({ day7_due: 1, day7: 0 })
+  })
+
+  it('says how often an answer was revealed, and how often that question then scored', async () => {
+    await player([{ day: '2026-12-14', level: 'medium' }])
+    expect(await report()).toMatchObject({ reveals: [] })
+    // Two used it on a question that scored and one on a miss; the last didn't use it.
+    await player([{ day: '2026-12-15', level: 'medium', reveal: 0 }])
+    await player([{ day: '2026-12-15', level: 'medium', reveal: 2 }])
+    await player([{ day: '2026-12-16', level: 'medium', reveal: 4 }])
+    await player([{ day: '2026-12-16', level: 'medium' }])
+    await player([{ day: '2026-12-16', level: 'hard' }])
+    const r = await report()
+    expect(r.reveals).toEqual([
+      {
+        week: '2026-12-14',
+        difficulty: 'medium',
+        // Not the round from the day before the first reveal.
+        rounds: 4,
+        used: 3,
+        scored: 2,
+        points: 5,
+        others: 21,
+        others_scored: 10,
+      },
+    ])
+    expect(formatPlayerReport(r)).toContain('## Answers revealed')
   })
 
   it('keeps first rounds on the old and the new clock apart', async () => {

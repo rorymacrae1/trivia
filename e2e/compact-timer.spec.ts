@@ -157,9 +157,9 @@ test('a phone shows the round in one screen, with the question clear of the time
     return b
   }
   const time = await box(page.getByRole('button', { name: 'Add 30 seconds' }))
-  const clue = await box(page.getByRole('button', { name: 'Show a clue' }))
-  expect(clue.y).toBe(time.y)
-  expect(clue.x).toBeGreaterThan(time.x + time.width)
+  const reveal = await box(page.getByRole('button', { name: 'Reveal an answer' }))
+  expect(reveal.y).toBe(time.y)
+  expect(reveal.x).toBeGreaterThan(time.x + time.width)
   await expect(page.getByRole('button', { name: 'End round' })).toBeInViewport({ ratio: 1 })
 
   // Straight after the question, unless there is something to say.

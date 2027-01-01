@@ -45,6 +45,8 @@ interface Props {
   lostPoints?: number
   /** No question left after this one. */
   lastOne?: boolean
+  /** The answer revealed on this question, shown already filled in at its position (ADR-0055). */
+  shown?: { rank: number; canonical: string }
 }
 
 export function AnswerReveal({
@@ -54,6 +56,7 @@ export function AnswerReveal({
   retryNote,
   lostPoints,
   lastOne = false,
+  shown,
 }: Props) {
   const result = record.result
   const targetRank = result.kind === 'ranked' || result.kind === 'extra' ? result.rank : null
@@ -270,10 +273,23 @@ export function AnswerReveal({
                   rank === activeRank && landed && !outside && styles.landed,
                   isOutsideSlot && rank === activeRank && styles.outsideHere,
                   rank > TOP && !isOutsideSlot && rank === activeRank && styles.reserveLit,
+                  rank === shown?.rank && styles.filled,
                 )}
-                aria-label={isOutsideSlot ? 'Not in the list' : `Position ${rank}`}
+                aria-label={
+                  isOutsideSlot
+                    ? 'Not in the list'
+                    : rank === shown?.rank
+                      ? `Position ${rank}: ${shown.canonical}, revealed`
+                      : `Position ${rank}`
+                }
               >
                 <span aria-hidden="true">{isOutsideSlot ? 'Not in the list' : rank}</span>
+                {/* Out of the way while the player's own answer is on this row. */}
+                {rank === shown?.rank && rank !== activeRank ? (
+                  <span className={styles.filledName} aria-hidden="true">
+                    {shown.canonical}
+                  </span>
+                ) : null}
                 {rank <= TOP ? <span aria-hidden="true">+{rank}</span> : null}
               </li>
             )

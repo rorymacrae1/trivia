@@ -47,6 +47,18 @@ export interface PlayerReport {
   }[]
   /** How many players hold each achievement, most first (ADR-0045). */
   achievements: { id: string; holders: number; players: number }[]
+  /** Answers revealed, by week and level (ADR-0055). Empty until the first one. */
+  reveals: {
+    week: string
+    difficulty: string
+    rounds: number
+    used: number
+    scored: number
+    /** Average for the ones that scored; null when none did. */
+    points: number | null
+    others: number
+    others_scored: number
+  }[]
   questions: { question_id: string; prompt: string; flagged: number; more_info: number }[]
 }
 
@@ -160,6 +172,27 @@ export function formatPlayerReport(r: PlayerReport): string {
       : table(
           ['Achievement', 'Players who have it'],
           r.achievements.map((a) => [awardName(a.id), share(a.holders, a.players)]),
+        ),
+    '## Answers revealed',
+    r.reveals.length === 0
+      ? 'None yet.'
+      : table(
+          [
+            'Week',
+            'Level',
+            'Rounds that used it',
+            'Led to a scoring answer',
+            'Average points then',
+            'Other questions answered that scored',
+          ],
+          r.reveals.map((v) => [
+            v.week,
+            v.difficulty,
+            share(v.used, v.rounds),
+            share(v.scored, v.used),
+            v.points ?? '–',
+            share(v.others_scored, v.others),
+          ]),
         ),
     '## Questions players told us about, last 4 weeks',
     r.questions.length === 0

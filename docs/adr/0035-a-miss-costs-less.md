@@ -1,6 +1,6 @@
 # ADR-0035: A miss costs less on Easy and Hard
 
-Status: Proposed · Date: 2026-12-27 · Amends: [ADR-0020](0020-three-games-easy-medium-hard.md) §2 (Easy's one help) and §4 (Hard is all or nothing), [ADR-0011](0011-data-model.md) (`round_answer`) · Related: [ADR-0010](0010-server-authoritative-rounds.md) §3 (grace), [ADR-0033](0033-suggest-before-scoring.md)
+Status: Proposed · Date: 2026-12-27 · Amends: [ADR-0020](0020-three-games-easy-medium-hard.md) §2 (Easy's one help) and §4 (Hard is all or nothing), [ADR-0011](0011-data-model.md) (`round_answer`) · Amended by: [ADR-0055](0055-reveal-an-answer.md) (Easy's help and Medium's reveal) · Related: [ADR-0010](0010-server-authoritative-rounds.md) §3 (grace), [ADR-0033](0033-suggest-before-scoring.md)
 
 ## Context
 

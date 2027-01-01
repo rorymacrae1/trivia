@@ -28,7 +28,7 @@ test.describe('Level rules', () => {
     await page.getByRole('button', { name: 'Add 30 seconds' }).click()
     await expect(page.getByRole('timer')).toHaveText('03:30')
     await expect(input(page)).toBeFocused()
-    await expect(page.getByRole('button', { name: 'Show a clue' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Reveal an answer' })).toHaveCount(0)
 
     for (const question of [1, 2]) {
       await expect(page.getByText(`Question ${question} of 6`, { exact: true })).toBeVisible()
@@ -43,15 +43,37 @@ test.describe('Level rules', () => {
     }
   })
 
-  test('Easy: the clue is the first letter of the #5 answer', async ({ page }) => {
-    await openAt(page, DAY1, '/')
-    await startDaily(page, 'Easy')
-    const fifth = (await currentQuestion(page)).answers.find((a) => a.rank === 5)?.canonical ?? ''
-    await page.getByRole('button', { name: 'Show a clue' }).click()
-    const letter = fifth.replace(/^the /i, '')[0]?.toUpperCase()
-    await expect(page.getByText(`Clue: the #5 answer starts with ${letter}.`)).toBeVisible()
-    await expect(page.locator('body')).not.toContainText(fifth)
-  })
+  for (const level of ['Easy', 'Medium'] as const)
+    test(`${level}: a revealed answer stays through a reload and never scores`, async ({
+      page,
+    }) => {
+      await openAt(page, DAY1, '/')
+      await startDaily(page, level)
+      await page.getByRole('button', { name: 'Reveal an answer' }).click()
+      const line = page.getByText(/^Revealed: /)
+      await expect(line).toHaveText(/ is #[1-5]\. Now name another\.$/)
+      await expect(line).toBeInViewport({ ratio: 1 })
+      await expectNoHorizontalOverflow(page)
+      await expect(input(page)).toBeFocused()
+      const rank = Number(/ is #(\d)\./.exec((await line.textContent()) ?? '')?.[1])
+      const shown = (await currentQuestion(page)).answers.find((a) => a.rank === rank)?.canonical
+      await expect(line).toContainText(`Revealed: ${shown} is #${rank}.`)
+      await expect(page.getByRole('button', { name: 'Reveal an answer' })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Add 30 seconds' })).toHaveCount(0)
+
+      await page.reload()
+      await expect(line).toContainText(`Revealed: ${shown} is #${rank}.`)
+      await input(page).fill(shown ?? '')
+      await page.getByRole('button', { name: 'Lock in' }).click()
+      await expect(page.getByText('Already shown')).toBeVisible()
+      await expect(page.getByText('Question 1 of 6', { exact: true })).toBeVisible()
+      // Past the guard against a double tap.
+      await page.clock.runFor(1000)
+      await answerStep(page, 9)
+      await expect(page.getByText('Question 2 of 6', { exact: true })).toBeVisible()
+      await expect(line).toHaveCount(0)
+      expect(await scoreOf(page)).toBe(9)
+    })
 
   test('Medium: one second guess after a miss', async ({ page }) => {
     await openAt(page, DAY1, '/')

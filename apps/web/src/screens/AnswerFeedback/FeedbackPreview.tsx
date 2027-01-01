@@ -12,6 +12,7 @@ const samples: FeedbackVM[] = [
   { kind: 'empty' },
   { kind: 'suggested', text: 'Democratic Republic of the Congo' },
   { kind: 'vague', input: 'United' },
+  { kind: 'revealed', text: 'Algeria' },
   { kind: 'skipped' },
 ]
 

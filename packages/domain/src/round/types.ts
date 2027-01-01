@@ -1,6 +1,6 @@
 import type { MatchResult } from '../matching/matchAnswer'
 import type { Difficulty, Question } from '../question'
-import type { RoundHelp } from './rules'
+import type { RoundHelp, RoundReveal } from './rules'
 
 export const QUESTIONS_PER_ROUND = 6
 
@@ -97,6 +97,8 @@ export interface RoundState {
   draft: string
   /** The round's one help, once used. */
   help: RoundHelp | null
+  /** The answer revealed, once used (ADR-0055). Undefined when the server can't reveal one. */
+  reveal?: RoundReveal | null
 }
 
 export type RoundAction =
@@ -105,8 +107,8 @@ export type RoundAction =
   | { type: 'SKIP'; now: number }
   | { type: 'GOTO'; index: number; now: number }
   | { type: 'FINISH'; now: number }
-  /** Uses the round's one help on the current question (ADR-0020). */
-  | { type: 'HELP'; kind: 'time' | 'clue'; now: number }
+  /** Uses a help on the current question (ADR-0020, ADR-0055). */
+  | { type: 'HELP'; kind: 'time' | 'clue' | 'reveal'; now: number }
   /** Takes the second guess a held miss offers. CONTINUE declines it. */
   | { type: 'RETRY'; now: number }
   /** Ends the rest after an answer (ADR-0010 §3a). Any other timed action ends it too. */
@@ -130,6 +132,7 @@ export interface RoundSnapshot {
   current: number
   draft: string
   help: RoundHelp | null
+  reveal?: RoundReveal | null
 }
 
 export interface RoundResult {

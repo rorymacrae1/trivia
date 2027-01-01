@@ -34,6 +34,11 @@ const FAQS: Faq[] = [
       'On Easy, you can guess again once on every question. On Medium, you get one second guess per round. On Hard, a miss sets your score back to 0, but the round goes on and you can win more points. Skipping never costs points.',
   },
   {
+    question: 'What does “Reveal an answer” do?',
+    answer:
+      'It shows you one answer from the top 5 and its place, to give you an idea of what’s on the list. That answer doesn’t score, so name a different one. Medium has one reveal per round. On Easy you can choose it instead of 30 more seconds. Hard has none. In a Daily, everyone gets the same one.',
+  },
+  {
     question: 'How do I keep my streak?',
     answer:
       'Finish at least one level of the Daily each day. Easy, Medium and Hard all count. Unlimited rounds and catching up on a missed Daily don’t. If you miss one day, your streak carries on, up to once in any seven days. Missing two days in a row ends it.',

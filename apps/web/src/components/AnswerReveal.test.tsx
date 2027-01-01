@@ -294,4 +294,18 @@ describe('AnswerReveal with motion', () => {
       expect(playCue).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'bust' }))
     })
   })
+
+  it('has a revealed answer filled in at its position (ADR-0055)', () => {
+    render(
+      <AnswerReveal
+        record={record(8)}
+        onComplete={() => {}}
+        shown={{ rank: 3, canonical: 'California' }}
+      />,
+    )
+    expect(
+      screen.getByRole('listitem', { name: 'Position 3: California, revealed' }),
+    ).toHaveTextContent('California')
+    expect(screen.getByRole('listitem', { name: 'Position 8' })).not.toHaveTextContent('California')
+  })
 })

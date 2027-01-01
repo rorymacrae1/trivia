@@ -8,6 +8,7 @@ import {
   endRest,
   missResets,
   matchAnswer,
+  namesRevealed,
   restMaxMs,
   roundReducer,
   suggestionFor,
@@ -15,6 +16,7 @@ import {
   type AnswerResult,
   type HelpKind,
   type RoundHelp,
+  type RoundReveal,
   type MatchVia,
   type Question,
   type QuestionSlot,
@@ -73,6 +75,19 @@ function resultOf(row: AnswerRow, q: Question): AnswerResult {
 export function helpOf(r: Pick<RoundRow, 'helpKind' | 'helpPosition'>): RoundHelp | null {
   const kind = HELP_KINDS.find((k) => k === r.helpKind)
   return kind === undefined || r.helpPosition === null ? null : { kind, position: r.helpPosition }
+}
+
+/** The answer a round has had revealed, read from the pinned question. */
+export function revealedIn(
+  r: Pick<RoundRow, 'revealPosition' | 'revealRank'>,
+  questions: readonly Question[],
+): RoundReveal | null {
+  if (r.revealPosition === null) return null
+  const entry = questions[r.revealPosition]?.answers.find((a) => a.rank === r.revealRank)
+  return {
+    position: r.revealPosition,
+    ...(entry && { answer: { rank: entry.rank, canonical: entry.canonical } }),
+  }
 }
 
 /** Rebuilds the reducer state from the persisted round. The server never holds a draft. */
@@ -135,6 +150,7 @@ export function toState(
     current: r.currentPosition,
     draft: '',
     help: helpOf(r),
+    reveal: revealedIn(r, questions),
   }
 }
 
@@ -230,6 +246,7 @@ function creditWait(
  * - position ≠ current: 409 `stale_position`, nothing changes;
  * - (deadline, deadline + grace]: SUBMIT/EXPIRE with text → EXPIRE(deadline, text), scored once;
  *   anything else → EXPIRE(deadline) and as past grace;
+ * - SUBMIT of the answer this question has revealed → nothing is scored (ADR-0055);
  * - SUBMIT with `suggest` that nearly fits → nothing is scored; only a running rest ends (ADR-0033);
  * - otherwise the reducer applies the action at `t` (a guarded no-op returns the same state). The reducer ends a
  *   running rest first (ADR-0010 §3a), so CONTINUE on a round that isn't resting is a no-op.
@@ -286,11 +303,14 @@ function play(
     }
     return late(expireAtDeadline(state))
   }
-  if (req.type === 'SUBMIT' && req.suggest) {
+  if (req.type === 'SUBMIT' && (req.suggest || namesRevealed(state, req.text))) {
     const suggestion = suggestionFor(state, req.text, t, suggested)
     if (suggestion) {
       const rested = roundReducer(state, { type: 'CONTINUE', now: t })
-      return { state: rested, outcome: 'suggested', problem: null, suggestion }
+      // The answer already shown doesn't count towards a question's suggestions.
+      const unasked = rested === state ? 'noop' : 'applied'
+      const outcome = suggestion.kind === 'revealed' ? unasked : 'suggested'
+      return { state: rested, outcome, problem: null, suggestion }
     }
   }
   const next = roundReducer(state, toAction(req, t))

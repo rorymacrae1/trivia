@@ -65,6 +65,7 @@ import {
   decide,
   expireAtDeadline,
   helpOf,
+  revealedIn,
   type AnswerRow,
   isOverdue,
   replayOf,
@@ -387,10 +388,8 @@ async function readView(
     .where(eq(roundAnswer.roundId, roundId))
     .orderBy(asc(roundAnswer.position))
 
-  const help = helpOf(r)
-  let clueAnswer: string | undefined
-  if (help?.kind === 'clue') {
-    const [fifth] = await tx
+  const answerAt = async (position: number, rank: number) => {
+    const [row] = await tx
       .select({ canonical: questionAnswer.canonical })
       .from(roundQuestion)
       .innerJoin(
@@ -398,27 +397,35 @@ async function readView(
         and(
           eq(questionAnswer.questionId, roundQuestion.questionId),
           eq(questionAnswer.contentVersion, roundQuestion.contentVersion),
-          eq(questionAnswer.rank, CLUE_RANK),
+          eq(questionAnswer.rank, rank),
         ),
       )
-      .where(and(eq(roundQuestion.roundId, roundId), eq(roundQuestion.position, help.position)))
+      .where(and(eq(roundQuestion.roundId, roundId), eq(roundQuestion.position, position)))
       .limit(1)
-    clueAnswer = fifth?.canonical
+    return row?.canonical
   }
-  return viewOf(r, questions, slots, clueAnswer, serverNow)
+  const help = helpOf(r)
+  const hints = {
+    clue: help?.kind === 'clue' ? await answerAt(help.position, CLUE_RANK) : undefined,
+    revealed:
+      r.revealPosition !== null && r.revealRank !== null
+        ? await answerAt(r.revealPosition, r.revealRank)
+        : undefined,
+  }
+  return viewOf(r, questions, slots, hints, serverNow)
 }
 
 function viewOf(
   r: RoundRow,
   questions: readonly ShownQuestion[],
   slots: readonly ShownSlot[],
-  /** The CLUE_RANK answer of the question the clue was used on. */
-  clueAnswer: string | undefined,
+  /** The answers the round's helps were about: the clue's (CLUE_RANK) and the one revealed (ADR-0055). */
+  hints: { clue: string | undefined; revealed: string | undefined },
   serverNow: number,
 ): RoundView {
   const help = helpOf(r)
-  // The one answer a playing round may hint at: only its first letter leaves the server (ADR-0020).
-  const clue = help?.kind === 'clue' ? firstLetterOf(clueAnswer ?? '') : undefined
+  // Only the first letter of the clue's answer leaves the server (ADR-0020).
+  const clue = help?.kind === 'clue' ? firstLetterOf(hints.clue ?? '') : undefined
   // Enum casts below are guaranteed by the table CHECK constraints; the response schema re-validates.
   return {
     roundId: r.id,
@@ -456,6 +463,13 @@ function viewOf(
     })),
     score: r.endReason === 'busted' ? 0 : slots.reduce((sum, s) => sum + s.points - s.lost, 0),
     help: help && { ...help, ...(clue !== undefined && { clue }) },
+    reveal:
+      r.revealPosition !== null && r.revealRank !== null && hints.revealed !== undefined
+        ? {
+            position: r.revealPosition,
+            answer: { rank: r.revealRank, canonical: hints.revealed },
+          }
+        : null,
     suggestion: null,
   }
 }
@@ -992,8 +1006,11 @@ export function createRounds({
       ...a,
       matched: a.resultKind === 'ranked' ? (canonicalOf(a.position, a.matchedRank) ?? null) : null,
     }))
-    const clueAnswer = help?.kind === 'clue' ? canonicalOf(help.position, CLUE_RANK) : undefined
-    return viewOf(saved.round, shown, slots, clueAnswer, t)
+    const hints = {
+      clue: help?.kind === 'clue' ? canonicalOf(help.position, CLUE_RANK) : undefined,
+      revealed: revealedIn(saved.round, questions)?.answer?.canonical,
+    }
+    return viewOf(saved.round, shown, slots, hints, t)
   }
 
   /**
@@ -1043,6 +1060,11 @@ export function createRounds({
             helpKind: after.help.kind,
             helpPosition: after.help.position,
             durationMs: after.config.durationMs ?? null,
+          }),
+        ...(after.reveal?.answer &&
+          after.reveal !== before.reveal && {
+            revealPosition: after.reveal.position,
+            revealRank: after.reveal.answer.rank,
           }),
         ...(touch && { lastActionAt: at }),
         ...(finished && {

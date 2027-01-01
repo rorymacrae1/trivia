@@ -9,6 +9,8 @@ export type FeedbackVM = { q?: number } & (
   /** Not scored yet (ADR-0033): `suggested` is in the box to confirm, `vague` needs another word. */
   | { kind: 'suggested'; text: string }
   | { kind: 'vague'; input: string }
+  /** The answer this question has already shown (ADR-0055). */
+  | { kind: 'revealed'; text: string }
   | { kind: 'skipped' }
 )
 

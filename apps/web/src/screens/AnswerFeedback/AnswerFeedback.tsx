@@ -53,6 +53,12 @@ function baseText(f: FeedbackVM): Text {
         detail: `"${f.input}" could be more than one answer. Add another word.`,
         tone: 'purple',
       }
+    case 'revealed':
+      return {
+        chip: 'Already shown',
+        detail: `${f.text} can't score here. Type a different answer.`,
+        tone: 'purple',
+      }
     case 'empty':
       return { chip: 'Nothing entered', detail: 'Type an answer or skip.', tone: 'neutral' }
     case 'skipped':
