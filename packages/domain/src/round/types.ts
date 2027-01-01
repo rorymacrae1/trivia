@@ -15,6 +15,10 @@ export const ROUND_DURATION_MS = {
  * continues, for at most this long.
  */
 export const REST_MAX_MS = 15_000
+/** Longest slow send or slow reply the clock gives back, each time (ADR-0054, estimate). */
+export const CHECK_WAIT_MAX_MS = 15_000
+/** All a round's clock can have been stopped or given back; the database's CHECK allows no more. */
+export const PAUSED_MAX_MS = 600_000
 /**
  * Longest wait for the first question (ADR-0052): the server creates a timed round with its clock stopped, and it
  * starts when the player's app has the questions on screen, or after this long.

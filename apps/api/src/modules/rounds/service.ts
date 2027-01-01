@@ -434,6 +434,7 @@ function viewOf(
       startedAt: r.startedAt.getTime(),
       pausedAt: r.pausedAt?.getTime() ?? null,
     }),
+    creditsWaits: true,
     serverNow: iso(new Date(serverNow)),
     status: r.status as RoundView['status'],
     endReason: r.endReason as RoundView['endReason'],
@@ -1148,7 +1149,8 @@ export function createRounds({
       const before = loaded.state
       const suggested =
         body.type === 'SUBMIT' && body.suggest ? await suggestionsMade(tx, r, before.current) : 0
-      const decision = decide(before, body, t, submitGraceMs, suggested)
+      const since = r.lastActionAt.getTime()
+      const decision = decide(before, body, t, submitGraceMs, suggested, since)
       // ADR-0010 §4: past grace the outcome matches lazy expiry (Unlimited abandoned, Daily finished).
       const finishedAs =
         isOverdue(before, t, submitGraceMs) && r.mode !== 'daily' ? 'abandoned' : 'finished'

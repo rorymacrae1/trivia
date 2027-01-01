@@ -202,6 +202,8 @@ export const RoundView = z
      */
     pausedAt: z.iso.datetime().nullable(),
     restMaxMs: z.number().int().positive(),
+    /** Actions may carry `at` (ADR-0054). Absent from older servers, which refuse it. */
+    creditsWaits: z.boolean().optional(),
     serverNow: z.iso.datetime(),
     status: z.enum(['playing', 'finished', 'abandoned']),
     endReason: z.enum(['completed', 'expired', 'ended', 'busted']).nullable(),
@@ -261,17 +263,33 @@ export const RoundActionRequest = z
       text: AnswerText,
       /** The client can show a `suggestion`: don't score an answer that nearly fits (ADR-0033). */
       suggest: z.literal(true).optional(),
+      /** When the player locked it in, on the server's clock: the send isn't play time (ADR-0054). */
+      at: z.iso.datetime().optional(),
     }),
     z.strictObject({ type: z.literal('SKIP'), position: Position }),
     z.strictObject({ type: z.literal('GOTO'), position: Position, target: Position }),
     z.strictObject({ type: z.literal('FINISH') }),
     /** Ends the rest after an answer (ADR-0010 §3a). Any other action ends it too. */
-    z.strictObject({ type: z.literal('CONTINUE'), position: Position }),
+    z.strictObject({
+      type: z.literal('CONTINUE'),
+      position: Position,
+      /** When the result appeared on screen: the rest runs from then (ADR-0054). */
+      at: z.iso.datetime().optional(),
+    }),
     /** Uses the round's one help on this question (ADR-0020). */
     z.strictObject({ type: z.literal('HELP'), position: Position, kind: z.enum(['time', 'clue']) }),
     /** Takes the second guess a held miss offers (ADR-0020). */
-    z.strictObject({ type: z.literal('RETRY'), position: Position }),
-    z.strictObject({ type: z.literal('EXPIRE'), position: Position, draft: AnswerText.optional() }),
+    z.strictObject({
+      type: z.literal('RETRY'),
+      position: Position,
+      at: z.iso.datetime().optional(),
+    }),
+    z.strictObject({
+      type: z.literal('EXPIRE'),
+      position: Position,
+      draft: AnswerText.optional(),
+      at: z.iso.datetime().optional(),
+    }),
   ])
   .meta({ id: 'RoundActionRequest' })
 export type RoundActionRequest = z.infer<typeof RoundActionRequest>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RoundActionRequest } from '@t10/contracts'
 import {
+  CHECK_WAIT_MAX_MS,
   REST_MAX_MS,
   START_WAIT_MAX_MS,
   createRound,
@@ -466,5 +467,53 @@ describe('waiting for the first question (ADR-0052)', () => {
       outcome: 'grace',
       state: { finishedAt: deadline },
     })
+  })
+})
+
+describe('decide: waiting for the network is free (ADR-0054)', () => {
+  const deadline = T0 + 120_000
+  const at = (t: number) => new Date(t).toISOString()
+  const sent = (t: number): RoundActionRequest => ({
+    type: 'SUBMIT',
+    position: 0,
+    text: rank3,
+    at: at(t),
+  })
+
+  it('gives back the time an answer took to arrive', () => {
+    const d = decide(started(), sent(T0 + 10_000), T0 + 18_000, GRACE)
+    expect(d.state).toMatchObject({ endsAt: deadline + 8_000, pausedAt: T0 + 18_000 })
+    expect(d.state.slots[0]?.record?.atMs).toBe(10_000)
+  })
+
+  it(`gives back at most ${CHECK_WAIT_MAX_MS} ms of it`, () => {
+    const d = decide(started(), sent(T0 + 10_000), T0 + 60_000, GRACE)
+    expect(d.state.endsAt).toBe(deadline + CHECK_WAIT_MAX_MS)
+  })
+
+  it('scores an answer locked in before the deadline that arrives well after it', () => {
+    const d = decide(started(), sent(deadline - 1_000), deadline + 9_000, GRACE)
+    expect(d).toMatchObject({ outcome: 'applied', problem: null })
+    expect(d.state.slots[0]?.record?.points).toBe(3)
+  })
+
+  it('never counts the same time twice, or time before the last action', () => {
+    const t = T0 + 30_000
+    const d = decide(started(), sent(T0 + 1_000), t, GRACE, 0, t - 2_000)
+    expect(d.state.endsAt).toBe(deadline + 2_000)
+    // A running rest already covers the wait.
+    const resting = { ...started(), pausedAt: T0 + 25_000 }
+    expect(decide(resting, sent(T0 + 26_000), t, GRACE).state.endsAt).toBe(deadline + 5_000)
+  })
+
+  it('ignores a time in the future', () => {
+    expect(decide(started(), sent(T0 + 99_000), T0 + 10_000, GRACE).state.endsAt).toBe(deadline)
+  })
+
+  it('starts the rest when the result was shown, not when the server scored it', () => {
+    const resting = { ...started(), pausedAt: T0 + 10_000 }
+    const next: RoundActionRequest = { type: 'CONTINUE', position: 0, at: at(T0 + 16_000) }
+    // Six seconds to arrive, then a ten second read.
+    expect(decide(resting, next, T0 + 26_000, GRACE).state.endsAt).toBe(deadline + 16_000)
   })
 })

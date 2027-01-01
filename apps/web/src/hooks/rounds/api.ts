@@ -2,6 +2,7 @@ import { countPlayed } from '../../lib/usage'
 import type { RoundActionRequest, RoundView, StartRoundRequest } from '@t10/contracts'
 import { lostOf } from '../../data/api/lost'
 import {
+  CHECK_WAIT_MAX_MS,
   START_WAIT_MAX_MS,
   remainingMs,
   roundReducer,
@@ -173,7 +174,13 @@ export function stateOf(view: RoundView, memo: Memo): RoundState {
 
 type Local = Exclude<RoundAction, { type: 'SUBMIT' }>
 
-function requestOf(action: Local, position: number, draft: string): RoundActionRequest | null {
+function requestOf(
+  action: Local,
+  position: number,
+  draft: string,
+  /** ADR-0054, when the server takes it: `shown` for CONTINUE and RETRY, the draft's time for EXPIRE. */
+  at: { shown?: string; now?: string },
+): RoundActionRequest | null {
   switch (action.type) {
     case 'SKIP':
       return { type: 'SKIP', position }
@@ -182,14 +189,14 @@ function requestOf(action: Local, position: number, draft: string): RoundActionR
     case 'FINISH':
       return { type: 'FINISH' }
     case 'CONTINUE':
-      return { type: 'CONTINUE', position }
+      return { type: 'CONTINUE', position, ...(at.shown && { at: at.shown }) }
     case 'HELP':
       return { type: 'HELP', position, kind: action.kind }
     case 'RETRY':
-      return { type: 'RETRY', position }
+      return { type: 'RETRY', position, ...(at.shown && { at: at.shown }) }
     case 'EXPIRE':
       return draft.trim()
-        ? { type: 'EXPIRE', position, draft: action.draft ?? draft }
+        ? { type: 'EXPIRE', position, draft: action.draft ?? draft, ...(at.now && { at: at.now }) }
         : { type: 'EXPIRE', position }
     default:
       return null
@@ -215,6 +222,10 @@ export class ApiRoundSession implements RoundSession {
   private readonly unscored = new UnscoredAnswers()
   /** The server knows suggestions. One that predates them refuses `suggest` (ADR-0033). */
   private suggests = false
+  /** The server gives back slow sends and replies (ADR-0054). */
+  private credits = false
+  /** When the last answer's result reached the player, until the action that ends its rest. */
+  private shownAt: number | null = null
   private readonly memo: Memo = { inputs: new Map(), at: new Map() }
   private readonly queue
   private readonly listeners = new Set<() => void>()
@@ -233,6 +244,7 @@ export class ApiRoundSession implements RoundSession {
     this.resultsPath = `/play/${view.roundId}/results`
     this.confirmed = stateOf(view, this.memo)
     this.suggests = view.suggestion !== undefined
+    this.credits = view.creditsWaits === true
     this.queue = createRoundQueue(api, view.roundId)
     this.queue.subscribe(({ stalled }) => {
       const offline = stalled !== null && stalled !== undefined
@@ -307,7 +319,17 @@ export class ApiRoundSession implements RoundSession {
 
   private adopt(view: RoundView) {
     this.suggests = view.suggestion !== undefined
+    this.credits = view.creditsWaits === true
     this.confirmed = stateOf(view, this.memo)
+  }
+
+  /** The rest runs from when the player sees the result, as the server will count it (ADR-0054). */
+  private restFromNow() {
+    const { pausedAt, endsAt } = this.confirmed
+    if (!this.credits || pausedAt === null || endsAt === null) return
+    this.shownAt = this.api.clock.now()
+    const late = Math.max(0, Math.min(this.shownAt - pausedAt, CHECK_WAIT_MAX_MS))
+    this.confirmed = { ...this.confirmed, pausedAt: pausedAt + late, endsAt: endsAt + late }
   }
 
   /** Reads the round again after an answer the client can't use: the server's word is final. */
@@ -352,8 +374,12 @@ export class ApiRoundSession implements RoundSession {
     const step: Local = action.type === 'EXPIRE' ? { type: 'EXPIRE', now: action.now } : action
     if (roundReducer(before, step) === before) return
     const draft = this.draft
-    const request = requestOf(action, before.current, draft)
+    const request = requestOf(action, before.current, draft, {
+      ...(this.shownAt !== null && { shown: new Date(this.shownAt).toISOString() }),
+      ...(this.credits && { now: new Date(action.now).toISOString() }),
+    })
     if (!request) return
+    this.shownAt = null
     const position = before.current
     if (action.type === 'SKIP' || action.type === 'GOTO') {
       this.memo.at.set(position, action.now - this.startedAt)
@@ -400,11 +426,13 @@ export class ApiRoundSession implements RoundSession {
     this.checking++
     this.emit()
     const suggest = this.suggests && !this.unscored.has(position, text)
+    const at = this.credits ? { at: new Date(now).toISOString() } : {}
     const outcome = await this.send(
-      { type: 'SUBMIT', position, text, ...(suggest && { suggest }) },
+      { type: 'SUBMIT', position, text, ...(suggest && { suggest }), ...at },
       null,
     )
     this.checking--
+    if (outcome.kind === 'ok') this.restFromNow()
     const suggestion = outcome.kind === 'ok' ? outcome.result.suggestion : null
     if (suggestion) {
       this.memo.inputs.delete(position)
