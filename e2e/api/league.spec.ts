@@ -118,14 +118,18 @@ test('a guest signs in, keeps their round, joins a league and starts a new week 
   await playGoogle(page, `player-${randomUUID()}`)
 
   await page.goto('/')
+  const continued = () =>
+    page.waitForResponse((r) => r.request().postData()?.includes('"CONTINUE"') === true)
+  // The first question on screen sends one too (ADR-0052). Left unread, it would pass for the one after an answer.
+  const opened = continued()
   await startDaily(page, 'Easy')
+  await opened
   // At a person's pace: answers given in no time are held for review (ADR-0024 §3).
   for (const [i, rank] of [10, 9, 8, 7, 10, 9].entries()) {
     await expect(page.getByText(`Question ${i + 1} of 6`, { exact: true })).toBeVisible()
     await setClock(page, request, NOW + (i + 1) * 8_000)
     // The clock may only move once the server knows the pause is over, or it counts the wait as part of the pause.
-    const resumed =
-      i < 5 && page.waitForResponse((r) => r.request().postData()?.includes('"CONTINUE"') === true)
+    const resumed = i < 5 && continued()
     await answerStep(page, rank)
     await resumed
   }
