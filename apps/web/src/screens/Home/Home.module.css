@@ -41,8 +41,12 @@
   width: 100%;
 }
 
-.links {
+.awards {
   order: 7;
+}
+
+.links {
+  order: 8;
   color: var(--text-muted);
 }
 
@@ -176,7 +180,8 @@
     order: 8;
   }
 
-  .right > .daily {
+  .right > .daily,
+  .awards {
     order: 0;
   }
 

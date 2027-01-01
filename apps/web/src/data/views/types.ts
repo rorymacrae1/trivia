@@ -173,6 +173,8 @@ export interface MedalView {
   count: number
   /** The highest tier earned. It stays, even if the count is later worked out lower. */
   tier: MedalTier | null
+  /** When that tier was earned. Absent without one. */
+  earnedAt?: number
   /** What to send to `achievementsSeen` for the tiers not shown to the player yet. */
   fresh: string[]
 }

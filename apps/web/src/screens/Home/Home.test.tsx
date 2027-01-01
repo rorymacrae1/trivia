@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocalProgressRepository } from '../../data/repositories/local'
 import { LocalQuestionRepository } from '../../data/repositories/localQuestions'
 import { LocalViews } from '../../data/views/local'
@@ -183,6 +183,29 @@ describe('Home: the last Daily (ADR-0026)', () => {
     home('api')
     await screen.findByText(/3 rounds: Easy, Medium, Hard/)
     expect(screen.queryByRole('link', { name: /How everyone did/ })).toBeNull()
+  })
+})
+
+describe('Home: latest achievements (ADR-0045)', () => {
+  it('shows them without marking them as seen, so the results still announce them', async () => {
+    const achievementsSeen = vi.fn(async () => {})
+    const views = Object.assign(Object.create(services.views) as typeof services.views, {
+      achievements: async () => ({
+        earned: [{ id: 'high-five', earnedAt: 1, seen: false }],
+        progress: {},
+        medals: [],
+      }),
+      achievementsSeen,
+    })
+    render(
+      <AppContext.Provider value={{ ...services, views }}>
+        <MemoryRouter>
+          <Home source="local" />
+        </MemoryRouter>
+      </AppContext.Provider>,
+    )
+    expect(await screen.findByRole('link', { name: /High five/ })).toBeInTheDocument()
+    expect(achievementsSeen).not.toHaveBeenCalled()
   })
 })
 

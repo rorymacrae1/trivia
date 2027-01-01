@@ -1,0 +1,56 @@
+.card {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.title {
+  font: 800 var(--fs-lg) / 1.2 var(--font-display);
+}
+
+/* Each row is a link across the whole card, so a thumb can't miss it. */
+.award {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 3.5rem;
+  margin-inline: calc(-1 * var(--s-2));
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-md);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.award svg {
+  flex: none;
+}
+
+.award:hover {
+  background: var(--surface-raised);
+}
+
+.award:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.words {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.all {
+  justify-self: start;
+  padding: var(--s-2) 0;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}

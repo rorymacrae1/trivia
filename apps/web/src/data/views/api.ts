@@ -443,11 +443,13 @@ export class ApiViews implements PlayerViews {
           const award = medalAwardOf(e.id)
           return award?.medal.id === id ? [{ ...e, tier: award.tier }] : []
         })
+        const best = MEDAL_TIERS.map((t) => tiers.find((e) => e.tier === t)).findLast(Boolean)
         return [
           {
             id,
             count,
-            tier: MEDAL_TIERS.findLast((t) => tiers.some((e) => e.tier === t)) ?? null,
+            tier: best?.tier ?? null,
+            ...(best && { earnedAt: ms(best.earnedAt) }),
             fresh: tiers.filter((e) => !seen(e)).map((e) => e.id),
           },
         ]

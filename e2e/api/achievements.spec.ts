@@ -54,6 +54,21 @@ test('one round: announced once in results, then on Stats and the achievements p
   await expect(stats.getByRole('listitem')).toHaveCount(3)
   await stats.getByRole('link', { name: 'See all achievements' }).click()
   await expect(page).toHaveURL(/\/achievements$/)
+
+  // The latest two on Home and in Settings, each leading to its own place in the list.
+  for (const path of ['/', '/settings']) {
+    await page.goto(path)
+    const latest = page.getByRole('region', { name: 'Latest achievements' })
+    await expect(latest.getByRole('listitem')).toHaveCount(2)
+    const link = latest.getByRole('listitem').getByRole('link').first()
+    const name = (await link.locator('strong').textContent()) ?? ''
+    await link.click()
+    await expect(page).toHaveURL(/\/achievements#.+/)
+    const item = page.locator(new URL(page.url()).hash)
+    await expect(item.getByRole('heading', { name })).toBeVisible()
+    await expect(item).toBeFocused()
+    await expect(item).toBeInViewport({ ratio: 1 })
+  }
 })
 
 test('the page is accessible and fits a small phone, before and after the first one', async ({
@@ -64,11 +79,16 @@ test('the page is accessible and fits a small phone, before and after the first 
   await page.goto('/achievements')
   await expect(page.getByText('0 of 37 earned')).toBeVisible()
   await page.goto('/')
+  await expect(page.locator('#main').getByRole('link', { name: 'How to play' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Latest achievements' })).toHaveCount(0)
   await startDaily(page, 'Easy')
   await playRound(page, [10, 'skip', 'skip', 'skip', 'skip', 'skip'])
   await expect(page.getByText('Achievement earned: Ten-pointer.')).toBeVisible()
   await page.setViewportSize({ width: 320, height: 640 })
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= 320)
+  expect(await fits()).toBe(true)
+  await page.goto('/')
+  await expect(page.getByRole('region', { name: 'Latest achievements' })).toBeVisible()
   expect(await fits()).toBe(true)
   await page.goto('/achievements')
   await expect(page.getByText('2 of 37 earned')).toBeVisible()

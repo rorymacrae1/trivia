@@ -9,6 +9,7 @@ import { CheckRow } from '../../components/CheckRow'
 import { DELETED_URL, DeleteProgressDialog } from '../../components/DeleteProgressDialog'
 import { Dialog } from '../../components/Dialog'
 import { GetAppButton } from '../../components/GetAppButton'
+import { LatestAwards } from '../../components/LatestAwards'
 import { LeaveLeagues } from '../../components/LeaveLeagues'
 import { NamePicker } from '../../components/NamePicker'
 import { ReminderCard } from '../../components/ReminderCard'
@@ -52,6 +53,7 @@ export function Settings() {
 
       <Section id="account" title={DATA_SOURCE === 'api' ? 'Account' : 'Your progress'}>
         <Account />
+        <LatestAwards heading="h3" />
       </Section>
 
       <Section id="playing" title="Playing">
