@@ -84,7 +84,7 @@ Not allowed:
 - "Winners of X from year A to year B", complete sets and lists of exactly ten, or anything where rank is arbitrary (atomic number order, accession order).
 - Rankings with no defensible tie-break.
 
-Exception (2026-12-28): the owner asked for `film-first-ten-official-james-bond-films` and `hist-first-ten-presidents-of-the-usa`, which rank by date order. Exceptions are listed by id in `DATE_ORDER_ALLOWED` (`packages/content/src/lint.ts`), and only the owner adds one.
+Exception (2026-12-28): the owner asked for `film-first-ten-official-james-bond-films` and `hist-first-ten-presidents-of-the-usa`, which rank by date order. Exceptions are listed by id in `DATE_ORDER_ALLOWED` (`packages/content/src/lint.ts`), and only the owner adds one. On 2027-01-01 the owner added eight more, where the order is well known (months, Chinese zodiac, Disney and Pixar films, and similar).
 
 Ranking films by a measure such as worldwide box office is fine. The first seed bank broke this rule in six questions. They were replaced and their ids are retired (see `docs/data-notes.md`), never reused.
 

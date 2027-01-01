@@ -267,6 +267,9 @@ export const OTHER_NAMES: Readonly<Record<string, readonly string[]>> = {
 export const EXCEPTIONS: Readonly<Record<string, readonly string[]>> = {
   // American football is in this list too, and is what "football" means in a US question.
   'sport-activities-most-injuries-us-2024': ['Football'],
+  'sport-favourite-sports-to-watch-usa-2026': ['Football'],
+  // The animal, not the meat.
+  'art-first-ten-chinese-zodiac-animals': ['Pork'],
   // A courgette is a young marrow, which is an answer here too.
   'food-vegetables-heaviest-world-records-2026': ['Courgette', 'Zucchini'],
 }

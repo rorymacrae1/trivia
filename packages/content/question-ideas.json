@@ -1099,5 +1099,941 @@
     "difficulty": "medium",
     "batch": "1101-1151",
     "unsourced": "Published lists cover only a few countries and give no counts for most of them."
+  },
+  {
+    "id": "top-10-most-viewed-sports-in-the-uk",
+    "prompt": "Name one of the top 10 most viewed sports in the UK",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "No published list was found with at least three near misses after the top ten."
+  },
+  {
+    "id": "top-10-most-viewed-sports-in-the-usa",
+    "prompt": "Name one of the top 10 most viewed sports in the USA",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-favourite-sports-to-watch-usa-2026"
+  },
+  {
+    "id": "top-10-most-viewed-sports-in-australia",
+    "prompt": "Name one of the top 10 most viewed sports in Australia",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "No published list was found with at least three near misses after the top ten."
+  },
+  {
+    "id": "top-10-most-viewed-sports-in-canada",
+    "prompt": "Name one of the top 10 most viewed sports in Canada",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "No published list was found with at least three near misses after the top ten."
+  },
+  {
+    "id": "top-10-most-viewed-sports-in-japan",
+    "prompt": "Name one of the top 10 most viewed sports in Japan",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "No published list was found with at least three near misses after the top ten."
+  },
+  {
+    "id": "top-10-most-viewed-sports-in-china",
+    "prompt": "Name one of the top 10 most viewed sports in China",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "No published list was found with at least three near misses after the top ten."
+  },
+  {
+    "id": "top-10-most-viewed-sports-in-india",
+    "prompt": "Name one of the top 10 most viewed sports in India",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "No published list was found with at least three near misses after the top ten."
+  },
+  {
+    "id": "top-10-countries-with-the-most-irish-expats",
+    "prompt": "Name one of the top 10 countries with the most Irish expats",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "The only current table found (UN, 2024) has no figure for Germany, which would be in the top ten."
+  },
+  {
+    "id": "top-10-countries-with-the-most-australian-expats",
+    "prompt": "Name one of the top 10 countries with the most Australian expats",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "The only current table found (UN, 2024) has no figure for the United States, which would be in the top ten."
+  },
+  {
+    "id": "top-10-countries-with-the-most-british-expats",
+    "prompt": "Name one of the top 10 countries with the most British expats",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "The only current table found (UN, 2024) has no figure for Germany, which would be in the top ten."
+  },
+  {
+    "id": "top-10-countries-with-the-most-indian-expats",
+    "prompt": "Name one of the top 10 countries with the most Indian expats",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-countries-most-indian-citizens-abroad-2026"
+  },
+  {
+    "id": "top-10-countries-with-the-most-american-expats",
+    "prompt": "Name one of the top 10 countries with the most American expats",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-countries-most-american-people-abroad-2024"
+  },
+  {
+    "id": "top-10-countries-with-the-most-south-african-expats",
+    "prompt": "Name one of the top 10 countries with the most South African expats",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-countries-most-south-african-born-people-abroad-2024"
+  },
+  {
+    "id": "top-10-countries-with-the-most-wild-rhinos",
+    "prompt": "Name one of the top 10 countries with the most wild rhinos",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "nature-countries-most-wild-rhinos-2024"
+  },
+  {
+    "id": "top-10-countries-with-the-most-wild-horses",
+    "prompt": "Name one of the top 10 countries with the most wild horses",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "Only six countries have a count, and they mix national totals with single herds."
+  },
+  {
+    "id": "top-10-countries-with-the-most-ancestry-in-the-usa",
+    "prompt": "Name one of the top 10 countries with the most ancestry in the USA",
+    "categoryId": "history",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "hist-biggest-ancestry-groups-usa-2022"
+  },
+  {
+    "id": "top-10-most-spoken-languages-in-africa",
+    "prompt": "Name one of the top 10 most spoken languages in Africa",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "Counts of speakers conflict between sources, and the list leaves out Swahili."
+  },
+  {
+    "id": "top-10-nationalities-to-have-won-the-mens-olympic-marathon",
+    "prompt": "Name one of the top 10 nationalities to have won the mens Olympic marathon",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-countries-most-mens-olympic-marathon-golds"
+  },
+  {
+    "id": "top-10-least-densly-populated-countries-in-the-world",
+    "prompt": "Name one of the top 10 least densly populated countries in the world",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-least-crowded-countries"
+  },
+  {
+    "id": "top-10-largest-pacific-islands",
+    "prompt": "Name one of the top 10 largest pacific islands",
+    "categoryId": "geography",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-largest-pacific-islands"
+  },
+  {
+    "id": "top-10-largest-countries-that-border-russia",
+    "prompt": "Name one of the top 10 largest countries that border Russia",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-largest-countries-bordering-russia"
+  },
+  {
+    "id": "top-10-largest-countries-that-border-china",
+    "prompt": "Name one of the top 10 largest countries that border China",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-largest-countries-bordering-china"
+  },
+  {
+    "id": "top-10-countries-with-the-most-sheep-per-person",
+    "prompt": "Name one of the top 10 countries with the most sheep per person",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "nature-countries-most-sheep-per-person-2024"
+  },
+  {
+    "id": "top-10-countries-with-the-most-popes",
+    "prompt": "Name one of the top 10 countries with the most popes",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "hist-countries-most-popes"
+  },
+  {
+    "id": "top-10-us-states-by-average-annual-snowfall",
+    "prompt": "Name one of the top 10 US States by average annual snowfall",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "nature-snowiest-us-states"
+  },
+  {
+    "id": "10-us-states-with-the-lowest-annual-rainfall",
+    "prompt": "Name one of the 10 US States with the lowest annual rainfall",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "nature-driest-us-states"
+  },
+  {
+    "id": "top-10-countries-by-lowest-average-rainfall",
+    "prompt": "Name one of the top 10 countries by lowest average rainfall",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "nature-driest-countries"
+  },
+  {
+    "id": "top-10-countries-by-highest-average-snowfall",
+    "prompt": "Name one of the top 10 countries by highest average snowfall",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "No source measures average snowfall over whole countries."
+  },
+  {
+    "id": "top-10-countries-with-the-oldest-average-age",
+    "prompt": "Name one of the top 10 countries with the oldest average age",
+    "categoryId": "geography",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-oldest-populations-by-country-2024"
+  },
+  {
+    "id": "top-10-countries-with-the-lowest-average-age",
+    "prompt": "Name one of the top 10 countries with the lowest average age",
+    "categoryId": "geography",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-youngest-populations-by-country-2024"
+  },
+  {
+    "id": "top-10-countries-by-number-of-registered-ships",
+    "prompt": "Name one of the top 10 countries by number of registered ships",
+    "categoryId": "geography",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "unsourced": "The CIA table it came from has been taken down and no copy with near misses was found."
+  },
+  {
+    "id": "top-10-countries-covered-by-the-most-desert",
+    "prompt": "Name one of the top 10 countries covered by the most desert",
+    "categoryId": "geography",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "unsourced": "Only rough, rounded figures were found, with several countries level."
+  },
+  {
+    "id": "top-10-countries-in-europe-with-the-most-hours-of-sunshine",
+    "prompt": "Name one of the top 10 countries in Europe with the most hours of sunshine",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "No source gives average sunshine for whole countries, only for cities."
+  },
+  {
+    "id": "top-10-countries-in-europe-with-the-fewest-hours-of-sunshine",
+    "prompt": "Name one of the top 10 countries in Europe with the fewest hours of sunshine",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "No source gives average sunshine for whole countries, only for cities."
+  },
+  {
+    "id": "top-10-most-popular-holiday-destination-countries-for-british-people",
+    "prompt": "Name one of the top 10 most popular holiday destination countries for British people",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "No published table was found that confirms the order and names the countries after the top ten."
+  },
+  {
+    "id": "top-10-most-popular-holiday-destination-countries-for-chinese-people",
+    "prompt": "Name one of the top 10 most popular holiday destination countries for Chinese people",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "No published table was found that confirms the order and names the countries after the top ten."
+  },
+  {
+    "id": "top-10-most-popular-holiday-destination-countries-for-japanese-people",
+    "prompt": "Name one of the top 10 most popular holiday destination countries for Japanese people",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "No published table was found that confirms the order and names the countries after the top ten."
+  },
+  {
+    "id": "top-10-most-popular-holiday-destination-countries-for-australian-people",
+    "prompt": "Name one of the top 10 most popular holiday destination countries for Australian people",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "No published table was found that confirms the order and names the countries after the top ten."
+  },
+  {
+    "id": "top-10-most-popular-holiday-destination-countries-for-french-people",
+    "prompt": "Name one of the top 10 most popular holiday destination countries for French people",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "No published table was found that confirms the order and names the countries after the top ten."
+  },
+  {
+    "id": "top-10-countries-by-percentage-of-british-annual-exports",
+    "prompt": "Name one of the top 10 countries by percentage of British annual exports",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "The government table stops at the top ten, so there are no near misses."
+  },
+  {
+    "id": "top-10-most-popular-holiday-destination-countries-for-american-people",
+    "prompt": "Name one of the top 10 most popular holiday destination countries for American people",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "No published table was found that confirms the order and names the countries after the top ten."
+  },
+  {
+    "id": "top-10-most-streamed-david-bowie-songs",
+    "prompt": "Name one of the top 10 most streamed David Bowie songs",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "music-most-streamed-david-bowie-songs-2026"
+  },
+  {
+    "id": "top-10-most-streamed-led-zeppelin-songs",
+    "prompt": "Name one of the top 10 most streamed Led Zeppelin songs",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "music-most-streamed-led-zeppelin-songs-2026"
+  },
+  {
+    "id": "top-10-most-streamed-bob-marley-songs",
+    "prompt": "Name one of the top 10 most streamed Bob Marley songs",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "music-most-streamed-bob-marley-songs-2026"
+  },
+  {
+    "id": "top-10-most-streamed-prince-songs",
+    "prompt": "Name one of the top 10 most streamed Prince songs",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "music-most-streamed-prince-songs-2026"
+  },
+  {
+    "id": "top-10-best-selling-prince-singles",
+    "prompt": "Name one of the top 10 best selling Prince singles",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "unsourced": "No sales figures were found, and it is nearly the same as the most-played Prince songs."
+  },
+  {
+    "id": "top-10-most-streamed-ed-sheeran-songs",
+    "prompt": "Name one of the top 10 most streamed Ed Sheeran songs",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "music-most-streamed-ed-sheeran-songs-2026"
+  },
+  {
+    "id": "top-10-best-selling-ed-sheeran-singles",
+    "prompt": "Name one of the top 10 best selling Ed Sheeran singles",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "coveredBy": "music-biggest-songs-uk-ed-sheeran"
+  },
+  {
+    "id": "top-10-most-streamed-rolling-stones-songs",
+    "prompt": "Name one of the top 10 most streamed Rolling Stones songs",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "music-most-streamed-rolling-stones-songs-2026"
+  },
+  {
+    "id": "top-10-most-streamed-the-beach-boys-songs",
+    "prompt": "Name one of the top 10 most streamed The Beach Boys songs",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "music-most-streamed-beach-boys-songs-2026"
+  },
+  {
+    "id": "top-10-longest-running-uk-number-1-singles",
+    "prompt": "Name one of the top 10 longest-running UK number 1 singles",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "music-uk-number-one-songs-most-weeks"
+  },
+  {
+    "id": "top-10-longest-running-uk-number-1-albums",
+    "prompt": "Name one of the top 10 longest-running UK number 1 albums",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "music-uk-number-one-albums-most-weeks"
+  },
+  {
+    "id": "top-10-most-streamed-elton-john-songs",
+    "prompt": "Name one of the top 10 most streamed Elton John songs",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "music-most-streamed-elton-john-songs-2026"
+  },
+  {
+    "id": "top-10-best-selling-heavy-metal-bands-of-all-time",
+    "prompt": "Name one of the top 10 best selling heavy metal bands of all time",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "music-best-selling-metal-bands"
+  },
+  {
+    "id": "top-10-best-selling-country-artists-of-all-time",
+    "prompt": "Name one of the top 10 best selling country artists of all time",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "music-best-selling-country-artists-usa-2025"
+  },
+  {
+    "id": "top-10-best-selling-james-bond-theme-songs-of-all-time",
+    "prompt": "Name one of the top 10 best selling James Bond theme songs of all time",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "unsourced": "Only eight songs have a figure."
+  },
+  {
+    "id": "top-10-best-selling-disney-songs-of-all-time",
+    "prompt": "Name one of the top 10 best selling Disney songs of all time",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "coveredBy": "music-most-streamed-disney-songs-uk-2022"
+  },
+  {
+    "id": "first-10-disney-films-by-release-order",
+    "prompt": "Name one of the first 10 Disney films by release order",
+    "categoryId": "film",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "film-first-ten-disney-animated-films"
+  },
+  {
+    "id": "first-10-pixar-films-by-release-order",
+    "prompt": "Name one of the first 10 Pixar films by release order",
+    "categoryId": "film",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "film-first-ten-pixar-films"
+  },
+  {
+    "id": "top-10-most-frequently-used-songs-in-films",
+    "prompt": "Name one of the top 10 most frequently used songs in films",
+    "categoryId": "film",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "film-songs-used-in-the-most-films"
+  },
+  {
+    "id": "top-10-us-presidents-with-the-largest-winning-margin-by-popular-vote",
+    "prompt": "Name one of the top 10 US Presidents with the largest winning margin by popular vote",
+    "categoryId": "history",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "hist-us-presidents-biggest-popular-vote-wins"
+  },
+  {
+    "id": "10-most-popular-pringles-flavours-as-voted-on-ranker",
+    "prompt": "Name one of the 10 most popular Pringles flavours, as voted on Ranker",
+    "categoryId": "food-drink",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "Only the top ten of the Ranker vote could be read, so there are no near misses."
+  },
+  {
+    "id": "top-10-selling-ben-jerrys-ice-cream-flavours",
+    "prompt": "Name one of the top 10 selling Ben & Jerry's Ice Cream flavours",
+    "categoryId": "food-drink",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "unsourced": "Ben & Jerry's only publishes its top ten, so there are no near misses."
+  },
+  {
+    "id": "top-10-f1-drivers-with-the-most-wins-in-history",
+    "prompt": "Name one of the top 10 F1 drivers with the most wins in history",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-f1-drivers-most-grand-prix-wins"
+  },
+  {
+    "id": "top-10-countries-where-curling-is-the-most-popular",
+    "prompt": "Name one of the top 10 countries where Curling is the most popular",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-best-mens-curling-countries"
+  },
+  {
+    "id": "top-10-countries-where-padel-is-the-most-popular",
+    "prompt": "Name one of the top 10 countries where Padel is the most popular",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-countries-most-padel-courts-2024"
+  },
+  {
+    "id": "top-10-countries-where-snooker-is-the-most-popular",
+    "prompt": "Name one of the top 10 countries where Snooker is the most popular",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-countries-most-professional-snooker-players-2026"
+  },
+  {
+    "id": "top-10-countries-where-baseball-is-the-most-popular",
+    "prompt": "Name one of the top 10 countries where Baseball is the most popular",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-best-mens-baseball-countries-2026"
+  },
+  {
+    "id": "top-10-countries-where-lacrosse-is-the-most-popular",
+    "prompt": "Name one of the top 10 countries where lacrosse is the most popular",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-best-mens-lacrosse-countries"
+  },
+  {
+    "id": "top-10-countries-where-wrestling-is-the-most-popular",
+    "prompt": "Name one of the top 10 countries where wrestling is the most popular",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "No source was found for the medal counts given."
+  },
+  {
+    "id": "top-10-countries-with-the-highest-ever-level-of-inflation",
+    "prompt": "Name one of the top 10 countries with the highest ever level of inflation",
+    "categoryId": "business-economics",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "econ-countries-fastest-price-rises-ever"
+  },
+  {
+    "id": "top-10-looney-toons-characters-with-the-most-screen-appearances",
+    "prompt": "Name one of the top 10 looney toons characters with the most screen appearances",
+    "categoryId": "television",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "tv-looney-tunes-characters-most-cartoons"
+  },
+  {
+    "id": "top-10-spanish-islands-with-the-most-visitors",
+    "prompt": "Name one of the top 10 Spanish islands with the most visitors",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "Only eleven islands have a figure, from different years and kinds of count."
+  },
+  {
+    "id": "top-10-us-states-with-the-most-visitors",
+    "prompt": "Name one of the top 10 US States with the most visitors",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-us-states-most-overseas-visitors-2024"
+  },
+  {
+    "id": "top-10-greek-islands-with-the-most-visitors",
+    "prompt": "Name one of the top 10 Greek islands with the most visitors",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "The airport figures could not be read, and arrivals by plane miss everyone who comes by ferry."
+  },
+  {
+    "id": "top-10-african-countries-with-the-most-visitors",
+    "prompt": "Name one of the top 10 African countries with the most visitors",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-most-visited-african-countries-2025"
+  },
+  {
+    "id": "top-10-caribbean-islands-with-the-most-visitors",
+    "prompt": "Name one of the top 10 Caribbean Islands with the most visitors",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "The list has no figures, and no full table was found."
+  },
+  {
+    "id": "top-10-shapes-by-number-of-sides",
+    "prompt": "Name one of the top 10 shapes by number of sides",
+    "categoryId": "science",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "Shapes can have any number of sides, so there is no top ten."
+  },
+  {
+    "id": "top-10-most-streamed-beyonce-songs",
+    "prompt": "Name one of the top 10 most streamed Beyonce songs",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "music-most-streamed-beyonce-songs-2026"
+  },
+  {
+    "id": "top-10-most-streamed-bon-jovi-songs",
+    "prompt": "Name one of the top 10 most streamed Bon Jovi songs",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "music-most-streamed-bon-jovi-songs-2026"
+  },
+  {
+    "id": "top-10-most-streamed-guns-n-roses-songs",
+    "prompt": "Name one of the top 10 most streamed Guns N Roses songs",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "music-most-streamed-guns-n-roses-songs-2026"
+  },
+  {
+    "id": "top-10-most-streamed-metallica-songs",
+    "prompt": "Name one of the top 10 most streamed Metallica songs",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "music-most-streamed-metallica-songs-2026"
+  },
+  {
+    "id": "top-10-letters-that-start-the-most-words-in-the-dictionary",
+    "prompt": "Name one of the top 10 letters that start the most words in the dictionary",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "lit-letters-that-start-the-most-english-words"
+  },
+  {
+    "id": "top-10-mentioned-characters-in-charlie-and-the-chocolate-factory",
+    "prompt": "Name one of the top 10 mentioned characters in Charlie and the Chocolate Factory",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "The book is in copyright, so there is no free full text to count."
+  },
+  {
+    "id": "top-10-mentioned-characters-in-alices-adventures-in-wonderland",
+    "prompt": "Name one of the top 10 mentioned characters in Alice's Adventures in Wonderland",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "lit-alice-in-wonderland-most-mentioned-characters"
+  },
+  {
+    "id": "first-10-foods-eaten-by-the-very-hungry-caterpillar",
+    "prompt": "Name one of the first 10 foods eaten by the very hungry caterpillar",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "lit-first-ten-foods-very-hungry-caterpillar"
+  },
+  {
+    "id": "top-10-most-mentioned-characters-in-the-lion-the-witch-and-the-wardrobe",
+    "prompt": "Name one of the top 10 most mentioned characters in the Lion, the Witch and the Wardrobe",
+    "categoryId": "literature",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "The book is in copyright, so there is no free full text to count."
+  },
+  {
+    "id": "top-10-most-mentioned-characters-in-the-hobbit",
+    "prompt": "Name one of the top 10 most mentioned characters in the Hobbit",
+    "categoryId": "literature",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "The book is in copyright, so there is no free full text to count."
+  },
+  {
+    "id": "top-10-selling-dr-seuss-books",
+    "prompt": "Name one of the top 10 selling Dr Seuss books",
+    "categoryId": "literature",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "coveredBy": "lit-dr-seuss-most-rated-books"
+  },
+  {
+    "id": "top-10-selling-robert-louis-stevenson-books",
+    "prompt": "Name one of the top 10 selling Robert Louis Stevenson Books",
+    "categoryId": "literature",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "lit-robert-louis-stevenson-most-rated-books"
+  },
+  {
+    "id": "top-10-highest-ever-goal-scorers-for-manchester-united",
+    "prompt": "Name one of the top 10 highest ever goal scorers for Manchester United",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-top-goalscorers-manchester-united"
+  },
+  {
+    "id": "top-10-highest-ever-goal-scorers-for-manchester-city",
+    "prompt": "Name one of the top 10 highest ever goal scorers for Manchester City",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-top-goalscorers-manchester-city"
+  },
+  {
+    "id": "top-10-highest-ever-goal-scorers-for-arsenal",
+    "prompt": "Name one of the top 10 highest ever goal scorers for Arsenal",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-top-goalscorers-arsenal"
+  },
+  {
+    "id": "top-10-highest-ever-goal-scorers-for-liverpool",
+    "prompt": "Name one of the top 10 highest ever goal scorers for Liverpool",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-top-goalscorers-liverpool"
+  },
+  {
+    "id": "top-10-highest-ever-goal-scorers-for-chelsea",
+    "prompt": "Name one of the top 10 highest ever goal scorers for Chelsea",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-top-goalscorers-chelsea"
+  },
+  {
+    "id": "top-10-highest-ever-goal-scorers-for-barcelona",
+    "prompt": "Name one of the top 10 highest ever goal scorers for Barcelona",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-top-goalscorers-barcelona"
+  },
+  {
+    "id": "top-10-highest-ever-goal-scorers-for-real-madrid",
+    "prompt": "Name one of the top 10 highest ever goal scorers for Real Madrid",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-top-goalscorers-real-madrid"
+  },
+  {
+    "id": "top-10-highest-ever-goal-scorers-for-bayern-munich",
+    "prompt": "Name one of the top 10 highest ever goal scorers for Bayern Munich",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-top-goalscorers-bayern-munich"
+  },
+  {
+    "id": "top-10-highest-ever-goal-scorers-for-juventus",
+    "prompt": "Name one of the top 10 highest ever goal scorers for Juventus",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-top-goalscorers-juventus"
+  },
+  {
+    "id": "top-10-highest-ever-goal-scorers-for-ac-milan",
+    "prompt": "Name one of the top 10 highest ever goal scorers for AC Milan",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-top-goalscorers-ac-milan"
+  },
+  {
+    "id": "top-10-highest-ever-goal-scorers-for-inter-milan",
+    "prompt": "Name one of the top 10 highest ever goal scorers for Inter Milan",
+    "categoryId": "sport",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "sport-top-goalscorers-inter-milan"
+  },
+  {
+    "id": "first-10-months-of-the-year",
+    "prompt": "Name one of the first 10 months of the year",
+    "categoryId": "science",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "sci-first-ten-months-of-the-year"
+  },
+  {
+    "id": "top-10-most-mentioned-characters-in-pride-and-prejudice",
+    "prompt": "Name one of the top 10 most mentioned characters in Pride and Prejudice",
+    "categoryId": "literature",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "sourcedAs": "lit-pride-and-prejudice-most-mentioned-characters"
+  },
+  {
+    "id": "first-10-chinese-zodiac-animals",
+    "prompt": "Name one of the first 10 Chinese Zodiac animals",
+    "categoryId": "art",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "art-first-ten-chinese-zodiac-animals"
+  },
+  {
+    "id": "top-10-most-popular-flavours-of-tea",
+    "prompt": "Name one of the top 10 most popular flavours of tea",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "unsourced": "No survey was found that ranks more than a handful of teas."
+  },
+  {
+    "id": "10-closest-celestial-objects-to-the-earth",
+    "prompt": "Name one of the 10 closest celestial objects to the Earth",
+    "categoryId": "science",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "sci-nearest-objects-to-earth-solar-system"
+  },
+  {
+    "id": "top-10-largest-countries-bordering-the-mediterranean-sea",
+    "prompt": "Name one of the top 10 largest countries bordering the mediterranean Sea",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-largest-countries-on-the-mediterranean"
+  },
+  {
+    "id": "top-10-largest-countries-that-the-river-danube-flows-through",
+    "prompt": "Name one of the top 10 largest countries that the River Danube flows through",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "There are exactly ten, so no near misses. The owner chose to leave it out."
+  },
+  {
+    "id": "top-10-largest-countries-the-pan-american-highway-passes-through",
+    "prompt": "Name one of the top 10 largest countries the Pan American Highway passes through",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-largest-countries-on-the-pan-american-highway"
+  },
+  {
+    "id": "first-10-countries-passed-through-on-the-pan-american-highway-running-north-to-south",
+    "prompt": "Name one of the first 10 countries passed through on the Pan American highway running North to South",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "geo-first-ten-countries-pan-american-highway"
+  },
+  {
+    "id": "top-10-largest-countries-bordered-by-brazil",
+    "prompt": "Name one of the top 10 largest countries bordered by Brazil",
+    "categoryId": "geography",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "unsourced": "There are exactly ten, so no near misses. The owner chose to leave it out."
+  },
+  {
+    "id": "first-10-people-to-walk-on-the-moon",
+    "prompt": "Name one of the first 10 people to walk on the moon",
+    "categoryId": "science",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "It is the worked example in the scoring rules, which must not be in the bank."
+  },
+  {
+    "id": "first-10-uniques-words-in-bohemian-rhapsody",
+    "prompt": "Name one of the first 10 uniques words in Bohemian Rhapsody",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "sourcedAs": "music-first-ten-different-words-bohemian-rhapsody"
+  },
+  {
+    "id": "top-10-best-selling-boyband-singles",
+    "prompt": "Name one of the top 10 best selling boyband singles",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "batch": "1152-1286",
+    "unsourced": "No list of sales across all boy bands was found."
+  },
+  {
+    "id": "first-10-places-and-methods-churchill-says-we-will-fight-them-in-his-famous-speech",
+    "prompt": "Name one of the first 10 places and methods Churchill says we will fight them in his famous speech",
+    "categoryId": "history",
+    "difficulty": "hard",
+    "batch": "1152-1286",
+    "unsourced": "There are exactly ten, so no near misses. The owner chose to leave it out."
+  },
+  {
+    "id": "top-10-most-common-new-years-resolution",
+    "prompt": "Name one of the top 10 most common new years resolution",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "coveredBy": "art-new-years-resolutions-britain-2025"
+  },
+  {
+    "id": "first-10-things-my-true-love-gave-to-me-in-the-12-days-of-christmas-song",
+    "prompt": "Name one of the first 10 things my true love gave to me in the 12 Days of Christmas song",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "batch": "1152-1286",
+    "sourcedAs": "music-first-ten-gifts-twelve-days-of-christmas"
   }
 ]

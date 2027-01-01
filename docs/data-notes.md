@@ -206,3 +206,17 @@ Six `draft` questions the owner asked for, `sport-top-goalscorers-<country>-men`
 - **Most-watched events:** two near misses come from a different table on the same Wikipedia page. It gives two figures for the 2012 closing ceremony (23.20 and 24.46 million), and the lower one is used.
 - **Children's books and characters:** the full list of characters was only found on a blog that reprinted the press release. The news report confirms the top three.
 - **BBC pay:** the year to March 2026, to be updated each July. The full list comes from Nation.Cymru.
+
+## Owner's list 1152 to 1286 (2027-01-01)
+
+72 `draft` questions from the owner's list, with easy wording for children. What happened to every row is in `packages/content/question-ideas.json` (batch `1152-1286`), apart from 18 rows the list itself marks as retired. Weak spots to check before approval:
+
+- **Order questions:** eight rank by order, not by a measured number: months, Chinese zodiac, The Twelve Days of Christmas, The Very Hungry Caterpillar, Bohemian Rhapsody, the Pan-American Highway, and the first Disney and Pixar films. The owner approved them on 2027-01-01, so they are in `DATE_ORDER_ALLOWED`. The first three only have 12 entries, so they are also in `SMALL_POOLS`. `film-first-ten-pixar-films` brings back a retired idea under a new id. The caterpillar's Saturday foods and the song's words have no figures, only an order.
+- **Not opened again:** the order of the months, the words of Bohemian Rhapsody, and the borders and coasts in the Russia, China and Mediterranean questions, are common knowledge. Their Wikipedia links were not opened.
+- **Different from the owner's list:** Bayern Munich (Ohlhauser is above Rummenigge, and Brenninger is tenth instead of Élber), snowiest US states (same ten, other years, other order), Juventus (Munerati is a near miss), popes (Roman North Africa is added), lacrosse (the Haudenosaunee are added in third), padel (2024 figures, because the 2025 ones could not be read), African visitors (2025) and Zimbabwe's rhinos.
+- **Spotify plays:** 12 questions from Kworb, dated 28 to 31 December 2026. They change daily, but the order is mostly safe. One version of each song counts.
+- **Club goalscorers:** totals differ between sources by a goal or two. Omar Sívori of Juventus has 165 or 174. Haaland, Kane, Salah and Lautaro Martínez may still be adding goals. Players level on goals go by fewest games.
+- **Level figures at tenth place:** UK number 1 songs and albums, films songs are used in, men's Olympic marathon wins, sports Americans watch, metal bands, padel courts and professional snooker players. The rule used is in each methodology.
+- **Weaker sources:** Looney Tunes (a fan blog), songs in films (Far Out, from Tunefind), African visitors (a news site that adds up many sources), sheep per person (a blog using UN data) and South Africans abroad.
+- **Counted by computer:** first letters come from the `word-list` 4.1.0 package. Alice in Wonderland was counted from the copy in the `brotli` 3.5.0 crate and Pride and Prejudice from the `janeaustenr` 1.0.0 R package. Both are Project Gutenberg texts, whose own pages were not opened.
+- **Nearest things to Earth:** average distances were worked out from orbit sizes, treating orbits as flat circles. Haumea, Makemake and Eris have no figure.
