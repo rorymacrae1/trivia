@@ -240,6 +240,12 @@ describe('proxy trust as a hop count', () => {
     })
   })
 
+  // Staging's chain (render.yaml): Vercel sets the player's address, then Cloudflare and Render each append one.
+  it('TRUST_PROXY=4 reaches the player through Vercel, Cloudflare and Render', async () => {
+    const chain = '6.6.6.6, 3.3.3.3, 172.71.0.1, 10.30.0.1'
+    expect(await ip(await make({ TRUST_PROXY: '4' }), chain)).toEqual({ ip: '6.6.6.6' })
+  })
+
   it('TRUST_PROXY=2 walks two hops', async () => {
     expect(await ip(await make({ TRUST_PROXY: '2' }), '6.6.6.6, 3.3.3.3, 2.2.2.2')).toEqual({
       ip: '3.3.3.3',

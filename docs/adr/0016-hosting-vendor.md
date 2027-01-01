@@ -58,7 +58,7 @@ Run on staging, results in `docs/evidence/hosting-trial.md`:
 
 1. Migrations succeed with Render's owner login, including `CREATE ROLE` (migrations 0002, 0008). If refused, decide how roles are created on Render before production.
 2. The database plan's point-in-time restore window, and what the production plan offers (≥ 7 days required).
-3. Through the Vercel rewrite: `Set-Cookie` arrives first-party with `__Host-` attributes; `X-Forwarded-For` has the hop count `TRUST_PROXY=2` assumes (per-IP rate limits see the real client); the rewrite adds acceptable latency (p95 action time against the ADR-0008 targets).
+3. Through the Vercel rewrite: `Set-Cookie` arrives first-party with `__Host-` attributes; `X-Forwarded-For` has the hop count `TRUST_PROXY=4` assumes (checked 1 January 2027: 2 was too few, and players shared rate limits) (per-IP rate limits see the real client); the rewrite adds acceptable latency (p95 action time against the ADR-0008 targets).
 4. Logs: retention and export options in the EU.
 5. Then the M5c device tests: Safari cookie survives 8 days; installed iOS app vs Safari identity (decides M7c).
 

@@ -49,9 +49,11 @@ services:
         value: 0.0.0.0
       - key: LOG_LEVEL
         value: info
-      # Vercel's rewrite + Render's proxy. Verify against X-Forwarded-For in the trial (ADR-0016 §5).
+      # Hops between a player and the API: Vercel's rewrite, Cloudflare, then two of Render's own. X-Forwarded-For
+      # arrives as "player, Vercel, Cloudflare, 10.x". With 2, request.ip was a Cloudflare address, so strangers
+      # shared one rate limit. Verify after a change (ADR-0016 §5).
       - key: TRUST_PROXY
-        value: '2'
+        value: '4'
       # Render generates a random 256-bit value once. Changing it signs every player out.
       - key: SESSION_TOKEN_PEPPER
         generateValue: true
