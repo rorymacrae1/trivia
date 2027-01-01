@@ -29158,7 +29158,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "hist-longest-reigning-british-monarchs-since-1707",
     "contentType": "objective",
     "prompt": "Name one of the 10 longest-reigning monarchs of Great Britain and the UK since 1707.",
@@ -29193,7 +29193,7 @@
       {
         "rank": 2,
         "canonical": "Victoria",
-        "aliases": ["Queen Victoria"],
+        "aliases": ["Queen Victoria", "Queen Vic"],
         "value": "23,227 days (63 years, 217 days)"
       },
       {
@@ -57854,7 +57854,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 2,
+    "contentVersion": 3,
     "id": "hist-longest-reigning-monarchs-sovereign-states",
     "contentType": "objective",
     "prompt": "Name one of the 10 longest-reigning monarchs of sovereign states in recorded history.",
@@ -57967,7 +57967,7 @@
       {
         "rank": 10,
         "canonical": "Queen Victoria",
-        "aliases": ["Victoria"],
+        "aliases": ["Victoria", "Queen Vic"],
         "value": "23,226"
       }
     ],
@@ -141729,7 +141729,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "history-most-popular-historical-figures-uk-2026",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 most popular people from history in the UK (YouGov, September 2026).",
@@ -141792,7 +141792,7 @@
       {
         "rank": 10,
         "canonical": "Queen Victoria",
-        "aliases": ["Victoria"]
+        "aliases": ["Victoria", "Queen Vic"]
       }
     ],
     "extraAnswers": [
@@ -141831,9 +141831,8 @@
     ],
     "explanation": "Seven of the top 10 were scientists or inventors. Anne Frank just missed out.",
     "verification": {
-      "approvalStatus": "verified",
-      "lastVerifiedOn": "2026-12-24",
-      "verifiedBy": "Claude (AI), approval requested by the owner"
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
     },
     "tags": ["famous people", "britain"],
     "provenance": {
@@ -141852,7 +141851,7 @@
   },
   {
     "schemaVersion": 2,
-    "contentVersion": 1,
+    "contentVersion": 2,
     "id": "history-best-liked-rulers-britain-2025",
     "contentType": "data-dependent",
     "prompt": "Name one of the 10 best-liked kings, queens and rulers of England or Britain since 1066 (2025 poll).",
@@ -141882,7 +141881,7 @@
       {
         "rank": 3,
         "canonical": "Victoria",
-        "aliases": ["Queen Victoria"],
+        "aliases": ["Queen Victoria", "Queen Vic"],
         "value": "18%"
       },
       {
@@ -141956,9 +141955,8 @@
     ],
     "explanation": "Elizabeth II was far ahead. Henry VIII is famous, but he did not make the top 10.",
     "verification": {
-      "approvalStatus": "verified",
-      "lastVerifiedOn": "2026-12-24",
-      "verifiedBy": "Claude (AI), approval requested by the owner"
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
     },
     "tags": ["monarchs", "britain"],
     "provenance": {
