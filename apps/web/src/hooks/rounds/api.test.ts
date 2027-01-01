@@ -788,3 +788,38 @@ describe('ApiRounds: the bot check runs ahead of the round (ADR-0053)', () => {
     expect(t.tokens).toEqual([])
   })
 })
+
+describe('ApiRoundSession: waiting for the network is free (ADR-0054)', () => {
+  const bodies = () => server.requests.map((r) => r.body)
+
+  it('says when the answer was locked in and when its result was shown', async () => {
+    const { session } = setup(view({ creditsWaits: true }))
+    server.round = view({ creditsWaits: true })
+    server.hold = true
+    const answered = session.submit('hit 3', T0 + 4_000)
+    await flush()
+    server.now = T0 + 10_000
+    server.hold = false
+    server.release()
+    await answered
+    // The rest runs from when the player saw the result, as the server will count it.
+    expect(session.status().state.pausedAt).toBeGreaterThanOrEqual(T0 + 10_000 - 1)
+    session.act({ type: 'CONTINUE', now: T0 + 11_000 })
+    await flush()
+    expect(bodies()).toEqual([
+      { type: 'SUBMIT', position: 0, text: 'hit 3', at: iso(T0 + 4_000) },
+      { type: 'CONTINUE', position: 1, at: expect.any(String) },
+    ])
+  })
+
+  it('says nothing to a server that does not ask', async () => {
+    const { session } = setup()
+    await session.submit('hit 3', T0 + 4_000)
+    session.act({ type: 'CONTINUE', now: T0 + 5_000 })
+    await flush()
+    expect(bodies()).toEqual([
+      { type: 'SUBMIT', position: 0, text: 'hit 3' },
+      { type: 'CONTINUE', position: 1 },
+    ])
+  })
+})

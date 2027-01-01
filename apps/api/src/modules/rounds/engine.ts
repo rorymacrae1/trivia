@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
 import type { RoundActionRequest } from '@t10/contracts'
 import {
+  CHECK_WAIT_MAX_MS,
+  PAUSED_MAX_MS,
   deadlineAt,
   droppedAtDeadline,
   endRest,
@@ -9,6 +11,7 @@ import {
   restMaxMs,
   roundReducer,
   suggestionFor,
+  waitingToStart,
   type AnswerResult,
   type HelpKind,
   type RoundHelp,
@@ -189,6 +192,38 @@ const textOf = (req: RoundActionRequest): string =>
   req.type === 'SUBMIT' ? req.text.trim() : req.type === 'EXPIRE' ? (req.draft ?? '').trim() : ''
 
 /**
+ * ADR-0054: gives back the time an action spent getting here, which is the network's and not the player's. `at` is
+ * the client's word, so it is held to `CHECK_WAIT_MAX_MS`, and never reaches back past `since` (the last action)
+ * or into a rest that has already stopped the clock.
+ */
+function creditWait(
+  state: RoundState,
+  req: RoundActionRequest,
+  t: number,
+  since: number,
+): RoundState {
+  if (!('at' in req) || req.at === undefined || state.endsAt === null) return state
+  const at = Date.parse(req.at)
+  const rest = state.pausedAt === null ? 0 : Math.min(restMaxMs(state), t - state.pausedAt)
+  const room = Math.max(0, PAUSED_MAX_MS - state.pausedMs - rest)
+  const give = (ms: number) => Math.max(0, Math.min(ms, CHECK_WAIT_MAX_MS, room))
+  if (req.type === 'CONTINUE' || req.type === 'RETRY') {
+    // The result was on its way: the rest starts when it was shown.
+    if (state.pausedAt === null || waitingToStart(state)) return state
+    const late = give(Math.min(at, t) - state.pausedAt)
+    return {
+      ...state,
+      pausedAt: state.pausedAt + late,
+      pausedMs: state.pausedMs + late,
+      endsAt: state.endsAt + late,
+    }
+  }
+  const covered = state.pausedAt === null ? 0 : state.pausedAt + rest
+  const back = give(t - Math.max(at, since, covered))
+  return { ...state, pausedMs: state.pausedMs + back, endsAt: state.endsAt + back }
+}
+
+/**
  * ADR-0010 §3 steps 4–5. `t` is the server receive time; the client's clock never matters.
  * - finished round: EXPIRE on an expired round is 200 (idempotent end), anything else 409;
  * - past deadline + grace: EXPIRE(deadline) with no draft; 200 for EXPIRE, 409 `round_expired` otherwise;
@@ -206,6 +241,8 @@ export function decide(
   graceMs: number,
   /** Suggestions already made on the current question. */
   suggested = 0,
+  /** When the last action arrived. */
+  since = 0,
 ): Decision {
   if (state.phase !== 'playing') {
     const expired = state.endReason === 'expired'
@@ -220,9 +257,21 @@ export function decide(
     req.type === 'EXPIRE'
       ? { state: next, outcome: 'applied', problem: null }
       : { state: next, outcome: 'rejected_late', problem: 'round_expired' }
-  if (isOverdue(state, t, graceMs)) return late(expireAtDeadline(state))
+  const credited = creditWait(state, req, t, since)
+  if (isOverdue(credited, t, graceMs)) return late(expireAtDeadline(credited))
   if (req.type !== 'FINISH' && req.position !== state.current)
     return { state, outcome: 'stale', problem: 'stale_position' }
+  return play(credited, req, t, suggested, late)
+}
+
+/** The action on a round that is still in time or within grace. */
+function play(
+  state: RoundState,
+  req: RoundActionRequest,
+  t: number,
+  suggested: number,
+  late: (next: RoundState) => Decision,
+): Decision {
   const deadline = deadlineAt(state, t)
   if (deadline !== null && t > deadline) {
     const text = textOf(req)

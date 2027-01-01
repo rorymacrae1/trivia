@@ -1496,6 +1496,32 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       expect(rows).toEqual([{ paused_ms: 4000 + REST_MAX_MS }])
     })
 
+    it('gives back a slow send and a slow reply, and stores them (ADR-0054)', async () => {
+      const app = await make()
+      const { token } = await guest(app)
+      const v = await startRound(app, token)
+      const at = (t: number) => new Date(t).toISOString()
+      now = T0 + 12_000
+      const sent = viewOf(
+        await act(
+          app,
+          v.roundId,
+          { type: 'SUBMIT', position: 0, text: rank(3), at: at(T0 + 4000) },
+          token,
+        ),
+      )
+      expect(sent.creditsWaits).toBe(true)
+      expect(sent.endsAt).toBe(at(T0 + EASY_MS + 8000))
+      // The reply takes 6 s to show, then 2 s of reading.
+      now = T0 + 20_000
+      const next = viewOf(
+        await act(app, v.roundId, { type: 'CONTINUE', position: 1, at: at(T0 + 18_000) }, token),
+      )
+      expect(next.endsAt).toBe(at(T0 + EASY_MS + 16_000))
+      const { rows } = await owner.query('select paused_ms from round where id = $1', [v.roundId])
+      expect(rows).toEqual([{ paused_ms: 16_000 }])
+    })
+
     it('a round left resting is overdue only after deadline + REST_MAX_MS + grace, and expires with the cap', async () => {
       const app = await make()
       const { token } = await guest(app)
@@ -1541,7 +1567,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
       ).rejects.toThrow(/round_ends_at_check/)
       await expect(
         asApp(
-          `update round set paused_ms = 136000, ends_at = ends_at + interval '136 seconds' where id = $1`,
+          `update round set paused_ms = 601000, ends_at = ends_at + interval '601 seconds' where id = $1`,
         ),
       ).rejects.toThrow(/round_paused_ms_check/)
       await expect(

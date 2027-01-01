@@ -90,7 +90,7 @@ export const round = pgTable(
     ),
     // At most REST_MAX_MS (15 s) per answer: 6 questions and one second guess (ADR-0020), and START_WAIT_MAX_MS (30 s)
     // before the first question (ADR-0052). Only a playing timed round rests.
-    check('round_paused_ms_check', sql`${t.pausedMs} between 0 and 135000`),
+    check('round_paused_ms_check', sql`${t.pausedMs} between 0 and 600000`),
     check(
       'round_rest_check',
       sql`(${t.pausedAt} is null or (${t.status} = 'playing' and ${t.timing} = 'timed')) and (${t.timing} = 'timed' or ${t.pausedMs} = 0)`,
