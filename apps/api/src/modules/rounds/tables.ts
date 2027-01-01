@@ -60,6 +60,9 @@ export const round = pgTable(
     /** The round's one help and the question it was used on (ADR-0020). `time` also raises duration_ms. */
     helpKind: text('help_kind'),
     helpPosition: smallint('help_position'),
+    /** The question an answer was revealed on, and that answer's rank (ADR-0055). */
+    revealPosition: smallint('reveal_position'),
+    revealRank: smallint('reveal_rank'),
     leaderboardEligible: boolean('leaderboard_eligible').notNull().default(false),
     startIdempotencyKey: uuid('start_idempotency_key'),
   },
@@ -102,6 +105,11 @@ export const round = pgTable(
     check(
       'round_help_check',
       sql`(${t.helpKind} is null) = (${t.helpPosition} is null) and (${t.helpKind} is null or (${t.helpKind} in ('retry','time','clue') and ${t.helpPosition} between 0 and 5 and (${t.difficulty} = 'easy' or (${t.difficulty} = 'medium' and ${t.helpKind} = 'retry'))))`,
+    ),
+    // On Easy the reveal is the round's one help; Medium has it beside its second guess (ADR-0055).
+    check(
+      'round_reveal_check',
+      sql`(${t.revealPosition} is null) = (${t.revealRank} is null) and (${t.revealPosition} is null or (${t.revealPosition} between 0 and 5 and ${t.revealRank} between 1 and 5 and (${t.difficulty} = 'medium' or (${t.difficulty} = 'easy' and ${t.helpKind} is null))))`,
     ),
     check(
       'round_busted_check',

@@ -10,8 +10,10 @@ import {
   isMiss,
   isWrong,
   mayRetry,
+  mayReveal,
   missResets,
   retriesFor,
+  revealRankOf,
 } from './rules'
 import {
   REST_MAX_MS,
@@ -46,6 +48,7 @@ export function createRound(config: RoundConfig): RoundState {
     current: 0,
     draft: '',
     help: null,
+    reveal: null,
   }
 }
 
@@ -98,14 +101,30 @@ export function retryOffered(state: Pick<RoundState, 'phase' | 'slots' | 'curren
   return state.phase === 'playing' && state.slots[state.current]?.status === 'answered'
 }
 
-/** Extra time and the clue: one help a round, on an open question. */
-export function canUseHelp(state: RoundState, kind: 'time' | 'clue'): boolean {
-  return (
-    state.phase === 'playing' &&
-    state.help === null &&
-    !retryOffered(state) &&
-    helpsFor(state.config).includes(kind)
-  )
+/** Helps are for an open question. Easy has one a round; Medium's reveal is apart from its second guess (ADR-0055). */
+export function canUseHelp(state: RoundState, kind: 'time' | 'clue' | 'reveal'): boolean {
+  if (state.phase !== 'playing' || retryOffered(state)) return false
+  if (kind === 'reveal') return mayReveal(state)
+  return state.help === null && !state.reveal && helpsFor(state.config).includes(kind)
+}
+
+/**
+ * `text` is the answer this question has revealed, or so close to it that it can only mean that one. It is never
+ * scored, and never a miss: the player is asked for another (ADR-0055).
+ */
+export function namesRevealed(
+  state: Pick<RoundState, 'reveal' | 'current' | 'config'>,
+  text: string,
+): boolean {
+  const question = state.config.questions[state.current]
+  if (!question || state.reveal?.position !== state.current) return false
+  const isIt = (typed: string) => {
+    const match = matchAnswer(typed, question)
+    return match.kind === 'ranked' && match.rank === state.reveal?.answer?.rank
+  }
+  if (isIt(text)) return true
+  const suggestion = suggestAnswer(text, question)
+  return suggestion?.kind === 'near' && isIt(suggestion.text)
 }
 
 type Rest = Pick<RoundState, 'startedAt' | 'pausedAt'>
@@ -260,7 +279,8 @@ function moveOn(state: RoundState, slots: readonly QuestionSlot[], now: number):
 function expire(state: RoundState, draft: string, endsAt: number, lockedIn = false): RoundState {
   const question = state.config.questions[state.current]
   const slot = state.slots[state.current]
-  const text = missResets(state.config) && !lockedIn ? '' : draft.trim()
+  const typed = missResets(state.config) && !lockedIn ? '' : draft.trim()
+  const text = namesRevealed(state, typed) ? '' : typed
   let slots = state.slots
   if (question && slot && slot.status !== 'answered' && text) {
     const rec = record(state, question, text, roundDurationMs(state.config) ?? 0, slot.skips)
@@ -303,8 +323,12 @@ export function suggestionFor(
 ): Suggestion | null {
   const question = currentQuestion(state)
   const deadline = deadlineAt(state, now)
-  if (!question || retryOffered(state) || used >= SUGGESTIONS_PER_QUESTION) return null
+  if (!question || retryOffered(state)) return null
   if (deadline !== null && now >= deadline) return null
+  // However often it is typed: it can't be scored, so it gives nothing away.
+  if (namesRevealed(state, text))
+    return { kind: 'revealed', text: state.reveal?.answer?.canonical ?? '' }
+  if (used >= SUGGESTIONS_PER_QUESTION) return null
   return suggestAnswer(text, question)
 }
 
@@ -344,6 +368,7 @@ function apply(state: RoundState, action: Exclude<RoundAction, { type: 'CONTINUE
       if (!question || !slot || slot.status === 'answered' || !text) return state
       if (isPastDeadline(state, action.now))
         return expire(state, text, state.endsAt as number, true)
+      if (namesRevealed(state, text)) return state
       const rec = record(state, question, text, elapsed(state, action.now), slot.skips)
       const slots = replaceSlot(state.slots, state.current, {
         ...slot,
@@ -378,6 +403,19 @@ function apply(state: RoundState, action: Exclude<RoundAction, { type: 'CONTINUE
       if (isPastDeadline(state, action.now))
         return expire(state, state.draft, state.endsAt as number)
       const position = state.current
+      if (action.kind === 'reveal') {
+        const question = state.config.questions[position] as Question
+        const rank = revealRankOf(question.id)
+        const entry = question.answers.find((a) => a.rank === rank)
+        return {
+          ...state,
+          reveal: {
+            position,
+            // The player's app has no answers on a round the server runs: it shows the one the server sends.
+            ...(entry && { answer: { rank, canonical: entry.canonical } }),
+          },
+        }
+      }
       if (action.kind === 'clue') {
         const clue = clueFor(state.config.questions[position] as Question)
         return { ...state, help: { kind: 'clue', position, clue } }
@@ -441,6 +479,7 @@ export function toSnapshot(state: RoundState): RoundSnapshot | null {
     current: state.current,
     draft: state.draft,
     help: state.help,
+    reveal: state.reveal,
   }
 }
 
@@ -515,6 +554,7 @@ export function resumeRound(
     current: snapshot.current,
     draft: snapshot.draft,
     help: snapshot.help,
+    reveal: snapshot.reveal ?? null,
   }
   const currentSlot = snapshot.slots[snapshot.current]
   // A second guess still on offer survives a reload (ADR-0020).

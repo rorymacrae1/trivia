@@ -208,8 +208,8 @@ The timer covers the whole round. Its duration is set by difficulty:
 
 The levels also play differently (ADR-0020), and in the Daily each level uses only questions labelled with its own difficulty (ADR-0051):
 
-- **Easy:** one second guess on every question, after a miss (ADR-0035). Also one help per round: 30 more seconds or a clue (the first letter of the #5 answer).
-- **Medium:** one second guess per round, after a miss.
+- **Easy:** one second guess on every question, after a miss (ADR-0035). Also one help per round: 30 more seconds or a reveal (ADR-0055).
+- **Medium:** one second guess per round, after a miss, and one reveal: an answer from the top 5 is shown with its rank, and scores nothing (ADR-0055).
 - **Hard:** a miss sets the score back to 0, and the round goes on: later questions still score (ADR-0035). Skipping is safe. With points to lose, each answer is confirmed first ("Are you sure?"), with Skip beside it.
 
 A full Daily Challenge (all three difficulties) has 540 seconds of play time.

@@ -1206,7 +1206,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
                       ? { type: 'RETRY', position }
                       : rand() < 0.5
                         ? { type: 'CONTINUE', position }
-                        : { type: 'HELP', position, kind: pick(['time', 'clue']) }
+                        : { type: 'HELP', position, kind: pick(['time', 'clue', 'reveal']) }
                     : r < 0.94
                       ? { type: 'EXPIRE', position, ...(rand() < 0.5 && { draft: pick(texts) }) }
                       : { type: 'FINISH' }
@@ -1246,7 +1246,7 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
                     : body.type === 'CONTINUE' || body.type === 'RETRY'
                       ? { type: body.type, now }
                       : body.type === 'HELP'
-                        ? { type: 'HELP', kind: body.kind as 'time' | 'clue', now }
+                        ? { type: 'HELP', kind: body.kind as 'time' | 'clue' | 'reveal', now }
                         : { type: body.type === 'SKIP' ? 'SKIP' : 'FINISH', now }
             oracle = roundReducer(oracle, a)
             expected = 200
@@ -1401,6 +1401,103 @@ describe.skipIf(templateUrl === null)('rounds: actions (Postgres, as t10_app)', 
         const view = viewOf(await act(app, id, { type: 'HELP', position: 0, kind }, token))
         expect(view).toMatchObject({ help: null, endsAt })
       }
+    })
+
+    describe('a revealed answer (ADR-0055)', () => {
+      const reveal = { type: 'HELP', position: 0, kind: 'reveal' }
+      const columns = async (id: string) =>
+        (
+          await owner.query(
+            `select help_kind, help_position, reveal_position, reveal_rank from round where id = $1`,
+            [id],
+          )
+        ).rows[0]
+
+      it('Medium: one answer leaves the server, it never scores, and the second guess is still there', async () => {
+        const app = await make()
+        const { token } = await guest(app)
+        const started = await startRound(app, token, { mode: 'daily', difficulty: 'medium' })
+        const id = started.roundId
+        expect(started.reveal).toBeNull()
+        const res = await act(app, id, reveal, token)
+        const view = viewOf(res)
+        const at = view.reveal?.answer?.rank ?? 0
+        const shown = view.reveal?.answer?.canonical ?? ''
+        expect(at).toBeGreaterThanOrEqual(1)
+        expect(at).toBeLessThanOrEqual(5)
+        expect(view.reveal).toEqual({ position: 0, answer: { rank: at, canonical: rank(at) } })
+        for (const s of SECRETS) if (!shown.includes(s)) expect(res.body).not.toContain(s)
+        expect(viewOf(await read(app, id, token)).reveal).toEqual(view.reveal)
+        expect(viewOf(await act(app, id, reveal, token)).reveal).toEqual(view.reveal)
+
+        const same = viewOf(await act(app, id, { type: 'SUBMIT', position: 0, text: shown }, token))
+        expect(same).toMatchObject({
+          current: 0,
+          score: 0,
+          suggestion: { kind: 'revealed', text: shown },
+        })
+        expect(same.slots[0]).toMatchObject({ status: 'unanswered', feedback: null })
+
+        await act(app, id, { type: 'SUBMIT', position: 0, text: 'no such answer' }, token)
+        const again = viewOf(await act(app, id, { type: 'RETRY', position: 0 }, token))
+        expect(again).toMatchObject({
+          current: 0,
+          help: { kind: 'retry' },
+          reveal: { position: 0, answer: { canonical: shown } },
+        })
+        const text = rank(9)
+        const scored = viewOf(await act(app, id, { type: 'SUBMIT', position: 0, text }, token))
+        expect(scored).toMatchObject({ current: 1, score: 9 })
+        expect(await columns(id)).toEqual({
+          help_kind: 'retry',
+          help_position: 0,
+          reveal_position: 0,
+          reveal_rank: at,
+        })
+      })
+
+      it.each([
+        ['time', 'reveal'],
+        ['reveal', 'time'],
+      ])('Easy: after %s there is no %s', async (first, second) => {
+        const app = await make()
+        const { token } = await guest(app)
+        const { roundId: id } = await startRound(app, token)
+        const used = viewOf(await act(app, id, { ...reveal, kind: first }, token))
+        const after = viewOf(await act(app, id, { ...reveal, kind: second }, token))
+        expect(after).toMatchObject({ help: used.help, reveal: used.reveal, endsAt: used.endsAt })
+      })
+
+      it('two taps at once reveal one answer', async () => {
+        const app = await make()
+        const { token } = await guest(app)
+        const { roundId: id } = await startRound(app, token, {
+          mode: 'daily',
+          difficulty: 'medium',
+        })
+        const both = await Promise.all([1, 2].map(() => act(app, id, reveal, token)))
+        const [a, b] = both.map((res) => viewOf(res).reveal)
+        expect(a).toEqual(b)
+      })
+
+      it.each(['hard', 'mixed'])('%s has none', async (level) => {
+        const app = await make()
+        const { token } = await guest(app)
+        const { roundId: id } = await startRound(app, token, unlimited(level))
+        expect(viewOf(await act(app, id, reveal, token)).reveal).toBeNull()
+      })
+
+      it('the database refuses a second one, and one beside Easy’s extra time', async () => {
+        const app = await make()
+        const { token } = await guest(app)
+        const medium = await startRound(app, token, { mode: 'daily', difficulty: 'medium' })
+        await act(app, medium.roundId, reveal, token)
+        const move = `update round set reveal_position = 1, reveal_rank = 2 where id = $1`
+        await expect(owner.query(move, [medium.roundId])).rejects.toThrow(/reveal/)
+        const easy = await startRound(app, token)
+        await act(app, easy.roundId, { ...reveal, kind: 'time' }, token)
+        await expect(owner.query(move, [easy.roundId])).rejects.toThrow(/reveal/)
+      })
     })
 
     it('Hard: a miss sets the score to 0, and the Daily goes on (ADR-0035)', async () => {

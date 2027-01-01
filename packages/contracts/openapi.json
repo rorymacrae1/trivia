@@ -436,6 +436,44 @@
               }
             ]
           },
+          "reveal": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "position": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "answer": {
+                    "type": "object",
+                    "properties": {
+                      "rank": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5
+                      },
+                      "canonical": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "rank",
+                      "canonical"
+                    ]
+                  }
+                },
+                "required": [
+                  "position",
+                  "answer"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "suggestion": {
             "anyOf": [
               {
@@ -466,6 +504,22 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "revealed"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "text"
                     ]
                   }
                 ]
@@ -628,7 +682,8 @@
                 "type": "string",
                 "enum": [
                   "time",
-                  "clue"
+                  "clue",
+                  "reveal"
                 ]
               }
             },
@@ -6251,6 +6306,46 @@
               }
             ]
           },
+          "reveal": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "position": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "answer": {
+                    "type": "object",
+                    "properties": {
+                      "rank": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5
+                      },
+                      "canonical": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "rank",
+                      "canonical"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "position",
+                  "answer"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "suggestion": {
             "anyOf": [
               {
@@ -6282,6 +6377,23 @@
                     },
                     "required": [
                       "kind"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "revealed"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "text"
                     ],
                     "additionalProperties": false
                   }
@@ -6446,7 +6558,8 @@
                 "type": "string",
                 "enum": [
                   "time",
-                  "clue"
+                  "clue",
+                  "reveal"
                 ]
               }
             },

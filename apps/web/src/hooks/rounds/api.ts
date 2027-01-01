@@ -169,6 +169,8 @@ export function stateOf(view: RoundView, memo: Memo): RoundState {
     current: view.current,
     draft: '',
     help: view.help ?? null,
+    // Left undefined by a server that can't reveal an answer, so the button isn't offered (ADR-0055).
+    reveal: view.reveal,
   }
 }
 

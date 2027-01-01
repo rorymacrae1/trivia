@@ -393,6 +393,20 @@
       "when": 1798816359500,
       "tag": "0055_stormy_thaddeus_ross",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798824331690,
+      "tag": "0056_reveal_an_answer",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1798824332667,
+      "tag": "0057_reveal_an_answer_grants",
+      "breakpoints": true
     }
   ]
 }

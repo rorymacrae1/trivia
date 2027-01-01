@@ -13,6 +13,7 @@ import {
   REST_MAX_MS,
   roundReducer,
   toSnapshot,
+  revealRankOf,
   type Question,
   type RoundConfig,
   type RoundState,
@@ -246,7 +247,7 @@ describe('Gameplay: suggestions (ADR-0033)', () => {
       expect(before).toHaveFocus()
       await user.keyboard('x')
       expect(before).toHaveValue('Alaska')
-      for (const name of [/^Skip$/, /30 seconds/, /clue/i, /^End round$/])
+      for (const name of [/^Skip$/, /30 seconds/, /reveal/i, /^End round$/])
         expect(screen.getByRole('button', { name })).toBeDisabled()
       await act(async () => answer(null))
       expect(skipButton()).toBeEnabled()
@@ -279,7 +280,6 @@ describe('Gameplay: level rules (ADR-0020)', () => {
     const user = userEvent.setup()
     await open(level('medium'))
     expect(button(/30 seconds/)).toBeNull()
-    expect(button(/clue/i)).toBeNull()
     let dialog = await lockIn(user, 'nonsense')
     await user.click(within(dialog).getByRole('button', { name: 'Guess again' }))
     expect(screen.getByText('Question 1 of 6')).toBeInTheDocument()
@@ -352,7 +352,7 @@ describe('Gameplay: level rules (ADR-0020)', () => {
     expect(screen.getByRole('timer')).toHaveTextContent('02:59')
     await user.click(button(/30 seconds/)!)
     expect(screen.getByRole('timer')).toHaveTextContent('03:29')
-    expect(button(/clue/i)).toBeNull()
+    expect(button(/reveal/i)).toBeNull()
     const dialog = await lockIn(user, 'nonsense')
     expect(dialog).toHaveTextContent('You get one more try at this question.')
     await user.click(within(dialog).getByRole('button', { name: 'Guess again' }))
@@ -364,14 +364,58 @@ describe('Gameplay: level rules (ADR-0020)', () => {
     expect(within(next).getByRole('button', { name: 'Guess again' })).toBeInTheDocument()
   })
 
-  it('Easy: the clue is the first letter of the #5 answer, and keeps what was typed', async () => {
+  const rank = revealRankOf(six[0]!.id)
+  const shown = six[0]!.answers.find((a) => a.rank === rank)!.canonical
+  const line = `Revealed: ${shown} is #${rank}. Now name another.`
+
+  it('Easy: a revealed answer keeps what was typed, and there is no extra time after it', async () => {
     const user = userEvent.setup()
     await open(level('easy'))
     await user.type(box(), 'Tex')
-    await user.click(button(/clue/i)!)
-    const fifth = six[0]!.answers.find((a) => a.rank === 5)!.canonical
-    expect(screen.getByText(/#5 answer starts with/)).toHaveTextContent(fifth[0]!)
+    await user.click(button(/reveal/i)!)
+    expect(screen.getByText(/^Revealed:/)).toHaveTextContent(line)
     expect(box()).toHaveValue('Tex')
+    expect(box()).toHaveFocus()
+    expect(button(/reveal/i)).toBeNull()
+    expect(button(/30 seconds/)).toBeNull()
+  })
+
+  it('Medium: the revealed answer can’t score, and the reveal stays for the second guess', async () => {
+    const user = userEvent.setup()
+    await open(level('medium'))
+    await user.click(button(/reveal/i)!)
+    // No lock-in here is a double tap.
+    let time = 0
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => (time += 1000))
+    // Typed twice: after a suggestion the second time would mean "score it".
+    for (let i = 0; i < 2; i++) {
+      await user.clear(box())
+      await user.type(box(), shown)
+      await user.click(screen.getByRole('button', { name: 'Lock in' }))
+      expect(await screen.findByText('Already shown')).toBeInTheDocument()
+      expect(screen.getByText(/can't score here/)).toHaveTextContent(shown)
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(screen.getByText('Question 1 of 6')).toBeInTheDocument()
+    }
+    await user.clear(box())
+    const dialog = await lockIn(user, 'nonsense')
+    await user.click(within(dialog).getByRole('button', { name: 'Guess again' }))
+    expect(screen.getByText(/^Revealed:/)).toHaveTextContent(line)
+    clock.mockRestore()
+  })
+
+  it('Medium: still there for a later question, and only shown on its own', async () => {
+    const user = userEvent.setup()
+    await open(level('medium'))
+    await user.click(button(/reveal/i)!)
+    await user.click(skipButton())
+    expect(screen.queryByText(/^Revealed:/)).toBeNull()
+    expect(button(/reveal/i)).toBeNull()
+  })
+
+  it('Hard has no reveal', async () => {
+    await open(level('hard'))
+    expect(button(/reveal/i)).toBeNull()
   })
 
   it('Hard: a miss says what it cost, and the round goes on', async () => {

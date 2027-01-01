@@ -179,9 +179,17 @@ describe('round leakage fitness (ADR-0010 §8)', () => {
   }
 
   it('RoundView declares no answer, ranking, alias or source field', () => {
-    const names = propertyNames(z.toJSONSchema(RoundView))
+    // But for the one answer a round may have revealed (ADR-0055), and of that only its name and its rank.
+    const { reveal, ...rest } = RoundView.shape
+    const names = propertyNames(z.toJSONSchema(z.object(rest)))
     expect(names.length).toBeGreaterThan(10)
     expect(names.filter((n) => FORBIDDEN.test(n))).toEqual([])
+    expect(propertyNames(z.toJSONSchema(reveal))).toEqual([
+      'position',
+      'answer',
+      'rank',
+      'canonical',
+    ])
   })
 
   it('every round response in the OpenAPI document is RoundView or a Problem, except the reveal', async () => {

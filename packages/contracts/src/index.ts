@@ -170,13 +170,22 @@ export const RoundHelp = z.object({
 })
 export type RoundHelp = z.infer<typeof RoundHelp>
 
+/** The answer a round has had revealed (ADR-0055). The one answer a playing round shows; it can't be scored. */
+export const RoundReveal = z.object({
+  position: z.number().int().min(0).max(5),
+  answer: z.object({ rank: z.number().int().min(1).max(5), canonical: z.string() }),
+})
+export type RoundReveal = z.infer<typeof RoundReveal>
+
 /**
  * The last SUBMIT nearly fitted and was not scored (ADR-0033). `near` names one answer on the list, for the player
- * to confirm; it never says whether that answer scores. `vague` asks for another word.
+ * to confirm; it never says whether that answer scores. `vague` asks for another word. `revealed`
+ * is the answer the question has already shown (ADR-0055).
  */
 export const Suggestion = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('near'), text: z.string() }),
   z.object({ kind: z.literal('vague') }),
+  z.object({ kind: z.literal('revealed'), text: z.string() }),
 ])
 export type Suggestion = z.infer<typeof Suggestion>
 
@@ -236,6 +245,8 @@ export const RoundView = z
      * `current` is a miss held open: RETRY takes the second guess, CONTINUE moves on.
      */
     help: RoundHelp.nullable().optional(),
+    /** Null until used. A server that predates it leaves it out, and refuses `kind: 'reveal'`. */
+    reveal: RoundReveal.nullable().optional(),
     /**
      * Only in the answer to the SUBMIT it is about; null in every other view. A server that predates it leaves it
      * out, and refuses `suggest`.
@@ -276,8 +287,12 @@ export const RoundActionRequest = z
       /** When the result appeared on screen: the rest runs from then (ADR-0054). */
       at: z.iso.datetime().optional(),
     }),
-    /** Uses the round's one help on this question (ADR-0020). */
-    z.strictObject({ type: z.literal('HELP'), position: Position, kind: z.enum(['time', 'clue']) }),
+    /** Uses a help on this question (ADR-0020, ADR-0055). `clue` is from apps opened before `reveal` replaced it. */
+    z.strictObject({
+      type: z.literal('HELP'),
+      position: Position,
+      kind: z.enum(['time', 'clue', 'reveal']),
+    }),
     /** Takes the second guess a held miss offers (ADR-0020). */
     z.strictObject({
       type: z.literal('RETRY'),

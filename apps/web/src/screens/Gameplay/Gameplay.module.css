@@ -217,7 +217,14 @@
   font-weight: 700;
 }
 
-.clue:empty {
+/* In the card's own ink: it sits on every category colour. */
+.revealed {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.clue:empty,
+.revealed:empty {
   display: none;
 }
 

@@ -118,6 +118,22 @@ achievements as (
   where exists (select 1 from plays p where p.player_id = a.player_id)
   group by 1
 ),
+-- ADR-0055. Every finished round that could reveal an answer, from the day of the first reveal. `scored`: the
+-- question it was used on went on to score. `others`: the level's answered questions without one, to compare with.
+reveals as (
+  select r.difficulty, date_trunc('week', r.day::timestamp)::date as week, count(distinct r.id) as rounds,
+    count(distinct r.id) filter (where r.reveal_position is not null) as used,
+    count(*) filter (where a.position = r.reveal_position and a.points > 0) as scored,
+    round(avg(a.points) filter (where a.position = r.reveal_position and a.points > 0), 1) as points,
+    count(*) filter (where a.position is distinct from r.reveal_position and a.status = 'answered') as others,
+    count(*) filter (where a.position is distinct from r.reveal_position and a.points > 0) as others_scored
+  from plays r
+  join round_answer a on a.round_id = r.id
+  where r.status = 'finished' and r.difficulty in ('easy', 'medium')
+    and r.day >= (select min(day) from plays where reveal_position is not null)
+    and r.day >= (select min(week) from weeks)
+  group by 1, 2
+),
 -- What players told us about, over four weeks: reports first, then the explainers opened most.
 question_signals as (
   select u.detail as question_id, v.prompt,
@@ -143,6 +159,7 @@ select json_build_object(
   'usage', coalesce((select json_agg(u order by u.week desc) from usage_weeks u), '[]'),
   'achievements', coalesce(
     (select json_agg(a order by a.holders desc, a.id) from achievements a), '[]'),
+  'reveals', coalesce((select json_agg(v order by v.week desc, v.difficulty) from reveals v), '[]'),
   'questions', coalesce(
     (select json_agg(q order by q.flagged desc, q.more_info desc, q.question_id) from question_signals q), '[]')
 ) as report

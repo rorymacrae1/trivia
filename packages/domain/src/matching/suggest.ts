@@ -8,9 +8,11 @@ import { titleOf } from './sharedTitle'
 /**
  * What the game says about an answer that nearly fits, before it is scored (ADR-0033). Nothing is locked in:
  * - `near`: it looks like one answer; `text` goes in the box for the player to confirm;
- * - `vague`: it could be more than one thing, so the player is asked for another word.
+ * - `vague`: it could be more than one thing, so the player is asked for another word;
+ * - `revealed`: it is the answer the question has already shown, so the player is asked for another (ADR-0055).
  */
-export type Suggestion = { kind: 'near'; text: string } | { kind: 'vague' }
+export type Suggestion =
+  { kind: 'near'; text: string } | { kind: 'vague' } | { kind: 'revealed'; text: string }
 
 type Entry = RankedAnswer | ExtraAnswer
 

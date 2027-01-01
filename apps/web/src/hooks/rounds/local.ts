@@ -82,11 +82,12 @@ export class LocalRoundSession implements RoundSession {
     const { state } = this.current
     const position = state.current
     const used = this.suggestions.get(position) ?? 0
-    const suggestion = this.unscored.has(position, text)
-      ? null
-      : suggestionFor(state, text, now, used)
+    const found = suggestionFor(state, text, now, used)
+    // Typed again after a suggestion means "score it", but the answer already shown never scores (ADR-0055).
+    const suggestion =
+      found?.kind !== 'revealed' && this.unscored.has(position, text) ? null : found
     if (suggestion) {
-      this.suggestions.set(position, used + 1)
+      if (suggestion.kind !== 'revealed') this.suggestions.set(position, used + 1)
       this.unscored.add(position, text)
       this.apply({ type: 'CONTINUE', now })
       this.apply({ type: 'SET_DRAFT', text: suggestion.kind === 'near' ? suggestion.text : text })

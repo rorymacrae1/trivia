@@ -28,7 +28,7 @@ const steps = [
   ],
   [
     'Pick your level.',
-    'Easy lets you guess again once on every question, and gives one help per round. Medium gives one second guess per round. On Hard, a miss sets your score back to 0, so skip when you are not sure.',
+    'Easy gives a second guess on every question, and one help per round: 30 more seconds or a reveal. Medium gives one second guess and one reveal per round. Hard gives no help, and a miss sets your score back to 0, so skip when you are not sure. A reveal shows you one answer from the top 5. It does not score, so name another.',
   ],
   [
     'Skip and come back.',

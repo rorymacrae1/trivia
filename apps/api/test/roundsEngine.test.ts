@@ -85,6 +85,41 @@ describe('decide: suggestions (ADR-0033)', () => {
   })
 })
 
+describe('decide: a revealed answer (ADR-0055)', () => {
+  const help = { type: 'HELP', position: 0, kind: 'reveal' } as const
+  const open = decide(started('timed', 'daily', 'medium'), help, T0 + 1000, GRACE).state
+  const shown = open.reveal?.answer?.canonical ?? ''
+  const typed = { kind: 'revealed', text: shown }
+
+  it('is never scored, with or without `suggest`, and however often it is typed', () => {
+    for (const suggest of [{}, { suggest: true as const }])
+      expect(decide(open, { ...submit(shown), ...suggest }, T0 + 2000, GRACE, 99)).toEqual({
+        state: open,
+        outcome: 'noop',
+        problem: null,
+        suggestion: typed,
+      })
+  })
+
+  it('still ends a running rest', () => {
+    const resting = { ...open, pausedAt: T0 + 5000 }
+    expect(decide(resting, submit(shown), T0 + 8000, GRACE)).toMatchObject({
+      outcome: 'applied',
+      suggestion: typed,
+      state: { pausedAt: null, endsAt: T0 + 123_000, current: 0 },
+    })
+  })
+
+  it('is left unanswered, not missed, in grace', () => {
+    const late = T0 + 120_000 + 1000
+    for (const req of [submit(shown), { type: 'EXPIRE', position: 0, draft: shown } as const]) {
+      const d = decide(open, req, late, GRACE)
+      expect(d.state).toMatchObject({ phase: 'finished', endReason: 'expired' })
+      expect(d.state.slots[0]).toMatchObject({ status: 'unanswered', record: null })
+    }
+  })
+})
+
 describe('decide: deadline and grace (ADR-0010 §3, test 3)', () => {
   const clock = new ControllableClock()
   const deadline = T0 + 120_000
@@ -228,6 +263,8 @@ function rowsOf(state: RoundState): { r: RoundRow; answers: AnswerRow[] } {
     endsAt: state.endsAt === null ? null : new Date(state.endsAt),
     pausedAt: state.pausedAt === null ? null : new Date(state.pausedAt),
     pausedMs: state.pausedMs,
+    revealPosition: state.reveal?.position ?? null,
+    revealRank: state.reveal?.answer?.rank ?? null,
     helpKind: state.help?.kind ?? null,
     helpPosition: state.help?.position ?? null,
     finishedAt: state.finishedAt === null ? null : new Date(state.finishedAt),
@@ -263,7 +300,12 @@ function randomRequest(rand: () => number, s: RoundState): RoundActionRequest {
   if (pick < 0.5)
     return { type: 'SUBMIT', position, text: texts[Math.floor(rand() * texts.length)] ?? '' }
   if (pick < 0.6) return { type: rand() < 0.5 ? 'RETRY' : 'CONTINUE', position }
-  if (pick < 0.65) return { type: 'HELP', position, kind: rand() < 0.5 ? 'time' : 'clue' }
+  if (pick < 0.65)
+    return {
+      type: 'HELP',
+      position,
+      kind: (['time', 'clue', 'reveal'] as const)[Math.floor(rand() * 3)] ?? 'reveal',
+    }
   if (pick < 0.78) return { type: 'SKIP', position }
   if (pick < 0.92) return { type: 'GOTO', position, target: Math.floor(rand() * 6) }
   if (pick < 0.97) return { type: 'EXPIRE', position, draft: texts[0] ?? '' }

@@ -275,11 +275,13 @@ function Round({ session }: { session: RoundSession }) {
         setNotice(
           suggestion.kind === 'near'
             ? { kind: 'suggested', text: suggestion.text }
-            : { kind: 'vague', input: pending.typed.trim() },
+            : suggestion.kind === 'revealed'
+              ? { kind: 'revealed', text: suggestion.text }
+              : { kind: 'vague', input: pending.typed.trim() },
         )
         setNoticeSeq((n) => n + 1)
-        // Selected, so typing replaces a suggestion the player didn't mean.
-        if (suggestion.kind === 'near') selectOnRender.current = true
+        // Selected, so typing replaces a suggestion the player didn't mean, or the answer already shown.
+        if (suggestion.kind !== 'vague') selectOnRender.current = true
       }
       queueMicrotask(() => inputRef.current?.focus())
     })
@@ -291,8 +293,8 @@ function Round({ session }: { session: RoundSession }) {
     inputRef.current?.focus()
   }
 
-  const showClue = () => {
-    act({ type: 'HELP', kind: 'clue', now: app.clock.now() })
+  const revealAnswer = () => {
+    act({ type: 'HELP', kind: 'reveal', now: app.clock.now() })
     setHelpNote('')
     inputRef.current?.focus()
   }
@@ -385,7 +387,9 @@ function Round({ session }: { session: RoundSession }) {
   const helps = helpsFor(state.config)
   const retries = retriesFor(state.config)
   const canTime = canUseHelp(state, 'time')
-  const canClue = canUseHelp(state, 'clue')
+  const canReveal = canUseHelp(state, 'reveal')
+  const revealed = state.reveal?.position === index ? state.reveal : null
+  // Only in a round that began before the reveal replaced it.
   const clue =
     state.help?.kind === 'clue' && state.help.position === index ? state.help.clue : undefined
   const helpLine = resets
@@ -393,9 +397,9 @@ function Round({ session }: { session: RoundSession }) {
     : helps.length === 0
       ? ''
       : retries === 'question'
-        ? `Miss a question and you can guess again, once.${state.help ? '' : canTime ? ' Plus one help per round: extra time or a clue.' : ' Plus one clue per round.'}`
+        ? `Miss a question and you can guess again, once.${canTime ? ' Plus one help per round: extra time or a revealed answer.' : canReveal ? ' Plus one revealed answer per round.' : ''}`
         : state.help
-          ? "You've used your help for this round."
+          ? "You've used your second guess for this round."
           : 'Miss once and you can guess again. One second guess per round.'
 
   // The rest is capped: when it runs out the reveal closes and the clock restarts (ADR-0010 §3a).
@@ -513,6 +517,20 @@ function Round({ session }: { session: RoundSession }) {
           ) : null}
           <h1 className={styles.prompt}>{shown?.prompt}</h1>
           {shown ? <p className={styles.hint}>{shown.rankHint}</p> : null}
+          {/* Here and not by the box, so it stays in view with the question on a phone. */}
+          <p className={styles.revealed} role="status">
+            {revealed?.answer ? (
+              <>
+                Revealed:{' '}
+                <strong>
+                  {revealed.answer.canonical} is #{revealed.answer.rank}
+                </strong>
+                . Now name another.
+              </>
+            ) : revealed ? (
+              'Revealing an answer…'
+            ) : null}
+          </p>
           {shown?.explainer ? (
             // Keyed by question so it closes again when the question changes.
             <details
@@ -623,7 +641,7 @@ function Round({ session }: { session: RoundSession }) {
                 {helpLine}
               </p>
             ) : null}
-            {canTime || canClue ? (
+            {canTime || canReveal ? (
               <div className={styles.helps} role="group" aria-label="Use your help">
                 {canTime ? (
                   <Button
@@ -636,15 +654,15 @@ function Round({ session }: { session: RoundSession }) {
                     Add {EXTRA_TIME_MS / 1000} seconds
                   </Button>
                 ) : null}
-                {canClue ? (
+                {canReveal ? (
                   <Button
                     type="button"
                     variant="secondary"
                     onMouseDown={keepFocus}
-                    onClick={showClue}
+                    onClick={revealAnswer}
                     disabled={revealing}
                   >
-                    Show a clue
+                    Reveal an answer
                   </Button>
                 ) : null}
               </div>

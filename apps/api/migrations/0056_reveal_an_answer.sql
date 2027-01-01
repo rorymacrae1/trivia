@@ -1,0 +1,3 @@
+ALTER TABLE "round" ADD COLUMN "reveal_position" smallint;--> statement-breakpoint
+ALTER TABLE "round" ADD COLUMN "reveal_rank" smallint;--> statement-breakpoint
+ALTER TABLE "round" ADD CONSTRAINT "round_reveal_check" CHECK (("round"."reveal_position" is null) = ("round"."reveal_rank" is null) and ("round"."reveal_position" is null or ("round"."reveal_position" between 0 and 5 and "round"."reveal_rank" between 1 and 5 and ("round"."difficulty" = 'medium' or ("round"."difficulty" = 'easy' and "round"."help_kind" is null)))));

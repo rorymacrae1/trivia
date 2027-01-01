@@ -67,6 +67,14 @@ export const snapshotSchema: z.ZodType<RoundSnapshot> = z.object({
     })
     .nullable()
     .default(null),
+  // Added with the reveal (ADR-0055).
+  reveal: z
+    .object({
+      position: z.number(),
+      answer: z.object({ rank: z.number(), canonical: z.string() }).optional(),
+    })
+    .nullable()
+    .default(null),
 })
 
 export const resultSchema: z.ZodType<RoundResult> = z.object({

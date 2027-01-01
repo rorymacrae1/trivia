@@ -34,13 +34,16 @@ const FAILURE: Record<StartFailure, string> = {
 const questionsRule = { figure: '6', text: '6 questions.' }
 const LEVEL_RULES: Partial<Record<string, { figure: string; text: string }>> = {
   easy: {
-    figure: '+1',
-    text: 'Miss a question? Guess again, once. Plus one help a round: 30 more seconds or a clue.',
+    figure: '×6',
+    text: 'A second guess on every question. Plus one help: 30 more seconds, or one answer revealed.',
   },
-  medium: { figure: '+1', text: 'One second guess if you miss the Top 10.' },
+  medium: {
+    figure: '×1',
+    text: 'One second guess, and one reveal: we show you an answer from the top 5. Then name another.',
+  },
   hard: {
     figure: '0',
-    text: "A miss sets your score back to 0. Not sure? Skip. You don't have to answer them all.",
+    text: "No help, and a miss sets your score back to 0. Not sure? Skip. You don't have to answer them all.",
   },
 }
 const pointsRule = { figure: '#10', text: '#10 scores 10 points. #1 scores only 1.' }
@@ -192,7 +195,7 @@ export function RoundIntro() {
   const levelRule = LEVEL_RULES[meta.difficulty ?? '']
   const level =
     relaxed && meta.difficulty === 'easy'
-      ? { figure: '+1', text: 'Miss a question? Guess again, once. Plus one clue a round.' }
+      ? { figure: '×6', text: 'A second guess on every question. Plus one answer revealed.' }
       : levelRule
   const rules = [
     questionsRule,

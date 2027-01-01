@@ -115,6 +115,10 @@ class FakeServer {
         if (r.status === 'playing') r.pausedAt = iso(this.now)
         break
       }
+      case 'HELP':
+        if (body.kind === 'reveal')
+          r.reveal ??= { position: r.current, answer: { rank: 2, canonical: 'Answer 2' } }
+        break
       case 'SKIP':
         slot.status = 'skipped'
         slot.skips++
@@ -356,6 +360,45 @@ describe('ApiRoundSession', () => {
       const { session } = setup()
       expect(await session.submit('near 7', T0 + 1000)).toMatchObject({ kind: 'scored' })
       expect(server.requests[0]?.body).toEqual({ type: 'SUBMIT', position: 0, text: 'near 7' })
+    })
+  })
+
+  describe('a revealed answer (ADR-0055)', () => {
+    const reveal = { type: 'HELP', kind: 'reveal', now: T0 + 1000 } as const
+
+    it('shows at once that it is coming, and a second tap sends nothing', async () => {
+      const { session } = setup(view({ difficulty: 'medium', reveal: null }))
+      server.hold = true
+      session.act(reveal)
+      session.act({ ...reveal, now: T0 + 1100 })
+      expect(session.status().state.reveal).toEqual({ position: 0 })
+      server.hold = false
+      server.release()
+      await flush()
+      expect(session.status().state.reveal).toEqual({
+        position: 0,
+        answer: { rank: 2, canonical: 'Answer 2' },
+      })
+      expect(server.requests.map((r) => r.body)).toEqual([
+        { type: 'HELP', position: 0, kind: 'reveal' },
+      ])
+    })
+
+    it('arrives once the connection is back, sent again under the same key', async () => {
+      const { session } = setup(view({ difficulty: 'medium', reveal: null }))
+      server.offline = 1
+      session.act(reveal)
+      await flush()
+      expect(session.status().state.reveal).toEqual({ position: 0 })
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(session.status().state.reveal?.answer?.canonical).toBe('Answer 2')
+      expect(server.requests).toHaveLength(1)
+    })
+
+    it('is never asked of a server that predates it', () => {
+      const { session } = setup(view({ difficulty: 'medium' }))
+      session.act(reveal)
+      expect(server.requests).toEqual([])
     })
   })
 
