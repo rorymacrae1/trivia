@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { DailyLevels } from '../../data/views/types'
 import { AppContext, type AppServices } from '../../hooks/useApp'
 import { RoundIntro } from './RoundIntro'
@@ -51,5 +51,99 @@ describe('RoundIntro for a Daily level already played', () => {
   it('still says the level is done when the day cannot be read', async () => {
     open(async () => Promise.reject(new Error('no answer')))
     expect(await screen.findByRole('heading', { name: 'Done for today' })).toBeInTheDocument()
+  })
+})
+
+describe('RoundIntro: starting a round (ADR-0053)', () => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  function intro(
+    routeId: string,
+    {
+      kind = 'none',
+      categories = async () => [{ id: 'geo', label: 'Geography' }],
+    }: {
+      kind?: 'none' | 'guest'
+      categories?: () => Promise<{ id: string; label: string }[]>
+    } = {},
+  ) {
+    const rounds = {
+      inspect: async () => ({ kind: 'ready' }),
+      prepare: vi.fn(),
+      dropPrepared: vi.fn(),
+      start: vi.fn(async () => ({ kind: 'started', playPath: '/play/r1' })),
+    }
+    const views = {
+      categories: vi.fn(categories),
+      features: async () => ({ leagues: false, signIn: [], botCheckKey: 'site-key' }),
+      account: vi.fn(async () => ({ kind, name: null, streak: 0, logins: [] })),
+    }
+    const services = {
+      clock: { now: () => Date.UTC(2026, 11, 20, 12) },
+      progress: { loadSettings: async () => ({ lastUnlimited: null }) },
+      rounds,
+      views,
+    } as unknown as AppServices
+    // No 3-2-1, so Start goes straight to the part under test.
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    const { unmount } = render(
+      <AppContext.Provider value={services}>
+        <MemoryRouter initialEntries={[`/play/${routeId}/intro`]}>
+          <Routes>
+            <Route path="/play/:roundId/intro" element={<RoundIntro />} />
+            <Route path="/play/r1" element={<p>The round</p>} />
+          </Routes>
+        </MemoryRouter>
+      </AppContext.Provider>,
+    )
+    return { rounds, views, unmount }
+  }
+  const startButton = () => screen.findByRole('button', { name: 'Start round' })
+
+  it('a Daily does not wait for the categories, which it has no use for', async () => {
+    const { views } = intro('daily-easy', { categories: () => new Promise(() => {}) })
+    fireEvent.click(await startButton())
+    expect(await screen.findByText('The round')).toBeInTheDocument()
+    expect(views.categories).not.toHaveBeenCalled()
+  })
+
+  it('Unlimited fetches them while the rules are read', async () => {
+    const { rounds, views } = intro('unl-mixed')
+    const button = await startButton()
+    await waitFor(() => expect(views.categories).toHaveBeenCalled())
+    fireEvent.click(button)
+    expect(await screen.findByText('The round')).toBeInTheDocument()
+    expect(rounds.start).toHaveBeenCalledWith('unl-mixed', { categories: ['geo'], relaxed: false })
+  })
+
+  it('comes back to Start with a message when something on the way fails', async () => {
+    intro('unl-mixed', { categories: () => Promise.reject(new Error('no answer')) })
+    fireEvent.click(await startButton())
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't start the round.")
+    expect(await startButton()).toBeEnabled()
+  })
+
+  it("runs a new player's bot check while the rules are read, and drops it if they leave", async () => {
+    const { rounds, unmount } = intro('daily-easy')
+    await startButton()
+    await waitFor(() => expect(rounds.prepare).toHaveBeenCalledWith('site-key'))
+    expect(rounds.start).not.toHaveBeenCalled()
+    unmount()
+    expect(rounds.dropPrepared).toHaveBeenCalled()
+  })
+
+  it('runs none for a player who has one behind them', async () => {
+    const { rounds, views } = intro('daily-easy', { kind: 'guest' })
+    await waitFor(() => expect(views.account).toHaveBeenCalled())
+    fireEvent.click(await startButton())
+    expect(await screen.findByText('The round')).toBeInTheDocument()
+    expect(rounds.prepare).not.toHaveBeenCalled()
   })
 })

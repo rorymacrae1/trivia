@@ -478,6 +478,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     signInRoutes({
       identity,
       botCheck,
+      botCheckKey: botCheck === noBotCheck ? null : (TURNSTILE_SITE_KEY ?? null),
       providers: { google, apple },
       leagues: config.LEAGUES_ENABLED,
       leagueTiers: config.LEAGUE_TIERS_OPEN,

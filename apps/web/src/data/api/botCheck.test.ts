@@ -112,4 +112,25 @@ describe('runBotCheck (ADR-0024 §2)', () => {
     options?.callback('token')
     await expect(result).resolves.toBe('token')
   })
+
+  it('takes its box off the page when it is no longer wanted', async () => {
+    const controller = new AbortController()
+    window.turnstile = {
+      render: (el, o) => {
+        host = el
+        options = o as unknown as Options
+        return 'widget-1'
+      },
+      remove,
+    }
+    const result = (await import('./botCheck')).runBotCheck('site-key', controller.signal)
+    result.catch(() => {})
+    await vi.waitFor(() => expect(script()).not.toBeNull())
+    script()?.dispatchEvent(new Event('load'))
+    await vi.waitFor(() => expect(options).toBeDefined())
+    controller.abort()
+    await expect(result).rejects.toThrow()
+    expect(host?.isConnected).toBe(false)
+    expect(remove).toHaveBeenCalledWith('widget-1')
+  })
 })

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Button, LinkButton } from '../../components/Button'
-import { Countdown } from '../../components/Countdown'
+import { Countdown, RoundWait, useAfter } from '../../components/Countdown'
 import { EmptyState } from '../../components/EmptyState'
 import { LoadFailed } from '../../components/LoadFailed'
-import { Loading } from '../../components/Loading'
+import { Loading, LOADING_AFTER_MS } from '../../components/Loading'
 import { durationFor, formatPoints } from '@t10/domain'
 import { BOT_CHECK_FAILED } from '../../hooks/botCheck'
 import type { StartOutcome } from '../../hooks/rounds/types'
@@ -57,7 +57,9 @@ export function RoundIntro() {
   // failure is ignored here: the route asks again.
   useEffect(() => {
     void import('../Gameplay/Gameplay').catch(() => {})
-  }, [])
+    // Kept for the visit by the view, so Start finds them there.
+    if (meta.mode === 'unlimited') void app.views.categories().catch(() => {})
+  }, [app, meta.mode])
   const today = useToday()
   const challenge = useChallenge(meta.mode === 'daily' ? today : meta.catchUpDate)
   const toBeat =
@@ -71,6 +73,28 @@ export function RoundIntro() {
     return { inspection, doneDay: done ? day.dateKey : null }
   }, roundId)
   const inspection = inspected.data?.inspection
+  // A new player's first round needs a bot check, which takes seconds: run it now, not after the 3-2-1 (ADR-0053).
+  const [botCheckKey, setBotCheckKey] = useState<string | null>(null)
+  useEffect(() => {
+    if (!meta.valid) return
+    let left = false
+    const ask = async () => {
+      const key = (await app.views.features()).botCheckKey
+      if (!key || (await app.views.account()).kind !== 'none' || left) return
+      setBotCheckKey(key)
+    }
+    // Without an answer the check runs at Start instead, when the server asks for it.
+    ask().catch(() => {})
+    return () => {
+      left = true
+    }
+  }, [app, meta.valid])
+  useEffect(() => {
+    if (!botCheckKey) return
+    app.rounds.prepare(botCheckKey)
+    return () => app.rounds.dropPrepared()
+  }, [app, botCheckKey])
+  const waiting = useAfter(LOADING_AFTER_MS, starting && !counting)
   useDocumentTitle(meta.valid ? `${meta.eyebrow} · Tengle` : 'Round not found · Tengle')
 
   // The connection went during the 3-2-1. The round isn't created yet, so nothing is lost: back to Start.
@@ -181,20 +205,27 @@ export function RoundIntro() {
   /** The 3-2-1 comes first and the round is created after it, so the clock never runs during it. */
   const begin = () => {
     setFailed(null)
+    // Again, in case the first failed or has run out while they read.
+    if (botCheckKey) app.rounds.prepare(botCheckKey)
     if (resumed || prefersReducedMotion()) void start()
     else setCounting(true)
+  }
+
+  /** Only Unlimited has categories to choose: a Daily must not wait for a list it doesn't use. */
+  const categories = async () => {
+    if (meta.mode !== 'unlimited') return []
+    const fromUrl = params.get('cats')?.split(',').filter(Boolean)
+    const saved = (await app.progress.loadSettings()).lastUnlimited
+    return fromUrl ?? saved?.categories ?? (await app.views.categories()).map((c) => c.id)
   }
 
   const start = async () => {
     setStarting(true)
     setFailed(null)
-    const fromUrl = params.get('cats')?.split(',').filter(Boolean)
-    const saved = (await app.progress.loadSettings()).lastUnlimited
-    const all = fromUrl ?? saved?.categories
-    const outcome = await app.rounds.start(roundId, {
-      categories: all ?? (await app.views.categories()).map((c) => c.id),
-      relaxed,
-    })
+    // Nothing may escape: the player would be left waiting for good.
+    const outcome = await categories()
+      .then((chosen) => app.rounds.start(roundId, { categories: chosen, relaxed }))
+      .catch((): StartOutcome => ({ kind: 'failed', reason: 'error' }))
     if (outcome.kind === 'started') navigate(outcome.playPath)
     else {
       setFailed(outcome.reason)
@@ -237,6 +268,8 @@ export function RoundIntro() {
             onDone={() => void start()}
             onCancel={() => setCounting(false)}
           />
+        ) : waiting ? (
+          <RoundWait label={meta.eyebrow} running={resumed && !relaxed} />
         ) : (
           <div className={styles.actions}>
             <Button size="lg" variant="gold" needsConnection onClick={begin} disabled={starting}>

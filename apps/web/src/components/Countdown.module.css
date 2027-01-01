@@ -55,6 +55,29 @@
   background: rgb(5 9 25 / 0.6);
 }
 
+.wait {
+  display: grid;
+  place-items: center;
+  width: min(72vw, 46dvh, 26rem);
+  aspect-ratio: 1;
+}
+
+.loop {
+  width: 60%;
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  animation: spin 1100ms linear infinite;
+}
+
+.slow {
+  align-self: start;
+  max-width: 22rem;
+  color: var(--text-muted);
+  font: 700 var(--fs-base) / 1.4 var(--font-display);
+  text-align: center;
+}
+
 .num {
   color: var(--gold-500);
   font: 900 56cqi / 1 var(--font-display);
@@ -74,5 +97,17 @@
   from {
     opacity: 0;
     transform: scale(1.35);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loop {
+    animation: none;
   }
 }

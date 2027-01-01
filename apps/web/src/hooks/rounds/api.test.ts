@@ -668,3 +668,111 @@ describe('ApiRounds: from Start to the first question (ADR-0052)', () => {
     expect(done).toBe(true)
   })
 })
+
+describe('ApiRounds: the bot check runs ahead of the round (ADR-0053)', () => {
+  const MINUTE = 60_000
+
+  function ahead(check: (key: string, signal?: AbortSignal) => Promise<string>) {
+    let now = T0
+    const tokens: (string | null)[] = []
+    const botCheck = vi.fn(check)
+    const fetchImpl = async (_url: string, init?: RequestInit) => {
+      const token = new Headers(init?.headers).get('x-bot-check')
+      tokens.push(token)
+      return token
+        ? new Response(JSON.stringify(view()), { status: 201 })
+        : new Response(
+            JSON.stringify({
+              type: 'bot_check_required',
+              title: 'Bot check',
+              status: 403,
+              siteKey: 'site-key',
+            }),
+            { status: 403 },
+          )
+    }
+    const client = new ApiClient({
+      fetch: fetchImpl as unknown as typeof fetch,
+      clock: new ServerClock({ now: () => now }),
+      botCheck,
+    })
+    const rounds = new ApiRounds(createApi(client))
+    return {
+      rounds,
+      botCheck,
+      tokens,
+      start: () => rounds.start('daily-easy', { categories: [], relaxed: false }),
+      pass: (ms: number) => (now += ms),
+    }
+  }
+
+  it('starts at the first try, with the token it already has', async () => {
+    const t = ahead(async () => 'early')
+    t.rounds.prepare('site-key')
+    expect(await t.start()).toMatchObject({ kind: 'started' })
+    expect(t.tokens).toEqual(['early'])
+  })
+
+  it('waits for a check still running instead of starting a second one', async () => {
+    let pass: (token: string) => void = () => {}
+    const t = ahead(() => new Promise((resolve) => (pass = resolve)))
+    t.rounds.prepare('site-key')
+    const started = t.start()
+    t.rounds.prepare('site-key')
+    pass('late')
+    expect(await started).toMatchObject({ kind: 'started' })
+    expect(t.botCheck).toHaveBeenCalledTimes(1)
+    expect(t.tokens).toEqual(['late'])
+  })
+
+  it('checks again at Start when the early check failed', async () => {
+    let n = 0
+    const t = ahead(async () => (++n === 1 ? Promise.reject(new Error('blocked')) : 'second'))
+    t.rounds.prepare('site-key')
+    expect(await t.start()).toMatchObject({ kind: 'started' })
+    expect(t.tokens).toEqual([null, 'second'])
+  })
+
+  it('renews a token that is close to running out, and keeps one that is not', async () => {
+    let n = 0
+    const t = ahead(async () => `token-${++n}`)
+    t.rounds.prepare('site-key')
+    await flush()
+    t.pass(MINUTE)
+    t.rounds.prepare('site-key')
+    expect(t.botCheck).toHaveBeenCalledTimes(1)
+    t.pass(4 * MINUTE)
+    t.rounds.prepare('site-key')
+    await t.start()
+    expect(t.tokens).toEqual(['token-2'])
+  })
+
+  it('never sends a token that has run out', async () => {
+    let n = 0
+    const t = ahead(async () => `token-${++n}`)
+    t.rounds.prepare('site-key')
+    await flush()
+    t.pass(5 * MINUTE)
+    await t.start()
+    expect(t.tokens).toEqual([null, 'token-2'])
+  })
+
+  it('runs no more checks once the player exists', async () => {
+    const t = ahead(async () => 'early')
+    t.rounds.prepare('site-key')
+    await t.start()
+    t.rounds.prepare('site-key')
+    expect(t.botCheck).toHaveBeenCalledTimes(1)
+  })
+
+  it('stops a running check when the player leaves', async () => {
+    let signal: AbortSignal | undefined
+    const t = ahead((_key, s) => {
+      signal = s
+      return new Promise(() => {})
+    })
+    t.rounds.prepare('site-key')
+    t.rounds.dropPrepared()
+    expect(signal?.aborted).toBe(true)
+  })
+})

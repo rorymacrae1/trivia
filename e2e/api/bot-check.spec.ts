@@ -95,6 +95,58 @@ test('a first round starts after the check, with nothing to do', async ({ page, 
   await onlyRefusals(errors, 1)
 })
 
+/** The server's features as they are with the check on, which carry its public key. */
+const withKey = (page: Page) =>
+  page.route('**/api/v1/features', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), botCheckKey: 'e2e-site-key' },
+    })
+  })
+
+test('the check is done while the rules are read, so the round starts at the first try', async ({
+  page,
+}) => {
+  await fake(page, false)
+  await withKey(page)
+  const tokens = await guard(page, '/rounds')
+  const loaded = page.waitForResponse('https://challenges.cloudflare.com/**')
+  await page.goto('/play/daily-easy/intro')
+  await loaded
+  await page.getByRole('button', { name: 'Start round' }).click()
+  await expect(input(page)).toBeVisible()
+  expect(tokens).toEqual(['e2e-token'])
+})
+
+test('a box to tick leaves with the player who does not start', async ({ page }) => {
+  await fake(page, true)
+  await withKey(page)
+  await page.goto('/play/daily-easy/intro')
+  const box = page.getByRole('button', { name: 'Verify you are human' })
+  await expect(box).toBeVisible()
+  await page.getByRole('link', { name: 'How to play' }).click()
+  await expect(page.getByRole('heading', { name: 'How to play', level: 1 })).toBeVisible()
+  await expect(box).toHaveCount(0)
+})
+
+test('a slow start says what it is doing, over a box to tick', async ({ page }) => {
+  await page.clock.install({ time: NOW })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await fake(page, true)
+  await withKey(page)
+  await guard(page, '/rounds')
+  await page.goto('/play/daily-easy/intro')
+  await page.getByRole('button', { name: 'Start round' }).click()
+  await page.getByRole('button', { name: 'Start now' }).click()
+  await page.clock.runFor(500)
+  await expect(page.getByText('Getting your questions…')).toBeVisible()
+  await page.clock.runFor(4_000)
+  await expect(page.getByText(/longer than usual/)).toBeVisible()
+  await page.getByRole('button', { name: 'Verify you are human' }).click()
+  await expect(input(page)).toBeVisible()
+})
+
 test('a box to tick can be reached inside the sign-in window', async ({ page, errors }) => {
   await fake(page, true)
   await guard(page, '/auth/email/start')

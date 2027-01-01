@@ -55,6 +55,8 @@ export interface SignInRoutesDeps {
   identity: Identity
   /** ADR-0024 §2: asked before a sign-in begins or a code is sent. */
   botCheck: BotCheck
+  /** ADR-0053: its public key, or null when it is off. */
+  botCheckKey: string | null
   /** Null when a provider has no credentials configured. */
   providers: Record<OidcProviderName, OidcSignIn | null>
   leagues: boolean
@@ -74,6 +76,7 @@ export interface SignInRoutesDeps {
 export function signInRoutes({
   identity,
   botCheck,
+  botCheckKey,
   providers,
   leagues,
   leagueTiers,
@@ -121,6 +124,7 @@ export function signInRoutes({
           leagueTiers,
           achievements,
           reminderKey,
+          botCheckKey,
           signIn: [
             ...OidcProviderName.options.filter((name) => providers[name]),
             ...(email ? ['email' as const] : []),

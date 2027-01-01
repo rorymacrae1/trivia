@@ -102,9 +102,13 @@ export function createApi(client: ApiClient = new ApiClient()) {
     },
     stats: () => client.get('/me/stats', PlayerStats),
     /** 201 new, 200 resumed or replayed: the body is the same RoundView either way. */
-    startRound: (body: StartRoundRequest, idempotencyKey: string) =>
+    startRound: (body: StartRoundRequest, idempotencyKey: string, botToken?: string) =>
       client
-        .send('POST', '/rounds', body, RoundView, { idempotencyKey, timeoutMs: ACTION_TIMEOUT_MS })
+        .send('POST', '/rounds', body, RoundView, {
+          idempotencyKey,
+          timeoutMs: ACTION_TIMEOUT_MS,
+          botToken,
+        })
         .finally(forgetToday),
     round: (roundId: string) =>
       client.get(`/rounds/${id(roundId)}`, RoundView, { timeoutMs: ACTION_TIMEOUT_MS }),

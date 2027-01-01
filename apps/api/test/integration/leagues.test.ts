@@ -385,6 +385,7 @@ describe.skipIf(templateUrl === null)('sign-in and leagues (Postgres, as t10_app
         leagueTiers: true,
         signIn: [],
         reminderKey: null,
+        botCheckKey: null,
         achievements: false,
       })
       const res = await post(app, '/api/v1/auth/google/start', { returnTo: 'league' })

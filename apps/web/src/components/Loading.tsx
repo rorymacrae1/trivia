@@ -10,6 +10,25 @@ const STRANDS = Array.from({ length: 10 }, (_, i) => ({
   radius: 47 - i * 3.4,
 }))
 
+/** The app's loading mark. The caller's class sizes and spins it. */
+export function Strands({ className }: { className: string | undefined }) {
+  return (
+    <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
+      {STRANDS.map(({ colour, radius }) => (
+        <circle
+          key={radius}
+          cx="50"
+          cy="50"
+          r={radius}
+          pathLength={60}
+          strokeDasharray="50 10"
+          style={{ stroke: colour }}
+        />
+      ))}
+    </svg>
+  )
+}
+
 /** What a screen shows while its data loads: the ten strands in five sixths of a circle, spinning. */
 export function Loading() {
   const [shown, setShown] = useState(false)
@@ -23,19 +42,7 @@ export function Loading() {
     <div role="status" className={styles.loading}>
       {shown ? (
         <>
-          <svg className={styles.loop} viewBox="0 0 100 100" aria-hidden="true">
-            {STRANDS.map(({ colour, radius }) => (
-              <circle
-                key={radius}
-                cx="50"
-                cy="50"
-                r={radius}
-                pathLength={60}
-                strokeDasharray="50 10"
-                style={{ stroke: colour }}
-              />
-            ))}
-          </svg>
+          <Strands className={styles.loop} />
           <p className={styles.text}>Loading…</p>
         </>
       ) : null}

@@ -124,6 +124,16 @@ describe('the bot check (ADR-0024 §2)', () => {
     ])
   })
 
+  it('gives its public key before it is needed, so the browser can run it early (ADR-0053)', async () => {
+    const key = async (env: Record<string, string>) => {
+      const { app } = await make(env)
+      const headers = { host: 'tengle.app' }
+      return (await app.inject({ url: '/api/v1/features', headers })).json().botCheckKey
+    }
+    expect(await key(KEYS)).toBe('site-key')
+    expect(await key({})).toBeNull()
+  })
+
   it.each([
     ['google', '/auth/google/start', { returnTo: 'home' }, 200],
     ['email', '/auth/email/start', { email: 'a@example.com' }, 503],
