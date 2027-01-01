@@ -34,6 +34,13 @@ export type OpenedRound =
 export interface RoundGateway {
   /** What the intro screen offers for a route round id (`daily-easy`, `catchup-2026-12-20-easy`, `unl-mixed`). Never starts a round. */
   inspect(routeId: string): Promise<RoundInspection>
+  /**
+   * Gets a new player's bot check out of the way while they read the rules (ADR-0053), so `start` doesn't wait for it.
+   * Calling it again is free: it only acts when there is no usable check.
+   */
+  prepare(siteKey: string): void
+  /** The player left before starting: stops a check still running. */
+  dropPrepared(): void
   start(routeId: string, options: StartOptions): Promise<StartOutcome>
   /** The round at a play URL: the route id (local) or the server's round id (API). */
   open(playId: string): Promise<OpenedRound>

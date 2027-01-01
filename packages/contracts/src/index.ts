@@ -695,6 +695,11 @@ export const Features = z
     reminderKey: z.string().nullable().optional(),
     /** Achievements (ADR-0045). Absent from older servers, which means off. */
     achievements: z.boolean().optional(),
+    /**
+     * The public Turnstile key, or null when the bot check is off, so the browser can run the check before it is asked
+     * for (ADR-0053). Absent from older servers: the key then comes with the refusal.
+     */
+    botCheckKey: z.string().nullable().optional(),
   })
   .meta({ id: 'Features' })
 export type Features = z.infer<typeof Features>

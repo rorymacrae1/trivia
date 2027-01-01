@@ -114,6 +114,10 @@ export class LocalRounds implements RoundGateway {
     return inspectRound(this.deps, routeId)
   }
 
+  /** No server, so no bot check. */
+  prepare() {}
+  dropPrepared() {}
+
   async start(routeId: string, options: StartOptions) {
     const ok = await startRound(this.deps, routeId, options)
     return ok

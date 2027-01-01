@@ -41,6 +41,8 @@ const apiDraftSchema = z
 
 /** Wait before re-sending a stalled action (the transport has already retried with backoff). */
 const STALL_RETRY_MS = 2000
+/** A bot check's token is good for five minutes; an older one than this is replaced (ADR-0053). */
+const TOKEN_KEEP_MS = 4 * 60_000
 /** An EXPIRE the server found early (client clock ahead) is sent again after this. */
 const EXPIRE_RETRY_MS = 750
 const EXPIRE_RETRIES = 8
@@ -446,7 +448,60 @@ export class ApiRounds implements RoundGateway {
   /** The round `start` just created, questions included, so opening it needs no second request (ADR-0052). */
   private started: RoundView | null = null
 
+  /** The bot check run ahead of the round (ADR-0053). `at`: when it passed; null while it runs. */
+  private check: { token: Promise<string | null>; at: number | null; stop: () => void } | null =
+    null
+  /** Stops the check `start` is waiting for; null when it isn't waiting. */
+  private stopWaiting: (() => void) | null = null
+  /** A round is being created, or has been: no new player is left to check. */
+  private checked = false
+
   constructor(private readonly api: Api) {}
+
+  prepare(siteKey: string) {
+    if (this.checked || (this.check && this.usable(this.check))) return
+    const controller = new AbortController()
+    const check: NonNullable<ApiRounds['check']> = {
+      token: this.api.client.passBotCheck(siteKey, controller.signal),
+      at: null,
+      stop: () => controller.abort(),
+    }
+    this.check = check
+    void check.token.then((token) => {
+      if (token !== null) check.at = this.api.clock.now()
+      else if (this.check === check) this.check = null
+    })
+  }
+
+  dropPrepared() {
+    this.stopWaiting?.()
+    if (this.check?.at !== null) return
+    this.check.stop()
+    this.check = null
+  }
+
+  private usable({ at }: { at: number | null }): boolean {
+    return at === null || this.api.clock.now() - at < TOKEN_KEEP_MS
+  }
+
+  /**
+   * The token of the check run ahead, waiting for one still running. It works once. Throws when the player left
+   * meanwhile: they must not find a round started behind them.
+   */
+  private async takeToken(): Promise<string | undefined> {
+    const check = this.check
+    this.check = null
+    if (!check || !this.usable(check)) return undefined
+    let left = false
+    this.stopWaiting = () => {
+      left = true
+      check.stop()
+    }
+    const token = await check.token
+    this.stopWaiting = null
+    if (left) throw new Error('The player left before the round was created')
+    return token ?? undefined
+  }
 
   /** Used once, and only while it is new: after that the server knows better. */
   private takeStarted(roundId: string): RoundView | null {
@@ -492,14 +547,17 @@ export class ApiRounds implements RoundGateway {
               categories: [...options.categories],
               relaxed: options.relaxed,
             }
+    const before = this.checked
+    this.checked = true
     try {
-      const view = await this.api.startRound(body, crypto.randomUUID())
+      const view = await this.api.startRound(body, crypto.randomUUID(), await this.takeToken())
       countPlayed()
       this.started = view
       return view.status === 'playing'
         ? { kind: 'started', playPath: `/play/${view.roundId}` }
         : { kind: 'failed', reason: 'played' }
     } catch (error) {
+      this.checked = before
       switch (problemType(error)) {
         case 'not_enough_questions':
         case 'validation_failed':

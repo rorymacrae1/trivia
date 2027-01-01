@@ -55,6 +55,8 @@ export interface RequestOptions {
   attempts?: number
   /** Overrides the client's per-attempt time limit for this request, in ms. */
   timeoutMs?: number
+  /** From a bot check already run (ADR-0053). If the server refuses it, the check runs again as usual. */
+  botToken?: string | undefined
 }
 
 export interface ApiClientOptions {
@@ -77,7 +79,7 @@ export interface ApiClientOptions {
    * Runs the bot check (ADR-0024 §2) and answers with its token. Used when the server refuses a request with
    * `bot_check_required`; the request is then sent again with the token. Rejects when the check can't be passed.
    */
-  botCheck?: (siteKey: string) => Promise<string>
+  botCheck?: (siteKey: string, signal?: AbortSignal) => Promise<string>
   /** Told of every attempt that got no answer, before any retry, so the app can check its connection. */
   onNoAnswer?: () => void
 }
@@ -178,6 +180,11 @@ export class ApiClient {
     await this.request(method, path, body, null, { allowNoContent: true })
   }
 
+  /** Runs the bot check before a request needs it (ADR-0053). Null when it can't be passed, or was stopped. */
+  async passBotCheck(siteKey: string, signal: AbortSignal): Promise<string | null> {
+    return (await this.botCheck?.(siteKey, signal).catch(() => null)) ?? null
+  }
+
   private backoff(attempt: number): number {
     return Math.floor(this.random() * this.backoffMs * 2 ** (attempt - 1))
   }
@@ -222,6 +229,7 @@ export class ApiClient {
     const headers: Record<string, string> = { accept: 'application/json' }
     if (body !== undefined) headers['content-type'] = 'application/json'
     if (options.idempotencyKey) headers['idempotency-key'] = options.idempotencyKey
+    if (options.botToken) headers[BOT_CHECK_HEADER] = options.botToken
     const init: RequestInit = {
       method,
       headers,

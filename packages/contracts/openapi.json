@@ -2482,6 +2482,12 @@
           },
           "achievements": {
             "type": "boolean"
+          },
+          "botCheckKey": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -8320,6 +8326,12 @@
           },
           "achievements": {
             "type": "boolean"
+          },
+          "botCheckKey": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [

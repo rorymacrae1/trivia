@@ -1,3 +1,4 @@
+import { botBox } from '../../lib/botBox'
 import styles from './botCheck.module.css'
 
 /** The parts of Cloudflare Turnstile's script this file uses (ADR-0024 §2). */
@@ -47,9 +48,9 @@ function load(): Promise<Turnstile> {
 
 /**
  * Runs Cloudflare's check and answers with a token that works once, for five minutes. Nothing shows unless Cloudflare
- * wants the player to tick a box. Rejects when the check fails, or is blocked.
+ * wants the player to tick a box. Rejects when the check fails, is blocked, or is stopped by `signal`.
  */
-export async function runBotCheck(siteKey: string): Promise<string> {
+export async function runBotCheck(siteKey: string, signal?: AbortSignal): Promise<string> {
   let timer: ReturnType<typeof setTimeout> | undefined
   const host = document.createElement('div')
   host.className = styles.host ?? ''
@@ -57,7 +58,9 @@ export async function runBotCheck(siteKey: string): Promise<string> {
   try {
     return await new Promise<string>((resolve, reject) => {
       timer = setTimeout(() => reject(new Error('The bot check timed out')), TIMEOUT_MS)
+      signal?.addEventListener('abort', () => reject(new Error('The bot check was stopped')))
       load().then((turnstile) => {
+        if (signal?.aborted) return
         // An open dialog makes the rest of the page unclickable, so the box has to be inside it.
         ;(document.querySelector('dialog[open]') ?? document.body).append(host)
         const id = turnstile.render(host, {
@@ -69,7 +72,10 @@ export async function runBotCheck(siteKey: string): Promise<string> {
             return true
           },
           // The player has a box to tick: they get as long as they need.
-          'before-interactive-callback': () => clearTimeout(timer),
+          'before-interactive-callback': () => {
+            clearTimeout(timer)
+            botBox.show(true)
+          },
         })
         if (id === undefined) reject(new Error('The bot check did not start'))
         else remove = () => turnstile.remove(id)
@@ -77,6 +83,7 @@ export async function runBotCheck(siteKey: string): Promise<string> {
     })
   } finally {
     clearTimeout(timer)
+    botBox.show(false)
     remove()
     host.remove()
   }
