@@ -1,3 +1,4 @@
+import { botBox } from '../../lib/botBox'
 import styles from './botCheck.module.css'
 
 /** The parts of Cloudflare Turnstile's script this file uses (ADR-0024 §2). */
@@ -71,7 +72,10 @@ export async function runBotCheck(siteKey: string, signal?: AbortSignal): Promis
             return true
           },
           // The player has a box to tick: they get as long as they need.
-          'before-interactive-callback': () => clearTimeout(timer),
+          'before-interactive-callback': () => {
+            clearTimeout(timer)
+            botBox.show(true)
+          },
         })
         if (id === undefined) reject(new Error('The bot check did not start'))
         else remove = () => turnstile.remove(id)
@@ -79,6 +83,7 @@ export async function runBotCheck(siteKey: string, signal?: AbortSignal): Promis
     })
   } finally {
     clearTimeout(timer)
+    botBox.show(false)
     remove()
     host.remove()
   }

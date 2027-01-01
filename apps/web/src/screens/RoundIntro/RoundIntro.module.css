@@ -4,6 +4,11 @@
   padding-top: var(--s-4);
 }
 
+/* Cloudflare's box to tick lies over the bottom of the page: the last rule can still be scrolled clear of it. */
+.box {
+  padding-bottom: 7rem;
+}
+
 .eyebrow {
   color: var(--purple-300);
   font: 800 var(--fs-sm) / 1 var(--font-display);

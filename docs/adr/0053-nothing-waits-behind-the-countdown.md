@@ -16,6 +16,8 @@ Players reported that the 3-2-1 stays on "1", sometimes for so long that they th
 - **Only Unlimited asks for the categories**, and it does so on the intro.
 - **The "1" never stands still.** If the round isn't there 0.3 seconds after the count, the screen changes to "Getting your questions…" with the loading mark. After 4 seconds it says that it is slow and that no game time is lost.
 - **Every failure leads back to Start with a message.**
+- **While Cloudflare shows a box to tick, the screen asks for the tick**, not for patience.
+- **Leaving while the check runs creates nothing.** If a start fails after the server did create the Daily, the intro offers to resume it instead of a fresh start.
 - **The round is still created after the count.** Creating it earlier would hide more of the wait, but "Not now" would then use up a Daily.
 
 ## Consequences

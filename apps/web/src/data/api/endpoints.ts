@@ -92,7 +92,9 @@ export function createApi(client: ApiClient = new ApiClient()) {
       ),
     /** ADR-0017 §9: the player's placement on their final Daily days. */
     percentiles: () => client.get('/me/percentiles', PercentileHistory),
-    categories: () => client.get('/categories', CategoriesResponse),
+    /** Unlimited may wait for it at Start, so a lost answer is given up on as soon as the round's own (ADR-0053). */
+    categories: () =>
+      client.get('/categories', CategoriesResponse, { timeoutMs: ACTION_TIMEOUT_MS }),
     history: (cursor?: string, limit?: number) => {
       const q = new URLSearchParams()
       if (cursor) q.set('cursor', cursor)

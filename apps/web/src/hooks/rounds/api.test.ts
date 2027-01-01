@@ -775,4 +775,16 @@ describe('ApiRounds: the bot check runs ahead of the round (ADR-0053)', () => {
     t.rounds.dropPrepared()
     expect(signal?.aborted).toBe(true)
   })
+
+  it('creates no round for a player who left while the check was running', async () => {
+    const t = ahead(
+      (_key, signal) =>
+        new Promise((_, reject) => signal?.addEventListener('abort', () => reject(new Error()))),
+    )
+    t.rounds.prepare('site-key')
+    const started = t.start()
+    t.rounds.dropPrepared()
+    expect(await started).toMatchObject({ kind: 'failed' })
+    expect(t.tokens).toEqual([])
+  })
 })

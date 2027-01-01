@@ -64,17 +64,19 @@ describe('RoundIntro: starting a round (ADR-0053)', () => {
     routeId: string,
     {
       kind = 'none',
+      inspect = async () => ({ kind: 'ready' }),
       categories = async () => [{ id: 'geo', label: 'Geography' }],
     }: {
       kind?: 'none' | 'guest'
+      inspect?: () => Promise<unknown>
       categories?: () => Promise<{ id: string; label: string }[]>
     } = {},
   ) {
     const rounds = {
-      inspect: async () => ({ kind: 'ready' }),
+      inspect,
       prepare: vi.fn(),
       dropPrepared: vi.fn(),
-      start: vi.fn(async () => ({ kind: 'started', playPath: '/play/r1' })),
+      start: vi.fn(async (): Promise<object> => ({ kind: 'started', playPath: '/play/r1' })),
     }
     const views = {
       categories: vi.fn(categories),
@@ -145,5 +147,26 @@ describe('RoundIntro: starting a round (ADR-0053)', () => {
     fireEvent.click(await startButton())
     expect(await screen.findByText('The round')).toBeInTheDocument()
     expect(rounds.prepare).not.toHaveBeenCalled()
+  })
+
+  it('runs no check for a round that is not out yet', async () => {
+    const { rounds, views } = intro('daily-easy', {
+      inspect: async () => ({ kind: 'unavailable' }),
+    })
+    expect(await screen.findByText('Not ready yet')).toBeInTheDocument()
+    await waitFor(() => expect(views.account).toHaveBeenCalled())
+    expect(rounds.prepare).not.toHaveBeenCalled()
+  })
+
+  it('offers to resume when the round was created but every answer got lost', async () => {
+    const inspect = vi
+      .fn()
+      .mockResolvedValueOnce({ kind: 'ready' })
+      .mockResolvedValue({ kind: 'resume', remainingMs: 170_000 })
+    const { rounds } = intro('daily-easy', { kind: 'guest', inspect })
+    rounds.start.mockResolvedValue({ kind: 'failed', reason: 'error' })
+    fireEvent.click(await startButton())
+    expect(await screen.findByRole('button', { name: 'Resume round' })).toBeEnabled()
+    expect(screen.getByText(/2:50 remain/)).toBeInTheDocument()
   })
 })

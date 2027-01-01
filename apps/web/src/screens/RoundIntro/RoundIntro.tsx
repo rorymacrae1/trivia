@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
+import { cx } from '../../components/cx'
 import { Button, LinkButton } from '../../components/Button'
 import { Countdown, RoundWait, useAfter } from '../../components/Countdown'
 import { EmptyState } from '../../components/EmptyState'
@@ -9,6 +10,7 @@ import { durationFor, formatPoints } from '@t10/domain'
 import { BOT_CHECK_FAILED } from '../../hooks/botCheck'
 import type { StartOutcome } from '../../hooks/rounds/types'
 import { useApp } from '../../hooks/useApp'
+import { useBotBox } from '../../hooks/useBotBox'
 import { useChallenge } from '../../hooks/useChallenge'
 import { useOnline } from '../../hooks/useOnline'
 import { useAsync } from '../../hooks/useAsync'
@@ -74,14 +76,14 @@ export function RoundIntro() {
   }, roundId)
   const inspection = inspected.data?.inspection
   // A new player's first round needs a bot check, which takes seconds: run it now, not after the 3-2-1 (ADR-0053).
-  const [botCheckKey, setBotCheckKey] = useState<string | null>(null)
+  const [newPlayerKey, setNewPlayerKey] = useState<string | null>(null)
   useEffect(() => {
     if (!meta.valid) return
     let left = false
     const ask = async () => {
       const key = (await app.views.features()).botCheckKey
       if (!key || (await app.views.account()).kind !== 'none' || left) return
-      setBotCheckKey(key)
+      setNewPlayerKey(key)
     }
     // Without an answer the check runs at Start instead, when the server asks for it.
     ask().catch(() => {})
@@ -89,6 +91,8 @@ export function RoundIntro() {
       left = true
     }
   }, [app, meta.valid])
+  const botCheckKey = inspection?.kind === 'ready' ? newPlayerKey : null
+  const box = useBotBox()
   useEffect(() => {
     if (!botCheckKey) return
     app.rounds.prepare(botCheckKey)
@@ -231,11 +235,20 @@ export function RoundIntro() {
       setFailed(outcome.reason)
       setStarting(false)
       setCounting(false)
+      if (outcome.reason === 'error' && meta.mode !== 'unlimited') void findLost()
     }
   }
 
+  /** The server may have created the round and only its answers got lost. Its clock won't wait long, so say so. */
+  const findLost = async () => {
+    const now = await app.rounds.inspect(roundId).catch(() => null)
+    if (now?.kind !== 'resume') return
+    setFailed(null)
+    inspected.reload()
+  }
+
   return (
-    <div className={styles.page}>
+    <div className={cx(styles.page, box && styles.box)}>
       <div className={styles.lead}>
         <p className={styles.eyebrow}>{meta.eyebrow}</p>
         <h1 className={styles.title}>Ready?</h1>

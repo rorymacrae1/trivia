@@ -451,6 +451,8 @@ export class ApiRounds implements RoundGateway {
   /** The bot check run ahead of the round (ADR-0053). `at`: when it passed; null while it runs. */
   private check: { token: Promise<string | null>; at: number | null; stop: () => void } | null =
     null
+  /** Stops the check `start` is waiting for; null when it isn't waiting. */
+  private stopWaiting: (() => void) | null = null
   /** A round is being created, or has been: no new player is left to check. */
   private checked = false
 
@@ -472,6 +474,7 @@ export class ApiRounds implements RoundGateway {
   }
 
   dropPrepared() {
+    this.stopWaiting?.()
     if (this.check?.at !== null) return
     this.check.stop()
     this.check = null
@@ -481,11 +484,23 @@ export class ApiRounds implements RoundGateway {
     return at === null || this.api.clock.now() - at < TOKEN_KEEP_MS
   }
 
-  /** The token of the check run ahead, waiting for one still running. It works once. */
+  /**
+   * The token of the check run ahead, waiting for one still running. It works once. Throws when the player left
+   * meanwhile: they must not find a round started behind them.
+   */
   private async takeToken(): Promise<string | undefined> {
     const check = this.check
     this.check = null
-    return check && this.usable(check) ? ((await check.token) ?? undefined) : undefined
+    if (!check || !this.usable(check)) return undefined
+    let left = false
+    this.stopWaiting = () => {
+      left = true
+      check.stop()
+    }
+    const token = await check.token
+    this.stopWaiting = null
+    if (left) throw new Error('The player left before the round was created')
+    return token ?? undefined
   }
 
   /** Used once, and only while it is new: after that the server knows better. */

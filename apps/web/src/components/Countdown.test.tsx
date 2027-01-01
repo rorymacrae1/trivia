@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { botBox } from '../lib/botBox'
 import { COUNTDOWN_FROM, Countdown, RoundWait, SLOW_START_MS } from './Countdown'
 import { LOADING_AFTER_MS } from './Loading'
 
@@ -72,6 +73,16 @@ describe('RoundWait', () => {
     expect(screen.queryByText(/longer than usual/)).toBeNull()
     act(() => void vi.advanceTimersByTime(1))
     expect(screen.getByRole('status')).toHaveTextContent("you won't lose any game time")
+  })
+
+  it('asks for the tick when Cloudflare is waiting for one, not for patience', () => {
+    render(<RoundWait label="Daily · Hard" />)
+    act(() => void vi.advanceTimersByTime(SLOW_START_MS))
+    act(() => botBox.show(true))
+    expect(screen.getByRole('status')).toHaveTextContent('Tick the box below to start.')
+    expect(screen.queryByText(/longer than usual/)).toBeNull()
+    act(() => botBox.show(false))
+    expect(screen.queryByText(/Tick the box/)).toBeNull()
   })
 
   it('makes no such promise for a round whose clock is already running', () => {

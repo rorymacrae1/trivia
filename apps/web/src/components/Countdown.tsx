@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useBotBox } from '../hooks/useBotBox'
 import { Button } from './Button'
 import styles from './Countdown.module.css'
 import { LOADING_AFTER_MS, Strands } from './Loading'
@@ -28,6 +29,7 @@ export function useAfter(ms: number, on = true): boolean {
  */
 export function RoundWait({ label, running = false }: { label: string; running?: boolean }) {
   const slow = useAfter(SLOW_START_MS)
+  const box = useBotBox()
   const wrap = useRef<HTMLDivElement>(null)
   // The button that led here is gone or switched off, so focus would fall back to the page underneath.
   useEffect(() => wrap.current?.focus(), [])
@@ -48,9 +50,11 @@ export function RoundWait({ label, running = false }: { label: string; running?:
         <Strands className={styles.loop} />
       </div>
       <p className={styles.slow} role="status">
-        {slow
-          ? `This is taking longer than usual. We're still trying${running ? '.' : ", and you won't lose any game time."}`
-          : null}
+        {box
+          ? 'Tick the box below to start.'
+          : slow
+            ? `This is taking longer than usual. We're still trying${running ? '.' : ", and you won't lose any game time."}`
+            : null}
       </p>
     </div>
   )
