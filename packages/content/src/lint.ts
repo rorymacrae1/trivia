@@ -43,8 +43,19 @@ export const TIES_SETTLED = new Set([
   'sport-top-goalscorers-brazil-men',
   'sport-top-goalscorers-argentina-men',
 ])
-/** Questions with fewer than three near misses, because the whole pool is smaller than 13. Only 12 teams play men's Tests. */
-export const SMALL_POOLS = new Set(['sport-mens-test-cricket-ranking-2026'])
+/**
+ * Questions with fewer than three near misses, because the whole pool is smaller than 13, such as the 12 teams that play men's Tests.
+ * The owner also allows pools of exactly ten, with no near misses at all (2027-01-02).
+ */
+export const SMALL_POOLS = new Set([
+  'sport-mens-test-cricket-ranking-2026',
+  'sci-first-ten-months-of-the-year',
+  'art-first-ten-chinese-zodiac-animals',
+  'music-first-ten-gifts-twelve-days-of-christmas',
+  'geo-largest-countries-on-the-danube',
+  'geo-largest-countries-bordering-brazil',
+  'hist-first-ten-churchill-we-shall-fight',
+])
 /**
  * Questions the owner asked to rank by date order, against the usual rule (ADR-0001, "what counts as a Top 10").
  * Add one only when the owner asks for it.
@@ -52,6 +63,15 @@ export const SMALL_POOLS = new Set(['sport-mens-test-cricket-ranking-2026'])
 export const DATE_ORDER_ALLOWED = new Set([
   'film-first-ten-official-james-bond-films',
   'hist-first-ten-presidents-of-the-usa',
+  'sci-first-ten-months-of-the-year',
+  'art-first-ten-chinese-zodiac-animals',
+  'music-first-ten-gifts-twelve-days-of-christmas',
+  'geo-first-ten-countries-pan-american-highway',
+  'lit-first-ten-foods-very-hungry-caterpillar',
+  'music-first-ten-different-words-bohemian-rhapsody',
+  'film-first-ten-disney-animated-films',
+  'film-first-ten-pixar-films',
+  'hist-first-ten-churchill-we-shall-fight',
 ])
 const maxEdits = (n: number) => (n <= 4 ? 0 : n <= 8 ? 1 : 2)
 
