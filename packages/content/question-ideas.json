@@ -1962,7 +1962,7 @@
     "categoryId": "geography",
     "difficulty": "medium",
     "batch": "1152-1286",
-    "unsourced": "There are exactly ten, so no near misses. The owner chose to leave it out."
+    "sourcedAs": "geo-largest-countries-on-the-danube"
   },
   {
     "id": "top-10-largest-countries-the-pan-american-highway-passes-through",
@@ -1986,7 +1986,7 @@
     "categoryId": "geography",
     "difficulty": "hard",
     "batch": "1152-1286",
-    "unsourced": "There are exactly ten, so no near misses. The owner chose to leave it out."
+    "sourcedAs": "geo-largest-countries-bordering-brazil"
   },
   {
     "id": "first-10-people-to-walk-on-the-moon",
@@ -2018,7 +2018,7 @@
     "categoryId": "history",
     "difficulty": "hard",
     "batch": "1152-1286",
-    "unsourced": "There are exactly ten, so no near misses. The owner chose to leave it out."
+    "sourcedAs": "hist-first-ten-churchill-we-shall-fight"
   },
   {
     "id": "top-10-most-common-new-years-resolution",

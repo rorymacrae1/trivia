@@ -179353,5 +179353,303 @@
       "batchId": "owner-list-2027-01-01",
       "generatedOn": "2027-01-01"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-largest-countries-on-the-danube",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries that the River Danube runs through or along.",
+    "rankHint": "Ranked by total area, largest first. #10 scores 10.",
+    "explainer": "The Danube is a very long river in Europe. It starts in Germany and ends in the Black Sea. The smaller the country, the more it scores.",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Total area",
+      "unit": "km²",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Total area of each country, as listed on Wikipedia in December 2026. Only 10 countries touch the river, so there are no near misses."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Ukraine",
+        "aliases": [],
+        "value": "603,550"
+      },
+      {
+        "rank": 2,
+        "canonical": "Germany",
+        "aliases": ["West Germany", "Deutschland", "Federal Republic of Germany"],
+        "value": "357,581"
+      },
+      {
+        "rank": 3,
+        "canonical": "Romania",
+        "aliases": ["Rumania", "Roumania"],
+        "value": "238,398"
+      },
+      {
+        "rank": 4,
+        "canonical": "Bulgaria",
+        "aliases": [],
+        "value": "110,879"
+      },
+      {
+        "rank": 5,
+        "canonical": "Hungary",
+        "aliases": ["Budapest"],
+        "value": "93,025"
+      },
+      {
+        "rank": 6,
+        "canonical": "Serbia",
+        "aliases": ["Belgrade", "Srbija"],
+        "value": "88,499"
+      },
+      {
+        "rank": 7,
+        "canonical": "Austria",
+        "aliases": ["Vienna", "Österreich", "Oesterreich"],
+        "value": "83,878"
+      },
+      {
+        "rank": 8,
+        "canonical": "Croatia",
+        "aliases": ["Hrvatska"],
+        "value": "56,594"
+      },
+      {
+        "rank": 9,
+        "canonical": "Slovakia",
+        "aliases": ["Bratislava", "Slovak Republic"],
+        "value": "49,035"
+      },
+      {
+        "rank": 10,
+        "canonical": "Moldova",
+        "aliases": ["Moldavia", "Republic of Moldova"],
+        "value": "33,847"
+      }
+    ],
+    "extraAnswers": [],
+    "sources": [
+      {
+        "title": "Danube (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Danube",
+        "sourceRetrievedOn": "2027-01-02"
+      },
+      {
+        "title": "List of countries and dependencies by area (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Moldova touches the Danube for less than a kilometre.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["rivers", "europe", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-largest-countries-bordering-brazil",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries that share a border with Brazil.",
+    "rankHint": "Ranked by total area, largest first. #10 scores 10.",
+    "explainer": "Brazil is the biggest country in South America, and touches nearly all the others. The smaller the country, the more it scores.",
+    "categoryId": "geography",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Total area",
+      "unit": "km²",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Total area of each country, as listed on Wikipedia in December 2026. France counts because French Guiana, next to Brazil, is part of France. Its place uses the size of all of France. Only 10 countries touch Brazil, so there are no near misses."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Argentina",
+        "aliases": ["Argentine Republic"],
+        "value": "2,780,400"
+      },
+      {
+        "rank": 2,
+        "canonical": "Peru",
+        "aliases": [],
+        "value": "1,285,216"
+      },
+      {
+        "rank": 3,
+        "canonical": "Colombia",
+        "aliases": ["Columbia"],
+        "value": "1,138,910"
+      },
+      {
+        "rank": 4,
+        "canonical": "Bolivia",
+        "aliases": ["Plurinational State of Bolivia"],
+        "value": "1,098,581"
+      },
+      {
+        "rank": 5,
+        "canonical": "Venezuela",
+        "aliases": ["Bolivarian Republic of Venezuela"],
+        "value": "912,050"
+      },
+      {
+        "rank": 6,
+        "canonical": "France",
+        "aliases": ["French Guiana", "French Republic"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Paraguay",
+        "aliases": [],
+        "value": "406,752"
+      },
+      {
+        "rank": 8,
+        "canonical": "Guyana",
+        "aliases": ["British Guiana"],
+        "value": "214,969"
+      },
+      {
+        "rank": 9,
+        "canonical": "Uruguay",
+        "aliases": [],
+        "value": "176,215"
+      },
+      {
+        "rank": 10,
+        "canonical": "Suriname",
+        "aliases": ["Surinam"],
+        "value": "163,820"
+      }
+    ],
+    "extraAnswers": [],
+    "sources": [
+      {
+        "title": "Borders of Brazil (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Borders_of_Brazil",
+        "sourceRetrievedOn": "2027-01-02"
+      },
+      {
+        "title": "List of countries and dependencies by area (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Chile and Ecuador are the only countries in South America that do not touch Brazil.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["brazil", "south america", "borders", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "hist-first-ten-churchill-we-shall-fight",
+    "contentType": "objective",
+    "prompt": "Name one of the first 10 places or ways Churchill said \"we shall fight\" in his famous speech.",
+    "rankHint": "Ranked by speech order, earliest first. #10 scores 10.",
+    "explainer": "In the Second World War, Winston Churchill made a speech saying Britain would never give up. He listed where and how it would fight. The later it comes, the more it scores.",
+    "categoryId": "history",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Speech order",
+      "order": "asc",
+      "rankingEffectiveDate": "4 June 1940",
+      "methodology": "Speech order, from Winston Churchill speaking to Parliament on 4 June 1940. Seas and oceans count separately, and so do fields and streets. Only 10 places or ways are named, so there are no near misses."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "In France",
+        "aliases": ["France"]
+      },
+      {
+        "rank": 2,
+        "canonical": "On the seas",
+        "aliases": ["Seas", "Sea", "The sea", "At sea"]
+      },
+      {
+        "rank": 3,
+        "canonical": "On the oceans",
+        "aliases": ["Oceans", "Ocean", "The ocean"]
+      },
+      {
+        "rank": 4,
+        "canonical": "With growing confidence",
+        "aliases": ["Growing confidence", "Confidence"]
+      },
+      {
+        "rank": 5,
+        "canonical": "With growing strength in the air",
+        "aliases": ["Growing strength", "Strength", "In the air", "Air", "The air", "The sky"]
+      },
+      {
+        "rank": 6,
+        "canonical": "On the beaches",
+        "aliases": ["Beaches", "Beach", "The beach"]
+      },
+      {
+        "rank": 7,
+        "canonical": "On the landing grounds",
+        "aliases": ["Landing grounds", "Landing ground", "Airfields"]
+      },
+      {
+        "rank": 8,
+        "canonical": "In the fields",
+        "aliases": ["Fields", "Field", "The fields"]
+      },
+      {
+        "rank": 9,
+        "canonical": "In the streets",
+        "aliases": ["Streets", "Street", "The streets", "Roads"]
+      },
+      {
+        "rank": 10,
+        "canonical": "In the hills",
+        "aliases": ["Hills", "Hill", "The hills", "Mountains"]
+      }
+    ],
+    "extraAnswers": [],
+    "sources": [
+      {
+        "title": "We shall fight on the beaches (International Churchill Society)",
+        "url": "https://winstonchurchill.org/resources/quotes/we-shall-fight-on-the-beaches-2/",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "The speech is known for its beaches, but they only come sixth.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["churchill", "speeches", "second world war"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
   }
 ]

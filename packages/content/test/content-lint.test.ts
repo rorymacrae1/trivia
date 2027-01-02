@@ -122,7 +122,7 @@ describe('content lint: seed bank', () => {
 
     it('has at least 3 extra answers beyond rank 10', () => {
       if (SMALL_POOLS.has(question.id)) {
-        expect(question.ranking.methodology).toMatch(/only 1[12] /i)
+        expect(question.ranking.methodology).toMatch(/only 1[0-2] /i)
         return
       }
       expect(question.extraAnswers.length).toBeGreaterThanOrEqual(3)

@@ -209,7 +209,7 @@ Six `draft` questions the owner asked for, `sport-top-goalscorers-<country>-men`
 
 ## Owner's list 1152 to 1286 (2027-01-01)
 
-104 `draft` questions from the owner's list, with easy wording for children. What happened to every row is in `packages/content/question-ideas.json` (batch `1152-1286`), apart from 18 rows the list itself marks as retired. Weak spots to check before approval:
+107 `draft` questions from the owner's list, with easy wording for children. What happened to every row is in `packages/content/question-ideas.json` (batch `1152-1286`), apart from 18 rows the list itself marks as retired. Weak spots to check before approval:
 
 - **Order questions:** eight rank by order, not by a measured number: months, Chinese zodiac, The Twelve Days of Christmas, The Very Hungry Caterpillar, Bohemian Rhapsody, the Pan-American Highway, and the first Disney and Pixar films. The owner approved them on 2027-01-01, so they are in `DATE_ORDER_ALLOWED`. The first three only have 12 entries, so they are also in `SMALL_POOLS`. `film-first-ten-pixar-films` brings back a retired idea under a new id. The caterpillar's Saturday foods and the song's words have no figures, only an order.
 - **Not opened again:** the order of the months, the words of Bohemian Rhapsody, and the borders and coasts in the Russia, China and Mediterranean questions, are common knowledge. Their Wikipedia links were not opened.
@@ -226,4 +226,5 @@ Six `draft` questions the owner asked for, `sport-top-goalscorers-<country>-men`
 - **Near misses not ranked:** where the source stops at ten, the near misses are other well-known answers in no order. The methodology says so.
 - **Question changed to fit the source:** sunshine is by capital city, deserts by the size of countries dry enough to count as desert, ships by fleet size, wrestling by World Championship medals, James Bond songs by votes instead of sales, French trips by plane only, and Chinese trips by May holiday flight bookings.
 - **Known gaps:** Puerto Rico, Guadeloupe and Martinique have no matching count in the Caribbean question, Germany and France have none in the Irish one, and Portugal is a near miss in the French one although other rankings put it in the top five.
+- **Exactly ten answers (2027-01-02):** `geo-largest-countries-on-the-danube`, `geo-largest-countries-bordering-brazil` and `hist-first-ten-churchill-we-shall-fight` have no near misses. The owner accepts this, so they are in `SMALL_POOLS`. France is sixth for Brazil by the size of all of France, and the area table has no separate figure for French Guiana. For Churchill, "growing confidence" and "growing strength in the air" count as two ways to fight, which makes ten.
 - **Nearest things to Earth:** average distances were worked out from orbit sizes, treating orbits as flat circles. Haumea, Makemake and Eris have no figure.
