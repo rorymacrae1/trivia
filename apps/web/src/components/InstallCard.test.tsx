@@ -2,6 +2,7 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StatsView } from '../data/views/types'
+import { AccountContext } from '../hooks/useAccount'
 import { AppContext, defaultServices } from '../hooks/useApp'
 import { watchInstall } from '../lib/install'
 import { InstallCard } from './InstallCard'
@@ -21,14 +22,22 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-async function open({ dailies = 2, now = NOW } = {}) {
+async function open({ rounds = 1, now = NOW, reminders = false } = {}) {
   const views = Object.assign(
     Object.create(defaultServices.views) as typeof defaultServices.views,
-    { stats: async () => ({ dailiesCompleted: dailies }) as StatsView },
+    { stats: async () => ({ stats: { rounds } }) as StatsView },
   )
   render(
     <AppContext.Provider value={{ ...defaultServices, views, clock: { now: () => now } }}>
-      <InstallCard />
+      <AccountContext.Provider
+        value={{
+          account: null,
+          features: { leagues: false, signIn: [], reminderKey: reminders ? 'key' : null },
+          setName: () => {},
+        }}
+      >
+        <InstallCard />
+      </AccountContext.Provider>
     </AppContext.Provider>,
   )
   await act(async () => {
@@ -63,7 +72,7 @@ describe('InstallCard (ADR-0013 §1)', () => {
   })
 
   it.each<[string, () => void, number]>([
-    ['before a second Daily', onIphone, 1],
+    ['before a first round', onIphone, 0],
     ['in a browser that can’t install it', () => {}, 5],
     [
       'inside the installed app',
@@ -73,22 +82,22 @@ describe('InstallCard (ADR-0013 §1)', () => {
       },
       5,
     ],
-  ])('shows nothing %s', async (_, arrange, dailies) => {
+  ])('shows nothing %s', async (_, arrange, rounds) => {
     arrange()
-    await open({ dailies })
+    await open({ rounds })
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
   })
 
-  it('stays away for 30 days after "Not now"', async () => {
+  it('stays away for 7 days after "Not now"', async () => {
     onIphone()
     await open()
     await userEvent.click(await screen.findByRole('button', { name: 'Not now' }))
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
     cleanup()
-    await open({ now: NOW + 29 * DAY })
+    await open({ now: NOW + 6 * DAY })
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
     cleanup()
-    await open({ now: NOW + 30 * DAY })
+    await open({ now: NOW + 7 * DAY })
     expect(await screen.findByRole('heading')).toBeInTheDocument()
   })
 
@@ -100,5 +109,13 @@ describe('InstallCard (ADR-0013 §1)', () => {
     offerPrompt('accepted')
     await open({ now: NOW + DAY })
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
+  })
+
+  it('offers the daily reminder as the reason to install, where the server sends them', async () => {
+    onIphone()
+    await open({ reminders: true })
+    expect(
+      await screen.findByRole('heading', { name: 'Get a daily reminder from Tengle' }),
+    ).toBeInTheDocument()
   })
 })

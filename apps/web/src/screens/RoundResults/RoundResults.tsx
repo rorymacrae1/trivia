@@ -11,6 +11,8 @@ import { RankBadge } from '../../components/RankBadge'
 import { ResultBreakdown } from '../../components/ResultBreakdown'
 import { ScoreCurve } from '../../components/ScoreCurve'
 import { ChallengeLine } from '../../components/ChallengeLine'
+import { InstallCard } from '../../components/InstallCard'
+import { ReminderCard } from '../../components/ReminderCard'
 import { ShareResult } from '../../components/ShareResult'
 import { ScoreStacks } from '../../components/ScoreStacks'
 import { DailyScores } from '../../components/DailyScores'
@@ -322,6 +324,13 @@ export function RoundResults() {
             variant="secondary"
           />
         </div>
+        {/* ADR-0028 §11: asked for after any level, not only once all three are done. */}
+        {meta.mode === 'daily' && result.dateKey === today ? (
+          <div className={styles.offers}>
+            <ReminderCard offer />
+            <InstallCard />
+          </div>
+        ) : null}
       </header>
 
       {midRun ? (

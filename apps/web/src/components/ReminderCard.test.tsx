@@ -21,17 +21,22 @@ const NOW = Date.parse('2026-12-09T08:30:00Z')
 
 function open(
   features: Features | null = ON,
-  { account = null, explain = false }: { account?: AccountView | null; explain?: boolean } = {},
+  {
+    account = null,
+    explain = false,
+    offer = false,
+    now = NOW,
+  }: { account?: AccountView | null; explain?: boolean; offer?: boolean; now?: number } = {},
 ) {
   const services = {
     progress,
     views: { saveReminder, removeReminder },
-    clock: { now: () => NOW },
+    clock: { now: () => now },
   } as unknown as AppServices
   render(
     <AppContext.Provider value={services}>
       <AccountContext.Provider value={{ account, features, setName: () => {} }}>
-        <ReminderCard explain={explain} />
+        <ReminderCard explain={explain} offer={offer} />
       </AccountContext.Provider>
     </AppContext.Provider>,
   )
@@ -204,5 +209,59 @@ describe('ReminderCard (ADR-0028)', () => {
     expect(screen.getByText(/To keep your streak, sign in here, then there/)).toBeInTheDocument()
     Reflect.deleteProperty(navigator, 'maxTouchPoints')
     ua.mockRestore()
+  })
+})
+
+describe('ReminderCard as an offer, after a round (ADR-0028 §11)', () => {
+  beforeEach(() => window.localStorage.clear())
+  afterEach(() => {
+    cleanup()
+    noPush()
+    vi.clearAllMocks()
+  })
+
+  const heading = () => screen.queryByRole('heading')
+
+  it('asks, confirms the choice, then is gone the next time', async () => {
+    fakePush()
+    open(ON, { offer: true })
+    fireEvent.click(await screen.findByRole('button', { name: 'Remind me' }))
+    expect(await screen.findByText(/^Saved\./)).toBeInTheDocument()
+    cleanup()
+    open(ON, { offer: true })
+    await waitFor(() => expect(saveReminder).toHaveBeenCalledTimes(2))
+    expect(heading()).toBeNull()
+  })
+
+  it('stays away for 7 days after "Not now"', async () => {
+    fakePush()
+    open(ON, { offer: true })
+    fireEvent.click(await screen.findByRole('button', { name: 'Not now' }))
+    await waitFor(() => expect(heading()).toBeNull())
+    const day = 24 * 60 * 60 * 1000
+    cleanup()
+    open(ON, { offer: true, now: NOW + 6 * day })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(heading()).toBeNull()
+    cleanup()
+    open(ON, { offer: true, now: NOW + 7 * day })
+    expect(await screen.findByRole('heading')).toBeInTheDocument()
+  })
+
+  it('does not nag once notifications are blocked', async () => {
+    fakePush()
+    Object.assign(window.Notification, { permission: 'denied' })
+    open(ON, { offer: true })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(heading()).toBeNull()
+  })
+
+  it('leaves iPhone in Safari to the Home Screen card', async () => {
+    noPush()
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone)')
+    open(ON, { offer: true })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(heading()).toBeNull()
+    vi.restoreAllMocks()
   })
 })

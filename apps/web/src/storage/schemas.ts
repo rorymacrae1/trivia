@@ -120,6 +120,9 @@ export const importedSchema = z
 /** ADR-0013 §1: when the player last put off installing the app. */
 export const installDismissedSchema = z.number().nullable()
 
+/** ADR-0028 §11: when the player last said "Not now" to a reminder offer. */
+export const reminderDismissedSchema = z.number().nullable()
+
 /** ADR-0036: the last "beat my score" link opened with something left to play. */
 export const challengeSchema = z
   .object({

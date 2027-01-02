@@ -28,6 +28,8 @@ Streaks are the reason to come back, and the most common way to lose one is to f
 
 **10. Two reminders at once** (added 2026-12-28). On an iPhone, a reminder that hadn't appeared at its hour and one sent an hour later (after turning it off and on) showed side by side, because iOS ignores a notification's `tag` ([WebKit 258922](https://bugs.webkit.org/show_bug.cgi?id=258922)). So `push-sw.js` closes older reminders before showing a new one, one push at a time. The push carries a `Topic`, so a reminder still waiting for the same subscription is replaced, and its TTL now runs to London midnight instead of 12 hours. Marking the day sent is conditional, so two runs of the job can't both send. Turning the reminder off deletes the row, `last_sent_date` included, so turning it on again for a later hour can still bring a second reminder that day.
 
+**11. Asked for after any level** (added 2027-01-02). The card on the Daily summary was only reached from a round once all three levels were done, so a player who played one was never asked. Today's Daily results now offer it too, under "Next round", and both places show it only as an offer: while the reminder is off, with a "Not now" that keeps it away for 7 days (kept in this browser), and not once notifications are blocked. iPhone and iPad in Safari get the Home Screen card instead, which names the reminder as the reason. Permission is still asked only from a tap.
+
 ## Options considered
 
 | Option                                | Why not                                                                  |
