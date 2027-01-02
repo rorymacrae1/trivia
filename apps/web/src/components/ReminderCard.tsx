@@ -3,6 +3,7 @@ import { londonHourOf } from '@t10/domain'
 import { ApiError } from '../data/api/client'
 import { useApp } from '../hooks/useApp'
 import { useAccount } from '../hooks/useAccount'
+import { useAsync } from '../hooks/useAsync'
 import { useCountShown } from '../hooks/useCountShown'
 import { useReminder } from '../hooks/useReminder'
 import { count } from '../lib/usage'
@@ -10,6 +11,7 @@ import { currentPush, pushSupport, subscribePush, unsubscribePush } from '../lib
 import { Button } from './Button'
 import { Card } from './Card'
 import { HomeScreenNote } from './HomeScreenNote'
+import { OFFER_QUIET_MS } from './promptRules'
 import styles from './ReminderCard.module.css'
 
 const HOURS = Array.from({ length: 17 }, (_, i) => i + 6) // 06:00 to 22:00
@@ -32,12 +34,18 @@ export function ReminderCard({
   className,
   heading: Heading = 'h2',
   explain = false,
+  offer = false,
 }: {
   className?: string
   /** `h3` inside a section that has its own heading. */
   heading?: 'h2' | 'h3'
   /** Says so when this browser can't show reminders, where someone may be looking for them. Else nothing. */
   explain?: boolean
+  /**
+   * An ask after playing (ADR-0028 §11): only while the reminder is off, with a "Not now", and nothing where it
+   * can't be turned on in one tap. Settings keeps the full card.
+   */
+  offer?: boolean
 }) {
   const app = useApp()
   const { account, features } = useAccount()
@@ -51,6 +59,16 @@ export function ReminderCard({
   const [status, setStatus] = useState<Status>('')
   const [busy, setBusy] = useState(false)
   const id = useId()
+  const [closed, setClosed] = useState(false)
+  // Undefined until read, so a card just put away doesn't flash up.
+  const dismissed = useAsync(async () => {
+    const at = await app.progress.getReminderDismissedAt()
+    return at !== null && app.clock.now() - at < OFFER_QUIET_MS
+  }, 'reminder-dismissed').data
+  const blocked = support === 'supported' && Notification.permission === 'denied'
+  // Once the player has answered, the card stays to say what happened.
+  const withheld =
+    offer && status === '' && (closed || dismissed !== false || blocked || support !== 'supported')
 
   useEffect(() => {
     if (!key || support !== 'supported') return
@@ -78,9 +96,12 @@ export function ReminderCard({
     }
   }, [key, support, app.progress, app.views, forget])
 
-  useCountShown('reminder', key !== null && support === 'supported' && on === false && !unplayed)
+  useCountShown(
+    'reminder',
+    key !== null && support === 'supported' && on === false && !unplayed && !withheld,
+  )
 
-  if (!key) return null
+  if (!key || withheld || (offer && status === '' && on !== false)) return null
   const note = (text: string) =>
     explain ? (
       <Card className={className}>
@@ -145,6 +166,11 @@ export function ReminderCard({
     }
   }
 
+  const notNow = async () => {
+    setClosed(true)
+    await app.progress.saveReminderDismissedAt(app.clock.now())
+  }
+
   return (
     <Card className={className}>
       <Heading className={styles.head}>
@@ -178,6 +204,11 @@ export function ReminderCard({
         {on ? (
           <Button variant="ghost" onClick={() => void turnOff()} disabled={busy}>
             Turn off
+          </Button>
+        ) : null}
+        {offer && !on ? (
+          <Button variant="ghost" onClick={() => void notNow()} disabled={busy}>
+            Not now
           </Button>
         ) : null}
       </div>

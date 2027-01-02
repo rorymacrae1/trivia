@@ -7,6 +7,7 @@ Status: Proposed · Date: 2026-12-08 · Implements: [PRD](../../PRD.md) v1.2 §9
 > - **No connection (2026-12-27):** a panel says so on every page but a live round, and the buttons that lead to a round are off until the game answers again. A network with no internet counts as no connection (`apps/web/src/lib/connection.ts`).
 > - **Updates:** a page loaded from the network can already be the new version. Then the waiting worker is switched on silently; otherwise "A new version is ready" shows on Home and the results pages (`src/lib/appUpdate.ts`).
 > - **Install:** one rule for both platforms, two finished Dailies, shown on the Daily summary and Stats, quiet for 30 days after "Not now" (`InstallCard`). Home also has a small "Get the app" button in any browser that can install it, from the first visit (`GetAppButton`); "Never on first visit" in §1 now applies to the card only.
+> - **Install, changed 2027-01-02:** offered from the first finished round (not two finished Dailies), also on today's Daily results, and quiet for 7 days after "Not now" instead of 30. The owner wants more players installing and turning reminders on.
 > - **iOS facts, now checked:** since iOS 17.2 Safari copies its cookies to a Home Screen app when it is added; storage stays separate afterwards. Since iOS 26 any site opens as a web app by default. The device test of our own `HttpOnly` cookie is still to do; if it passes, M7c (transfer code) isn't needed.
 
 ## Context

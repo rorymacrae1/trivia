@@ -184,7 +184,7 @@ export function DailySummary() {
           </Link>
         ) : null}
         <SaveProgressCard returnTo="daily" />
-        <ReminderCard />
+        <ReminderCard offer />
         <InstallCard />
         <NextDaily className={styles.reset} />
         {date === today ? (

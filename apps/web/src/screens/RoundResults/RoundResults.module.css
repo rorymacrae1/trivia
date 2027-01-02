@@ -4,6 +4,16 @@
   padding-top: var(--s-3);
 }
 
+.offers {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+
+.offers:empty {
+  display: none;
+}
+
 .summary {
   container-type: inline-size;
   animation: rise var(--dur-enter) var(--ease);
@@ -230,7 +240,8 @@
 /* The summary column stays in view only when it fits: with the score curve it is about 55rem tall, and a taller
    sticky column would hide its buttons below the fold on a short screen. */
 @media (min-width: 1024px) and (min-height: 60rem) {
-  .summary {
+  /* Not with the offers under it (ADR-0028 §11): they make it too tall to stay in view. */
+  .summary:not(:has(.offers > *)) {
     position: sticky;
     top: var(--s-6);
   }

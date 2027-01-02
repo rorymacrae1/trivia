@@ -8,6 +8,7 @@ import {
   historySchema,
   importedSchema,
   installDismissedSchema,
+  reminderDismissedSchema,
   leagueInviteSchema,
   leaguePlaceSchema,
   seenSchema,
@@ -126,6 +127,14 @@ export class LocalProgressRepository implements ProgressRepository {
 
   async saveInstallDismissedAt(at: number) {
     writeKey('install-dismissed', at)
+  }
+
+  async getReminderDismissedAt() {
+    return readKey('reminder-dismissed', reminderDismissedSchema, null)
+  }
+
+  async saveReminderDismissedAt(at: number) {
+    writeKey('reminder-dismissed', at)
   }
 
   async getFlameLitOn() {

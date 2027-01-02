@@ -81,6 +81,9 @@ export interface ProgressRepository {
   /** When the player last said "Not now" to installing the app, or null. */
   getInstallDismissedAt(): Promise<number | null>
   saveInstallDismissedAt(at: number): Promise<void>
+  /** When the player last said "Not now" to a reminder offer, or null. */
+  getReminderDismissedAt(): Promise<number | null>
+  saveReminderDismissedAt(at: number): Promise<void>
   /** The last day (London key) the streak flame was lit in front of the player, or null. */
   getFlameLitOn(): Promise<string | null>
   saveFlameLitOn(dateKey: string): Promise<void>
