@@ -175424,5 +175424,3934 @@
       "batchId": "owner-list-2027-01-01",
       "generatedOn": "2027-01-01"
     }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-favourite-pringles-flavours",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 favourite Pringles flavours in an online vote.",
+    "rankHint": "Ranked by ranker vote, best first. #10 scores 10.",
+    "explainer": "Pringles are crisps that come in a tube. People voted online for the flavours they like most. Most voters are in America.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Ranker vote",
+      "order": "desc",
+      "rankingEffectiveDate": "2027",
+      "methodology": "Ranker vote by visitors to an American website, read in January 2027. Voting never closes, so the order can change. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Sour Cream & Onion",
+        "aliases": ["Sour cream", "Green Pringles"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Original",
+        "aliases": ["Ready salted", "Plain", "Salted", "Red Pringles"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Cheddar Cheese",
+        "aliases": ["Cheese", "Cheddar"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Barbecue",
+        "aliases": ["BBQ", "Barbeque", "Texas BBQ"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Pizza",
+        "aliases": ["Pepperoni pizza"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Salt & Vinegar",
+        "aliases": ["Vinegar"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Memphis BBQ",
+        "aliases": ["Memphis"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Ranch",
+        "aliases": ["Cool ranch"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Loaded Baked Potato",
+        "aliases": ["Baked potato", "Jacket potato"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Jalapeño",
+        "aliases": ["Jalapeno", "Spicy jalapeno", "Chilli pepper"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Paprika",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Ketchup",
+        "aliases": ["Tomato ketchup"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Honey Mustard",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Bacon",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Screamin' Dill Pickle",
+        "aliases": ["Dill pickle", "Pickle"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "The Best Pringles Flavors (Ranker)",
+        "url": "https://www.ranker.com/list/best-pringles-flavors/ranker-food",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Sour Cream and Onion beats Original.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["crisps", "snacks", "polls"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-best-selling-ben-and-jerrys-flavours-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 best-selling Ben & Jerry's ice cream flavours in the US (2024).",
+    "rankHint": "Ranked by US sales, highest first. #10 scores 10.",
+    "explainer": "Ben & Jerry's is an ice cream with lots of bits mixed in and very silly names. This asks which flavours sold the most in America.",
+    "categoryId": "food-drink",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "US sales",
+      "order": "desc",
+      "rankingEffectiveDate": "2024",
+      "methodology": "US sales in 2024, as ranked by Ben & Jerry's, which gives no figures. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Half Baked",
+        "aliases": ["Half-baked"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Cherry Garcia",
+        "aliases": ["Cherry"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Chocolate Fudge Brownie",
+        "aliases": ["Fudge brownie", "Brownie", "Chocolate brownie"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Chocolate Chip Cookie Dough",
+        "aliases": ["Cookie dough"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Strawberry Cheesecake",
+        "aliases": ["Strawberry", "Cheesecake"]
+      },
+      {
+        "rank": 6,
+        "canonical": "The Tonight Dough",
+        "aliases": ["Tonight Dough"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Phish Food",
+        "aliases": ["Fish food"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Americone Dream",
+        "aliases": ["American Dream"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Chunky Monkey",
+        "aliases": ["Banana", "Monkey"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Milk & Cookies",
+        "aliases": ["Cookies and milk"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "New York Super Fudge Chunk",
+        "aliases": ["Super fudge chunk"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Chubby Hubby",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Coffee Toffee Bar Crunch",
+        "aliases": ["Coffee toffee"]
+      },
+      {
+        "rank": 14,
+        "canonical": "S'mores",
+        "aliases": ["Smores"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Peanut Butter Cup",
+        "aliases": ["Peanut butter"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top flavors of 2024 (Ben & Jerry's)",
+        "url": "https://www.benjerry.com/whats-new/2024/12/top-flavors-2024",
+        "sourceRetrievedOn": "2027-01-02"
+      },
+      {
+        "title": "Best Ben & Jerry's flavors, for the near misses (Ranker)",
+        "url": "https://www.ranker.com/list/best-ben-and-jerry-and-_39_s-flavors/chef-jen",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Half Baked is two flavours in one: cookie dough and chocolate fudge brownie.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["ice cream", "food"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-favourite-boy-bands",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 favourite boy bands in an online vote.",
+    "rankHint": "Ranked by ranker vote, best first. #10 scores 10.",
+    "explainer": "A boy band is a group of young men who sing, and often dance, together. People voted online for the ones they like most. Most voters are in America.",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Ranker vote",
+      "order": "desc",
+      "rankingEffectiveDate": "2027",
+      "methodology": "Ranker vote by visitors to an American website, read in January 2027. Voting never closes, so the order can change. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Backstreet Boys",
+        "aliases": ["Back Street Boys", "BSB"]
+      },
+      {
+        "rank": 2,
+        "canonical": "One Direction",
+        "aliases": ["1D"]
+      },
+      {
+        "rank": 3,
+        "canonical": "*NSYNC",
+        "aliases": ["NSYNC", "In Sync", "N Sync"]
+      },
+      {
+        "rank": 4,
+        "canonical": "The Jackson 5",
+        "aliases": ["Jackson Five", "The Jacksons"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Boyz II Men",
+        "aliases": ["Boys to Men", "Boyz 2 Men"]
+      },
+      {
+        "rank": 6,
+        "canonical": "BTS",
+        "aliases": ["Bangtan Boys"]
+      },
+      {
+        "rank": 7,
+        "canonical": "New Kids on the Block",
+        "aliases": ["NKOTB", "New Kids"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Westlife",
+        "aliases": ["West Life"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Big Time Rush",
+        "aliases": ["BTR"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Jonas Brothers",
+        "aliases": ["The Jonas Brothers", "Jonas"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Take That",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Boyzone",
+        "aliases": ["Boy Zone"]
+      },
+      {
+        "rank": 13,
+        "canonical": "5 Seconds of Summer",
+        "aliases": ["5SOS"]
+      },
+      {
+        "rank": 14,
+        "canonical": "The Wanted",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "JLS",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Boy bands, ranked by votes (Ranker)",
+        "url": "https://www.ranker.com/list/boy-band-bands-and-musicians/music-lover",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "The Backstreet Boys come first, with One Direction second.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["bands", "pop", "polls"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "lit-favourite-characters-in-the-hobbit",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 favourite characters in The Hobbit in an online vote.",
+    "rankHint": "Ranked by ranker vote, best first. #10 scores 10.",
+    "explainer": "The Hobbit is a story about a small, hairy-footed hero who goes off to face a dragon. People voted online for the characters they like most.",
+    "categoryId": "literature",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Ranker vote",
+      "order": "desc",
+      "rankingEffectiveDate": "2027",
+      "methodology": "Ranker vote on Hobbit characters, read in January 2027. Legolas is in the films but not the book. Voting never closes, so the order can change. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Bilbo Baggins",
+        "aliases": ["Bilbo", "Baggins", "The Hobbit"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Gandalf",
+        "aliases": ["Gandalf the Grey", "The wizard"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Legolas",
+        "aliases": ["Legolas Greenleaf"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Kíli",
+        "aliases": ["Kili"],
+        "fuzzy": "off"
+      },
+      {
+        "rank": 5,
+        "canonical": "Bard the Bowman",
+        "aliases": ["Bard"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Thorin Oakenshield",
+        "aliases": ["Thorin"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Balin",
+        "aliases": [],
+        "fuzzy": "off"
+      },
+      {
+        "rank": 8,
+        "canonical": "Fíli",
+        "aliases": ["Fili"],
+        "fuzzy": "off"
+      },
+      {
+        "rank": 9,
+        "canonical": "Smaug",
+        "aliases": ["The dragon", "Smaug the dragon"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Bofur",
+        "aliases": [],
+        "fuzzy": "off"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Gollum",
+        "aliases": ["Smeagol"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Elrond",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Galadriel",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Thranduil",
+        "aliases": ["The Elvenking"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Tauriel",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Radagast",
+        "aliases": ["Radagast the Brown"]
+      },
+      {
+        "rank": 17,
+        "canonical": "Beorn",
+        "aliases": [],
+        "fuzzy": "off"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The Hobbit characters, ranked by votes (Ranker)",
+        "url": "https://www.ranker.com/list/best-the-hobbit-characters/ranker-entertainment",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Five of the ten are dwarves. Gollum is not in the ten.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["books", "films", "tolkien", "polls"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "lit-favourite-narnia-characters",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 favourite Narnia characters in an online vote.",
+    "rankHint": "Ranked by theTopTens vote, best first. #10 scores 10.",
+    "explainer": "Narnia is a magic land that four children find at the back of a wardrobe. People voted online for the characters they like most.",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "TheTopTens vote",
+      "order": "desc",
+      "rankingEffectiveDate": "2027",
+      "methodology": "TheTopTens vote by visitors to an American website, read in January 2027. It covers all the Narnia books and films, not only the first story. Voting never closes, so the order can change. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Aslan",
+        "aliases": ["The lion", "Aslan the lion"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Lucy Pevensie",
+        "aliases": ["Lucy"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Edmund Pevensie",
+        "aliases": ["Edmund"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Susan Pevensie",
+        "aliases": ["Susan"]
+      },
+      {
+        "rank": 5,
+        "canonical": "The White Witch",
+        "aliases": ["Jadis", "Queen Jadis", "The witch"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Peter Pevensie",
+        "aliases": ["Peter"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Prince Caspian",
+        "aliases": ["Caspian", "King Caspian"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Reepicheep",
+        "aliases": ["The mouse"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Lilliandil",
+        "aliases": ["Ramandu's daughter"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Mr. Tumnus",
+        "aliases": ["Tumnus", "The faun"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Jill Pole",
+        "aliases": ["Jill"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Digory Kirke",
+        "aliases": ["Digory", "The Professor"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Aravis",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Shasta",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Polly Plummer",
+        "aliases": ["Polly"]
+      },
+      {
+        "rank": 16,
+        "canonical": "Eustace Scrubb",
+        "aliases": ["Eustace"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 10 Best Narnia Characters (TheTopTens)",
+        "url": "https://www.thetoptens.com/fantasy/best-narnia-characters/",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Aslan the lion comes first. All four children from the first book are in the ten.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["books", "children", "polls"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-snowiest-countries",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 snowiest countries in the world.",
+    "rankHint": "Ranked by snowfall, heaviest first. #10 scores 10.",
+    "explainer": "Some countries get metres of snow every winter. This asks which ones get the most.",
+    "categoryId": "nature",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Snowfall",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Snowfall over many years, in the order of a list reported by the International Business Times in 2026. The list gives no measurements, so treat the order as rough. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Japan",
+        "aliases": ["Nippon"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Canada",
+        "aliases": []
+      },
+      {
+        "rank": 3,
+        "canonical": "Russia",
+        "aliases": ["Russian Federation"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Norway",
+        "aliases": ["Norge"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Finland",
+        "aliases": ["Suomi"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Sweden",
+        "aliases": ["Sverige"]
+      },
+      {
+        "rank": 7,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "United States of America", "The States"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Switzerland",
+        "aliases": ["Swiss Confederation", "Schweiz", "Suisse"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Austria",
+        "aliases": ["Österreich", "Oesterreich"]
+      },
+      {
+        "rank": 10,
+        "canonical": "France",
+        "aliases": ["French Republic"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Italy",
+        "aliases": ["Italia"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Iceland",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Germany",
+        "aliases": ["West Germany", "Deutschland", "Federal Republic of Germany"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Estonia",
+        "aliases": ["Eesti"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 10 countries with the most snow in winter 2026 (International Business Times Australia)",
+        "url": "https://www.ibtimes.com.au/japan-world-snowiest-country-heavy-snowfall-flights-1882036",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Japan comes first. Cold wind picks up water from the sea and drops it on the mountains as snow.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["weather", "snow", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "lit-most-spoken-languages-in-africa-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most spoken African languages (2026).",
+    "rankHint": "Ranked by speakers, most first. #10 scores 10.",
+    "explainer": "More than a thousand languages are spoken in Africa. This asks for the biggest, without English and French.",
+    "categoryId": "literature",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Speakers",
+      "unit": "speakers",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Speakers in Africa, counting both first and second languages, from a list by African Exponent in 2026. English and French are left out. Figures come from different years and only first-language speakers are counted for Igbo."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Arabic",
+        "aliases": ["Egyptian Arabic"],
+        "value": "213 million"
+      },
+      {
+        "rank": 2,
+        "canonical": "Nigerian Pidgin",
+        "aliases": ["Pidgin", "Pidgin English", "Naija"],
+        "value": "121 million"
+      },
+      {
+        "rank": 3,
+        "canonical": "Swahili",
+        "aliases": ["Kiswahili"],
+        "value": "95 million"
+      },
+      {
+        "rank": 4,
+        "canonical": "Hausa",
+        "aliases": ["Hausa language"],
+        "value": "94 million"
+      },
+      {
+        "rank": 5,
+        "canonical": "Amharic",
+        "aliases": ["Ethiopian"],
+        "value": "78 million"
+      },
+      {
+        "rank": 6,
+        "canonical": "Fula",
+        "aliases": ["Fulani", "Fulfulde", "Pulaar"],
+        "value": "67 million"
+      },
+      {
+        "rank": 7,
+        "canonical": "Yoruba",
+        "aliases": ["Yoruba language"],
+        "value": "53 million"
+      },
+      {
+        "rank": 8,
+        "canonical": "Oromo",
+        "aliases": ["Afaan Oromo"],
+        "value": "42 million"
+      },
+      {
+        "rank": 9,
+        "canonical": "Lingala",
+        "aliases": ["Lingala language"],
+        "value": "41 million"
+      },
+      {
+        "rank": 10,
+        "canonical": "Igbo",
+        "aliases": ["Ibo"],
+        "value": "34 million"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Zulu",
+        "aliases": ["isiZulu"],
+        "value": "28 million"
+      },
+      {
+        "rank": 12,
+        "canonical": "Somali",
+        "aliases": [],
+        "value": "24 million"
+      },
+      {
+        "rank": 13,
+        "canonical": "Xhosa",
+        "aliases": ["isiXhosa"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Afrikaans",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Shona",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 10 most spoken languages in Africa in 2026 (African Exponent)",
+        "url": "https://www.africanexponent.com/top-10-most-spoken-languages-in-africa-in-2026/",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Most people who speak Swahili learned it as a second language.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["languages", "africa"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-countries-most-world-wrestling-medals",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries with the most medals at the World Wrestling Championships.",
+    "rankHint": "Ranked by medals won, most first. #10 scores 10.",
+    "explainer": "This is real wrestling, as seen at the Olympics, not the show on TV. It asks which countries have won the most medals at the world championships.",
+    "categoryId": "sport",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Medals won",
+      "unit": "medals",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Medals won at the senior World Wrestling Championships from 1921 to 2026. The Soviet Union, which had 415, is left out because it no longer exists."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "United States of America", "The States"],
+        "value": "328"
+      },
+      {
+        "rank": 2,
+        "canonical": "Japan",
+        "aliases": ["Nippon"],
+        "value": "326"
+      },
+      {
+        "rank": 3,
+        "canonical": "Russia",
+        "aliases": ["Russian Federation"],
+        "value": "285"
+      },
+      {
+        "rank": 4,
+        "canonical": "Bulgaria",
+        "aliases": [],
+        "value": "265"
+      },
+      {
+        "rank": 5,
+        "canonical": "Iran",
+        "aliases": ["Islamic Republic of Iran", "Persia"],
+        "value": "248"
+      },
+      {
+        "rank": 6,
+        "canonical": "Turkey",
+        "aliases": ["Türkiye", "Turkiye", "Republic of Turkey", "Tuerkiye"],
+        "value": "211"
+      },
+      {
+        "rank": 7,
+        "canonical": "Hungary",
+        "aliases": [],
+        "value": "140"
+      },
+      {
+        "rank": 8,
+        "canonical": "Sweden",
+        "aliases": ["Sverige"],
+        "value": "115"
+      },
+      {
+        "rank": 9,
+        "canonical": "Cuba",
+        "aliases": [],
+        "value": "111"
+      },
+      {
+        "rank": 10,
+        "canonical": "Azerbaijan",
+        "aliases": [],
+        "value": "109"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Ukraine",
+        "aliases": [],
+        "value": "106"
+      },
+      {
+        "rank": 12,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China", "Mainland China", "China (mainland)"],
+        "value": "101"
+      },
+      {
+        "rank": 13,
+        "canonical": "Poland",
+        "aliases": ["Polska"],
+        "value": "94"
+      },
+      {
+        "rank": 14,
+        "canonical": "Georgia",
+        "aliases": [],
+        "value": "89"
+      },
+      {
+        "rank": 15,
+        "canonical": "Romania",
+        "aliases": ["Rumania", "Roumania"],
+        "value": "88"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Wrestling World Championship medals by country (Mappr)",
+        "url": "https://www.mappr.co/wrestling-world-championship-medals/",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "The United States is just two medals ahead of Japan.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["wrestling", "medals", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-most-watched-sports-india-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most followed sports in India (2024).",
+    "rankHint": "Ranked by fans, most first. #10 scores 10.",
+    "explainer": "People in India were asked which sports they follow. Cricket is far ahead.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Fans",
+      "unit": "fans",
+      "order": "desc",
+      "rankingEffectiveDate": "2024",
+      "methodology": "Fans in India, from a report by Ormax Media in 2024. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Cricket",
+        "aliases": ["IPL"],
+        "value": "612 million"
+      },
+      {
+        "rank": 2,
+        "canonical": "Football",
+        "aliases": ["Soccer"],
+        "value": "305 million"
+      },
+      {
+        "rank": 3,
+        "canonical": "Kabaddi",
+        "aliases": ["Kabbadi"],
+        "value": "280 million"
+      },
+      {
+        "rank": 4,
+        "canonical": "Wrestling",
+        "aliases": ["WWE"],
+        "value": "163 million"
+      },
+      {
+        "rank": 5,
+        "canonical": "Hockey",
+        "aliases": ["Field hockey"],
+        "value": "154 million"
+      },
+      {
+        "rank": 6,
+        "canonical": "Badminton",
+        "aliases": ["Badmington"],
+        "value": "145 million"
+      },
+      {
+        "rank": 7,
+        "canonical": "Athletics",
+        "aliases": ["Track and field", "Track", "Running"],
+        "value": "126 million"
+      },
+      {
+        "rank": 8,
+        "canonical": "Volleyball",
+        "aliases": ["Volley ball"],
+        "value": "108 million"
+      },
+      {
+        "rank": 9,
+        "canonical": "Boxing",
+        "aliases": ["Boxing match"],
+        "value": "107 million"
+      },
+      {
+        "rank": 10,
+        "canonical": "Motor racing",
+        "aliases": ["Car racing", "Auto racing", "Formula 1", "F1", "Motorsport"],
+        "value": "97 million"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Basketball",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Tennis",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Table tennis",
+        "aliases": ["Ping pong"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Chess",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 10 most followed sports in India in 2024 (Khel Now, from Ormax Media)",
+        "url": "https://www.khelnow.com/olympics/most-followed-sports-in-india-202403",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Kabaddi, in third, is a game of tag and wrestling played by two teams.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["india", "sports", "fans"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-sports-uk-adults-follow-or-play-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 sports and activities the most UK adults follow or take part in (2025).",
+    "rankHint": "Ranked by adults who follow or take part, most first. #10 scores 10.",
+    "explainer": "People in the UK were asked which sports they watch, follow or do themselves. This asks for the most popular ones.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Adults who follow or take part",
+      "unit": "adults",
+      "order": "desc",
+      "rankingEffectiveDate": "January 2025",
+      "methodology": "Adults who follow or take part at least sometimes, from the EY Sports Engagement Index of January 2025. It counts watching as well as playing, so activities such as hiking are in the list."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Football",
+        "aliases": ["Soccer"],
+        "value": "31.4 million"
+      },
+      {
+        "rank": 2,
+        "canonical": "Formula 1",
+        "aliases": ["F1", "Formula One", "Motor racing"],
+        "value": "22.0 million"
+      },
+      {
+        "rank": 3,
+        "canonical": "Swimming",
+        "aliases": ["Swim"],
+        "value": "21.5 million"
+      },
+      {
+        "rank": 4,
+        "canonical": "Tennis",
+        "aliases": ["Wimbledon"],
+        "value": "21.0 million"
+      },
+      {
+        "rank": 5,
+        "canonical": "Athletics",
+        "aliases": ["Track and field", "Track"],
+        "value": "20.6 million"
+      },
+      {
+        "rank": 6,
+        "canonical": "Running",
+        "aliases": ["Jogging"],
+        "value": "19.0 million"
+      },
+      {
+        "rank": 7,
+        "canonical": "Hiking",
+        "aliases": ["Walking", "Hill walking"],
+        "value": "18.6 million"
+      },
+      {
+        "rank": 8,
+        "canonical": "Boxing",
+        "aliases": ["Box"],
+        "value": "17.6 million"
+      },
+      {
+        "rank": 9,
+        "canonical": "Wellness sports",
+        "aliases": ["Yoga", "Pilates", "Wellness"],
+        "value": "16.9 million"
+      },
+      {
+        "rank": 10,
+        "canonical": "Cycling",
+        "aliases": ["Biking", "Bicycling", "Bike riding"],
+        "value": "16.7 million"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Dancing",
+        "aliases": ["Dance"],
+        "value": "16.3 million"
+      },
+      {
+        "rank": 12,
+        "canonical": "Snooker",
+        "aliases": [],
+        "value": "16.2 million"
+      },
+      {
+        "rank": 13,
+        "canonical": "Rugby union",
+        "aliases": ["Rugby"],
+        "value": "16.0 million"
+      },
+      {
+        "rank": 14,
+        "canonical": "Cricket",
+        "aliases": [],
+        "value": "15.9 million"
+      },
+      {
+        "rank": 15,
+        "canonical": "Golf",
+        "aliases": [],
+        "value": "15.7 million"
+      },
+      {
+        "rank": 16,
+        "canonical": "Gymnastics",
+        "aliases": [],
+        "value": "14.9 million"
+      },
+      {
+        "rank": 17,
+        "canonical": "Darts",
+        "aliases": [],
+        "value": "14.8 million"
+      }
+    ],
+    "sources": [
+      {
+        "title": "EY Sports Engagement Index, January 2025 (EY, PDF)",
+        "url": "https://ey.com/content/dam/ey-unified-site/ey-com/en-uk/newsroom/2025/02/ey-sports-engagement-index-january-2025.pdf",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Football is far ahead, and Formula 1 beats tennis.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["uk", "sports", "fans"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-most-popular-sports-australia-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most popular sports in Australia (2026).",
+    "rankHint": "Ranked by popularity, greatest first. #10 scores 10.",
+    "explainer": "Australians love sport, and have their own kind of football with an oval pitch. This asks which sports are the most popular there.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Popularity",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Popularity as ranked by the website Sportstralia in 2026. It is not a poll, so no figures are shown. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Australian rules football",
+        "aliases": ["AFL", "Aussie rules", "Footy", "Australian football"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Rugby league",
+        "aliases": ["NRL"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Cricket",
+        "aliases": ["The Ashes"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Football",
+        "aliases": ["Soccer"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Tennis",
+        "aliases": ["Australian Open"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Basketball",
+        "aliases": ["NBL"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Netball",
+        "aliases": ["Net ball"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Rugby union",
+        "aliases": ["Rugby"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Motor racing",
+        "aliases": [
+          "Motor sports",
+          "Motorsport",
+          "Car racing",
+          "Auto racing",
+          "Formula 1",
+          "Supercars"
+        ]
+      },
+      {
+        "rank": 10,
+        "canonical": "Golf",
+        "aliases": ["Golfing"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Swimming",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Horse racing",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Surfing",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Hockey",
+        "aliases": ["Field hockey"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 10 most popular sports in Australia in 2026 (Sportstralia)",
+        "url": "https://sportstralia.com.au/?p=846",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Australian rules football comes first. Players can kick, catch and run with the ball.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["australia", "sports"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-countries-most-british-people-2006",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries where the most British people live, not counting the UK (2006).",
+    "rankHint": "Ranked by british people living there, most first. #10 scores 10.",
+    "explainer": "Millions of British people have moved to other countries. This asks where the most of them live.",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "British people living there",
+      "unit": "people",
+      "order": "desc",
+      "rankingEffectiveDate": "2006",
+      "methodology": "British people living there in 2006, the last full count by country, from World Population Review."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Australia",
+        "aliases": ["Aus", "Oz"],
+        "value": "1,300,000"
+      },
+      {
+        "rank": 2,
+        "canonical": "Spain",
+        "aliases": ["España"],
+        "value": "761,000"
+      },
+      {
+        "rank": 3,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "United States of America", "The States"],
+        "value": "678,000"
+      },
+      {
+        "rank": 4,
+        "canonical": "Canada",
+        "aliases": [],
+        "value": "603,000"
+      },
+      {
+        "rank": 5,
+        "canonical": "Ireland",
+        "aliases": ["Republic of Ireland", "Eire", "ROI"],
+        "value": "291,000"
+      },
+      {
+        "rank": 6,
+        "canonical": "India",
+        "aliases": ["Bharat"],
+        "value": "250,000"
+      },
+      {
+        "rank": 7,
+        "canonical": "New Zealand",
+        "aliases": ["NZ", "Aotearoa", "N Zealand"],
+        "value": "215,000"
+      },
+      {
+        "rank": 8,
+        "canonical": "South Africa",
+        "aliases": ["S Africa", "Republic of South Africa", "RSA"],
+        "value": "212,000"
+      },
+      {
+        "rank": 9,
+        "canonical": "France",
+        "aliases": ["French Republic"],
+        "value": "200,000"
+      },
+      {
+        "rank": 10,
+        "canonical": "Germany",
+        "aliases": ["West Germany", "Deutschland", "Federal Republic of Germany"],
+        "value": "115,000"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Portugal",
+        "aliases": [],
+        "value": "60,000"
+      },
+      {
+        "rank": 12,
+        "canonical": "Cyprus",
+        "aliases": [],
+        "value": "59,000"
+      },
+      {
+        "rank": 13,
+        "canonical": "United Arab Emirates",
+        "aliases": ["Dubai", "UAE", "Emirates"],
+        "value": "55,000"
+      },
+      {
+        "rank": 14,
+        "canonical": "Pakistan",
+        "aliases": [],
+        "value": "47,000"
+      }
+    ],
+    "sources": [
+      {
+        "title": "British diaspora by country (World Population Review)",
+        "url": "https://worldpopulationreview.com/country-rankings/british-diaspora-countries",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Australia is far ahead. Many British people moved there by ship after the Second World War.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["migration", "uk", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-countries-most-australian-people",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries where the most Australians live, not counting Australia.",
+    "rankHint": "Ranked by australians living there, most first. #10 scores 10.",
+    "explainer": "Lots of Australians move abroad to work or to be near family. This asks where the most of them live.",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Australians living there",
+      "unit": "people",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Australians living there, as listed on Wikipedia, read in 2027. The figures come from different years, so the lower places are rough."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "United Kingdom",
+        "aliases": ["England", "UK", "Britain", "Great Britain", "GB"],
+        "value": "165,000"
+      },
+      {
+        "rank": 2,
+        "canonical": "Greece",
+        "aliases": ["Hellenic Republic", "Hellas"],
+        "value": "135,000"
+      },
+      {
+        "rank": 3,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "United States of America", "The States"],
+        "value": "98,969"
+      },
+      {
+        "rank": 4,
+        "canonical": "New Zealand",
+        "aliases": ["NZ", "Aotearoa", "N Zealand"],
+        "value": "75,696"
+      },
+      {
+        "rank": 5,
+        "canonical": "Italy",
+        "aliases": ["Italia"],
+        "value": "30,000"
+      },
+      {
+        "rank": 6,
+        "canonical": "Singapore",
+        "aliases": [],
+        "value": "25,930"
+      },
+      {
+        "rank": 7,
+        "canonical": "United Arab Emirates",
+        "aliases": ["Dubai", "UAE", "Emirates"],
+        "value": "24,000"
+      },
+      {
+        "rank": 8,
+        "canonical": "Vietnam",
+        "aliases": ["Viet Nam"],
+        "value": "22,000"
+      },
+      {
+        "rank": 9,
+        "canonical": "Canada",
+        "aliases": [],
+        "value": "21,115"
+      },
+      {
+        "rank": 10,
+        "canonical": "Thailand",
+        "aliases": ["Siam"],
+        "value": "20,000"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "South Korea",
+        "aliases": ["Korea", "Republic of Korea", "ROK", "S Korea", "Korea Republic"],
+        "value": "15,222"
+      },
+      {
+        "rank": 12,
+        "canonical": "Hong Kong",
+        "aliases": ["Hong Kong SAR", "HK", "HKSAR"],
+        "value": "14,669"
+      },
+      {
+        "rank": 13,
+        "canonical": "Germany",
+        "aliases": ["West Germany", "Deutschland", "Federal Republic of Germany"],
+        "value": "13,600"
+      },
+      {
+        "rank": 14,
+        "canonical": "Malta",
+        "aliases": [],
+        "value": "13,000"
+      },
+      {
+        "rank": 15,
+        "canonical": "Japan",
+        "aliases": ["Nippon"],
+        "value": "12,024"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Australian diaspora (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/Australian_diaspora",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Greece is second because many Greek families moved to Australia and later went back.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["migration", "australia", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "econ-countries-uk-sells-most-to-2026",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries the UK sells the most to (2026).",
+    "rankHint": "Ranked by UK sales abroad, highest first. #10 scores 10.",
+    "explainer": "The UK sells things such as cars, medicines and banking to other countries. This asks who buys the most.",
+    "categoryId": "business-economics",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "UK sales abroad",
+      "unit": "£ billion",
+      "order": "desc",
+      "rankingEffectiveDate": "Year to June 2026",
+      "methodology": "UK sales abroad of goods and services in the year to June 2026, from the UK government. Hong Kong counts separately from China. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "United States of America", "The States"],
+        "value": "£205.4 billion"
+      },
+      {
+        "rank": 2,
+        "canonical": "Germany",
+        "aliases": ["West Germany", "Deutschland", "Federal Republic of Germany"],
+        "value": "£66.6 billion"
+      },
+      {
+        "rank": 3,
+        "canonical": "Ireland",
+        "aliases": ["Republic of Ireland", "Eire", "ROI"],
+        "value": "£54.6 billion"
+      },
+      {
+        "rank": 4,
+        "canonical": "Netherlands",
+        "aliases": ["Holland", "The Netherlands", "Nederland"],
+        "value": "£54.2 billion"
+      },
+      {
+        "rank": 5,
+        "canonical": "France",
+        "aliases": ["French Republic"],
+        "value": "£48.2 billion"
+      },
+      {
+        "rank": 6,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China", "Mainland China", "China (mainland)"],
+        "value": "£34.6 billion"
+      },
+      {
+        "rank": 7,
+        "canonical": "Switzerland",
+        "aliases": ["Swiss Confederation", "Schweiz", "Suisse"],
+        "value": "£27.0 billion"
+      },
+      {
+        "rank": 8,
+        "canonical": "Belgium",
+        "aliases": ["Belgique", "België"],
+        "value": "£25.3 billion"
+      },
+      {
+        "rank": 9,
+        "canonical": "Spain",
+        "aliases": ["España"],
+        "value": "£22.2 billion"
+      },
+      {
+        "rank": 10,
+        "canonical": "Hong Kong",
+        "aliases": ["Hong Kong SAR", "HK", "HKSAR"],
+        "value": "£20.7 billion"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Singapore",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Italy",
+        "aliases": ["Italia"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Japan",
+        "aliases": ["Nippon"]
+      },
+      {
+        "rank": 14,
+        "canonical": "United Arab Emirates",
+        "aliases": ["UAE", "Emirates"]
+      },
+      {
+        "rank": 15,
+        "canonical": "India",
+        "aliases": ["Bharat"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Trade and investment core statistics book (Department for Business and Trade)",
+        "url": "https://www.gov.uk/government/statistics/trade-and-investment-core-statistics-book/trade-and-investment-core-statistics-book",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "The United States buys about three times as much as Germany, in second.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["uk", "trade", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-countries-australians-visit-most-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries Australians visit the most (2025).",
+    "rankHint": "Ranked by trips, most first. #10 scores 10.",
+    "explainer": "Australia is a long way from most places, but Australians love to travel. This asks where they go most.",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Trips",
+      "order": "desc",
+      "rankingEffectiveDate": "Year to June 2025",
+      "methodology": "Trips by people who live in Australia in the year to June 2025, in the order given by Time Out from official figures. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Indonesia",
+        "aliases": ["Bali"]
+      },
+      {
+        "rank": 2,
+        "canonical": "New Zealand",
+        "aliases": ["NZ", "Aotearoa", "N Zealand"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Japan",
+        "aliases": ["Nippon"]
+      },
+      {
+        "rank": 4,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "United States of America", "The States"]
+      },
+      {
+        "rank": 5,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China", "Mainland China", "China (mainland)"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Thailand",
+        "aliases": ["Siam"]
+      },
+      {
+        "rank": 7,
+        "canonical": "United Kingdom",
+        "aliases": ["England", "UK", "Britain", "Great Britain", "GB"]
+      },
+      {
+        "rank": 8,
+        "canonical": "India",
+        "aliases": ["Bharat"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Vietnam",
+        "aliases": ["Viet Nam"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Fiji",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Singapore",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Italy",
+        "aliases": ["Italia"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Philippines",
+        "aliases": ["Phillipines", "Philipines", "Philippine Islands", "The Philippines"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Malaysia",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "The 10 most popular overseas destinations for Australians (Time Out, August 2025)",
+        "url": "https://www.timeout.com/australia/news/revealed-the-10-most-popular-overseas-destinations-for-australians-in-the-past-year-082125",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Indonesia comes first because of the island of Bali.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["travel", "australia", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-countries-americans-visit-most-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries Americans visit the most.",
+    "rankHint": "Ranked by trips, most first. #10 scores 10.",
+    "explainer": "This asks which countries people from the United States go to most.",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Trips",
+      "unit": "trips",
+      "order": "desc",
+      "rankingEffectiveDate": "2024 to 2025",
+      "methodology": "Trips by US citizens. The first seven are in the order of US government figures for 2024. Japan, Germany and India follow the 2025 order on the list the owner supplied. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Mexico",
+        "aliases": ["Mejico"],
+        "value": "39.9 million"
+      },
+      {
+        "rank": 2,
+        "canonical": "Canada",
+        "aliases": [],
+        "value": "14.1 million"
+      },
+      {
+        "rank": 3,
+        "canonical": "United Kingdom",
+        "aliases": ["England", "UK", "Britain", "Great Britain", "GB"],
+        "value": "6.0 million"
+      },
+      {
+        "rank": 4,
+        "canonical": "Italy",
+        "aliases": ["Italia"],
+        "value": "4.2 million"
+      },
+      {
+        "rank": 5,
+        "canonical": "France",
+        "aliases": ["French Republic"],
+        "value": "4.1 million"
+      },
+      {
+        "rank": 6,
+        "canonical": "Dominican Republic",
+        "aliases": ["DR", "Dominican Rep"],
+        "value": "3.7 million"
+      },
+      {
+        "rank": 7,
+        "canonical": "Spain",
+        "aliases": ["España"],
+        "value": "3.1 million"
+      },
+      {
+        "rank": 8,
+        "canonical": "Japan",
+        "aliases": ["Nippon"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Germany",
+        "aliases": ["West Germany", "Deutschland", "Federal Republic of Germany"]
+      },
+      {
+        "rank": 10,
+        "canonical": "India",
+        "aliases": ["Bharat"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Jamaica",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Bahamas",
+        "aliases": ["The Bahamas"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Greece",
+        "aliases": ["Hellenic Republic", "Hellas"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Ireland",
+        "aliases": ["Republic of Ireland", "Eire", "ROI"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "U.S. outbound travelers characteristics 2024 (National Travel and Tourism Office)",
+        "url": "https://www.trade.gov/feature-article/us-outbound-travelers-characteristics-2024",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Mexico is next door, so it gets far more trips than anywhere else.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["travel", "usa", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-most-visited-greek-islands-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 Greek islands the most visitors from abroad fly to (2025).",
+    "rankHint": "Ranked by visitors by plane, most first. #10 scores 10.",
+    "explainer": "Greece has thousands of islands, and many people fly there for a beach holiday. This asks which ones get the most.",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Visitors by plane",
+      "unit": "visitors",
+      "order": "desc",
+      "rankingEffectiveDate": "2025",
+      "methodology": "Visitors by plane from other countries in 2025, from the Greek tourism body INSETE. Figures shown are for January to July. Mykonos and Samos are placed by the full-year order on the list the owner supplied. Visitors by ferry are not counted. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Crete",
+        "aliases": ["Kriti", "Heraklion", "Chania"],
+        "value": "3.0 million"
+      },
+      {
+        "rank": 2,
+        "canonical": "Rhodes",
+        "aliases": ["Rodos"],
+        "value": "1.7 million"
+      },
+      {
+        "rank": 3,
+        "canonical": "Corfu",
+        "aliases": ["Kerkyra"],
+        "value": "1.1 million"
+      },
+      {
+        "rank": 4,
+        "canonical": "Kos",
+        "aliases": ["Cos"],
+        "value": "738,000"
+      },
+      {
+        "rank": 5,
+        "canonical": "Zakynthos",
+        "aliases": ["Zante"],
+        "value": "600,000"
+      },
+      {
+        "rank": 6,
+        "canonical": "Santorini",
+        "aliases": ["Thira"],
+        "value": "348,000"
+      },
+      {
+        "rank": 7,
+        "canonical": "Mykonos",
+        "aliases": ["Mikonos"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Kefalonia",
+        "aliases": ["Cephalonia", "Kefallonia"],
+        "value": "214,000"
+      },
+      {
+        "rank": 9,
+        "canonical": "Skiathos",
+        "aliases": ["Skiathos Town"],
+        "value": "161,000"
+      },
+      {
+        "rank": 10,
+        "canonical": "Samos",
+        "aliases": [],
+        "fuzzy": "off"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Karpathos",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Lesbos",
+        "aliases": ["Lesvos", "Mytilene"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Lemnos",
+        "aliases": ["Limnos"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Chios",
+        "aliases": ["Hios"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Greece hits record arrivals in 2025 (To Vima, from INSETE)",
+        "url": "https://www.tovima.com/tourism/tourism-boom-greece-hits-record-arrivals-in-2025/",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Crete is the biggest Greek island, and has two big airports.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["greece", "islands", "travel"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-countries-most-irish-people-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries where the most Irish-born people live, not counting Ireland (2024).",
+    "rankHint": "Ranked by irish-born people, most first. #10 scores 10.",
+    "explainer": "For hundreds of years people have left Ireland to live somewhere else. This asks where the most of them live now.",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Irish-born people",
+      "unit": "people",
+      "order": "desc",
+      "rankingEffectiveDate": "2024",
+      "methodology": "Irish-born people living in each country in 2024, from United Nations estimates shown by GeoFactbook. Germany and France are not in the source because it has no count for them."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "United Kingdom",
+        "aliases": ["England", "Scotland", "UK", "Britain", "Great Britain", "GB"],
+        "value": "360,400"
+      },
+      {
+        "rank": 2,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "United States of America", "The States"],
+        "value": "125,800"
+      },
+      {
+        "rank": 3,
+        "canonical": "Australia",
+        "aliases": ["Aus", "Oz"],
+        "value": "90,200"
+      },
+      {
+        "rank": 4,
+        "canonical": "Poland",
+        "aliases": ["Polska"],
+        "value": "34,300"
+      },
+      {
+        "rank": 5,
+        "canonical": "Canada",
+        "aliases": [],
+        "value": "28,900"
+      },
+      {
+        "rank": 6,
+        "canonical": "Spain",
+        "aliases": ["España"],
+        "value": "20,000"
+      },
+      {
+        "rank": 7,
+        "canonical": "New Zealand",
+        "aliases": ["NZ", "Aotearoa", "N Zealand"],
+        "value": "8,989"
+      },
+      {
+        "rank": 8,
+        "canonical": "Italy",
+        "aliases": ["Italia"],
+        "value": "4,101"
+      },
+      {
+        "rank": 9,
+        "canonical": "Belgium",
+        "aliases": ["Belgique", "België"],
+        "value": "3,823"
+      },
+      {
+        "rank": 10,
+        "canonical": "Denmark",
+        "aliases": ["Danmark"],
+        "value": "2,603"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "South Africa",
+        "aliases": ["S Africa", "Republic of South Africa", "RSA"],
+        "value": "2,575"
+      },
+      {
+        "rank": 12,
+        "canonical": "Romania",
+        "aliases": ["Rumania", "Roumania"],
+        "value": "2,476"
+      },
+      {
+        "rank": 13,
+        "canonical": "Hungary",
+        "aliases": [],
+        "value": "2,413"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Ireland: migration (GeoFactbook, from United Nations estimates)",
+        "url": "https://geofactbook.com/countries/ireland/migration",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "The United Kingdom is next door, and has more than the other nine put together.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["migration", "ireland", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-most-visited-caribbean-islands-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 Caribbean island destinations with the most overnight visitors (2025).",
+    "rankHint": "Ranked by overnight visitors, most first. #10 scores 10.",
+    "explainer": "The Caribbean is a warm sea full of islands with sandy beaches. This asks which ones the most people stay on.",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Overnight visitors",
+      "unit": "visitors",
+      "order": "desc",
+      "rankingEffectiveDate": "2025",
+      "methodology": "Overnight visitors in 2025, from figures printed by Acento. Barbados comes from its own statistics office. Cruise ship passengers do not count. Puerto Rico, Guadeloupe and Martinique are left out because no matching count was found."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Dominican Republic",
+        "aliases": ["Punta Cana", "Dominican"],
+        "value": "8,860,709"
+      },
+      {
+        "rank": 2,
+        "canonical": "Jamaica",
+        "aliases": ["Montego Bay"],
+        "value": "2,601,416"
+      },
+      {
+        "rank": 3,
+        "canonical": "The Bahamas",
+        "aliases": ["Bahamas"],
+        "value": "1,821,076"
+      },
+      {
+        "rank": 4,
+        "canonical": "Cuba",
+        "aliases": ["Havana"],
+        "value": "1,810,663"
+      },
+      {
+        "rank": 5,
+        "canonical": "Aruba",
+        "aliases": ["Aruba island"],
+        "value": "1,515,094"
+      },
+      {
+        "rank": 6,
+        "canonical": "US Virgin Islands",
+        "aliases": ["United States Virgin Islands", "American Virgin Islands", "USVI"],
+        "value": "904,842"
+      },
+      {
+        "rank": 7,
+        "canonical": "Sint Maarten",
+        "aliases": ["St Maarten", "Saint Martin", "St Martin"],
+        "value": "855,994"
+      },
+      {
+        "rank": 8,
+        "canonical": "Curaçao",
+        "aliases": ["Curacao"],
+        "value": "788,560"
+      },
+      {
+        "rank": 9,
+        "canonical": "Barbados",
+        "aliases": ["Bridgetown"],
+        "value": "727,310"
+      },
+      {
+        "rank": 10,
+        "canonical": "Turks and Caicos Islands",
+        "aliases": ["Turks and Caicos"],
+        "value": "640,748"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Cayman Islands",
+        "aliases": ["Grand Cayman", "The Caymans"],
+        "value": "450,441"
+      },
+      {
+        "rank": 12,
+        "canonical": "Trinidad and Tobago",
+        "aliases": ["Trinidad", "Tobago"],
+        "value": "370,266"
+      },
+      {
+        "rank": 13,
+        "canonical": "Antigua and Barbuda",
+        "aliases": ["Antigua"],
+        "value": "325,482"
+      },
+      {
+        "rank": 14,
+        "canonical": "British Virgin Islands",
+        "aliases": ["BVI"],
+        "value": "302,828"
+      },
+      {
+        "rank": 15,
+        "canonical": "Grenada",
+        "aliases": [],
+        "value": "186,395"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Turismo en el Caribe (Acento)",
+        "url": "https://acento.com.do/turismo/turismo-en-el-caribe-rd-es-numero-uno-en-volumen-pero-no-en-expansion-9661801.html",
+        "sourceRetrievedOn": "2027-01-02"
+      },
+      {
+        "title": "Visitor arrivals, December 2025 (Barbados Statistical Service, PDF)",
+        "url": "https://stats.gov.bb/wp-content/uploads/2026/03/VA202512.pdf",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "The Dominican Republic gets more than three times as many as Jamaica, in second.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["travel", "caribbean", "islands"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "food-best-kinds-of-tea",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 best kinds of tea, as ranked by a food website.",
+    "rankHint": "Ranked by mashed ranking, best first. #10 scores 10.",
+    "explainer": "Tea can be made from tea leaves, flowers or other plants. A food website put 15 kinds in order, and this asks for its top ten.",
+    "categoryId": "food-drink",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Mashed ranking",
+      "order": "desc",
+      "rankingEffectiveDate": "2027",
+      "methodology": "Mashed ranking of 15 kinds of tea, read in January 2027. It is the choice of one American website, not a count of what people drink. Peppermint and Earl Grey are not on its list."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Green tea",
+        "aliases": ["Green", "Matcha"]
+      },
+      {
+        "rank": 2,
+        "canonical": "White tea",
+        "aliases": ["White"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Oolong tea",
+        "aliases": ["Oolong"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Masala chai",
+        "aliases": ["Chai", "Chai tea", "Spiced tea"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Black tea",
+        "aliases": ["Black", "English breakfast", "Normal tea", "Builder's tea"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Rooibos tea",
+        "aliases": ["Rooibos", "Redbush", "Red bush"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Chamomile tea",
+        "aliases": ["Chamomile", "Camomile"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Thai tea",
+        "aliases": ["Thai iced tea"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Jasmine tea",
+        "aliases": ["Jasmine"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Yellow tea",
+        "aliases": ["Yellow"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Moroccan mint tea",
+        "aliases": ["Mint tea", "Mint"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Longjing tea",
+        "aliases": ["Dragon Well"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Spearmint tea",
+        "aliases": ["Spearmint"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Hibiscus tea",
+        "aliases": ["Hibiscus"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Raspberry leaf tea",
+        "aliases": ["Raspberry tea"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "15 Best Tea Flavors Ranked (Mashed)",
+        "url": "https://mashed.com/915475/15-best-tea-flavors-ranked",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Green, white, oolong, black and yellow tea all come from the same plant.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["tea", "drinks"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "lit-most-likeable-charlie-and-the-chocolate-factory-characters",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 most likeable characters in Charlie and the Chocolate Factory.",
+    "rankHint": "Ranked by likeability, greatest first. #10 scores 10.",
+    "explainer": "Five children win a trip around a magic sweet factory. A writer put the people in the film in order, from nicest to nastiest.",
+    "categoryId": "literature",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Likeability",
+      "order": "desc",
+      "rankingEffectiveDate": "2027",
+      "methodology": "Likeability as judged by one writer, Richard Lawrence, for the 2005 film. Read in January 2027. Charlie's mum and dad share one place. It is one person's opinion. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Grandpa Joe",
+        "aliases": ["Joe"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Charlie Bucket",
+        "aliases": ["Charlie"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Willy Wonka",
+        "aliases": ["Wonka", "Mr Wonka"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Charlie's parents",
+        "aliases": [
+          "Mr and Mrs Bucket",
+          "Mrs Bucket",
+          "Mr Bucket",
+          "Charlie's mum",
+          "Charlie's dad"
+        ]
+      },
+      {
+        "rank": 5,
+        "canonical": "Oompa-Loompas",
+        "aliases": ["Oompa Loompa", "Umpa Lumpa"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Mike Teavee",
+        "aliases": ["Mike", "Mike TV"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Violet Beauregarde",
+        "aliases": ["Violet"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Augustus Gloop",
+        "aliases": ["Augustus"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Veruca Salt",
+        "aliases": ["Veruca"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Willy Wonka's father",
+        "aliases": ["Dr Wilbur Wonka", "Wilbur Wonka", "The dentist"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Grandma Josephine",
+        "aliases": ["Josephine"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Grandpa George",
+        "aliases": ["George"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Grandma Georgina",
+        "aliases": ["Georgina"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Mr Salt",
+        "aliases": ["Veruca's dad"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Mrs Gloop",
+        "aliases": ["Augustus's mum"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "10 main Charlie and the Chocolate Factory characters, ranked by likability (Tssarig)",
+        "url": "https://tssarig.pages.dev/posts/10-main-charlie-and-the-chocolate-factory-characters-ranked-by-likability",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Grandpa Joe comes first. Willy Wonka's dad, a dentist, comes last.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["books", "films", "roald dahl", "children"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-most-watched-sports-canada-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 sports Canadians watch most often (2024).",
+    "rankHint": "Ranked by share of people, highest first. #10 scores 10.",
+    "explainer": "People in Canada were asked which sports they watch the most. It gets very cold there, which is a clue.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Share of people",
+      "order": "desc",
+      "rankingEffectiveDate": "2024",
+      "methodology": "Share of people in Canada who picked the sport among their top two to watch, from a Leger poll in summer 2024. Soccer and baseball are level, and so are tennis and boxing, so follow the order of the list. Some shares come from the list the owner supplied. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Ice hockey",
+        "aliases": ["Hockey", "NHL"],
+        "value": "39%"
+      },
+      {
+        "rank": 2,
+        "canonical": "American football",
+        "aliases": ["Gridiron", "Gridiron football", "Canadian football", "NFL"],
+        "value": "17%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Formula 1",
+        "aliases": ["F1", "Formula One", "Motor racing"],
+        "value": "13%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Football",
+        "aliases": ["Soccer"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Baseball",
+        "aliases": ["MLB"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Basketball",
+        "aliases": ["NBA"],
+        "value": "9%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Tennis",
+        "aliases": ["Lawn tennis"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Boxing",
+        "aliases": ["Box"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Curling",
+        "aliases": ["Curl"],
+        "value": "2%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Golf",
+        "aliases": ["Golfing"],
+        "value": "1%"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Figure skating",
+        "aliases": ["Ice skating"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Volleyball",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "Cricket",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Swimming",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Sports Canadians watch most often, summer 2024 (Leger for the Association for Canadian Studies, PDF)",
+        "url": "https://acsmetropolisca-wpuploads.s3.ca-central-1.amazonaws.com/wp-content/uploads/2024/09/25120359/fr-Sports-Canadians-Watch-Most-Often-summer-2024-1.pdf",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Ice hockey is more than twice as popular as American football, in second.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["canada", "sports", "polls"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "music-favourite-james-bond-songs",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 favourite James Bond theme songs in an online vote.",
+    "rankHint": "Ranked by theTopTens vote, best first. #10 scores 10.",
+    "explainer": "Almost every James Bond film starts with a big, dramatic song. People voted online for the ones they like most.",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "TheTopTens vote",
+      "order": "desc",
+      "rankingEffectiveDate": "2027",
+      "methodology": "TheTopTens vote by visitors to an American website, read in January 2027. Voting never closes, so the order can change. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "The Living Daylights",
+        "aliases": ["Living Daylights"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Goldfinger",
+        "aliases": ["Gold Finger"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Live and Let Die",
+        "aliases": ["Live & Let Die"]
+      },
+      {
+        "rank": 4,
+        "canonical": "You Know My Name",
+        "aliases": ["Casino Royale"]
+      },
+      {
+        "rank": 5,
+        "canonical": "A View to a Kill",
+        "aliases": ["View to a Kill"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Skyfall",
+        "aliases": ["Sky Fall"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Nobody Does It Better",
+        "aliases": ["The Spy Who Loved Me"]
+      },
+      {
+        "rank": 8,
+        "canonical": "For Your Eyes Only",
+        "aliases": ["Your Eyes Only"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Diamonds Are Forever",
+        "aliases": ["Diamonds"]
+      },
+      {
+        "rank": 10,
+        "canonical": "You Only Live Twice",
+        "aliases": ["Only Live Twice"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "No Time to Die",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "From Russia with Love",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "GoldenEye",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Licence to Kill",
+        "aliases": ["License to Kill"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Thunderball",
+        "aliases": []
+      },
+      {
+        "rank": 16,
+        "canonical": "Moonraker",
+        "aliases": []
+      },
+      {
+        "rank": 17,
+        "canonical": "The World Is Not Enough",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 10 Best James Bond Theme Songs (TheTopTens)",
+        "url": "https://www.thetoptens.com/music/best-james-bond-themes/",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Shirley Bassey sings two of the ten: Goldfinger and Diamonds Are Forever.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["songs", "films", "james bond", "polls"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-european-countries-least-sunny-capitals",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 European countries whose capital city gets the least sunshine.",
+    "rankHint": "Ranked by sunshine, least first. #10 scores 10.",
+    "explainer": "Some countries get far more cloud than others. This looks at the capital city of each country in Europe and asks which get the fewest sunny hours.",
+    "categoryId": "nature",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Sunshine",
+      "unit": "hours",
+      "order": "asc",
+      "rankingEffectiveDate": "2027",
+      "methodology": "Sunshine hours a year in the capital city, averaged over 30 years, from Current Results, read in January 2027. Its table has no figure for Bern, the Swiss capital. Amsterdam and Paris are level, so follow the order of the list."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Iceland",
+        "aliases": ["Reykjavik"],
+        "value": "1,268",
+        "fuzzy": "off"
+      },
+      {
+        "rank": 2,
+        "canonical": "United Kingdom",
+        "aliases": ["London", "England", "UK", "Britain", "Great Britain", "GB"],
+        "value": "1,410"
+      },
+      {
+        "rank": 3,
+        "canonical": "Ireland",
+        "aliases": ["Dublin", "Republic of Ireland", "Eire", "ROI"],
+        "value": "1,424",
+        "fuzzy": "off"
+      },
+      {
+        "rank": 4,
+        "canonical": "Liechtenstein",
+        "aliases": ["Vaduz", "Lichtenstein", "Leichtenstein"],
+        "value": "1,517"
+      },
+      {
+        "rank": 5,
+        "canonical": "Belgium",
+        "aliases": ["Brussels", "Belgique", "België"],
+        "value": "1,546"
+      },
+      {
+        "rank": 6,
+        "canonical": "Lithuania",
+        "aliases": ["Vilnius", "Lietuva"],
+        "value": "1,588"
+      },
+      {
+        "rank": 7,
+        "canonical": "Germany",
+        "aliases": ["Berlin", "West Germany", "Deutschland", "Federal Republic of Germany"],
+        "value": "1,625"
+      },
+      {
+        "rank": 8,
+        "canonical": "Luxembourg",
+        "aliases": ["Luxemburg"],
+        "value": "1,630"
+      },
+      {
+        "rank": 9,
+        "canonical": "Netherlands",
+        "aliases": ["Amsterdam", "Holland", "The Netherlands", "Nederland"]
+      },
+      {
+        "rank": 10,
+        "canonical": "France",
+        "aliases": ["Paris", "French Republic"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Norway",
+        "aliases": ["Oslo", "Norge"]
+      },
+      {
+        "rank": 12,
+        "canonical": "Czechia",
+        "aliases": ["Prague", "Czech Republic", "Czech"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Slovenia",
+        "aliases": ["Ljubljana", "Slovenija"],
+        "value": "1,712"
+      },
+      {
+        "rank": 14,
+        "canonical": "Russia",
+        "aliases": ["Moscow", "Russian Federation"],
+        "value": "1,721"
+      },
+      {
+        "rank": 15,
+        "canonical": "Latvia",
+        "aliases": ["Riga", "Latvija"],
+        "value": "1,757"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Average sunshine a year at cities in Europe (Current Results)",
+        "url": "https://currentresults.com/Weather/Europe/Cities/sunshine-annual-average.php",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Reykjavik in Iceland is far to the north, so its winter days are very short.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["weather", "sunshine", "europe", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-largest-desert-countries",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 biggest countries that are dry enough to count as desert.",
+    "rankHint": "Ranked by land area, largest first. #10 scores 10.",
+    "explainer": "A desert is a place where it hardly ever rains. This asks for the biggest countries that are that dry on average.",
+    "categoryId": "nature",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Land area",
+      "unit": "km²",
+      "order": "desc",
+      "rankingEffectiveDate": "2027",
+      "methodology": "Land area of countries that get less than 250 mm of rain a year on average, from Geography Worlds, read in January 2027. It is the size of the whole country, not only of the desert part. Sudan, Kazakhstan, China and Australia get too much rain overall to be on the list. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Algeria",
+        "aliases": [],
+        "value": "2,381,740"
+      },
+      {
+        "rank": 2,
+        "canonical": "Saudi Arabia",
+        "aliases": ["KSA", "Kingdom of Saudi Arabia", "Saudi"],
+        "value": "2,149,690"
+      },
+      {
+        "rank": 3,
+        "canonical": "Libya",
+        "aliases": [],
+        "value": "1,759,540"
+      },
+      {
+        "rank": 4,
+        "canonical": "Iran",
+        "aliases": ["Islamic Republic of Iran", "Persia"],
+        "value": "1,622,500"
+      },
+      {
+        "rank": 5,
+        "canonical": "Mongolia",
+        "aliases": [],
+        "value": "1,557,510"
+      },
+      {
+        "rank": 6,
+        "canonical": "Niger",
+        "aliases": ["Niger River"],
+        "value": "1,266,700"
+      },
+      {
+        "rank": 7,
+        "canonical": "Mauritania",
+        "aliases": [],
+        "value": "1,030,700"
+      },
+      {
+        "rank": 8,
+        "canonical": "Egypt",
+        "aliases": [],
+        "value": "995,450"
+      },
+      {
+        "rank": 9,
+        "canonical": "Yemen",
+        "aliases": [],
+        "value": "527,970"
+      },
+      {
+        "rank": 10,
+        "canonical": "Turkmenistan",
+        "aliases": [],
+        "value": "469,930"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Oman",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Jordan",
+        "aliases": []
+      },
+      {
+        "rank": 13,
+        "canonical": "United Arab Emirates",
+        "aliases": ["Dubai", "UAE", "Emirates"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Kuwait",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Qatar",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Countries With the Most Desert Area (Geography Worlds)",
+        "url": "https://geographyworlds.com/blog/countries-with-most-deserts/",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Algeria is mostly covered by the Sahara, the biggest hot desert in the world.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["deserts", "weather", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "nature-european-countries-sunniest-capitals",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 European countries whose capital city gets the most sunshine.",
+    "rankHint": "Ranked by sunshine, most first. #10 scores 10.",
+    "explainer": "Some parts of Europe are sunny nearly all year. This looks at the capital city of each country and asks which get the most sunny hours.",
+    "categoryId": "nature",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Sunshine",
+      "unit": "hours",
+      "order": "desc",
+      "rankingEffectiveDate": "2026",
+      "methodology": "Sunshine hours a year in the capital city, from a Wikipedia table read in a copy from December 2026. Cyprus and Turkey are left out because the table has no figure for their capitals."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Malta",
+        "aliases": ["Valletta"],
+        "value": "3,054"
+      },
+      {
+        "rank": 2,
+        "canonical": "Portugal",
+        "aliases": ["Lisbon"],
+        "value": "2,806"
+      },
+      {
+        "rank": 3,
+        "canonical": "Greece",
+        "aliases": ["Athens", "Hellenic Republic", "Hellas"],
+        "value": "2,773"
+      },
+      {
+        "rank": 4,
+        "canonical": "Spain",
+        "aliases": ["Madrid", "España"],
+        "value": "2,769"
+      },
+      {
+        "rank": 5,
+        "canonical": "Monaco",
+        "aliases": ["Monte Carlo"],
+        "value": "2,575"
+      },
+      {
+        "rank": 6,
+        "canonical": "Albania",
+        "aliases": ["Tirana"],
+        "value": "2,544"
+      },
+      {
+        "rank": 7,
+        "canonical": "Montenegro",
+        "aliases": ["Podgorica", "Crna Gora"],
+        "value": "2,481"
+      },
+      {
+        "rank": 8,
+        "canonical": "Italy",
+        "aliases": ["Rome", "Italia"],
+        "value": "2,473"
+      },
+      {
+        "rank": 9,
+        "canonical": "North Macedonia",
+        "aliases": ["Skopje", "Macedonia", "FYROM", "FYR Macedonia", "N Macedonia"],
+        "value": "2,339"
+      },
+      {
+        "rank": 10,
+        "canonical": "Bulgaria",
+        "aliases": ["Sofia"],
+        "value": "2,177"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Moldova",
+        "aliases": ["Moldavia", "Republic of Moldova"],
+        "value": "2,126"
+      },
+      {
+        "rank": 12,
+        "canonical": "Romania",
+        "aliases": ["Bucharest", "Rumania", "Roumania"],
+        "value": "2,115"
+      },
+      {
+        "rank": 13,
+        "canonical": "Serbia",
+        "aliases": ["Belgrade", "Srbija"],
+        "value": "2,112"
+      },
+      {
+        "rank": 14,
+        "canonical": "Ukraine",
+        "aliases": ["Kyiv"],
+        "value": "1,955"
+      },
+      {
+        "rank": 15,
+        "canonical": "Bosnia and Herzegovina",
+        "aliases": ["Sarajevo", "Bosnia", "Bosnia-Herzegovina", "BiH", "Bosnia Hercegovina"],
+        "value": "1,895"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of cities in Europe by sunshine duration (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_cities_in_Europe_by_sunshine_duration",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Valletta in Malta gets more than twice as much sunshine as London.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["weather", "sunshine", "europe", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "sport-most-watched-sports-japan-2018",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 sports most watched on TV in Japan (2018).",
+    "rankHint": "Ranked by tV viewers, most first. #10 scores 10.",
+    "explainer": "People in Japan were asked which sports they had watched on TV in the past year. One of the ten is a kind of wrestling for very big men.",
+    "categoryId": "sport",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "TV viewers",
+      "order": "desc",
+      "rankingEffectiveDate": "2018",
+      "methodology": "TV viewers in the past year, from a 2018 survey by the Sasakawa Sports Foundation. Each sport is placed by its most watched event, such as national team matches for football. Tenth place comes from the list the owner supplied. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Football",
+        "aliases": ["Soccer"],
+        "value": "64.0%"
+      },
+      {
+        "rank": 2,
+        "canonical": "Baseball",
+        "aliases": ["MLB"],
+        "value": "51.8%"
+      },
+      {
+        "rank": 3,
+        "canonical": "Figure skating",
+        "aliases": ["Ice skating", "Skating"],
+        "value": "48.2%"
+      },
+      {
+        "rank": 4,
+        "canonical": "Long-distance running",
+        "aliases": ["Marathon", "Ekiden", "Running", "Athletics", "Track and field", "Track"],
+        "value": "40.8%"
+      },
+      {
+        "rank": 5,
+        "canonical": "Sumo wrestling",
+        "aliases": ["Sumo", "Wrestling"],
+        "value": "35.7%"
+      },
+      {
+        "rank": 6,
+        "canonical": "Tennis",
+        "aliases": ["Lawn tennis"],
+        "value": "29.8%"
+      },
+      {
+        "rank": 7,
+        "canonical": "Golf",
+        "aliases": ["Golfing"],
+        "value": "19.7%"
+      },
+      {
+        "rank": 8,
+        "canonical": "Boxing and martial arts",
+        "aliases": ["Boxing", "MMA", "Martial arts", "Mixed martial arts"],
+        "value": "18.4%"
+      },
+      {
+        "rank": 9,
+        "canonical": "Volleyball",
+        "aliases": ["Volley ball"],
+        "value": "17.3%"
+      },
+      {
+        "rank": 10,
+        "canonical": "Rugby union",
+        "aliases": ["Rugby"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Basketball",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "Table tennis",
+        "aliases": ["Ping pong"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Swimming",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Judo",
+        "aliases": []
+      },
+      {
+        "rank": 15,
+        "canonical": "Badminton",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Sports watched on TV, National Sports-Life Survey 2018 (Sasakawa Sports Foundation, PDF, in Japanese)",
+        "url": "https://www.ssf.or.jp/Portals/0/resources/research/sldata/2018pdf/p.115.pdf",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Running is fourth because of the ekiden, a long relay race that is a New Year treat on Japanese TV.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["japan", "sports", "television"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-most-visited-spanish-islands-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 Spanish islands with the most visitors (2025).",
+    "rankHint": "Ranked by visitors, most first. #10 scores 10.",
+    "explainer": "Spain has two big groups of sunny holiday islands: the Balearics and the Canaries. This asks which islands get the most visitors.",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Visitors",
+      "unit": "visitors",
+      "order": "desc",
+      "rankingEffectiveDate": "2025",
+      "methodology": "Visitors in 2025. Mallorca comes from official figures printed by the Majorca Daily Bulletin, and the big Canary Islands from the Canary Islands tourist board. Ibiza, Menorca, Formentera and La Gomera are placed by the list the owner supplied. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Mallorca",
+        "aliases": ["Majorca", "Palma"],
+        "value": "13,557,606"
+      },
+      {
+        "rank": 2,
+        "canonical": "Tenerife",
+        "aliases": ["Teneriffe"],
+        "value": "7,561,659"
+      },
+      {
+        "rank": 3,
+        "canonical": "Gran Canaria",
+        "aliases": ["Grand Canary"],
+        "value": "4,856,485"
+      },
+      {
+        "rank": 4,
+        "canonical": "Lanzarote",
+        "aliases": ["Lanzarotti"],
+        "value": "3,455,200"
+      },
+      {
+        "rank": 5,
+        "canonical": "Ibiza",
+        "aliases": ["Eivissa"]
+      },
+      {
+        "rank": 6,
+        "canonical": "Fuerteventura",
+        "aliases": ["Fuertaventura"],
+        "value": "2,847,493"
+      },
+      {
+        "rank": 7,
+        "canonical": "Menorca",
+        "aliases": ["Minorca"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Formentera",
+        "aliases": ["Formentara"]
+      },
+      {
+        "rank": 9,
+        "canonical": "La Palma",
+        "aliases": ["Isla de La Palma"],
+        "value": "297,399",
+        "fuzzy": "off"
+      },
+      {
+        "rank": 10,
+        "canonical": "La Gomera",
+        "aliases": ["Gomera"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "El Hierro",
+        "aliases": ["Hierro"]
+      },
+      {
+        "rank": 12,
+        "canonical": "La Graciosa",
+        "aliases": ["Graciosa"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Cabrera",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Tabarca",
+        "aliases": []
+      }
+    ],
+    "sources": [
+      {
+        "title": "Tourist numbers in the Balearics in 2025 (Majorca Daily Bulletin)",
+        "url": "https://www.majorcadailybulletin.com/news/local/2026/02/03/139987/tourist-numbers-the-balearics-2025-topped-million-for-the-first-time.html",
+        "sourceRetrievedOn": "2027-01-02"
+      },
+      {
+        "title": "Tourist arrivals by island, December 2025 (Canary Islands tourist board, PDF)",
+        "url": "https://investigacion.turismodeislascanarias.com/sites/default/files/2026-02/Promotur_Frontur_Diciembre%202025_EN.pdf",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Mallorca gets nearly twice as many visitors as Tenerife, in second.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["spain", "islands", "travel"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-countries-chinese-tourists-fly-to-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries Chinese tourists booked the most flights to for the May holiday (2024).",
+    "rankHint": "Ranked by flight bookings, most first. #10 scores 10.",
+    "explainer": "Every May, people in China get a few days off and many fly abroad. This asks where they booked to go.",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Flight bookings",
+      "order": "desc",
+      "rankingEffectiveDate": "May 2024",
+      "methodology": "Flight bookings for the May holiday in 2024 on the Chinese travel website Qunar, as reported by VnExpress. Hong Kong, Macau and Taiwan are not counted. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Thailand",
+        "aliases": ["Siam"]
+      },
+      {
+        "rank": 2,
+        "canonical": "Japan",
+        "aliases": ["Nippon"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Malaysia",
+        "aliases": []
+      },
+      {
+        "rank": 4,
+        "canonical": "South Korea",
+        "aliases": ["Korea", "Republic of Korea", "ROK", "S Korea", "Korea Republic"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Singapore",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Indonesia",
+        "aliases": []
+      },
+      {
+        "rank": 7,
+        "canonical": "Vietnam",
+        "aliases": ["Viet Nam"]
+      },
+      {
+        "rank": 8,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "United States of America", "The States"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Philippines",
+        "aliases": ["Phillipines", "Philipines", "Philippine Islands", "The Philippines"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Australia",
+        "aliases": ["Aus", "Oz"]
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "United Kingdom",
+        "aliases": ["UK", "Britain", "Great Britain", "GB"]
+      },
+      {
+        "rank": 12,
+        "canonical": "France",
+        "aliases": ["French Republic"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Canada",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Italy",
+        "aliases": ["Italia"]
+      },
+      {
+        "rank": 15,
+        "canonical": "New Zealand",
+        "aliases": ["NZ", "Aotearoa", "N Zealand"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 10 favorite destinations of Chinese tourists (VnExpress, from Qunar)",
+        "url": "https://e.vnexpress.net/news/travel/thailand-singapore-vietnam-among-top-10-favorite-destinations-of-chinese-tourists-4742695.html",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Thailand comes first. Eight of the ten are in Asia, close to home.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["travel", "china", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-countries-japanese-tourists-visit-most-2023",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 places Japanese tourists visit the most (2023).",
+    "rankHint": "Ranked by visitors from Japan, most first. #10 scores 10.",
+    "explainer": "People in Japan have to cross the sea to go abroad. This asks where they go most.",
+    "categoryId": "geography",
+    "difficulty": "medium",
+    "ranking": {
+      "metric": "Visitors from Japan",
+      "unit": "visitors",
+      "order": "desc",
+      "rankingEffectiveDate": "2023",
+      "methodology": "Visitors from Japan in 2023. The top three are from Statista. The order and the other places come from the list the owner supplied. Taiwan and Hong Kong count separately from China. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "South Korea",
+        "aliases": ["Korea", "Republic of Korea", "ROK", "S Korea", "Korea Republic"],
+        "value": "2.32 million"
+      },
+      {
+        "rank": 2,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "United States of America", "The States"]
+      },
+      {
+        "rank": 3,
+        "canonical": "Taiwan",
+        "aliases": ["Chinese Taipei", "Formosa", "Republic of China", "ROC"]
+      },
+      {
+        "rank": 4,
+        "canonical": "Thailand",
+        "aliases": ["Siam"]
+      },
+      {
+        "rank": 5,
+        "canonical": "Singapore",
+        "aliases": []
+      },
+      {
+        "rank": 6,
+        "canonical": "Hong Kong",
+        "aliases": ["Hong Kong SAR", "HK", "HKSAR"]
+      },
+      {
+        "rank": 7,
+        "canonical": "Australia",
+        "aliases": ["Aus", "Oz"]
+      },
+      {
+        "rank": 8,
+        "canonical": "Philippines",
+        "aliases": ["Phillipines", "Philipines", "Philippine Islands", "The Philippines"]
+      },
+      {
+        "rank": 9,
+        "canonical": "Malaysia",
+        "aliases": []
+      },
+      {
+        "rank": 10,
+        "canonical": "Indonesia",
+        "aliases": []
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Canada",
+        "aliases": []
+      },
+      {
+        "rank": 12,
+        "canonical": "New Zealand",
+        "aliases": ["NZ", "Aotearoa", "N Zealand"]
+      },
+      {
+        "rank": 13,
+        "canonical": "Italy",
+        "aliases": ["Italia"]
+      },
+      {
+        "rank": 14,
+        "canonical": "Spain",
+        "aliases": ["España"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Leading outbound destinations of Japanese tourists 2023 (Statista)",
+        "url": "https://statista.com/statistics/1413413/japan-leading-outbound-tourist-destinations",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "South Korea comes first. It is the closest country to Japan by plane.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["travel", "japan", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "geo-countries-french-people-fly-to-2024",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 countries the most passengers flew to from France (2024).",
+    "rankHint": "Ranked by plane passengers, most first. #10 scores 10.",
+    "explainer": "People in France can drive to lots of other countries. This asks which ones the most of them travel to by plane.",
+    "categoryId": "geography",
+    "difficulty": "easy",
+    "ranking": {
+      "metric": "Plane passengers",
+      "unit": "passengers",
+      "order": "desc",
+      "rankingEffectiveDate": "2024",
+      "methodology": "Plane passengers in 2024, from a ranking by AirAdvisor printed by Le Petit Journal. Trips by car and train are not counted, so neighbours such as Belgium and Switzerland are missing. Other rankings put Portugal higher. The near misses are other well-known answers and are in no special order."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Spain",
+        "aliases": ["España"],
+        "value": "17.1 million"
+      },
+      {
+        "rank": 2,
+        "canonical": "Italy",
+        "aliases": ["Italia"],
+        "value": "14.4 million"
+      },
+      {
+        "rank": 3,
+        "canonical": "United Kingdom",
+        "aliases": ["England", "UK", "Britain", "Great Britain", "GB"],
+        "value": "12.9 million"
+      },
+      {
+        "rank": 4,
+        "canonical": "United States",
+        "aliases": ["USA", "US", "America", "United States of America", "The States"],
+        "value": "9.7 million"
+      },
+      {
+        "rank": 5,
+        "canonical": "Morocco",
+        "aliases": [],
+        "value": "9.3 million"
+      },
+      {
+        "rank": 6,
+        "canonical": "Germany",
+        "aliases": ["West Germany", "Deutschland", "Federal Republic of Germany"],
+        "value": "7.2 million"
+      },
+      {
+        "rank": 7,
+        "canonical": "Algeria",
+        "aliases": [],
+        "value": "5.5 million"
+      },
+      {
+        "rank": 8,
+        "canonical": "Tunisia",
+        "aliases": []
+      },
+      {
+        "rank": 9,
+        "canonical": "Turkey",
+        "aliases": ["Türkiye", "Turkiye", "Republic of Turkey", "Tuerkiye"]
+      },
+      {
+        "rank": 10,
+        "canonical": "Canada",
+        "aliases": [],
+        "value": "3.5 million"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "United Arab Emirates",
+        "aliases": ["Dubai", "UAE", "Emirates"],
+        "value": "1.9 million"
+      },
+      {
+        "rank": 12,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China", "Mainland China", "China (mainland)"],
+        "value": "1.0 million"
+      },
+      {
+        "rank": 13,
+        "canonical": "Portugal",
+        "aliases": []
+      },
+      {
+        "rank": 14,
+        "canonical": "Greece",
+        "aliases": ["Hellenic Republic", "Hellas"]
+      },
+      {
+        "rank": 15,
+        "canonical": "Belgium",
+        "aliases": ["Belgique", "België"]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Destinations préférées des Français (Le Petit Journal, from AirAdvisor)",
+        "url": "https://lepetitjournal.com/expat-mag/voyage/destinations-preferees-francais-vacances-420534",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Three of the ten, Morocco, Algeria and Tunisia, are across the sea in North Africa.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["travel", "france", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
+  },
+  {
+    "schemaVersion": 2,
+    "contentVersion": 1,
+    "id": "tech-biggest-merchant-fleets-by-flag-2025",
+    "contentType": "data-dependent",
+    "prompt": "Name one of the 10 places with the biggest fleets of cargo and passenger ships (2025).",
+    "rankHint": "Ranked by fleet size, largest first. #10 scores 10.",
+    "explainer": "Every big ship is registered in one place and flies its flag, even if the owner lives somewhere else. This asks which places have the most ship space.",
+    "categoryId": "technology",
+    "difficulty": "hard",
+    "ranking": {
+      "metric": "Fleet size",
+      "unit": "gross tons",
+      "order": "desc",
+      "rankingEffectiveDate": "2025",
+      "methodology": "Fleet size in gross tonnage, which measures how much room the ships have, in 2025. It counts ships registered in a place and flying its flag, wherever the owner lives. Hong Kong counts separately from China. From Wikipedia, read in a copy from September 2026."
+    },
+    "answers": [
+      {
+        "rank": 1,
+        "canonical": "Liberia",
+        "aliases": [],
+        "value": "272 million"
+      },
+      {
+        "rank": 2,
+        "canonical": "Panama",
+        "aliases": [],
+        "value": "242 million"
+      },
+      {
+        "rank": 3,
+        "canonical": "Marshall Islands",
+        "aliases": ["The Marshall Islands"],
+        "value": "188 million"
+      },
+      {
+        "rank": 4,
+        "canonical": "Hong Kong",
+        "aliases": ["Hong Kong SAR", "HK", "HKSAR"],
+        "value": "132 million"
+      },
+      {
+        "rank": 5,
+        "canonical": "Singapore",
+        "aliases": [],
+        "value": "105 million"
+      },
+      {
+        "rank": 6,
+        "canonical": "China",
+        "aliases": ["PRC", "People's Republic of China", "Mainland China", "China (mainland)"],
+        "value": "90 million"
+      },
+      {
+        "rank": 7,
+        "canonical": "Malta",
+        "aliases": [],
+        "value": "87 million"
+      },
+      {
+        "rank": 8,
+        "canonical": "Bahamas",
+        "aliases": ["The Bahamas"],
+        "value": "62 million"
+      },
+      {
+        "rank": 9,
+        "canonical": "Greece",
+        "aliases": ["Hellenic Republic", "Hellas"],
+        "value": "32.9 million"
+      },
+      {
+        "rank": 10,
+        "canonical": "Japan",
+        "aliases": ["Nippon"],
+        "value": "32.2 million"
+      }
+    ],
+    "extraAnswers": [
+      {
+        "rank": 11,
+        "canonical": "Portugal",
+        "aliases": [],
+        "value": "26 million"
+      },
+      {
+        "rank": 12,
+        "canonical": "Indonesia",
+        "aliases": [],
+        "value": "24 million"
+      },
+      {
+        "rank": 13,
+        "canonical": "Cyprus",
+        "aliases": [],
+        "value": "23.4 million"
+      },
+      {
+        "rank": 14,
+        "canonical": "Denmark",
+        "aliases": ["Danmark"],
+        "value": "22.9 million"
+      },
+      {
+        "rank": 15,
+        "canonical": "Norway",
+        "aliases": ["Norge"],
+        "value": "20 million"
+      }
+    ],
+    "sources": [
+      {
+        "title": "List of merchant navy capacity by country (Wikipedia, CC BY-SA 4.0)",
+        "url": "https://en.wikipedia.org/wiki/List_of_merchant_navy_capacity_by_country",
+        "sourceRetrievedOn": "2027-01-02"
+      }
+    ],
+    "explanation": "Liberia and Panama come first because it is cheap and easy to register ships there.",
+    "verification": {
+      "approvalStatus": "draft",
+      "lastVerifiedOn": null
+    },
+    "tags": ["ships", "transport", "countries"],
+    "provenance": {
+      "origin": "ai",
+      "model": "claude-opus-5-6",
+      "batchId": "owner-list-2027-01-01",
+      "generatedOn": "2027-01-01"
+    }
   }
 ]

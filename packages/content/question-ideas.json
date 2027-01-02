@@ -1106,7 +1106,7 @@
     "categoryId": "sport",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No published list was found with at least three near misses after the top ten."
+    "sourcedAs": "sport-sports-uk-adults-follow-or-play-2025"
   },
   {
     "id": "top-10-most-viewed-sports-in-the-usa",
@@ -1122,7 +1122,7 @@
     "categoryId": "sport",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No published list was found with at least three near misses after the top ten."
+    "sourcedAs": "sport-most-popular-sports-australia-2026"
   },
   {
     "id": "top-10-most-viewed-sports-in-canada",
@@ -1130,7 +1130,7 @@
     "categoryId": "sport",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No published list was found with at least three near misses after the top ten."
+    "sourcedAs": "sport-most-watched-sports-canada-2024"
   },
   {
     "id": "top-10-most-viewed-sports-in-japan",
@@ -1138,7 +1138,7 @@
     "categoryId": "sport",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No published list was found with at least three near misses after the top ten."
+    "sourcedAs": "sport-most-watched-sports-japan-2018"
   },
   {
     "id": "top-10-most-viewed-sports-in-china",
@@ -1146,7 +1146,7 @@
     "categoryId": "sport",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No published list was found with at least three near misses after the top ten."
+    "unsourced": "No full ranking could be read. The one survey found only gives figures for five sports."
   },
   {
     "id": "top-10-most-viewed-sports-in-india",
@@ -1154,7 +1154,7 @@
     "categoryId": "sport",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No published list was found with at least three near misses after the top ten."
+    "sourcedAs": "sport-most-watched-sports-india-2024"
   },
   {
     "id": "top-10-countries-with-the-most-irish-expats",
@@ -1162,15 +1162,15 @@
     "categoryId": "geography",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "The only current table found (UN, 2024) has no figure for Germany, which would be in the top ten."
+    "sourcedAs": "geo-countries-most-irish-people-2024"
   },
   {
     "id": "top-10-countries-with-the-most-australian-expats",
     "prompt": "Name one of the top 10 countries with the most Australian expats",
     "categoryId": "geography",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "batch": "1152-1286",
-    "unsourced": "The only current table found (UN, 2024) has no figure for the United States, which would be in the top ten."
+    "sourcedAs": "geo-countries-most-australian-people"
   },
   {
     "id": "top-10-countries-with-the-most-british-expats",
@@ -1178,7 +1178,7 @@
     "categoryId": "geography",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "The only current table found (UN, 2024) has no figure for Germany, which would be in the top ten."
+    "sourcedAs": "geo-countries-most-british-people-2006"
   },
   {
     "id": "top-10-countries-with-the-most-indian-expats",
@@ -1231,10 +1231,10 @@
   {
     "id": "top-10-most-spoken-languages-in-africa",
     "prompt": "Name one of the top 10 most spoken languages in Africa",
-    "categoryId": "geography",
-    "difficulty": "medium",
+    "categoryId": "literature",
+    "difficulty": "hard",
     "batch": "1152-1286",
-    "unsourced": "Counts of speakers conflict between sources, and the list leaves out Swahili."
+    "sourcedAs": "lit-most-spoken-languages-in-africa-2026"
   },
   {
     "id": "top-10-nationalities-to-have-won-the-mens-olympic-marathon",
@@ -1319,10 +1319,10 @@
   {
     "id": "top-10-countries-by-highest-average-snowfall",
     "prompt": "Name one of the top 10 countries by highest average snowfall",
-    "categoryId": "geography",
-    "difficulty": "medium",
+    "categoryId": "nature",
+    "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No source measures average snowfall over whole countries."
+    "sourcedAs": "nature-snowiest-countries"
   },
   {
     "id": "top-10-countries-with-the-oldest-average-age",
@@ -1343,34 +1343,34 @@
   {
     "id": "top-10-countries-by-number-of-registered-ships",
     "prompt": "Name one of the top 10 countries by number of registered ships",
-    "categoryId": "geography",
+    "categoryId": "technology",
     "difficulty": "hard",
     "batch": "1152-1286",
-    "unsourced": "The CIA table it came from has been taken down and no copy with near misses was found."
+    "sourcedAs": "tech-biggest-merchant-fleets-by-flag-2025"
   },
   {
     "id": "top-10-countries-covered-by-the-most-desert",
     "prompt": "Name one of the top 10 countries covered by the most desert",
-    "categoryId": "geography",
-    "difficulty": "hard",
+    "categoryId": "nature",
+    "difficulty": "medium",
     "batch": "1152-1286",
-    "unsourced": "Only rough, rounded figures were found, with several countries level."
+    "sourcedAs": "nature-largest-desert-countries"
   },
   {
     "id": "top-10-countries-in-europe-with-the-most-hours-of-sunshine",
     "prompt": "Name one of the top 10 countries in Europe with the most hours of sunshine",
-    "categoryId": "geography",
+    "categoryId": "nature",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No source gives average sunshine for whole countries, only for cities."
+    "sourcedAs": "nature-european-countries-sunniest-capitals"
   },
   {
     "id": "top-10-countries-in-europe-with-the-fewest-hours-of-sunshine",
     "prompt": "Name one of the top 10 countries in Europe with the fewest hours of sunshine",
-    "categoryId": "geography",
+    "categoryId": "nature",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No source gives average sunshine for whole countries, only for cities."
+    "sourcedAs": "nature-european-countries-least-sunny-capitals"
   },
   {
     "id": "top-10-most-popular-holiday-destination-countries-for-british-people",
@@ -1378,15 +1378,15 @@
     "categoryId": "geography",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No published table was found that confirms the order and names the countries after the top ten."
+    "coveredBy": "geo-countries-most-visited-by-british-residents-2025"
   },
   {
     "id": "top-10-most-popular-holiday-destination-countries-for-chinese-people",
     "prompt": "Name one of the top 10 most popular holiday destination countries for Chinese people",
     "categoryId": "geography",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No published table was found that confirms the order and names the countries after the top ten."
+    "sourcedAs": "geo-countries-chinese-tourists-fly-to-2024"
   },
   {
     "id": "top-10-most-popular-holiday-destination-countries-for-japanese-people",
@@ -1394,31 +1394,31 @@
     "categoryId": "geography",
     "difficulty": "medium",
     "batch": "1152-1286",
-    "unsourced": "No published table was found that confirms the order and names the countries after the top ten."
+    "sourcedAs": "geo-countries-japanese-tourists-visit-most-2023"
   },
   {
     "id": "top-10-most-popular-holiday-destination-countries-for-australian-people",
     "prompt": "Name one of the top 10 most popular holiday destination countries for Australian people",
     "categoryId": "geography",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No published table was found that confirms the order and names the countries after the top ten."
+    "sourcedAs": "geo-countries-australians-visit-most-2025"
   },
   {
     "id": "top-10-most-popular-holiday-destination-countries-for-french-people",
     "prompt": "Name one of the top 10 most popular holiday destination countries for French people",
     "categoryId": "geography",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No published table was found that confirms the order and names the countries after the top ten."
+    "sourcedAs": "geo-countries-french-people-fly-to-2024"
   },
   {
     "id": "top-10-countries-by-percentage-of-british-annual-exports",
     "prompt": "Name one of the top 10 countries by percentage of British annual exports",
-    "categoryId": "geography",
+    "categoryId": "business-economics",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "The government table stops at the top ten, so there are no near misses."
+    "sourcedAs": "econ-countries-uk-sells-most-to-2026"
   },
   {
     "id": "top-10-most-popular-holiday-destination-countries-for-american-people",
@@ -1426,7 +1426,7 @@
     "categoryId": "geography",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No published table was found that confirms the order and names the countries after the top ten."
+    "sourcedAs": "geo-countries-americans-visit-most-2024"
   },
   {
     "id": "top-10-most-streamed-david-bowie-songs",
@@ -1544,9 +1544,9 @@
     "id": "top-10-best-selling-james-bond-theme-songs-of-all-time",
     "prompt": "Name one of the top 10 best selling James Bond theme songs of all time",
     "categoryId": "music",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "batch": "1152-1286",
-    "unsourced": "Only eight songs have a figure."
+    "sourcedAs": "music-favourite-james-bond-songs"
   },
   {
     "id": "top-10-best-selling-disney-songs-of-all-time",
@@ -1592,17 +1592,17 @@
     "id": "10-most-popular-pringles-flavours-as-voted-on-ranker",
     "prompt": "Name one of the 10 most popular Pringles flavours, as voted on Ranker",
     "categoryId": "food-drink",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "Only the top ten of the Ranker vote could be read, so there are no near misses."
+    "sourcedAs": "food-favourite-pringles-flavours"
   },
   {
     "id": "top-10-selling-ben-jerrys-ice-cream-flavours",
     "prompt": "Name one of the top 10 selling Ben & Jerry's Ice Cream flavours",
     "categoryId": "food-drink",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "batch": "1152-1286",
-    "unsourced": "Ben & Jerry's only publishes its top ten, so there are no near misses."
+    "sourcedAs": "food-best-selling-ben-and-jerrys-flavours-2024"
   },
   {
     "id": "top-10-f1-drivers-with-the-most-wins-in-history",
@@ -1658,7 +1658,7 @@
     "categoryId": "sport",
     "difficulty": "medium",
     "batch": "1152-1286",
-    "unsourced": "No source was found for the medal counts given."
+    "sourcedAs": "sport-countries-most-world-wrestling-medals"
   },
   {
     "id": "top-10-countries-with-the-highest-ever-level-of-inflation",
@@ -1682,7 +1682,7 @@
     "categoryId": "geography",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "Only eleven islands have a figure, from different years and kinds of count."
+    "sourcedAs": "geo-most-visited-spanish-islands-2025"
   },
   {
     "id": "top-10-us-states-with-the-most-visitors",
@@ -1696,9 +1696,9 @@
     "id": "top-10-greek-islands-with-the-most-visitors",
     "prompt": "Name one of the top 10 Greek islands with the most visitors",
     "categoryId": "geography",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "batch": "1152-1286",
-    "unsourced": "The airport figures could not be read, and arrivals by plane miss everyone who comes by ferry."
+    "sourcedAs": "geo-most-visited-greek-islands-2025"
   },
   {
     "id": "top-10-african-countries-with-the-most-visitors",
@@ -1714,7 +1714,7 @@
     "categoryId": "geography",
     "difficulty": "medium",
     "batch": "1152-1286",
-    "unsourced": "The list has no figures, and no full table was found."
+    "sourcedAs": "geo-most-visited-caribbean-islands-2025"
   },
   {
     "id": "top-10-shapes-by-number-of-sides",
@@ -1770,7 +1770,7 @@
     "categoryId": "literature",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "The book is in copyright, so there is no free full text to count."
+    "sourcedAs": "lit-most-likeable-charlie-and-the-chocolate-factory-characters"
   },
   {
     "id": "top-10-mentioned-characters-in-alices-adventures-in-wonderland",
@@ -1792,9 +1792,9 @@
     "id": "top-10-most-mentioned-characters-in-the-lion-the-witch-and-the-wardrobe",
     "prompt": "Name one of the top 10 most mentioned characters in the Lion, the Witch and the Wardrobe",
     "categoryId": "literature",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "The book is in copyright, so there is no free full text to count."
+    "sourcedAs": "lit-favourite-narnia-characters"
   },
   {
     "id": "top-10-most-mentioned-characters-in-the-hobbit",
@@ -1802,7 +1802,7 @@
     "categoryId": "literature",
     "difficulty": "medium",
     "batch": "1152-1286",
-    "unsourced": "The book is in copyright, so there is no free full text to count."
+    "sourcedAs": "lit-favourite-characters-in-the-hobbit"
   },
   {
     "id": "top-10-selling-dr-seuss-books",
@@ -1938,7 +1938,7 @@
     "categoryId": "food-drink",
     "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No survey was found that ranks more than a handful of teas."
+    "sourcedAs": "food-best-kinds-of-tea"
   },
   {
     "id": "10-closest-celestial-objects-to-the-earth",
@@ -2008,9 +2008,9 @@
     "id": "top-10-best-selling-boyband-singles",
     "prompt": "Name one of the top 10 best selling boyband singles",
     "categoryId": "music",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "batch": "1152-1286",
-    "unsourced": "No list of sales across all boy bands was found."
+    "sourcedAs": "music-favourite-boy-bands"
   },
   {
     "id": "first-10-places-and-methods-churchill-says-we-will-fight-them-in-his-famous-speech",
