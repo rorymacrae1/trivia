@@ -51,6 +51,13 @@ describe('isNameDisallowed (ADR-0041)', () => {
     'TheModerator',
     'Staff',
     'Support24',
+    'Adolf',
+    'Seggs99',
+    'UnaliveFox',
+    'Un4liveNow',
+    'SuckMyFoot',
+    'suckmyfoot',
+    'YouSuck',
   ])('refuses %s', (n) => expect(isNameDisallowed(n)).toBe(true))
 
   it.each([
@@ -88,6 +95,10 @@ describe('isNameDisallowed (ADR-0041)', () => {
     'QuizWizard',
     'Kiki',
     'Isla',
+    'Adolfo',
+    'FoxEggs',
+    'FoxesEggs',
+    'Suckling',
   ])('allows %s', (n) => expect(isNameDisallowed(n)).toBe(false))
 
   it('allows every kind of name the server makes up, and knows them', () => {

@@ -14,7 +14,7 @@ const BLOCKED = `
   rape rapist paedo pedo molest groomer incest
   nigger nigga niglet faggot fagot tranny retard spastic paki chink kike wetback
   nazi hitler holocaust gestapo aryan whitepower jihad terrorist alqaeda kkk
-  suicide selfharm killyourself killurself killme killyou murderer
+  suicide selfharm unalive suckmy killyourself killurself killme killyou murderer
   cocaine heroin cannabis marijuana ketamine
   instagram snapchat snapme tiktok whatsapp discord telegram facebook addme textme callme msgme dotcom http www
   tengle admin moderator official
@@ -25,7 +25,7 @@ const BLOCKED = `
 /** Refused only as a whole word ("BigAss", not "Class"), because they sit inside innocent ones. */
 const BLOCKED_WORDS = new Set(
   `ass arse arses tit cum anal anus fag fags dyke gook coon mong spaz homo rapey perv sexy hoe thot
-   kys isis hamas ss meth weed crack insta snap kik fb
+   kys isis hamas adolf seggs suck sucks ss meth weed crack insta snap kik fb
    mod mods staff support system null undefined guest anonymous help root deleted`
     .trim()
     .split(/\s+/),
